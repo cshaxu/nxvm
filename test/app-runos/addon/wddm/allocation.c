@@ -300,6 +300,33 @@ static VOID app_runos_test_addon_wddm_check_textures(VOID)
     draw.pPatchLocationListOut = patches;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!dma.strip.textures[0].xrgb && last->xrgb);
+    src.format = D3DDDIFMT_L8;
+    draw.pDmaBuffer = &dma;
+    draw.pPatchLocationListOut = patches;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(last->pitch == 64 && last->xrgb == APP_RUNOS_BOARD_L8 &&
+        dma.strip.textures[0].xrgb == APP_RUNOS_BOARD_L8);
+}
+
+static VOID app_runos_test_addon_wddm_check_luma(VOID)
+{
+    static app_runos_addon_wddm_surface src = {7, 4, D3DDDIFMT_L8}, dst = {5, 3, D3DDDIFMT_X8R8G8B8};
+    static DXGK_ALLOCATIONLIST list[2];
+    static D3DDDI_PATCHLOCATIONLIST patches[2];
+    static app_runos_board_packet packet;
+    static app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_COPY, 0, 2, 1, 4, 2, 3, 2, 3, 2};
+    DXGKARG_RENDER copy = {&cmd, sizeof(cmd), &packet, sizeof(packet), NULL, 0, list, 2, NULL, 0, patches, 2};
+    list[0].hDeviceSpecificAllocation = &dst;
+    list[0].WriteOperation = 1;
+    list[1].hDeviceSpecificAllocation = &src;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_INVALID_PARAMETER);
+    dst.format = D3DDDIFMT_L8;
+    ++cmd.source_x;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_INVALID_PARAMETER);
+    --cmd.source_x;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.bytes == 3 && packet.pitch == 8 && packet.source_pitch == 8 &&
+        patches[0].AllocationOffset == 10 && patches[1].AllocationOffset == 20);
 }
 
 static VOID app_runos_test_addon_wddm_check_paging(VOID)
@@ -490,6 +517,7 @@ VOID __stdcall entry(VOID)
     app_runos_test_addon_wddm_check_depth();
     app_runos_test_addon_wddm_check_textures();
     app_runos_test_addon_wddm_check_queue();
+    app_runos_test_addon_wddm_check_luma();
     app_runos_test_addon_wddm_check_paging();
     app_runos_test_addon_wddm_check_present();
     ExitProcess(0);

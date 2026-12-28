@@ -50,16 +50,26 @@ static BOOLEAN app_runos_addon_wddm_relocate(const DXGK_ALLOCATIONLIST *list,
     return TRUE;
 }
 
+static BOOLEAN app_runos_addon_wddm_region(const DXGK_ALLOCATIONLIST *list,
+    D3DDDI_PATCHLOCATIONLIST **out, UINT index,
+    UINT field, LONG x, LONG y, UINT width, UINT rows, UINT *pitch, UINT *address)
+{
+    const app_runos_addon_wddm_surface *surface = list[index].hDeviceSpecificAllocation;
+    if (!surface || app_runos_addon_wddm_depth_format(surface->format) ||
+        x < 0 || y < 0 || (UINT)x >= surface->width || (UINT)y >= surface->height ||
+        width > surface->width - x || rows > surface->height - y) return FALSE;
+    *pitch = app_runos_addon_wddm_pitch(surface->width, surface->format);
+    return app_runos_addon_wddm_relocate(list, out, index, field,
+        y * *pitch + x * app_runos_addon_wddm_texel_bytes(surface->format), address);
+}
+
 static BOOLEAN app_runos_addon_wddm_location(const DXGK_ALLOCATIONLIST *list,
     D3DDDI_PATCHLOCATIONLIST **out, UINT index,
     UINT field, LONG x, LONG y, ULONG bytes, ULONG rows, UINT *pitch, UINT *address)
 {
     const app_runos_addon_wddm_surface *surface = list[index].hDeviceSpecificAllocation;
-    if (!surface || app_runos_addon_wddm_depth_format(surface->format) ||
-         x < 0 || y < 0 || (UINT)x >= surface->width || (UINT)y >= surface->height ||
-        bytes / 4 > surface->width - x || rows > surface->height - y) return FALSE;
-    *pitch = surface->width * 4;
-    return app_runos_addon_wddm_relocate(list, out, index, field, y * *pitch + x * 4, address);
+    return surface && surface->format != D3DDDIFMT_L8 && app_runos_addon_wddm_region(list, out,
+        index, field, x, y, bytes / 4u, rows, pitch, address);
 }
 
 /* Dxgkrnl clips the subrectangles, not the original scale transform.
@@ -204,9 +214,10 @@ static BOOLEAN app_runos_addon_wddm_textures(DXGKARG_RENDER *args,
         surface = args->pAllocationList[index].hDeviceSpecificAllocation;
         if (!surface || surface->width != texture->width || surface->height != texture->height)
             return FALSE;
-        texture->xrgb = texture->xrgb || surface->format == D3DDDIFMT_X8R8G8B8;
-        if (!app_runos_addon_wddm_location(args->pAllocationList, out, index,
-                (UINT)((PUCHAR)&texture->offset - base), 0, 0, texture->width * 4, texture->height,
+        texture->xrgb = surface->format == D3DDDIFMT_L8 ? APP_RUNOS_BOARD_L8 :
+            (texture->xrgb || surface->format == D3DDDIFMT_X8R8G8B8);
+        if (!app_runos_addon_wddm_region(args->pAllocationList, out, index,
+                (UINT)((PUCHAR)&texture->offset - base), 0, 0, texture->width, texture->height,
                 &texture->pitch, &texture->offset)) return FALSE;
         ++index;
     }
@@ -245,10 +256,15 @@ static BOOLEAN app_runos_addon_wddm_source_location(const DXGK_ALLOCATIONLIST *l
     D3DDDI_PATCHLOCATIONLIST **out, const app_runos_addon_wddm_command *command,
     app_runos_board_packet *packet)
 {
-    if (!command->source_width || !command->source_height || command->source_width > MAXULONG / 4)
+    const app_runos_addon_wddm_surface *src = list[1].hDeviceSpecificAllocation;
+    if (!src || !command->source_width || !command->source_height || command->source_width > MAXULONG / 4)
         return FALSE;
-    return app_runos_addon_wddm_location(list, out, 1, FIELD_OFFSET(app_runos_board_packet, source),
-        command->source_x, command->source_y, command->source_width * 4u, command->source_height,
+    if (packet->operation != APP_RUNOS_BOARD_DRAW) {
+        const app_runos_addon_wddm_surface *dst = list[0].hDeviceSpecificAllocation;
+        if ((src->format == D3DDDIFMT_L8) != (dst->format == D3DDDIFMT_L8)) return FALSE;
+    }
+    return app_runos_addon_wddm_region(list, out, 1, FIELD_OFFSET(app_runos_board_packet, source),
+        command->source_x, command->source_y, command->source_width, command->source_height,
         &packet->source_pitch, &packet->source);
 }
 
@@ -265,6 +281,11 @@ static BOOLEAN app_runos_addon_wddm_draw_locations(DXGKARG_RENDER *args,
     BOOLEAN d24 = stencil && stencil->d24s8;
     BOOLEAN writes = state->depth_write || (stencil && app_runos_board_stencil_writes(stencil));
     UINT pitch;
+    if (index == 2) {
+        const app_runos_addon_wddm_surface *src = args->pAllocationList[1].hDeviceSpecificAllocation;
+        state->source_xrgb = src->format == D3DDDIFMT_L8 ? APP_RUNOS_BOARD_L8 :
+            (state->source_xrgb || src->format == D3DDDIFMT_X8R8G8B8);
+    }
     if (args->CommandLength == sizeof(*command) + sizeof(*strip) &&
         !app_runos_addon_wddm_textures(args, out, &index)) return FALSE;
     state->depth_offset = state->depth_pitch = 0;
@@ -321,6 +342,12 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
         if (!app_runos_addon_wddm_relocate(args->pAllocationList, &out, 0,
                 FIELD_OFFSET(app_runos_board_packet, offset), command->y * packet.pitch + command->x * step,
                 &packet.offset)) return STATUS_INVALID_PARAMETER;
+    } else if (target && target->format == D3DDDIFMT_L8) {
+        if (packet.operation != APP_RUNOS_BOARD_BLIT ||
+            !app_runos_addon_wddm_region(args->pAllocationList, &out, 0,
+                FIELD_OFFSET(app_runos_board_packet, offset), command->x, command->y,
+                command->width, packet.rows, &packet.pitch, &packet.offset)) return STATUS_INVALID_PARAMETER;
+        packet.bytes = command->width;
     } else if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 0,
             FIELD_OFFSET(app_runos_board_packet, offset), command->x, command->y,
             packet.bytes, packet.rows, &packet.pitch, &packet.offset))

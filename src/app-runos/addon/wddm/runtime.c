@@ -113,7 +113,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
         {D3DDDIFMT_X8R8G8B8, surface | FORMATOP_SAME_FORMAT_RENDERTARGET |
             FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION},
         {D3DDDIFMT_D16, FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH},
-        {D3DDDIFMT_D24S8, FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH}
+        {D3DDDIFMT_D24S8, FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH},
+        {D3DDDIFMT_L8, FORMATOP_TEXTURE}
     };
     static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
     static const UINT query_count = ARRAYSIZE(queries);
@@ -124,7 +125,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     const DDRAW_MODE_SPECIFIC_CAPS output = {0,
         abi >= APP_RUNOS_ADDON_WDDM_RASTER_ABI ? MODE_CAPS_READSCANLINE : 0};
     static const DDIGAMMACAPS gamma = {0};
-    const UINT format_count = ARRAYSIZE(formats) - (abi < APP_RUNOS_ADDON_WDDM_STENCIL_ABI);
+    const UINT format_count = ARRAYSIZE(formats) - (abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI)
+        - (abi < APP_RUNOS_ADDON_WDDM_STENCIL_ABI);
     switch (query->Type) {
     case D3DDDICAPS_DDRAW:
         return app_runos_addon_wddm_reply(query, &legacy, sizeof(legacy));
@@ -177,7 +179,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     device->state.far_z = 1;
     device->state.depth_func = D3DCMP_LESSEQUAL;
     device->state.depth_write = TRUE;
-    device->stencil_supported = *(const BYTE *)adapter >= APP_RUNOS_ADDON_WDDM_STENCIL_ABI;
+    device->abi = *(const BYTE *)adapter;
     device->stencil.front = device->stencil.back = default_face;
     device->stencil.read_mask = device->stencil.write_mask = 0xff;
     device->state.source = D3DBLEND_ONE;

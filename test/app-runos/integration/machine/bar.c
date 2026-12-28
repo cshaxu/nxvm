@@ -420,6 +420,18 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     lib_test_assert(display->control.queued && display->control.strip.textures[14].offset == display->chip.bytes - 4);
     app_runos_board_display_finish(display, LIB_TRUE);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    strip.textures[14].width = 3;
+    strip.textures[14].xrgb = APP_RUNOS_BOARD_L8;
+    strip.state.source_xrgb = APP_RUNOS_BOARD_L8;
+    const app_runos_test_integration_machine_gpu_record luma = {
+        1, 36, 8, display->chip.bytes - 4, 64, (3u << 16) | 4u, (1u << 16) | 2u, 8, 4
+    };
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
+        sizeof(strip)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_submit(core, display, &luma);
+    lib_test_assert(display->control.queued && display->control.strip.textures[14].offset == display->chip.bytes - 4);
+    app_runos_board_display_finish(display, LIB_TRUE);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
 }
 
@@ -518,7 +530,7 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_solid_draw(core, display);
     app_runos_test_integration_machine_clipped_stretch(core, display);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
-    lib_test_assert(display->control.completed == 9); /* upload, four compact, extended, wide, multi and stretch */
+    lib_test_assert(display->control.completed == 10); /* upload, four compact, extended, wide, multi, L8 and stretch */
     const app_runos_test_integration_machine_gpu_record z = {1, 36, 13, 0xff123456u, 80, 4, 2, 8, 0};
     const app_runos_test_integration_machine_gpu_record mask = {1, 36, 14, 0x78ffffffu, 80, 4, 1, 8, 0};
     display->chip.pixels[20] = display->chip.pixels[21] = display->chip.pixels[22] = 0xab000000u;

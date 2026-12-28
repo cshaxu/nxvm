@@ -362,6 +362,13 @@ static void app_runos_test_machine_gpu_loops(app_runos_machine_engine *engine, l
     app_runos_test_machine_gpu_reject(engine); /* No loops in ps_2_0. */
 }
 
+/* Sample slots 0 and 15 at the same coordinates and multiply all four channels. */
+static const app_runos_board_program app_runos_test_machine_gpu_modulate = {.count = 3, .code = {
+    {66, 0, 15, 0, {{12, 0xe4}}},
+    {66, 1, 15, 0, {{12, 0xe4}, {0, 15}}},
+    {5, 48, 15, 0, {{0, 0xe4}, {1, 0xe4}}}
+}};
+
 static void app_runos_test_machine_gpu_samplers(app_runos_machine_engine *engine, lib_u32 *pixels)
 {
     app_runos_board_control *control = &engine->display.control;
@@ -376,11 +383,7 @@ static void app_runos_test_machine_gpu_samplers(app_runos_machine_engine *engine
     strip->vertex = (app_runos_board_program){.count = 2, .code = {
         {1, 48, 15, 0, {{12, 0xe4}}}, {1, 49, 15, 0, {{13, 0xe4}}}
     }};
-    strip->pixel = (app_runos_board_program){.count = 3, .code = {
-        {66, 0, 15, 0, {{12, 0xe4}}},
-        {66, 1, 15, 0, {{12, 0xe4}, {0, 15}}},
-        {5, 48, 15, 0, {{0, 0xe4}, {1, 0xe4}}}
-    }};
+    strip->pixel = app_runos_test_machine_gpu_modulate;
     /* Only the high slot is XRGB. Modulation must preserve s0 alpha. */
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, 29);
@@ -739,6 +742,46 @@ static void app_runos_test_machine_gpu_stencil(app_runos_machine_engine *engine,
     lib_test_assert(pixels[27] == 0x00008888u && pixels[28] == 0xc0220000u);
 }
 
+static void app_runos_test_machine_gpu_luma(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const float uv[] = {0.75f, 0.75f, 0, 1};
+    control->packets = 1 + sizeof(*strip) / sizeof(app_runos_board_packet);
+    control->render = (app_runos_board_render){
+        .pitch = 20, .rows = 4, .operand = 80, .source_pitch = 8, .source_width = 2, .source_height = 2
+    };
+    app_runos_test_machine_gpu_strip(strip);
+    lib_memory_copy(strip->constants[0][0], uv, sizeof(uv));
+    strip->vertex = (app_runos_board_program){.count = 2, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}}, {1, 49, 15, 0, {{16, 0xe4}}}
+    }};
+    strip->pixel = app_runos_test_machine_gpu_modulate;
+    /* Same 2x2 extent and row pitch. Texel (1,1) is byte 9 for L8 and
+     * word 3 for XRGB. Only luminance is replicated across channels. */
+    pixels[22] = 0x80406c20u;
+    pixels[23] = 0x00ff0000u;
+    pixels[26] = 0x00203c10u;
+    pixels[27] = 0x0000ff00u;
+    strip->state.source_xrgb = APP_RUNOS_BOARD_L8;
+    strip->pixel.count = 1;
+    strip->pixel.code[0].destination = 48;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 55);
+    lib_test_assert(pixels[6] == 0xff6c6c6cu);
+    strip->pixel.count = 3;
+    strip->pixel.code[0].destination = 0;
+    strip->textures[14] = (app_runos_board_texture){96, 8, 2, 2, 3, 3, 1, 1, APP_RUNOS_BOARD_XRGB};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 56);
+    lib_test_assert(pixels[6] == 0xff006c00u);
+    strip->state.source_xrgb = APP_RUNOS_BOARD_XRGB;
+    strip->textures[14].xrgb = APP_RUNOS_BOARD_L8;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 57);
+    lib_test_assert(pixels[6] == 0xff3c0000u);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -859,6 +902,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_linear(&engine, pixels);
     app_runos_test_machine_gpu_bias(&engine, pixels);
     app_runos_test_machine_gpu_stencil(&engine, pixels);
+    app_runos_test_machine_gpu_luma(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

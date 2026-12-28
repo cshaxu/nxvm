@@ -261,7 +261,47 @@ done:
     return hr;
 }
 
-static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, D3DFORMAT depth)
+typedef enum app_runos_test_addon_wddm_probe {
+    APP_RUNOS_TEST_ADDON_WDDM_DESKTOP,
+    APP_RUNOS_TEST_ADDON_WDDM_HAL,
+    APP_RUNOS_TEST_ADDON_WDDM_DEPTH,
+    APP_RUNOS_TEST_ADDON_WDDM_STENCIL,
+    APP_RUNOS_TEST_ADDON_WDDM_LUMA,
+    APP_RUNOS_TEST_ADDON_WDDM_RESET,
+    APP_RUNOS_TEST_ADDON_WDDM_SCALED,
+    APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP,
+    APP_RUNOS_TEST_ADDON_WDDM_FLIP,
+    APP_RUNOS_TEST_ADDON_WDDM_DISCARD,
+    APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET,
+    APP_RUNOS_TEST_ADDON_WDDM_SHARE
+} app_runos_test_addon_wddm_probe;
+
+/* Sample both halves in a single draw. L8 must replicate to R, G and B. */
+static HRESULT app_runos_test_addon_wddm_luma(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back)
+{
+    static const float white[] = {1, 1, 1, 1};
+    IDirect3DTexture9 *texture = NULL;
+    D3DLOCKED_RECT map;
+    HRESULT hr;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_DYNAMIC,
+        D3DFMT_L8, D3DPOOL_DEFAULT, &texture, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_LockRect(texture, 0, &map, NULL, 0));
+    for (int y = 0; y < 16; ++y) {
+        BYTE *row = (BYTE *)map.pBits + y * map.Pitch;
+        for (int x = 0; x < 16; ++x) row[x] = x < 8 ? 0x33 : 0xcc;
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_UnlockRect(texture, 0));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, white, 0.f, 1.f));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_readback(back, 80, 0x333333));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_readback(back, 240, 0xcccccc));
+    hr = IDirect3DDevice9Ex_PresentEx(device, NULL, NULL, NULL, NULL, 0);
+done:
+    if (texture) IDirect3DTexture9_Release(texture);
+    return hr;
+}
+
+static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_runos_test_addon_wddm_probe probe)
 {
     static const D3DVERTEXELEMENT9 fields[] = {
         {0, 0, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0},
@@ -276,22 +316,26 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, D3DF
     IDirect3DPixelShader9 *pixel = NULL;
     HRESULT hr;
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_GetBackBuffer(device, 0, 0, D3DBACKBUFFER_TYPE_MONO, &back));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_RENDERTARGET,
-        D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &texture, NULL));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_GetSurfaceLevel(texture, 0, &source));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_ColorFill(device, source, NULL, 0xff226688));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateVertexDeclaration(device, fields, &layout));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateVertexShader(device, (const DWORD *)app_runos_test_addon_wddm_vs, &vertex));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreatePixelShader(device, (const DWORD *)app_runos_test_addon_wddm_ps, &pixel));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetVertexDeclaration(device, layout));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetVertexShader(device, vertex));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, pixel));
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_LUMA) {
+        hr = app_runos_test_addon_wddm_luma(device, back);
+        goto done;
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_RENDERTARGET,
+        D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &texture, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_GetSurfaceLevel(texture, 0, &source));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_ColorFill(device, source, NULL, 0xff226688));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
-    if (depth == D3DFMT_D24S8) {
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_STENCIL) {
         hr = app_runos_test_addon_wddm_stencil(device, back, red, blue);
         goto done;
     }
-    if (depth == D3DFMT_D16) {
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_DEPTH) {
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_bias(device, back, red));
         /* The flat strip has clip Z zero, so MinZ selects its window depth.
          * A farther blue strip must fail until the depth-only clear. */
@@ -410,22 +454,8 @@ static HRESULT app_runos_test_addon_wddm_reset(IDirect3DDevice9Ex *device,
     if (FAILED(hr)) return hr;
     app_runos_test_addon_wddm_report("Reset size %ux%u\n", desc.Width, desc.Height);
     if (desc.Width != 384 || desc.Height != 288) return E_FAIL;
-    return app_runos_test_addon_wddm_render(device, D3DFMT_UNKNOWN);
+    return app_runos_test_addon_wddm_render(device, APP_RUNOS_TEST_ADDON_WDDM_RESET);
 }
-
-typedef enum app_runos_test_addon_wddm_probe {
-    APP_RUNOS_TEST_ADDON_WDDM_DESKTOP,
-    APP_RUNOS_TEST_ADDON_WDDM_HAL,
-    APP_RUNOS_TEST_ADDON_WDDM_DEPTH,
-    APP_RUNOS_TEST_ADDON_WDDM_STENCIL,
-    APP_RUNOS_TEST_ADDON_WDDM_RESET,
-    APP_RUNOS_TEST_ADDON_WDDM_SCALED,
-    APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP,
-    APP_RUNOS_TEST_ADDON_WDDM_FLIP,
-    APP_RUNOS_TEST_ADDON_WDDM_DISCARD,
-    APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET,
-    APP_RUNOS_TEST_ADDON_WDDM_SHARE
-} app_runos_test_addon_wddm_probe;
 
 /* Order the draw before resetting its swap chain. Flush requests progress,
  * but only a completed event proves the queue passed the marker. */
@@ -482,10 +512,10 @@ static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     }
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_SHARE)
         return app_runos_test_addon_wddm_exchange(device, token);
-    HRESULT hr = app_runos_test_addon_wddm_render(device, params->AutoDepthStencilFormat);
+    HRESULT hr = app_runos_test_addon_wddm_render(device, probe);
     if (hr != S_OK || probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP) return hr;
     hr = app_runos_test_addon_wddm_fence(device);
-    if (hr != S_OK || params->EnableAutoDepthStencil) return hr;
+    if (hr != S_OK || params->EnableAutoDepthStencil || probe == APP_RUNOS_TEST_ADDON_WDDM_LUMA) return hr;
     return app_runos_test_addon_wddm_reset(device, params, probe == APP_RUNOS_TEST_ADDON_WDDM_SCALED);
 }
 
@@ -676,6 +706,7 @@ void WINAPI start(void)
     else if (count == 2 && !lstrcmpW(args[1], L"/reset")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET;
     else if (count == 2 && !lstrcmpW(args[1], L"/depth")) probe = APP_RUNOS_TEST_ADDON_WDDM_DEPTH;
     else if (count == 2 && !lstrcmpW(args[1], L"/stencil")) probe = APP_RUNOS_TEST_ADDON_WDDM_STENCIL;
+    else if (count == 2 && !lstrcmpW(args[1], L"/luma")) probe = APP_RUNOS_TEST_ADDON_WDDM_LUMA;
     else if (count == 2 && !lstrcmpW(args[1], L"/scaled")) probe = APP_RUNOS_TEST_ADDON_WDDM_SCALED;
     else if (count == 2 && !lstrcmpW(args[1], L"/resetflip")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/flip")) probe = APP_RUNOS_TEST_ADDON_WDDM_FLIP;

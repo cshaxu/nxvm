@@ -907,3 +907,33 @@ screen (vista-flip30-check and -output). Discard the error mode change.
 Neither observation establishes which call failed, nor proves a
 common cause with DWM. Both hosts exited 0 after ACPI close. Retain
 the negative result separately from the P24 hardware pixel evidence.
+
+### S3 P26 luminance texture sampling
+
+[Required DXGI formats](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/required-dxgi-formats)
+include L8 at 9_1. Implement only the single-level 2D part here.
+Format selection and row widths follow allocation metadata. Keep
+sampling and format validation on the existing draw path. Native
+R8_UNORM feeds RGB with opaque alpha. XRGB uses native opaque views.
+Cube, volume, mip and BC formats remain separate requirements.
+
+The CRT-free KMD fixture first failed to link security-cookie symbols.
+Moving arrays alone was insufficient. Use static packet and command
+storage as in adjacent fixtures, retaining compiler protections.
+Vista and Win7 strict builds and fixtures passed in 8.039 and 8.074 s.
+BAR and GPU fixtures passed including padded rows, end of memory,
+same-size format replacement and independent slots 0 and 15. Production
++141/-63, tests +199/-36. No packet growth or new runtime dependency.
+
+Win7 SP1 Overlay at 1024x768 sampled 333333 and CCCCCC, event complete,
+zero references and exit 0. Hardware 9_1 still returned 80004002.
+See win7-luma31-check. In this same session /resetflip created the
+windowed HAL and passed CheckDeviceType for 1024x768 at 60 Hz before
+application failure. No ResetEx return was captured. See win7-luma31-reset
+and -after. This narrows the failure to the transition or later,
+without establishing a particular callback. Host exit 0.
+
+Vista SP2 Overlay at 664x521 passed the stencil regression, both
+luminance pixels, event completion and release. Guest DLL matched.
+See vista-luma31-check and -result. Host exit 0. These are targeted
+functional checks only. No throughput or composition claim.

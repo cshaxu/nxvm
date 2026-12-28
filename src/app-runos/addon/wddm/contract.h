@@ -5,7 +5,8 @@
 #define APP_RUNOS_ADDON_WDDM_LINEAR_ABI 16u
 #define APP_RUNOS_ADDON_WDDM_BIAS_ABI 17u
 #define APP_RUNOS_ADDON_WDDM_STENCIL_ABI 18u
-#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_STENCIL_ABI
+#define APP_RUNOS_ADDON_WDDM_LUMA_ABI 19u
+#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_LUMA_ABI
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -30,9 +31,20 @@ static __inline int app_runos_addon_wddm_depth_format(D3DDDIFORMAT format)
     return format == D3DDDIFMT_D16 || format == D3DDDIFMT_D24S8;
 }
 
+static __inline int app_runos_addon_wddm_texture_format(D3DDDIFORMAT format)
+{
+    return format == D3DDDIFMT_L8 || app_runos_addon_wddm_surface_format(format);
+}
+
+static __inline UINT app_runos_addon_wddm_texel_bytes(D3DDDIFORMAT format)
+{
+    if (format == D3DDDIFMT_L8) return 1;
+    return format == D3DDDIFMT_D16 ? 2 : 4;
+}
+
 static __inline UINT app_runos_addon_wddm_pitch(UINT width, D3DDDIFORMAT format)
 {
-    return format == D3DDDIFMT_D16 ? (width * 2u + 3u) & ~3u : width * 4u;
+    return (width * app_runos_addon_wddm_texel_bytes(format) + 3u) & ~3u;
 }
 
 /* Transfers cover a nonempty area. Each consumer checks bounds against

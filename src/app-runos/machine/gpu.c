@@ -180,7 +180,7 @@ static HRESULT app_runos_machine_compile(ID3D11Device *device, const char *progr
 static const char app_runos_machine_strip_source[] =
     "cbuffer Params { uint4 vsCode[256]; uint4 psCode[96];"
     "float4 vc[256]; float4 pc[32]; float4 inputs[8]; float4 extra[56];"
-    "uint2 len2; float2 adjust; uint xrgb,fog; float2 zBias; };"
+    "uint2 len2; float2 adjust; uint luma,fog; float2 zBias; };"
     "Texture2D image[16]:register(t0); SamplerState filterState[16]:register(s0);"
     "\n#define TAP(n) case n:return image[n].SampleBias(filterState[n],uv,bias);\n"
     "float4 fetch(uint unit,float2 uv,float bias){switch(unit){"
@@ -253,7 +253,7 @@ static const char app_runos_machine_strip_source[] =
     "else if(op==37)v=float4(cos(x.x),sin(x.x),0,0);"
     "else if(px && op==66){uint mode=t.z&255,unit=(t.z>>8)&255;"
     "float2 uv=mode==1?x.xy/x.w:x.xy;"
-    "v=fetch(unit,uv,mode==2?x.w:0);if(xrgb&(1u<<unit))v.a=1;}"
+    "v=fetch(unit,uv,mode==2?x.w:0);if(luma&(1u<<unit))v=float4(v.rrr,1);}"
     "else if(px && op==88)v=(x>=0)?y:z;"
     "else if(px && op==90)v=dot(x.xy,y.xy)+z.x;"
     "if(t.x>>24)v=saturate(v);"
@@ -284,7 +284,7 @@ typedef struct app_runos_machine_parameters {
     lib_u32 vc[256][4], pc[32][4], inputs[4][2][4], extra[4][14][4];
     lib_u32 lengths[2];
     float adjust[2];
-    lib_u32 source_xrgb, fog;
+    lib_u32 luma, fog;
     float depth_bias, slope_bias;
 } app_runos_machine_parameters;
 
@@ -554,8 +554,9 @@ static app_runos_board_texture app_runos_machine_texture(const app_runos_board_c
     if (unit) return control->strip.textures[unit - 1];
     const app_runos_board_render *job = &control->render;
     const app_runos_board_draw_state *s = &control->strip.state;
+    const lib_u32 format = control->strip.count ? s->source_xrgb : (lib_u32)job->opaque;
     return (app_runos_board_texture){job->operand, job->source_pitch, job->source_width, job->source_height,
-        s->address_u, s->address_v, s->min_filter, s->mag_filter, s->source_xrgb};
+        s->address_u, s->address_v, s->min_filter, s->mag_filter, format};
 }
 
 static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, unsigned unit, const app_runos_board_texture *tex)
@@ -594,13 +595,13 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     HRESULT state = app_runos_machine_blend(gpu, strip);
     if (SUCCEEDED(state)) state = app_runos_machine_raster(gpu, strip);
     if (FAILED(state)) return state;
-    lib_u32 xrgb = 0;
+    lib_u32 luma = 0;
     for (unsigned i = 0; (*sampled >> i); ++i) {
         if (!(*sampled & (1u << i))) continue;
         const app_runos_board_texture tex = app_runos_machine_texture(control, i);
         state = app_runos_machine_sampler(gpu, i, &tex);
         if (FAILED(state)) return state;
-        if (tex.xrgb) xrgb |= 1u << i;
+        if (tex.xrgb == APP_RUNOS_BOARD_L8) luma |= 1u << i;
     }
     if (!gpu->parameters) {
         const D3D11_BUFFER_DESC desc = {sizeof(app_runos_machine_parameters), D3D11_USAGE_DYNAMIC,
@@ -633,7 +634,7 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     /* D3D9 samples integer pixel centers, D3D11 adds half a pixel. */
     data->adjust[0] = 1.f / (float)strip->state.width;
     data->adjust[1] = -1.f / (float)strip->state.height;
-    data->source_xrgb = xrgb;
+    data->luma = luma;
     data->fog = strip->state.fog;
     const lib_bool biased = extended && strip->count >= 3 && strip->state.depth_func;
     data->depth_bias = biased ? strip->depth_bias : 0;
@@ -671,14 +672,19 @@ static HRESULT app_runos_machine_stretch_program(app_runos_machine_gpu *gpu, lib
     return S_OK;
 }
 
-static HRESULT app_runos_machine_stretch_input(app_runos_machine_gpu *gpu, unsigned unit,
-    UINT width, UINT height, lib_bool opaque)
+static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsigned unit,
+    const app_runos_board_texture *tex)
 {
-    if (gpu->input_width[unit] == width && gpu->input_height[unit] == height &&
-        gpu->input_opaque[unit] == opaque) return S_OK;
+    /* Native XRGB sampling supplies opaque alpha. Only L8 needs a shader swizzle. */
+    static const DXGI_FORMAT formats[] = {
+        [APP_RUNOS_BOARD_ARGB] = DXGI_FORMAT_B8G8R8A8_UNORM,
+        [APP_RUNOS_BOARD_XRGB] = DXGI_FORMAT_B8G8R8X8_UNORM,
+        [APP_RUNOS_BOARD_L8] = DXGI_FORMAT_R8_UNORM
+    };
+    if (gpu->input_width[unit] == tex->width && gpu->input_height[unit] == tex->height &&
+        gpu->input_format[unit] == tex->xrgb) return S_OK;
     app_runos_machine_release_input(gpu, unit);
-    DXGI_FORMAT format = opaque ? DXGI_FORMAT_B8G8R8X8_UNORM : DXGI_FORMAT_B8G8R8A8_UNORM;
-    D3D11_TEXTURE2D_DESC desc = {width, height, 1, 1, format,
+    D3D11_TEXTURE2D_DESC desc = {tex->width, tex->height, 1, 1, formats[tex->xrgb],
         {1, 0}, D3D11_USAGE_DEFAULT, D3D11_BIND_SHADER_RESOURCE, 0, 0};
     ID3D11Texture2D *texture;
     HRESULT hr = ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &texture);
@@ -687,9 +693,9 @@ static HRESULT app_runos_machine_stretch_input(app_runos_machine_gpu *gpu, unsig
         LIB_NULL, &gpu->input[unit]);
     ID3D11Texture2D_Release(texture);
     if (FAILED(hr)) return hr;
-    gpu->input_width[unit] = width;
-    gpu->input_height[unit] = height;
-    gpu->input_opaque[unit] = opaque;
+    gpu->input_width[unit] = tex->width;
+    gpu->input_height[unit] = tex->height;
+    gpu->input_format[unit] = tex->xrgb;
     return S_OK;
 }
 
@@ -703,7 +709,7 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
             continue;
         }
         const app_runos_board_texture tex = app_runos_machine_texture(control, i);
-        HRESULT hr = app_runos_machine_stretch_input(gpu, i, tex.width, tex.height, control->render.opaque);
+        HRESULT hr = app_runos_machine_texture_view(gpu, i, &tex);
         if (FAILED(hr)) return hr;
         ID3D11Resource *source;
         views[i] = gpu->input[i];

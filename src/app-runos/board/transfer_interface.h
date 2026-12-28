@@ -14,7 +14,8 @@ enum {
     APP_RUNOS_BOARD_LINEAR_REVISION = 11,
     APP_RUNOS_BOARD_BIAS_REVISION = 12,
     APP_RUNOS_BOARD_STENCIL_REVISION = 13,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_STENCIL_REVISION,
+    APP_RUNOS_BOARD_LUMA_REVISION = 14,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_LUMA_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -111,6 +112,9 @@ typedef struct app_runos_board_program {
     unsigned int count;
     app_runos_board_instruction code[APP_RUNOS_BOARD_INSTRUCTIONS];
 } app_runos_board_program;
+
+/* Both the first sampler and the additional samplers use this encoding. */
+enum { APP_RUNOS_BOARD_ARGB = 0, APP_RUNOS_BOARD_XRGB = 1, APP_RUNOS_BOARD_L8 = 2 };
 
 typedef struct app_runos_board_draw_state {
     unsigned char source, destination, operation, write_mask;

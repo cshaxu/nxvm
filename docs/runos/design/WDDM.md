@@ -55,6 +55,14 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 14 and ABI 19 add single-level L8 textures. The existing
+sampler format field encodes ARGB (0), opaque XRGB (1) or luminance
+(2). A luminance row uses one byte per texel with four-byte pitch
+alignment in video memory. The host samples R8_UNORM, replicates
+red to all color channels and supplies opaque alpha. Copies between
+L8 surfaces preserve row padding. Rendering to L8, mixed-format
+copies and L8 shared handles are outside this revision.
+
 Revision 13 and ABI 18 add D24S8. The extended draw uses its last
 16 reserved bytes for format, masks, reference and front/back
 stencil operations. Clockwise primitives use the front state.

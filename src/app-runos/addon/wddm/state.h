@@ -126,7 +126,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
             args->State - D3DDDIRS_CCW_STENCILFAIL + D3DDDIRS_STENCILFAIL, value);
     switch (args->State) {
     case D3DDDIRS_STENCILENABLE:
-        if (value && !device->stencil_supported) return D3DERR_NOTAVAILABLE;
+        if (value && device->abi < APP_RUNOS_ADDON_WDDM_STENCIL_ABI) return D3DERR_NOTAVAILABLE;
         device->stencil.enabled = !!value;
         break;
     case D3DDDIRS_STENCILREF:

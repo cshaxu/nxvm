@@ -139,13 +139,20 @@ static lib_bool app_runos_board_present(nxvm_hardware_chips_svga_device *chip,
     return LIB_TRUE;
 }
 
+static lib_bool app_runos_board_sample_area(lib_u32 size, lib_u32 offset, lib_u32 width,
+    lib_u32 pitch, lib_u32 height, lib_u32 format)
+{
+    const lib_u32 step = format == APP_RUNOS_BOARD_L8 ? 1u : 4u;
+    return format <= APP_RUNOS_BOARD_L8 && width <= size / step && !((offset | pitch) & 3u) &&
+        app_runos_board_rectangle(size, offset, width * step, pitch, height);
+}
+
 static lib_bool app_runos_board_textures(const app_runos_board_strip *strip, lib_u32 size)
 {
     for (lib_u32 i = 0; i < APP_RUNOS_BOARD_SAMPLERS - 1; ++i) {
         const app_runos_board_texture *t = &strip->textures[i];
         if (!t->width) continue;
-        if (t->width > size / 4u || ((t->offset | t->pitch) & 3u) ||
-            !app_runos_board_rectangle(size, t->offset, t->width * 4u, t->pitch, t->height))
+        if (!app_runos_board_sample_area(size, t->offset, t->width, t->pitch, t->height, t->xrgb))
             return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -205,11 +212,9 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
         job.source_pitch = p->source_pitch;
         job.bytes &= 0xffffu;
         job.rows &= 0xffffu;
-        if (p->operation == APP_RUNOS_BOARD_DRAW && !job.source_width && !job.source_height) {
-            if (job.operand || job.source_pitch) return LIB_FALSE;
-        } else if ((job.operand | job.source_pitch) & 3u ||
-            !app_runos_board_rectangle(size, job.operand, job.source_width * 4u,
-                job.source_pitch, job.source_height)) return LIB_FALSE;
+        if (p->operation != APP_RUNOS_BOARD_DRAW &&
+            !app_runos_board_sample_area(size, job.operand, job.source_width, job.source_pitch,
+                job.source_height, APP_RUNOS_BOARD_ARGB)) return LIB_FALSE;
     }
     if (((job.offset | job.bytes | job.pitch) & 3u) ||
         !app_runos_board_rectangle(size, job.offset, job.bytes, job.pitch, job.rows)) return LIB_FALSE;
@@ -222,6 +227,10 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
             !control->strip.count || control->strip.count > 4 ||
             !app_runos_board_depth(&control->strip, bytes, &job, size)) return LIB_FALSE;
+        if (!job.source_width && !job.source_height) {
+            if (job.operand || job.source_pitch) return LIB_FALSE;
+        } else if (!app_runos_board_sample_area(size, job.operand, job.source_width, job.source_pitch,
+                job.source_height, control->strip.state.source_xrgb)) return LIB_FALSE;
         if (bytes == sizeof(control->strip) && !app_runos_board_textures(&control->strip, size))
             return LIB_FALSE;
     } else {
