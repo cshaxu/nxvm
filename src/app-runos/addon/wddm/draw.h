@@ -188,6 +188,35 @@ static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG
     return app_runos_addon_wddm_send(handle, args->hResource, NULL, &cmd, NULL);
 }
 
+static HRESULT APIENTRY app_runos_addon_wddm_tex_blt(HANDLE handle, const D3DDDIARG_TEXBLT *args)
+{
+    const app_runos_addon_wddm_resource *src = args->hSrcResource, *dst = args->hDstResource;
+    const RECT *r = &args->SrcRect;
+    D3DDDIARG_LOCK lock;
+    D3DDDIARG_UNLOCK unlock = {0};
+    UINT width, height, row;
+    const BYTE *source;
+    HRESULT hr;
+    if (!src->system_pitch || dst->data || dst->format != src->format || args->CubeMapFace ||
+        !app_runos_addon_wddm_valid_rect(r) || (UINT)r->right > src->width ||
+        (UINT)r->bottom > src->height) return D3DERR_INVALIDCALL;
+    width = r->right - r->left;
+    height = r->bottom - r->top;
+    if (width > dst->width || height > dst->height ||
+        (UINT)args->DstPoint.x > dst->width - width || (UINT)args->DstPoint.y > dst->height - height)
+        return D3DERR_INVALIDCALL;
+    SecureZeroMemory(&lock, sizeof(lock));
+    lock.hResource = unlock.hResource = args->hDstResource;
+    lock.Flags.WriteOnly = 1;
+    hr = app_runos_addon_wddm_lock(handle, &lock);
+    if (FAILED(hr)) return hr;
+    source = src->data + r->top * src->system_pitch + r->left * 4u;
+    for (row = 0; row < height; ++row)
+        __movsb((BYTE *)lock.pSurfData + (args->DstPoint.y + row) * lock.Pitch + args->DstPoint.x * 4u,
+            source + row * src->system_pitch, width * 4u);
+    return app_runos_addon_wddm_unlock(handle, &unlock);
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_BLT *args)
 {
     const RECT *dst = &args->DstRect, *src = &args->SrcRect;
@@ -196,6 +225,14 @@ static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_
     if (args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Value != args->Flags.Point ||
         !app_runos_addon_wddm_valid_rect(dst) || !app_runos_addon_wddm_valid_rect(src))
         return D3DERR_INVALIDCALL;
+    if (from->system_pitch) {
+        D3DDDIARG_TEXBLT upload = {args->hDstResource, args->hSrcResource, 0,
+            {dst->left, dst->top}, *src};
+        if (dst->right - dst->left != src->right - src->left ||
+            dst->bottom - dst->top != src->bottom - src->top) return D3DERR_NOTAVAILABLE;
+        return app_runos_addon_wddm_tex_blt(handle, &upload);
+    }
+    if (to->data) return D3DERR_NOTAVAILABLE;
     /* X is undefined storage, never an alpha value, even on a 1:1 copy. */
     if (from->format == D3DDDIFMT_X8R8G8B8 && to->format == D3DDDIFMT_A8R8G8B8)
         cmd.operation = APP_RUNOS_ADDON_WDDM_COPY_XRGB;
@@ -252,7 +289,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_target(HANDLE handle, const D3DDDIA
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *target = args->hRenderTarget;
     if (args->RenderTargetIndex || args->SubResourceIndex ||
-        (target && !app_runos_addon_wddm_surface_format(target->format)))
+        (target && (target->data || !app_runos_addon_wddm_surface_format(target->format))))
         return D3DERR_INVALIDCALL;
     device->target = target;
     return S_OK;

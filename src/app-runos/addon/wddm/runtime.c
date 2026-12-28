@@ -233,6 +233,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     ops->pfnGetQueryData = app_runos_addon_wddm_event_data;
     ops->pfnDestroyQuery = app_runos_addon_wddm_destroy_resource;
     ops->pfnFlush = app_runos_addon_wddm_flush;
+    ops->pfnTexBlt = app_runos_addon_wddm_tex_blt;
     ops->pfnBlt = app_runos_addon_wddm_blt;
     ops->pfnSetRenderTarget = app_runos_addon_wddm_target;
     ops->pfnClear = app_runos_addon_wddm_clear;

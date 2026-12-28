@@ -637,3 +637,26 @@ tests +211/-34. Matching fixtures cover allocation rights, padded
 pitch, bounds, relocation, GPU readback and real guest pixels.
 No WDK types in Board, no additional thread or wait, no disk writes
 to the installed images. No formal release yet.
+
+## S3 system texture upload
+
+Win7 SP1 isolated x86 Overlay with a temporary resource callback log.
+The candidate DLL matched byte for byte. PID 2440 requested one
+1144x915 ARGB texture, one level, system pool with supplied memory.
+The only observed creation failure was 8876086A (win7-r14-bytes).
+
+Borrow this memory for the lifetime of the resource. Both TexBlt
+and equal-size plain uploads use one row copy through the existing
+VidMm lock. Do not submit system pointers or sample them as video
+resources. Tests cover pitch, padding, bounds, source mutation after
+creation, offsets and unlock. No extra backing allocation or thread.
+Strict builds caught MAXULONG outside kernel headers and implicit
+memset. Corrected before use. Fixtures passed in 6.538 s Vista and
+6.077 s Win7. The scratch logger first included a WDK header instead
+of the local event header. Corrected include order before guest use.
+
+PID 2728 now returned success for the same texture geometry. WinSAT
+reported simple vertex shader creation failure instead. See
+win7-tex14-eval, -status, -dwm and -hw. Three HAL pixels passed,
+DWM remained off. Both hosts exited 0. No throughput claim, Vista
+guest upload remains to verify. Production +65/-9, tests +35/-1.

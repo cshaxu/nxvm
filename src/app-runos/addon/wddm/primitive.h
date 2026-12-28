@@ -27,7 +27,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_texture(HANDLE handle, UINT ind
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *texture = resource;
     if (index >= ARRAYSIZE(device->texture)) return resource ? D3DERR_INVALIDCALL : S_OK;
-    if (texture && !app_runos_addon_wddm_surface_format(texture->format)) return D3DERR_INVALIDCALL;
+    if (texture && (texture->data || !app_runos_addon_wddm_surface_format(texture->format))) return D3DERR_INVALIDCALL;
     device->texture[index] = texture;
     return S_OK;
 }

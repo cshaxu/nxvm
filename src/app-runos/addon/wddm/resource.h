@@ -3,7 +3,7 @@
 typedef struct app_runos_addon_wddm_resource {
     HANDLE runtime;
     D3DKMT_HANDLE allocation;
-    UINT width, height;
+    UINT width, height, system_pitch;
     D3DDDIFORMAT format;
     BYTE *data;
     BOOL dynamic_texture, primary;
@@ -40,15 +40,12 @@ typedef struct app_runos_addon_wddm_client {
 static app_runos_addon_wddm_resource *app_runos_addon_wddm_view(HANDLE runtime,
     const app_runos_addon_wddm_surface *data)
 {
-    app_runos_addon_wddm_resource *resource = HeapAlloc(GetProcessHeap(), 0, sizeof(*resource));
+    app_runos_addon_wddm_resource *resource = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*resource));
     if (!resource) return NULL;
     resource->runtime = runtime;
     resource->width = data->width;
     resource->height = data->height;
     resource->format = data->format;
-    resource->data = NULL;
-    resource->dynamic_texture = FALSE;
-    resource->primary = FALSE;
     return resource;
 }
 
@@ -94,6 +91,26 @@ static HRESULT app_runos_addon_wddm_create_buffer(D3DDDIARG_CREATERESOURCE *args
     return S_OK;
 }
 
+/* System textures are borrowed upload sources. The runtime retains the
+ * bytes and row padding. No VidMm allocation or implicit shadow copy. */
+static HRESULT app_runos_addon_wddm_system_texture(D3DDDIARG_CREATERESOURCE *args)
+{
+    const D3DDDI_SURFACEINFO *s = args->pSurfList;
+    app_runos_addon_wddm_surface data = {s->Width, s->Height, args->Format};
+    app_runos_addon_wddm_resource *view;
+    if (!args->Flags.Texture || args->Flags.SharedResource || args->Flags.RenderTarget ||
+        args->Flags.Primary || args->Flags.ZBuffer || !app_runos_addon_wddm_surface_format(args->Format))
+        return D3DERR_NOTAVAILABLE;
+    if (!s->pSysMem || !s->Width || !s->Height || s->Width > s->SysMemPitch / 4 ||
+        s->SysMemPitch > MAXDWORD / s->Height) return D3DERR_INVALIDCALL;
+    view = app_runos_addon_wddm_view(args->hResource, &data);
+    if (!view) return E_OUTOFMEMORY;
+    view->data = (BYTE *)s->pSysMem;
+    view->system_pitch = s->SysMemPitch;
+    args->hResource = view;
+    return S_OK;
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DDDIARG_CREATERESOURCE *args)
 {
     app_runos_addon_wddm_client *device = handle;
@@ -107,8 +124,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
         args->MultisampleType != D3DDDIMULTISAMPLE_NONE || args->pSurfList->Depth > 1)
         return D3DERR_NOTAVAILABLE;
     if (args->Flags.VertexBuffer || args->Flags.IndexBuffer) return app_runos_addon_wddm_create_buffer(args);
-    if (args->Pool == D3DDDIPOOL_SYSTEMMEM || args->pSurfList->pSysMem)
-        return D3DERR_NOTAVAILABLE;
+    if (args->Pool == D3DDDIPOOL_SYSTEMMEM) return app_runos_addon_wddm_system_texture(args);
+    if (args->pSurfList->pSysMem) return D3DERR_NOTAVAILABLE;
     if (args->Flags.ZBuffer) {
         if (args->Format != D3DDDIFMT_D16 || args->Flags.SharedResource || args->Flags.Texture ||
             args->Flags.Primary || args->Flags.RenderTarget) return D3DERR_NOTAVAILABLE;
@@ -217,6 +234,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     HRESULT hr;
     if (args->SubResourceIndex || args->Flags.BoxValid || resource->format == D3DDDIFMT_D16)
         return D3DERR_INVALIDCALL;
+    if (resource->system_pitch) return args->Flags.NotifyOnly ? S_OK : D3DERR_INVALIDCALL;
     if (resource->data) {
         UINT offset = args->Flags.RangeValid ? args->Range.Offset : 0;
         if (args->Flags.AreaValid || offset >= resource->width ||
