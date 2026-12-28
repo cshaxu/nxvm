@@ -528,25 +528,39 @@ static D3D11_BLEND app_runos_machine_alpha_factor(D3D11_BLEND factor)
     }
 }
 
+/* Factors and operations start at one. Only a separate equation supplies
+ * the upper nibble, even when the draw disables blending. */
+static lib_bool app_runos_machine_blend_field(UINT field, UINT limit, lib_bool separate)
+{
+    const UINT rgb = field & 15u, alpha = field >> 4;
+    return rgb && rgb <= limit && alpha <= limit && (alpha != 0) == separate;
+}
+
 static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_runos_board_strip *strip)
 {
     D3D11_BLEND_DESC desc = {0};
     D3D11_RENDER_TARGET_BLEND_DESC *target = desc.RenderTarget;
-    if (strip->state.source < D3D11_BLEND_ZERO || strip->state.source > D3D11_BLEND_INV_DEST_COLOR ||
-        strip->state.destination < D3D11_BLEND_ZERO || strip->state.destination > D3D11_BLEND_INV_DEST_COLOR ||
-        strip->state.operation < D3D11_BLEND_OP_ADD || strip->state.operation > D3D11_BLEND_OP_MAX ||
-        (strip->state.write_mask & ~(D3D11_COLOR_WRITE_ENABLE_ALL | APP_RUNOS_BOARD_SRGB_WRITE))) return E_INVALIDARG;
-    target->BlendEnable = strip->state.blend != 0;
-    target->SrcBlend = (D3D11_BLEND)strip->state.source;
-    target->DestBlend = (D3D11_BLEND)strip->state.destination;
-    target->SrcBlendAlpha = app_runos_machine_alpha_factor(target->SrcBlend);
-    target->DestBlendAlpha = app_runos_machine_alpha_factor(target->DestBlend);
-    target->BlendOp = target->BlendOpAlpha = (D3D11_BLEND_OP)strip->state.operation;
-    target->RenderTargetWriteMask = strip->state.write_mask & D3D11_COLOR_WRITE_ENABLE_ALL;
+    const app_runos_board_draw_state *s = &strip->state;
+    const lib_bool separate = (s->blend & APP_RUNOS_BOARD_SEPARATE_ALPHA) != 0;
+    if ((s->blend & ~(APP_RUNOS_BOARD_BLEND | APP_RUNOS_BOARD_SEPARATE_ALPHA | APP_RUNOS_BOARD_MASK_SAMPLE)) ||
+        !app_runos_machine_blend_field(s->source, D3D11_BLEND_INV_DEST_COLOR, separate) ||
+        !app_runos_machine_blend_field(s->destination, D3D11_BLEND_INV_DEST_COLOR, separate) ||
+        !app_runos_machine_blend_field(s->operation, D3D11_BLEND_OP_MAX, separate) ||
+        (s->write_mask & ~(D3D11_COLOR_WRITE_ENABLE_ALL | APP_RUNOS_BOARD_SRGB_WRITE))) return E_INVALIDARG;
+    const UINT shift = separate ? 4u : 0u;
+    target->BlendEnable = (s->blend & APP_RUNOS_BOARD_BLEND) != 0;
+    target->SrcBlend = (D3D11_BLEND)(s->source & 15u);
+    target->DestBlend = (D3D11_BLEND)(s->destination & 15u);
+    target->BlendOp = (D3D11_BLEND_OP)(s->operation & 15u);
+    target->SrcBlendAlpha = app_runos_machine_alpha_factor((D3D11_BLEND)(s->source >> shift));
+    target->DestBlendAlpha = app_runos_machine_alpha_factor((D3D11_BLEND)(s->destination >> shift));
+    target->BlendOpAlpha = (D3D11_BLEND_OP)(s->operation >> shift);
+    target->RenderTargetWriteMask = s->write_mask & D3D11_COLOR_WRITE_ENABLE_ALL;
     ID3D11BlendState *state;
     HRESULT hr = ID3D11Device_CreateBlendState(gpu->device, &desc, &state);
     if (FAILED(hr)) return hr;
-    ID3D11DeviceContext_OMSetBlendState(gpu->context, state, LIB_NULL, LIB_UINT32_MAX);
+    const UINT mask = s->blend & APP_RUNOS_BOARD_MASK_SAMPLE ? 0 : LIB_UINT32_MAX;
+    ID3D11DeviceContext_OMSetBlendState(gpu->context, state, LIB_NULL, mask);
     ID3D11BlendState_Release(state);
     return S_OK;
 }

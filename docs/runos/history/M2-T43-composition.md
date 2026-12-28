@@ -1135,3 +1135,45 @@ SetTextureStageState. A search for 8876 in the result log gave
 375 matches for DWM and 75 for the probe. These counts alone do
 not identify the failing state. See win7-gate39-check, -ddi and
 -stat. Both Overlay sessions exited zero. No composition claim.
+
+### S3 P35 Win7 device initialization
+
+Per-state logging on a disposable Win7 Overlay identified the
+rejected initial values. LASTPIXEL zero, the 32 zero stipple rows,
+MULTISAMPLEMASK zero and SEPARATEALPHABLENDENABLE one account
+for 35. For each of eight stages the two third arguments select
+TEXTURE and the two bump diagonal values and luminance scale are
+1.0. This explains the other 40. See win7-state40-check, -rs and
+-next. The isolated probe and DWM both previously created devices.
+Do not infer a successful draw from CreateDevice alone.
+
+Host BAR and GPU passed, including independent destination alpha,
+coverage suppression, resumed writes and malformed packets.
+Strict addon builds passed in 9.036 and 9.172 seconds. On Win7 the
+instrumented build first returned S_OK from D3D10CreateDevice1 with
+10Level9 loaded, but the probe terminated abnormally. The application
+report names KERNELBASE and 00000879. Both clients logged eight
+SetStreamSource errors and ZFUNC zero. DWM also sent FILLMODE zero.
+See win7-blend41-hr, -report and -dwm. No successful DWM draw.
+The next fixture stopped at line 1293 because stream 8 had become
+valid. Move rejection to 16 and exercise stream 15 with real data.
+
+The corrected fixture passed with both packages in 8.034 and 8.027
+seconds. Win7 returned S_OK and the requested level. No stream
+failures remained. The probe failed during Release, with CULLMODE
+zero rejected. DWM logged the same state and a viewport error.
+See win7-reset42-release and -dwm. Both sessions exited normally
+at the host. After adding cull reset and distinguishing the empty
+viewport from a partial size, targeted strict UMD builds and
+fixtures passed in 1.584 and 1.632 seconds.
+
+Win7 SP1 isolated Overlay with the same diagnostic callbacks
+now reports hardware 9_1 S_OK, matching level, loaded 10Level9,
+release to zero and process exit zero. Dwm.exe created and
+destroyed devices without logged rejections before switching
+themes. The 9Ex probe retained hardware colors, but composition
+was off. Choosing Aero then left a black image. Host exit zero
+after a prolonged delay with close and pause requests. Do not
+count this as successful recovery or normal shutdown latency.
+See win7-clear43-check, -result, -wide and -late. Production
++118/-52, tests +101/-8. Vista runtime and composition remain open.

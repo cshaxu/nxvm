@@ -1,6 +1,4 @@
-/* The runtime initializes inactive functions too.
- * Alpha test and separate alpha cannot be enabled here, so their
- * subordinate parameters never affect a draw. */
+/* The runtime initializes inactive functions too. */
 static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *args)
 {
     UINT value = args->Value;
@@ -9,12 +7,14 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     enum { max_vertex_instructions = 196, max_pixel_instructions = 197 };
     if (args->State == max_vertex_instructions || args->State == max_pixel_instructions)
         return value == MAXDWORD ? S_OK : D3DERR_NOTAVAILABLE;
-    if ((args->State >= D3DDDIRS_WRAP0 && args->State <= D3DDDIRS_WRAP7) ||
+    if ((args->State >= D3DDDIRS_STIPPLEPATTERN00 && args->State <= D3DDDIRS_STIPPLEPATTERN31) ||
+        (args->State >= D3DDDIRS_WRAP0 && args->State <= D3DDDIRS_WRAP7) ||
         (args->State >= D3DDDIRS_WRAP8 && args->State <= D3DDDIRS_WRAP15))
         return value ? D3DERR_NOTAVAILABLE : S_OK;
     switch (args->State) {
     case D3DDDIRS_FILLMODE:
-        return value == D3DFILL_SOLID ? S_OK : D3DERR_NOTAVAILABLE;
+        /* Level 9 clears the state block with zero before restoring defaults. */
+        return !value || value == D3DFILL_SOLID ? S_OK : D3DERR_NOTAVAILABLE;
     case D3DDDIRS_SHADEMODE:
         return value == D3DSHADE_GOURAUD ? S_OK : D3DERR_NOTAVAILABLE;
     case D3DDDIRS_POINTSIZE:
@@ -41,7 +41,6 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_FOGTABLEMODE:
     case D3DDDIRS_CLIPPLANEENABLE:
     case D3DDDIRS_ENABLEADAPTIVETESSELLATION:
-    case D3DDDIRS_SEPARATEALPHABLENDENABLE:
         return value ? D3DERR_NOTAVAILABLE : S_OK;
     /* For 9Ex the runtime translates fixed-function transforms and
      * lighting to vertex programs before submission. */
@@ -68,9 +67,6 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_ADAPTIVETESS_W:
     case D3DDDIRS_ALPHAREF:
     case D3DDDIRS_ALPHAFUNC:
-    case D3DDDIRS_SRCBLENDALPHA:
-    case D3DDDIRS_DESTBLENDALPHA:
-    case D3DDDIRS_BLENDOPALPHA:
     case D3DDDIRS_BLENDFACTOR:
     case D3DDDIRS_COLORWRITEENABLE1:
     case D3DDDIRS_COLORWRITEENABLE2:
@@ -86,10 +82,8 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_FOGEND:
     case D3DDDIRS_FOGDENSITY:
     case D3DDDIRS_SCENECAPTURE:
+    case D3DDDIRS_LASTPIXEL: /* Host lines already exclude their last pixel. */
         return S_OK;
-    case D3DDDIRS_MULTISAMPLEMASK:
-        return value & 1u ? S_OK : D3DERR_NOTAVAILABLE;
-    case D3DDDIRS_LASTPIXEL:
     case D3DDDIRS_CLIPPING:
         return value ? S_OK : D3DERR_NOTAVAILABLE;
     default:
@@ -108,6 +102,28 @@ static HRESULT app_runos_addon_wddm_stencil_face(app_runos_board_stencil_face *f
     case D3DDDIRS_STENCILZFAIL: face->zfail = (BYTE)value; break;
     case D3DDDIRS_STENCILPASS: face->pass = (BYTE)value; break;
     default: face->func = (BYTE)value; break;
+    }
+    return S_OK;
+}
+
+static HRESULT app_runos_addon_wddm_blend(app_runos_addon_wddm_client *device,
+    D3DDDIRENDERSTATETYPE field, UINT value)
+{
+    app_runos_board_draw_state *state = &device->state;
+    BOOL alpha = field >= D3DDDIRS_SRCBLENDALPHA;
+    if (alpha && device->abi < APP_RUNOS_ADDON_WDDM_BLEND_ABI) return S_OK;
+    if (field == D3DDDIRS_BLENDOP || field == D3DDDIRS_BLENDOPALPHA) {
+        if (value < D3DBLENDOP_ADD || value > D3DBLENDOP_MAX) return D3DERR_INVALIDCALL;
+        if (alpha) device->alpha_operation = (BYTE)value;
+        else state->operation = (BYTE)value;
+        return S_OK;
+    }
+    if (value < D3DBLEND_ZERO || value > D3DBLEND_INVDESTCOLOR) return D3DERR_INVALIDCALL;
+    switch (field) {
+    case D3DDDIRS_SRCBLEND: state->source = (BYTE)value; break;
+    case D3DDDIRS_DESTBLEND: state->destination = (BYTE)value; break;
+    case D3DDDIRS_SRCBLENDALPHA: device->alpha_source = (BYTE)value; break;
+    default: device->alpha_destination = (BYTE)value; break;
     }
     return S_OK;
 }
@@ -154,19 +170,16 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
         state->depth_write = !!value;
         break;
     case D3DDDIRS_ZFUNC:
-        if (value < D3DCMP_NEVER || value > D3DCMP_ALWAYS) return D3DERR_INVALIDCALL;
-        state->depth_func = (BYTE)value;
+        if (value > D3DCMP_ALWAYS) return D3DERR_INVALIDCALL;
+        state->depth_func = value ? (BYTE)value : D3DCMP_LESSEQUAL;
         break;
     case D3DDDIRS_SRCBLEND:
     case D3DDDIRS_DESTBLEND:
-        if (value < D3DBLEND_ZERO || value > D3DBLEND_INVDESTCOLOR) return D3DERR_INVALIDCALL;
-        if (args->State == D3DDDIRS_SRCBLEND) state->source = (BYTE)value;
-        else state->destination = (BYTE)value;
-        break;
     case D3DDDIRS_BLENDOP:
-        if (value < D3DBLENDOP_ADD || value > D3DBLENDOP_MAX) return D3DERR_INVALIDCALL;
-        state->operation = (BYTE)value;
-        break;
+    case D3DDDIRS_SRCBLENDALPHA:
+    case D3DDDIRS_DESTBLENDALPHA:
+    case D3DDDIRS_BLENDOPALPHA:
+        return app_runos_addon_wddm_blend(device, args->State, value);
     case D3DDDIRS_COLORWRITEENABLE:
         state->write_mask = (BYTE)((state->write_mask & APP_RUNOS_BOARD_SRGB_WRITE) | (value & 15));
         break;
@@ -174,12 +187,21 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
         if (value && device->abi < APP_RUNOS_ADDON_WDDM_OUTPUT_ABI) return D3DERR_NOTAVAILABLE;
         state->write_mask = (BYTE)((state->write_mask & 15) | (value ? APP_RUNOS_BOARD_SRGB_WRITE : 0));
         break;
-    case D3DDDIRS_ALPHABLENDENABLE:
-        state->blend = !!value;
+    case D3DDDIRS_MULTISAMPLEMASK:
+    case D3DDDIRS_SEPARATEALPHABLENDENABLE:
+    case D3DDDIRS_ALPHABLENDENABLE: {
+        BYTE bit = args->State == D3DDDIRS_MULTISAMPLEMASK ? APP_RUNOS_BOARD_MASK_SAMPLE :
+            args->State == D3DDDIRS_SEPARATEALPHABLENDENABLE ? APP_RUNOS_BOARD_SEPARATE_ALPHA : APP_RUNOS_BOARD_BLEND;
+        /* A single-sample target only consumes coverage bit zero. */
+        if (bit == APP_RUNOS_BOARD_MASK_SAMPLE) value = !(value & 1u);
+        if (value && bit != APP_RUNOS_BOARD_BLEND && device->abi < APP_RUNOS_ADDON_WDDM_BLEND_ABI)
+            return D3DERR_NOTAVAILABLE;
+        state->blend = (BYTE)((state->blend & ~bit) | (value ? bit : 0));
         break;
+    }
     case D3DDDIRS_CULLMODE:
-        if (value < D3DCULL_NONE || value > D3DCULL_CCW) return D3DERR_INVALIDCALL;
-        state->cull = (BYTE)value;
+        if (value > D3DCULL_CCW) return D3DERR_INVALIDCALL;
+        state->cull = value ? (BYTE)value : D3DCULL_CCW;
         break;
     case D3DDDIRS_SCISSORTESTENABLE:
         state->clip = !!value;
@@ -200,7 +222,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
 static HRESULT APIENTRY app_runos_addon_wddm_viewport(HANDLE handle, const D3DDDIARG_VIEWPORTINFO *args)
 {
     app_runos_addon_wddm_client *device = handle;
-    if (!args->Width || !args->Height) return D3DERR_INVALIDCALL;
+    /* The all-zero reset returns to the target-sized viewport. */
+    if ((!args->Width || !args->Height) && (args->X || args->Y || args->Width || args->Height))
+        return D3DERR_INVALIDCALL;
     device->state.x = args->X;
     device->state.y = args->Y;
     device->state.width = args->Width;
@@ -263,16 +287,18 @@ static HRESULT app_runos_addon_wddm_fixed_stage(app_runos_addon_wddm_client *dev
         break;
     case D3DDDITSS_TEXCOORDINDEX:
         return value == args->Stage ? S_OK : D3DERR_NOTAVAILABLE;
-    case D3DDDITSS_COLORARG0:
-    case D3DDDITSS_ALPHAARG0:
     case D3DDDITSS_RESULTARG:
         return value == D3DTA_CURRENT ? S_OK : D3DERR_NOTAVAILABLE;
+    /* No supported operation takes a third argument or uses bump parameters. */
+    case D3DDDITSS_COLORARG0:
+    case D3DDDITSS_ALPHAARG0:
     case D3DDDITSS_BUMPENVMAT00:
     case D3DDDITSS_BUMPENVMAT01:
     case D3DDDITSS_BUMPENVMAT10:
     case D3DDDITSS_BUMPENVMAT11:
     case D3DDDITSS_BUMPENVLSCALE:
     case D3DDDITSS_BUMPENVLOFFSET:
+        return S_OK;
     case D3DDDITSS_TEXTURETRANSFORMFLAGS:
     case D3DDDITSS_CONSTANT:
         return !value ? S_OK : D3DERR_NOTAVAILABLE;

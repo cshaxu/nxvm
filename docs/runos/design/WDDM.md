@@ -55,6 +55,23 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 23 and ABI 28 support separate alpha blending and
+a single-sample write mask. The draw blend byte carries enable,
+separate alpha and sample suppression in bits 0, 1 and 2.
+When separate alpha is enabled, the high nibbles of the source
+factor, destination factor and operation carry its equation.
+The low nibbles retain the color equation. Only bit zero of
+the guest multisample mask controls the one available sample.
+No multisampled surfaces are advertised.
+
+Level 9 resets all sixteen vertex stream bindings. Layout and
+binding use the same sixteen-slot limit, independent of the eight
+fixed-function texture stages. Zero fill, culling and depth comparison
+during reset restore solid fill, CCW and less-or-equal. The all-zero
+viewport restores the existing target-sized default.
+Legacy stipple rows may reset to zero only. Inactive third arguments
+and bump parameters never enable their unsupported operations.
+
 Revision 22 and ABI 27 assign low nibble 14 to flat V16U16.
 Earlier revisions rejected that combination as a V8U8 cube.
 Both signed two-channel formats remain 2D only. Decode the low

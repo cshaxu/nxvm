@@ -294,6 +294,23 @@ static BYTE app_runos_addon_wddm_opaque_factor(BYTE factor)
     return factor;
 }
 
+static void app_runos_addon_wddm_pack_blend(const app_runos_addon_wddm_client *device,
+    app_runos_board_draw_state *state)
+{
+    BYTE source = device->alpha_source, destination = device->alpha_destination;
+    if (device->target->format == D3DDDIFMT_X8R8G8B8) {
+        state->source = app_runos_addon_wddm_opaque_factor(state->source);
+        state->destination = app_runos_addon_wddm_opaque_factor(state->destination);
+        source = app_runos_addon_wddm_opaque_factor(source);
+        destination = app_runos_addon_wddm_opaque_factor(destination);
+    }
+    if (state->blend & APP_RUNOS_BOARD_SEPARATE_ALPHA) {
+        state->source |= (BYTE)(source << 4);
+        state->destination |= (BYTE)(destination << 4);
+        state->operation |= (BYTE)(device->alpha_operation << 4);
+    }
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_vs_int(HANDLE handle,
     const D3DDDIARG_SETVERTEXSHADERCONSTI *args, const INT *values)
 {
@@ -462,10 +479,7 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
             strip->state.source_xrgb = (BYTE)encoding;
         }
     }
-    if (device->target->format == D3DDDIFMT_X8R8G8B8) {
-        strip->state.source = app_runos_addon_wddm_opaque_factor(strip->state.source);
-        strip->state.destination = app_runos_addon_wddm_opaque_factor(strip->state.destination);
-    }
+    app_runos_addon_wddm_pack_blend(device, &strip->state);
     if (!strip->state.width) {
         strip->state.width = device->target->width;
         strip->state.height = device->target->height;

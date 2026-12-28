@@ -4,7 +4,7 @@
 #include "contract.h"
 #include "shader.h"
 
-enum { APP_RUNOS_ADDON_WDDM_STREAMS = 8, APP_RUNOS_ADDON_WDDM_STAGES = 8, APP_RUNOS_ADDON_WDDM_MAX_STRIDE = 0xffff };
+enum { APP_RUNOS_ADDON_WDDM_STREAMS = 16, APP_RUNOS_ADDON_WDDM_STAGES = 8, APP_RUNOS_ADDON_WDDM_MAX_STRIDE = 0xffff };
 
 /* WDK d3dhal.h D3DPMISCCAPS_FOGINFVF, absent from d3d9caps.h. */
 #define APP_RUNOS_ADDON_WDDM_FOG_IN_FVF 0x00002000u
@@ -115,6 +115,8 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BYT
     caps->PrimitiveMiscCaps = D3DPMISCCAPS_MASKZ | D3DPMISCCAPS_CULLCCW | D3DPMISCCAPS_CULLCW |
         D3DPMISCCAPS_CULLNONE | D3DPMISCCAPS_COLORWRITEENABLE | D3DPMISCCAPS_BLENDOP |
         D3DPMISCCAPS_FOGANDSPECULARALPHA | APP_RUNOS_ADDON_WDDM_FOG_IN_FVF;
+    if (abi >= APP_RUNOS_ADDON_WDDM_BLEND_ABI)
+        caps->PrimitiveMiscCaps |= D3DPMISCCAPS_SEPARATEALPHABLEND;
     caps->MaxTextureWidth = 2048;
     caps->MaxTextureHeight = 2048;
     caps->NumberOfAdaptersInGroup = 1;
@@ -236,9 +238,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     device->abi = *(const BYTE *)adapter;
     device->stencil.front = device->stencil.back = default_face;
     device->stencil.read_mask = device->stencil.write_mask = 0xff;
-    device->state.source = D3DBLEND_ONE;
-    device->state.destination = D3DBLEND_ZERO;
-    device->state.operation = D3DBLENDOP_ADD;
+    device->alpha_source = device->state.source = D3DBLEND_ONE;
+    device->alpha_destination = device->state.destination = D3DBLEND_ZERO;
+    device->alpha_operation = device->state.operation = D3DBLENDOP_ADD;
     device->state.write_mask = 15;
     device->state.cull = D3DCULL_CCW;
     for (i = 0; i < ARRAYSIZE(device->sampler); ++i) {

@@ -1132,6 +1132,47 @@ static void app_runos_test_machine_gpu_autogen(app_runos_machine_engine *engine,
     app_runos_test_machine_gpu_reject(engine);
 }
 
+static void app_runos_test_machine_gpu_blend(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_draw_state *state = &control->strip.state;
+    app_runos_test_machine_gpu_sample(control, 1, 4, 0);
+    pixels[20] = 0x55123456u;
+    pixels[6] = 0x99abcdefu;
+    /* RGB copies the source. Reverse subtract evaluates alpha as
+     * Ad - As * Ad, converting DESTCOLOR to DESTALPHA. */
+    state->source = 2u | (9u << 4);
+    state->destination = 1u | (2u << 4);
+    state->operation = 1u | (3u << 4);
+    state->blend = APP_RUNOS_BOARD_BLEND | APP_RUNOS_BOARD_SEPARATE_ALPHA;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 101);
+    lib_test_assert(pixels[6] == 0x66123456u);
+
+    /* Mask the only sample with blending disabled, then restore it. */
+    pixels[6] = 0x99abcdefu;
+    state->blend = APP_RUNOS_BOARD_SEPARATE_ALPHA | APP_RUNOS_BOARD_MASK_SAMPLE;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 102);
+    lib_test_assert(pixels[6] == 0x99abcdefu);
+    state->blend = APP_RUNOS_BOARD_SEPARATE_ALPHA;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 103);
+    lib_test_assert(pixels[6] == pixels[20]);
+
+    state->blend = APP_RUNOS_BOARD_BLEND;
+    app_runos_test_machine_gpu_reject(engine); /* Unused high nibbles must be zero. */
+    state->blend |= APP_RUNOS_BOARD_SEPARATE_ALPHA;
+    state->source = 2;
+    app_runos_test_machine_gpu_reject(engine); /* Missing alpha factor. */
+    state->source = 2u | (2u << 4);
+    state->operation = 1u | (6u << 4);
+    app_runos_test_machine_gpu_reject(engine); /* Unknown alpha operation. */
+    state->operation = 1u | (1u << 4);
+    state->blend |= 8;
+    app_runos_test_machine_gpu_reject(engine);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -1261,6 +1302,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_srgb(&engine, pixels);
     app_runos_test_machine_gpu_srgb_write(&engine, pixels);
     app_runos_test_machine_gpu_autogen(&engine, pixels);
+    app_runos_test_machine_gpu_blend(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

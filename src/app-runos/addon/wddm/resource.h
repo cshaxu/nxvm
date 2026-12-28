@@ -23,7 +23,7 @@ typedef struct app_runos_addon_wddm_client {
     app_runos_addon_wddm_resource *target, *depth, *texture[APP_RUNOS_BOARD_SAMPLERS];
     FLOAT depth_bias, slope_bias;
     BOOL depth_enabled;
-    BYTE abi;
+    BYTE abi, alpha_source, alpha_destination, alpha_operation;
     app_runos_board_stencil stencil;
     app_runos_board_texture sampler[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_addon_wddm_program_data *vertex, *pixel;

@@ -23,7 +23,8 @@ enum {
     APP_RUNOS_BOARD_FORMAT_REVISION = 20,
     APP_RUNOS_BOARD_OUTPUT_REVISION = 21,
     APP_RUNOS_BOARD_RG16_REVISION = 22,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_RG16_REVISION,
+    APP_RUNOS_BOARD_BLEND_REVISION = 23,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_BLEND_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -224,6 +225,14 @@ static __inline unsigned int app_runos_board_texture_bytes(unsigned int width, u
         (cube ? APP_RUNOS_BOARD_CUBE_FACES : 1);
 }
 
+enum {
+    APP_RUNOS_BOARD_BLEND = 1,
+    APP_RUNOS_BOARD_SEPARATE_ALPHA = 2,
+    APP_RUNOS_BOARD_MASK_SAMPLE = 4
+};
+
+/* With separate alpha, the upper nibbles of both factors and the
+ * operation specify the alpha equation. Otherwise they are zero. */
 typedef struct app_runos_board_draw_state {
     unsigned char source, destination, operation, write_mask;
     unsigned char cull, clip, blend, source_xrgb;

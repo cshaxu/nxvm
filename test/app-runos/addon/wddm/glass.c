@@ -1026,7 +1026,9 @@ static BOOL app_runos_test_addon_wddm_level9(void)
     BOOL ok = SUCCEEDED(hr);
     if (device) {
         ok &= ID3D10Device1_GetFeatureLevel(device) == D3D10_FEATURE_LEVEL_9_1;
+        app_runos_test_addon_wddm_report("Hardware level match %d, releasing device\n", ok);
         ok &= ID3D10Device1_Release(device) == 0;
+        app_runos_test_addon_wddm_report("Hardware release complete %d\n", ok);
     }
     FreeLibrary(runtime);
     if (!ok) app_runos_test_addon_wddm_runtime_caps();
