@@ -1248,9 +1248,9 @@ static void app_runos_test_addon_wddm_runtime_caps(void)
 
 /* Exercise the Win7 compositor's feature level independently of 9Ex.
  * Release every back-buffer reference before changing ownership. */
-static HRESULT app_runos_test_addon_wddm_dxgi_frame(ID3D10Device1 *device, IDXGISwapChain *chain)
+static HRESULT app_runos_test_addon_wddm_dxgi_frame(ID3D10Device1 *device, IDXGISwapChain *chain,
+    const FLOAT color[4])
 {
-    const FLOAT color[4] = {0.2f, 0.5f, 0.7f, 1.0f};
     ID3D10Texture2D *buffer;
     ID3D10RenderTargetView *target;
     HRESULT hr = IDXGISwapChain_GetBuffer(chain, 0, &IID_ID3D10Texture2D, (void **)&buffer);
@@ -1261,6 +1261,50 @@ static HRESULT app_runos_test_addon_wddm_dxgi_frame(ID3D10Device1 *device, IDXGI
     ID3D10Device1_ClearRenderTargetView(device, target, color);
     ID3D10RenderTargetView_Release(target);
     return IDXGISwapChain_Present(chain, 1, 0);
+}
+
+/* Windowed blits have no DXGI frame statistics. Once exclusive, wait
+ * for the submitted page, not just the next refresh after Present. */
+static HRESULT app_runos_test_addon_wddm_dxgi_confirm(IDXGISwapChain *chain, IDXGIOutput *output, UINT *previous)
+{
+    UINT submitted;
+    HRESULT hr = IDXGISwapChain_GetLastPresentCount(chain, &submitted);
+    if (FAILED(hr)) return hr;
+    if (submitted == *previous) return E_FAIL;
+    ULONGLONG start = GetTickCount64();
+    do {
+        DXGI_FRAME_STATISTICS stats;
+        hr = IDXGIOutput_WaitForVBlank(output);
+        if (FAILED(hr)) return hr;
+        hr = IDXGISwapChain_GetFrameStatistics(chain, &stats);
+        if (hr == DXGI_ERROR_FRAME_STATISTICS_DISJOINT) continue;
+        if (FAILED(hr)) return hr;
+        if (stats.PresentCount == submitted) {
+            *previous = submitted;
+            app_runos_test_addon_wddm_report("DXGI confirmed %u refresh %u\n", submitted, stats.PresentRefreshCount);
+            return S_OK;
+        }
+    } while (GetTickCount64() - start < 3000);
+    return HRESULT_FROM_WIN32(ERROR_TIMEOUT);
+}
+
+static HRESULT app_runos_test_addon_wddm_dxgi_pages(ID3D10Device1 *device, IDXGISwapChain *chain)
+{
+    static const FLOAT colors[][4] = {
+        {0x22 / 255.f, 0x66 / 255.f, 0x88 / 255.f, 1.f},
+        {0x88 / 255.f, 0x44 / 255.f, 0x22 / 255.f, 1.f}
+    };
+    UINT previous = 0;
+    IDXGIOutput *output;
+    HRESULT hr = IDXGISwapChain_GetContainingOutput(chain, &output);
+    if (FAILED(hr)) return hr;
+    for (UINT i = 0; i < ARRAYSIZE(colors); ++i) {
+        hr = app_runos_test_addon_wddm_dxgi_frame(device, chain, colors[i]);
+        if (hr == S_OK) hr = app_runos_test_addon_wddm_dxgi_confirm(chain, output, &previous);
+        if (hr != S_OK) break;
+    }
+    IDXGIOutput_Release(output);
+    return hr;
 }
 
 static BOOL app_runos_test_addon_wddm_dxgi_mode(IDXGISwapChain *chain, BOOL exclusive)
@@ -1275,7 +1319,8 @@ static BOOL app_runos_test_addon_wddm_dxgi_mode(IDXGISwapChain *chain, BOOL excl
 static BOOL app_runos_test_addon_wddm_dxgi(ID3D10Device1 *device, IDXGISwapChain *chain,
     const DXGI_MODE_DESC *mode)
 {
-    HRESULT hr = app_runos_test_addon_wddm_dxgi_frame(device, chain);
+    const FLOAT window[4] = {0.2f, 0.5f, 0.7f, 1.0f};
+    HRESULT hr = app_runos_test_addon_wddm_dxgi_frame(device, chain, window);
     app_runos_test_addon_wddm_report("DXGI window %08lx\n", (DWORD)hr);
     if (hr != S_OK) return FALSE;
     BOOL entered = app_runos_test_addon_wddm_dxgi_mode(chain, TRUE);
@@ -1283,7 +1328,7 @@ static BOOL app_runos_test_addon_wddm_dxgi(ID3D10Device1 *device, IDXGISwapChain
         hr = IDXGISwapChain_ResizeBuffers(chain, 1, mode->Width, mode->Height, mode->Format, 0);
         app_runos_test_addon_wddm_report("DXGI resize %08lx\n", (DWORD)hr);
         if (hr == S_OK) {
-            hr = app_runos_test_addon_wddm_dxgi_frame(device, chain);
+            hr = app_runos_test_addon_wddm_dxgi_pages(device, chain);
             app_runos_test_addon_wddm_report("DXGI present %08lx\n", (DWORD)hr);
         }
     }

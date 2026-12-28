@@ -2297,3 +2297,41 @@ Strict addon builds and fixtures passed in 8.556 s Vista, 8.022 s
 Win7. Guest test binary 31744 to 55808 bytes. Test and build +125/-8
 lines, no production edits. No Vista DXGI result or 9Ex fix claimed.
 Temporary media removed. S3 and joint acceptance remain open.
+
+### S3 P77 Exclusive DXGI page confirmation
+
+Step 122, Vista SP2 isolated Overlay with P76 glass and normal WDDM.
+Hardware 9_1 returned DXGI_ERROR_UNSUPPORTED (887a0004) before the
+swap chain. System32 had d3d10, d3d10core, d3d10_1 and d3d10_1core
+but no d3d10level9 or d3d11. Microsoft requires the
+[platform update for 10Level9 on Vista](https://learn.microsoft.com/en-us/windows/win32/api/d3d10_1/ne-d3d10_1-d3d10_feature_level1).
+No update installed. Both 9 and 9Ex identified runumd.dll 7.14.1.3.
+9Ex HAL creation, raster query and release passed at 800x600.
+See vista-step122-runtime, -hal and -adapter. This rules out using
+the Win7 probe on this image. It does not explain the native Vista
+9Ex failure.
+
+Step 123, Win7 SP1 isolated Overlay with stock Aero and normal WDDM.
+Extend /dxgi to distinguish the two P73 colors. While exclusive,
+check each new submitted count against [frame statistics](https://learn.microsoft.com/en-us/windows/win32/api/dxgi/nf-dxgi-idxgiswapchain-getframestatistics)
+after vblank. Skip disjoint readings within the existing three-second
+test budget. Windowed blits do not use this query. Require release
+of the output even on a failed page and retain P76 ownership checks.
+
+| RGB | DXGI count | Refresh | Three-point host witness from command input |
+| --- | ---: | ---: | ---: |
+| 226688 | 2 | 1855 | 7172 ms |
+| 884422 | 3 | 1856 | 7203 ms |
+
+466 host samples with the P73 observer. Times include startup and
+transition, not latency or throughput. Both exclusive states matched,
+release and exit zero. Subsequent desktop test passed, DWM submitted
+and confirmed 7047 to 7065. Thumbnail and transparency samples
+changed and returned, opaque 0, visible 1. See win7-step123-dxgi and
+-desktop. No credit for 9Ex exclusive or FlipEx. S3 stays open.
+
+Tests +49/-4, production unchanged. Strict guest executable 2.566 s,
+55808 bytes unchanged. Reused P76 drivers. New confirm and page loops
+score 8 and 5 by manual decision count. No change to production waits,
+device state or driver dependencies. Both hosts exited zero. Removed
+scratch media, observer and raw capture. O free 280.57 GiB.
