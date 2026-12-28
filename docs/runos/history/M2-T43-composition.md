@@ -216,3 +216,28 @@ mismatch causes resource refusal. The independent shared allocation
 still failed C000000D. A disposable blank global texture with NonSecure
 also failed (win7-public43-run). No access policy change retained.
 No installed disk, driver score or formal release changed.
+
+## S2 Win7 driver selection
+
+The visible Win7 SP1 Overlay at b93f5fa666 enumerated one attached
+RunVBE device. A read-only SetupAPI probe enumerated SPDIT_COMPATDRIVER
+for the same display instance. The signed-driver WMI class returned
+oem5.inf 7.14.1.3, IsSigned FALSE, in that same console. See
+win7-rank-live and win7-rank-list in the S2 archive.
+
+| Compatible INF | Version | Rank (hex) |
+| --- | --- | --- |
+| display.inf | 6.1.7600.16385 | 00FE2004 |
+| oem1.inf | 5.2.0.0 | C0FF0003 |
+| oem4.inf | 6.0.0.1 | 80F60003 |
+| oem5.inf | 7.14.1.3 | 80F60003 |
+
+The [lowest rank](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/how-windows-ranks-driver-packages)
+matches the earlier WinSAT version and date. This explains why the
+standard VGA version remains a candidate. It does not prove which
+API WinSAT uses, or that DWM or allocation sharing depends on rank.
+Keep the package score, installed drivers and trust policy unchanged.
+The WDK's D3DDDI_ID_NOTAPPLICABLE is zero, already the source value
+used by non-primary allocations. No alternate value trial needed.
+Strict Win7 development build 6.662 s. The probe was rebuilt without
+UCRT before use. Normal guest shutdown. No production change.
