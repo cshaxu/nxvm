@@ -230,6 +230,30 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_SHARE
 } app_runos_test_addon_wddm_probe;
 
+/* Order the draw before resetting its swap chain. Flush requests progress,
+ * but only a completed event proves the queue passed the marker. */
+static HRESULT app_runos_test_addon_wddm_fence(IDirect3DDevice9Ex *device)
+{
+    IDirect3DQuery9 *query;
+    BOOL complete = FALSE;
+    HRESULT hr = IDirect3DDevice9Ex_CreateQuery(device, D3DQUERYTYPE_EVENT, &query);
+    if (FAILED(hr)) return hr;
+    hr = IDirect3DQuery9_Issue(query, D3DISSUE_END);
+    if (hr == S_OK) {
+        const ULONGLONG deadline = GetTickCount64() + 30000;
+        do {
+            hr = IDirect3DQuery9_GetData(query, &complete, sizeof(complete), D3DGETDATA_FLUSH);
+            if (hr != S_FALSE) break;
+            Sleep(1);
+        } while (GetTickCount64() < deadline);
+    }
+    ULONG refs = IDirect3DQuery9_Release(query);
+    app_runos_test_addon_wddm_report("Event %08lx complete %d refs %lu\n", (DWORD)hr, complete, refs);
+    if (hr == S_FALSE) return HRESULT_FROM_WIN32(ERROR_TIMEOUT);
+    if (FAILED(hr)) return hr;
+    return complete && !refs ? S_OK : E_FAIL;
+}
+
 static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     D3DPRESENT_PARAMETERS *params, app_runos_test_addon_wddm_probe probe, HANDLE token)
 {
@@ -237,6 +261,8 @@ static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
         return app_runos_test_addon_wddm_exchange(device, token);
     HRESULT hr = app_runos_test_addon_wddm_render(device);
     if (hr != S_OK || probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP) return hr;
+    hr = app_runos_test_addon_wddm_fence(device);
+    if (hr != S_OK) return hr;
     return app_runos_test_addon_wddm_reset(device, params, probe == APP_RUNOS_TEST_ADDON_WDDM_SCALED);
 }
 

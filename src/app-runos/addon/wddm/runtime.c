@@ -101,9 +101,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
         {D3DDDIFMT_X8R8G8B8, surface | FORMATOP_SAME_FORMAT_RENDERTARGET |
             FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION}
     };
-    /* NT6 adapter teardown fails with an EVENT-only query table. Keep
-     * the queue marker callbacks, but advertise no runtime queries. */
-    static const UINT query_count = 0;
+    static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
+    static const UINT query_count = ARRAYSIZE(queries);
     static const DDIGAMMACAPS gamma = {0};
     static const UINT format_count = ARRAYSIZE(formats);
     UNREFERENCED_PARAMETER(adapter);
@@ -117,7 +116,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     case D3DDDICAPS_GETD3DQUERYCOUNT:
         return app_runos_addon_wddm_reply(query, &query_count, sizeof(query_count));
     case D3DDDICAPS_GETD3DQUERYDATA:
-        return D3DERR_NOTAVAILABLE;
+        return app_runos_addon_wddm_reply(query, queries, sizeof(queries));
     case D3DDDICAPS_GETGAMMARAMPCAPS:
         return app_runos_addon_wddm_reply(query, &gamma, sizeof(gamma));
     default:

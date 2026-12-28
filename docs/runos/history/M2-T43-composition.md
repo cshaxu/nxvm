@@ -59,3 +59,38 @@ Win7 9Ex also returned 8876086C once with matching guest DLL bytes
 (win7-share-invalid.png). The earlier exception remains unexplained.
 Use transfer.exe /share to separate KMT create from glass.exe /share.
 Both are required to pass before accepting shared resources.
+
+## S2 event queries and shared resource lifetime
+
+The owner allowed driver trials on the scratch volume with a temporary
+273 GiB floor on the repository volume. Integration resumed above 275 GiB.
+All trials used visible disposable sessions. No installed image changed.
+
+On Win7 the DWM adapter queried the event list after a count of zero.
+Accepting the empty list alone did not lead to device creation. Vista
+adapter queries succeeded without observed DWM device creation. Expose
+the one implemented EVENT through the existing marker and fence path.
+Reject a wrong data size without writing to the caller. Both Vista SP2
+and Win7 SP1 completed the real 9Ex event after drawing, released the
+query and device to zero references, reset and passed all four pixel
+checks. See vista-event-pass and win7-event-pass in the S2 archive.
+The test deadline bounds waiting only, it cannot produce a pass.
+
+Both desktops still reported composition off. The first Win7 identity
+probe lacked a runtime dependency and was rebuilt freestanding. D3D9Ex
+and DXGI then agreed on the adapter LUID and 256 MiB. Adding DLL version
+metadata changed 0 to 6.0.0.2 but left composition disabled after an
+enable request returned success. No version workaround retained.
+
+The Win7 standard graphics trace had only a header. Classic events
+did not decode the cause. The test driver instead recorded callback
+order. A single KMT share created and opened one allocation successfully,
+then closed and destroyed it before returning C000000D. The allocation
+data was 20 bytes at both calls. Supplying separate runtime and resource
+records as well changed the resource size from zero to 20 at both calls
+with the same outcome. No shared handle reached the caller. See
+win7-life-result and win7-format-result. Windowed ARGB, both XRGB/ARGB
+conversion directions, target blending and filter queries all passed
+(win7-format-hal). These queries do not prove rendering or Flip.
+Keep the earlier shared texture failure open. No tracing in production,
+no claim of DWM submission and no S2 acceptance.
