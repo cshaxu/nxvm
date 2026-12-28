@@ -1333,3 +1333,17 @@ allocation and kernel resource, Flush, then the P41 failure.
 Neither called OpenResource nor SetDisplayMode. See vista-step58-list,
 -call and vista-step59-primary, -flip. Both host exits zero. These
 contract corrections do not resolve the 9Ex mode transition.
+
+### S3 single-format diagnostic rejected
+
+Step 60 changed only a temporary Vista miniport source list to
+XRGB alone. After confirming the install prompt, no running window
+was available for /primary. The host process remained alive without
+an enumerable top-level window. No conclusion about the selected
+mode or guest status. Console interruption did not finish it.
+Stopped only the test process after verifying PID and executable
+path (exit 60). This is a failed experiment, not a shutdown pass.
+No change to either supported format. Retain both in production.
+The experiment used disposable Overlay and isolated networking.
+Preserved the three small submission logs and selected screenshots.
+Removed the owned scratch tree after exit. No release or Large run.
