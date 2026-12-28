@@ -2780,3 +2780,33 @@ vista-blt-install-ok, -selection, -selected and -event. Host exit zero.
 Discarded both experiments and removed the staged media, scratch
 sources and outputs. No installed disk writes, production changes,
 performance or acceptance credit. No Win7 run.
+
+### S3 P92 Queue declaration and guest graphics events
+
+Isolated Vista SP2 x86 Overlay. Tried the render-after-flip declaration
+against separate MMIO scanout and the existing command queue in a
+temporary UMD. Vista reported DevCaps 0009AA00 at 800x600. All four
+9Ex HAL pixel checks passed, zero references. DWM 0, opaque 1,
+visible 0. Application Error 1000 at 14:36:52 in Dwm.exe reported
+d3d9.dll C0000005 at 0003CC60. See vista-queue-color, -result and
+-event. X exit zero. Removed the temporary driver and declaration.
+
+Separate P90 Overlay, Microsoft-Windows-DxgKrnl level 5 with all
+keywords, 16 MiB circular ETL inside guest temp. A duplicate start
+reported the existing session. Stopped that session after Aero
+selection. Application Error 1000 at 14:42:09, same DWM failure.
+Tracerpt reported only one EventTrace header in 79 seconds with
+zero lost events. This provider did not explain the transition.
+See vista-etw-choose, -summary and -event. X exit zero. No ETL kept.
+
+Vista-generation DirectX SDK debug check (Microsoft download 6812,
+package SHA256 705271dc83bfee54d9b94e028426e288d5f070784b7446d164f48ecfbb2a02cb).
+First staging missed runumd.dll. Repacked all eight entries. Guest
+expand retained the CAB name (load 126), corrected in guest temp only.
+Own x86 /flip at 800x600 60 Hz with RunUMD 7.14.1.4, P90 and private
+6.0.6000.16386 debug runtime reached lhddi.c line 4058 assertion
+0 != pPrimarySurf. Closed the failed probe via guest Task Manager
+taskkill, then X exit zero. See vista-sdk-names93, -restore93 and
+-proof93. No host SDK installation or replacement of guest system
+libraries. This localizes the missing primary in the debug runtime.
+It does not establish the cause or prove DWM composition on 6002.
