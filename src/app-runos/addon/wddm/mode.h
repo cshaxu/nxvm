@@ -453,6 +453,9 @@ static NTSTATUS app_runos_addon_wddm_visibility(HANDLE context, const DXGKARG_SE
 {
     app_runos_addon_wddm_adapter *adapter = context;
     if (args->VidPnSourceId != 0 && args->VidPnSourceId != D3DDDI_ID_ALL) return STATUS_INVALID_PARAMETER;
+    /* Reprogramming an already visible mode cancels the pending vblank
+     * flip. The saved origin can already name that future page. */
+    if (args->Visible && READ_PORT_ULONG(adapter->ports) == adapter->mode) return STATUS_SUCCESS;
     WRITE_PORT_ULONG(adapter->ports, args->Visible ? adapter->mode : 0);
     if (args->Visible) WRITE_PORT_ULONG(adapter->ports + 2, adapter->origin);
     return STATUS_SUCCESS;

@@ -20,7 +20,8 @@ typedef struct app_runos_addon_wddm_adapter {
 #undef READ_PORT_ULONG
 #undef WRITE_PORT_ULONG
 #define READ_PORT_ULONG(port) (*(port))
-#define WRITE_PORT_ULONG(port,value) (*(port) = (value))
+static ULONG app_runos_test_addon_wddm_writes;
+#define WRITE_PORT_ULONG(port,value) (++app_runos_test_addon_wddm_writes, *(port) = (value))
 static ULONG app_runos_test_addon_wddm_published;
 #define app_runos_addon_winnt_notify(size) (app_runos_test_addon_wddm_published = (size))
 #include "mode.h"
@@ -166,6 +167,7 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     static app_runos_addon_wddm_adapter adapter;
     static ULONG ports[4], control[APP_RUNOS_BOARD_GAMMA_TABLE + APP_RUNOS_BOARD_GAMMA_ENTRIES];
     app_runos_addon_wddm_modes list;
+    static DXGKARG_SETVIDPNSOURCEADDRESS address;
     DXGKARG_SETVIDPNSOURCEVISIBILITY visibility = {0};
     adapter.ports = ports;
     adapter.control = control;
@@ -176,7 +178,13 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     adapter.mode = (32u << 24) | (521u << 12) | 664;
     app_runos_test_addon_wddm_scanline(&adapter);
     app_runos_test_addon_wddm_gamma(&adapter);
-    adapter.origin = 1024;
+    /* The gamma commit left the mode visible. Set the next address
+     * while hidden, as the scheduler does before restoring visibility. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
+    address.PrimarySegment = 1;
+    address.PrimaryAddress.LowPart = 4096;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!ports[0] && !ports[2] && adapter.origin == 1024);
     ports[3] = 0x80000000u | (649u << 16) | 1280;
     app_runos_test_addon_wddm_check_monitor(&adapter);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_published == ((649u << 16) | 1280));
@@ -198,22 +206,21 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     visibility.VidPnSourceId = D3DDDI_ID_ALL;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!ports[0] && adapter.mode);
-    {
-        static DXGKARG_SETVIDPNSOURCEADDRESS address;
-        address.PrimarySegment = 1;
-        address.PrimaryAddress.LowPart = 8192;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_SUCCESS);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 1024 && adapter.origin == 2048);
-        visibility.Visible = TRUE;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 2048 && ports[0] == adapter.mode);
-        address.Flags.FlipOnNextVSync = 1;
-        address.PrimaryAddress.LowPart = 16384;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_SUCCESS);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 2048 && control[APP_RUNOS_BOARD_NEXT_SCANOUT] == 16384);
-        address.PrimaryAddress.LowPart = adapter.capacity - 4;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_INVALID_PARAMETER);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(control[APP_RUNOS_BOARD_NEXT_SCANOUT] == 16384);
-    }
+    address.PrimaryAddress.LowPart = 8192;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 1024 && adapter.origin == 2048);
+    visibility.Visible = TRUE;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 2048 && ports[0] == adapter.mode);
+    address.Flags.FlipOnNextVSync = 1;
+    address.PrimaryAddress.LowPart = 16384;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 2048 && control[APP_RUNOS_BOARD_NEXT_SCANOUT] == 16384);
+    app_runos_test_addon_wddm_writes = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_test_addon_wddm_writes && ports[2] == 2048 && adapter.origin == 4096);
+    address.PrimaryAddress.LowPart = adapter.capacity - 4;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_INVALID_PARAMETER);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(control[APP_RUNOS_BOARD_NEXT_SCANOUT] == 16384);
     ExitProcess(0);
 }

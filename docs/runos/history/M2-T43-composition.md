@@ -1767,3 +1767,26 @@ These counters are not FPS. Both hosts exited normally. Removed raw
 capture and staging copies. Production +2/-2, test +8/-2, one extra
 test branch and no new production branch. No installed disk changes.
 S3 stays open for Vista. Joint acceptance remains pending.
+
+### S3 P58 preserve a queued flip on redundant visibility
+
+The mode port resets both scanout origins. A subsequent immediate
+origin write publishes the saved page even when it was only queued
+for vertical blank. On an already visible matching mode, a second
+show now reads the mode once and writes neither port. A real reveal
+still publishes the saved mode and origin. Source validation, hidden
+address updates and device power restoration remain separate. No new
+state or timer. This corrects presentation ordering after acquisition,
+not the earlier Vista creation failure.
+
+The first Vista fixture stopped at line 194. The preceding gamma
+commit made the source visible, then the old test assigned an
+unpublished origin directly. Exercise the hide and address callbacks
+instead and retain the restore checks. Stack zeroing the large test
+argument then required memset in the CRT-free fixture (LNK2019).
+Keep its original static storage. The regression requires zero writes
+for repeated show with 2048 pixels active and 4096 pending. Both
+strict builds and allocation, mode and runtime fixtures passed
+(8.420 s Vista, 8.630 s Win7). Driver +3, test +26/-19 including
+unindent. Two mode writes become one read on the duplicate path.
+No measured desktop latency claim.
