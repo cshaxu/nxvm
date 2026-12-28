@@ -1956,3 +1956,40 @@ not prove a shared failing instruction. Keep the separate direct KMT
 selection result. All three hosts exited zero. Production +3/-1,
 test +48/-3. No additional frame in normal desktop checks, no new
 allocation path or protocol change. No speed claim. S3 remains open.
+
+### S3 P66 Exclusive scanout and desktop ownership
+
+Vista steps 95 and 96 used an ARGB back buffer with an XRGB mode.
+CheckDeviceType and queries 0d,03,06,22,04,07 succeeded at 664x521
+and 800x600, but CreateDeviceEx returned 8876086c before driver
+device creation. Discard the scratch alpha fullscreen cap. Rejection
+does not resolve the XRGB exception. See vista-step95-trace and
+vista-step96-trace.
+
+Extend transfer /scanout through color fill, UMD Present, kernel
+flip, vertical blank and completed PresentCount 1. Release ownership
+and destroy both resources even on failure. Preserve Basic shared
+primary checks. On a composed desktop require composition before and
+after and pair with the live glass probe. No production change.
+
+- First freestanding link required memset. Use SecureZeroMemory.
+  Strict addon builds took 8.305 and 8.319 s. Vista step 97 with
+  a nonprimary back page returned c000000d across the combined
+  operation, exact stage unknown. Added stage diagnostics and two
+  scanout eligible pages. Vista step 98 passed including GDI reopen.
+- Win7 step 99 confirmed the flip and cleanup but the old GDI
+  postcondition failed 80004005. Query succeeded with no shared
+  handle. Same LUID 00000000:00037a83 ran live composition with
+  confirmed frames 7769 to 7793. Basic had a handle and passed.
+  Reapplying Aero removed it before another flip. See win7-step99
+  return, primary, glass, basicflip and aerobefore.
+- Final strict probe compile and link 608 ms Vista and 551 ms Win7.
+  Vista SP2 Basic 800x600 reopened one primary. Win7 SP1 Aero
+  1024x768 retained composition on LUID 00000000:000380b9, HAL refs
+  zero, thumbnail red-blue-red, glass changed, opaque zero, submitted
+  7488 to 7504 and confirmed 7487 to 7504. Both passed flip, release
+  and both destroys. See both step100-scanout and win7-step100-result.
+
+All isolated Overlay hosts exited zero. Test +94/-9. No driver,
+protocol or disk change. Direct scanout success does not establish
+9Ex exclusive creation or Vista composition. Joint gate pending.

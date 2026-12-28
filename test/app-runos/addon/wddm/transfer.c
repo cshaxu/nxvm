@@ -416,7 +416,59 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_select(HANDLE handle, D3DDDICB
     return status;
 }
 
-static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary)
+static HRESULT app_runos_test_addon_wddm_failed(const char *stage, HRESULT status)
+{
+    DWORD written;
+    char text[64];
+    wsprintfA(text, "Scanout %s %08lx\n", stage, status);
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    return status;
+}
+
+static HRESULT APIENTRY app_runos_test_addon_wddm_flip(HANDLE handle, const D3DDDICB_PRESENT *args)
+{
+    D3DKMT_CREATEDEVICE *device = handle;
+    D3DKMT_PRESENT present;
+    D3DKMT_GETDEVICESTATE state = {0};
+    D3DKMT_WAITFORVERTICALBLANKEVENT blank = {app_runos_test_addon_wddm_adapter.hAdapter,
+        device->hDevice, app_runos_test_addon_wddm_adapter.VidPnSourceId};
+    DWORD start = GetTickCount();
+    NTSTATUS status;
+    SecureZeroMemory(&present, sizeof(present));
+    present.hContext = (D3DKMT_HANDLE)args->hContext;
+    present.hSource = args->hSrcAllocation;
+    present.FlipInterval = D3DDDI_FLIPINTERVAL_ONE;
+    present.Flags.Flip = present.Flags.PresentCountValid = 1;
+    present.PresentCount = 1;
+    status = D3DKMTPresent(&present);
+    if (status) return app_runos_test_addon_wddm_failed("Present", status);
+    state.hDevice = device->hDevice;
+    state.StateType = D3DKMT_DEVICESTATE_PRESENT;
+    state.PresentState.VidPnSourceId = blank.VidPnSourceId;
+    do {
+        status = D3DKMTWaitForVerticalBlankEvent(&blank);
+        if (status) return app_runos_test_addon_wddm_failed("VBlank", status);
+        status = D3DKMTGetDeviceState(&state);
+        if (status) return app_runos_test_addon_wddm_failed("Statistics", status);
+        if (state.PresentState.PresentStats.PresentCount == present.PresentCount) return S_OK;
+    } while (GetTickCount() - start < 3000);
+    return HRESULT_FROM_WIN32(ERROR_TIMEOUT);
+}
+
+static HRESULT app_runos_test_addon_wddm_page(HANDLE device, HANDLE back)
+{
+    D3DDDIARG_COLORFILL fill = {back, 0, {0, 0, app_runos_test_addon_wddm_current.Width,
+        app_runos_test_addon_wddm_current.Height}, 0xff226688};
+    D3DDDIARG_PRESENT present = {0};
+    HRESULT hr = app_runos_test_addon_wddm_ops.pfnColorFill(device, &fill);
+    if (hr) return app_runos_test_addon_wddm_failed("Fill", hr);
+    present.hSrcResource = back;
+    present.Flags.Flip = 1;
+    present.FlipInterval = D3DDDI_FLIPINTERVAL_ONE;
+    return app_runos_test_addon_wddm_ops.pfnPresent(device, &present);
+}
+
+static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary, HANDLE *back)
 {
     const D3DKMT_DISPLAYMODE *mode = &app_runos_test_addon_wddm_current;
     D3DDDI_SURFACEINFO surface = {mode->Width, mode->Height, 1};
@@ -434,9 +486,17 @@ static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary)
     args.SurfCount = 1;
     args.hResource = app_runos_test_addon_wddm_surfaces;
     hr = app_runos_test_addon_wddm_ops.pfnCreateResource(device, &args);
-    if (hr) return hr;
+    if (hr) return app_runos_test_addon_wddm_failed("Primary", hr);
     *primary = select.hResource = args.hResource;
-    return app_runos_test_addon_wddm_ops.pfnSetDisplayMode(device, &select);
+    hr = app_runos_test_addon_wddm_ops.pfnSetDisplayMode(device, &select);
+    if (hr) return app_runos_test_addon_wddm_failed("Mode", hr);
+    /* Both pages must be eligible for scanout. */
+    args.Flags.NotLockable = 1;
+    args.hResource = app_runos_test_addon_wddm_surfaces + 1;
+    hr = app_runos_test_addon_wddm_ops.pfnCreateResource(device, &args);
+    if (hr) return app_runos_test_addon_wddm_failed("Back", hr);
+    *back = args.hResource;
+    return app_runos_test_addon_wddm_page(device, *back);
 }
 
 /* Exercise source ownership independently of D3D9 swap-chain creation.
@@ -449,24 +509,28 @@ static HRESULT app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_TYPE type
     DWORD written;
     char text[96];
     NTSTATUS release;
-    HANDLE primary = NULL;
-    HRESULT selected, destroyed = S_OK;
+    HANDLE primary = NULL, back = NULL;
+    HRESULT selected, destroyed = S_OK, retired = S_OK;
     if (status) return status;
-    selected = scanout ? app_runos_test_addon_wddm_scanout(&primary) : S_OK;
+    selected = scanout ? app_runos_test_addon_wddm_scanout(&primary, &back) : S_OK;
     owner.VidPnSourceCount = 0;
     owner.pType = NULL;
     owner.pVidPnSourceId = NULL;
     release = D3DKMTSetVidPnSourceOwner(&owner);
     wsprintfA(text, "Source owner %u acquired, release %08lx\n", type, release);
     WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    if (back) retired = app_runos_test_addon_wddm_ops.pfnDestroyResource(
+        app_runos_test_addon_wddm_client.hDevice, back);
     if (primary) destroyed = app_runos_test_addon_wddm_ops.pfnDestroyResource(
         app_runos_test_addon_wddm_client.hDevice, primary);
     if (scanout) {
-        wsprintfA(text, "Primary created %u select %08lx destroy %08lx\n", !!primary, selected, destroyed);
+        wsprintfA(text, "Primary %u back %u flip %08lx destroy %08lx %08lx\n",
+            !!primary, !!back, selected, retired, destroyed);
         WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
     }
     if (release) return release;
     if (selected) return selected;
+    if (retired) return retired;
     if (destroyed) return destroyed;
     /* This probe takes ownership directly, outside the window manager's
      * fullscreen transition. Let GDI repaint the exposed desktop even
@@ -474,7 +538,27 @@ static HRESULT app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_TYPE type
     if (type == D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE &&
         !RedrawWindow(NULL, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN))
         return E_FAIL;
-    return app_runos_test_addon_wddm_primary();
+    return scanout ? S_OK : app_runos_test_addon_wddm_primary();
+}
+
+/* DWM can own the source without exposing a shared GDI primary. Check the
+ * original desktop path on both sides of the exclusive presentation. */
+static HRESULT app_runos_test_addon_wddm_desktop_flip(void)
+{
+    typedef HRESULT (WINAPI *query_composition)(BOOL *);
+    HMODULE module = LoadLibraryW(L"dwmapi.dll");
+    query_composition query;
+    BOOL before, after;
+    HRESULT hr;
+    if (!module) return HRESULT_FROM_WIN32(GetLastError());
+    query = (query_composition)GetProcAddress(module, "DwmIsCompositionEnabled");
+    hr = query ? query(&before) : E_NOINTERFACE;
+    if (!hr) hr = app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE, TRUE);
+    if (!hr) hr = query(&after);
+    FreeLibrary(module);
+    if (hr) return hr;
+    if (before != after) return E_FAIL;
+    return after ? S_OK : app_runos_test_addon_wddm_primary();
 }
 
 static HRESULT app_runos_test_addon_wddm_display(void)
@@ -690,6 +774,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_STEP(start(&open));
     calls.pfnCreateContextCb = app_runos_test_addon_wddm_create_context;
     calls.pfnDestroyContextCb = app_runos_test_addon_wddm_destroy_context;
+    calls.pfnPresentCb = app_runos_test_addon_wddm_flip;
     calls.pfnSetDisplayModeCb = app_runos_test_addon_wddm_select;
     calls.pfnAllocateCb = app_runos_test_addon_wddm_allocate;
     calls.pfnDeallocateCb = app_runos_test_addon_wddm_deallocate;
@@ -701,7 +786,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_client.pDeviceFuncs = &app_runos_test_addon_wddm_ops;
     APP_RUNOS_TEST_ADDON_WDDM_STEP(api.pfnCreateDevice(open.hAdapter, &app_runos_test_addon_wddm_client));
     if (length >= 9 && !lstrcmpW(line + length - 9, L" /scanout")) {
-        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE, TRUE));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_desktop_flip());
         goto done;
     }
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_create(0, 32, FALSE, &copy.hSrcResource));
