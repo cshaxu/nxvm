@@ -166,7 +166,9 @@ static BOOL app_runos_addon_wddm_surface_supported(const D3DDDIARG_CREATERESOURC
         !app_runos_addon_wddm_aligned(args->pSurfList->Width | args->pSurfList->Height, args->Format)))
         return FALSE;
     if (args->Format == D3DDDIFMT_L8 && abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI) return FALSE;
-    if (args->Pool == D3DDDIPOOL_SYSTEMMEM || args->SurfCount > 1 || flags.Volume ||
+    if (args->Pool == D3DDDIPOOL_SYSTEMMEM && (flags.SharedResource || flags.Primary || flags.RenderTarget))
+        return FALSE;
+    if (args->SurfCount > 1 || flags.Volume ||
         compressed || vector || args->Format == D3DDDIFMT_L8)
         return (flags.Texture || flags.CubeMap || flags.Volume) && !flags.SharedResource && !flags.Primary && !flags.RenderTarget &&
             app_runos_addon_wddm_texture_format(args->Format);

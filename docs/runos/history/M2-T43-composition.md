@@ -1926,3 +1926,33 @@ DWM enabled, opaque false, visible true, exit zero. See win7-step91
 result and overlapping transparent window. Host exited zero after X.
 The capture shows a crop of the guest. No persistent disk change or
 Vista result. Joint acceptance remains pending.
+
+### S3 P65 Windowed 9Ex front buffer boundary
+
+The new glass /front probe uses the existing shader draws and event,
+checks device state and display mode, then requests an ARGB system
+memory surface for GetFrontBufferData. Compare the final pixel at
+client center mapped to screen coordinates. Keep this separate from
+the default desktop probe and exclusive presentation.
+
+Vista step 92 completed the event but returned 8876086a before the
+front copy report. The UMD admitted only textures in system memory.
+Allow plain color surfaces through existing size, pitch, ownership
+and download handling. Keep render targets, shared and primary
+requests out of this pool. The fixture rejects a system render target
+and checks the plain download against a padded destination. Strict
+addon tests passed in 8.694 s for Vista and 7.803 s for Win7.
+
+| Isolated x86 Overlay | Desktop | Front (192,152) | Exclusive /flip Event 1000 |
+| --- | --- | --- | --- |
+| Vista SP2 step 93 | 800x600 Basic | 052949, S_OK, refs 0 | d3d9.dll 6.0.6002.18005 c0000005 +3cc60 |
+| Win7 SP1 step 94 | 1024x768 Aero | 052949, S_OK, refs 0 | d3d9.dll 6.1.7601.17514 c0000005 +497d3 |
+
+See vista-step92-front, vista-step93-front and -event2, win7-step94-read,
+-flipped, -order2 and -evt. Both desktops can read the presented image.
+Win7 composition still displayed the task switcher after probe failure.
+Neither guest passed exclusive device creation. Matching symptoms do
+not prove a shared failing instruction. Keep the separate direct KMT
+selection result. All three hosts exited zero. Production +3/-1,
+test +48/-3. No additional frame in normal desktop checks, no new
+allocation path or protocol change. No speed claim. S3 remains open.

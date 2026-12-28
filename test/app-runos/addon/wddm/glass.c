@@ -214,18 +214,23 @@ static HRESULT app_runos_test_addon_wddm_strip(IDirect3DDevice9Ex *device, const
     return FAILED(hr) ? hr : end;
 }
 
-/* Read the lockable XRGB back buffer before DISCARD PresentEx. */
-static HRESULT app_runos_test_addon_wddm_readback(IDirect3DSurface9 *back, UINT x, DWORD expected)
+/* Compare RGB on both XRGB back buffers and ARGB desktop copies. */
+static HRESULT app_runos_test_addon_wddm_pixel(IDirect3DSurface9 *back, UINT x, UINT y, DWORD expected)
 {
     D3DLOCKED_RECT map;
     DWORD rgb;
     HRESULT hr = IDirect3DSurface9_LockRect(back, &map, NULL, D3DLOCK_READONLY);
     if (FAILED(hr)) return hr;
-    rgb = ((DWORD *)((BYTE *)map.pBits + 120 * map.Pitch))[x] & 0xffffff;
+    rgb = ((DWORD *)((BYTE *)map.pBits + y * map.Pitch))[x] & 0xffffff;
     hr = IDirect3DSurface9_UnlockRect(back);
     if (FAILED(hr)) return hr;
     app_runos_test_addon_wddm_report("D3D9Ex RGB %06lx expected %06lx\n", rgb, expected);
     return rgb == expected ? S_OK : E_FAIL;
+}
+
+static HRESULT app_runos_test_addon_wddm_readback(IDirect3DSurface9 *back, UINT x, DWORD expected)
+{
+    return app_runos_test_addon_wddm_pixel(back, x, 120, expected);
 }
 
 static HRESULT app_runos_test_addon_wddm_draw(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
@@ -328,6 +333,7 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_VOLUME,
     APP_RUNOS_TEST_ADDON_WDDM_RESET,
     APP_RUNOS_TEST_ADDON_WDDM_SCALED,
+    APP_RUNOS_TEST_ADDON_WDDM_FRONT,
     APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP,
     APP_RUNOS_TEST_ADDON_WDDM_FLIP,
     APP_RUNOS_TEST_ADDON_WDDM_DISCARD,
@@ -809,6 +815,30 @@ static HRESULT app_runos_test_addon_wddm_fence(IDirect3DDevice9Ex *device)
     return complete && !refs ? S_OK : E_FAIL;
 }
 
+/* Read the visible desktop through 9Ex without acquiring exclusive ownership. */
+static HRESULT app_runos_test_addon_wddm_front(IDirect3DDevice9Ex *device, HWND window)
+{
+    D3DDISPLAYMODEEX mode = {0};
+    IDirect3DSurface9 *copy;
+    POINT point = {160, 120};
+    HRESULT hr = IDirect3DDevice9Ex_CheckDeviceState(device, window);
+    if (hr != S_OK) return hr;
+    mode.Size = sizeof(mode);
+    hr = IDirect3DDevice9Ex_GetDisplayModeEx(device, 0, &mode, NULL);
+    if (FAILED(hr)) return hr;
+    if (!ClientToScreen(window, &point) || (UINT)point.x >= mode.Width || (UINT)point.y >= mode.Height)
+        return E_FAIL;
+    hr = IDirect3DDevice9Ex_CreateOffscreenPlainSurface(device, mode.Width, mode.Height,
+        D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &copy, NULL);
+    if (FAILED(hr)) return hr;
+    hr = IDirect3DDevice9Ex_GetFrontBufferData(device, 0, copy);
+    app_runos_test_addon_wddm_report("Front %ux%u at %ld,%ld hr %08lx\n",
+        mode.Width, mode.Height, point.x, point.y, (DWORD)hr);
+    if (hr == S_OK) hr = app_runos_test_addon_wddm_pixel(copy, point.x, point.y, 0x052949);
+    IDirect3DSurface9_Release(copy);
+    return hr;
+}
+
 static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     D3DPRESENT_PARAMETERS *params, app_runos_test_addon_wddm_probe probe, HANDLE token)
 {
@@ -843,6 +873,8 @@ static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     HRESULT hr = app_runos_test_addon_wddm_render(device, probe);
     if (hr != S_OK || probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP) return hr;
     hr = app_runos_test_addon_wddm_fence(device);
+    if (hr == S_OK && probe == APP_RUNOS_TEST_ADDON_WDDM_FRONT)
+        return app_runos_test_addon_wddm_front(device, params->hDeviceWindow);
     if (hr != S_OK || (probe != APP_RUNOS_TEST_ADDON_WDDM_RESET &&
         probe != APP_RUNOS_TEST_ADDON_WDDM_SCALED)) return hr;
     return app_runos_test_addon_wddm_reset(device, params, probe == APP_RUNOS_TEST_ADDON_WDDM_SCALED);
@@ -1205,6 +1237,7 @@ void WINAPI start(void)
     else if (count == 2 && !lstrcmpW(args[1], L"/cube")) probe = APP_RUNOS_TEST_ADDON_WDDM_CUBE;
     else if (count == 2 && !lstrcmpW(args[1], L"/volume")) probe = APP_RUNOS_TEST_ADDON_WDDM_VOLUME;
     else if (count == 2 && !lstrcmpW(args[1], L"/scaled")) probe = APP_RUNOS_TEST_ADDON_WDDM_SCALED;
+    else if (count == 2 && !lstrcmpW(args[1], L"/front")) probe = APP_RUNOS_TEST_ADDON_WDDM_FRONT;
     else if (count == 2 && !lstrcmpW(args[1], L"/resetflip")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/flip")) probe = APP_RUNOS_TEST_ADDON_WDDM_FLIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/discard")) probe = APP_RUNOS_TEST_ADDON_WDDM_DISCARD;

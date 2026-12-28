@@ -303,6 +303,18 @@ static void app_runos_test_addon_wddm_upload(HANDLE device, const D3DDDI_DEVICEF
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &read) == S_OK &&
             pixels[1][1] == 8 && pixels[2][2] == 6 && pixels[1][3] == 99 &&
             pixels[2][0] == 4 && app_runos_test_addon_wddm_unlocked == 23);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, texture.hResource) == S_OK);
+        texture.hResource = NULL;
+        texture.Flags.Texture = 0;
+        texture.Flags.RenderTarget = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &texture) == D3DERR_NOTAVAILABLE);
+        texture.Flags.RenderTarget = 0;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &texture) == S_OK);
+        read.hDstResource = texture.hResource;
+        read.Flags.Value = 0;
+        pixels[1][1] = pixels[2][2] = 0;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &read) == S_OK &&
+            pixels[1][1] == 8 && pixels[2][2] == 6 && pixels[1][3] == 99);
         --read.SrcRect.right;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &read) == D3DERR_NOTAVAILABLE);
     }
