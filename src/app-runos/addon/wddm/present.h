@@ -113,6 +113,20 @@ static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *ar
     UINT count = args->SubRectCnt ? args->SubRectCnt : 1;
     UINT patches = args->Flags.Blt ? 2 : 1;
     UINT emitted = 0;
+    /* MMIO flips have no DMA packet. The scheduler supplies the
+     * resident address later through SetVidPnSourceAddress. */
+    if (args->Flags.Flip) {
+        const app_runos_addon_wddm_device *device = context;
+        const app_runos_addon_wddm_surface *source;
+        if (device->adapter->draw_revision < APP_RUNOS_BOARD_FLIP_REVISION ||
+            args->Flags.Value != 4 || args->FlipInterval > D3DDDI_FLIPINTERVAL_ONE)
+            return STATUS_NOT_SUPPORTED;
+        source = args->pAllocationList[DXGK_PRESENT_SOURCE_INDEX].hDeviceSpecificAllocation;
+        if (!source || source->width != (device->adapter->mode & 0xfffu) ||
+            source->height != ((device->adapter->mode >> 12) & 0xfffu))
+            return STATUS_INVALID_PARAMETER;
+        return STATUS_SUCCESS;
+    }
     if (args->Flags.Value != 1 && args->Flags.Value != 2) return STATUS_NOT_SUPPORTED;
     if (i >= count) return STATUS_INVALID_PARAMETER;
     if (args->Flags.Blt &&

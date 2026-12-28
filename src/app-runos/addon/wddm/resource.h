@@ -6,7 +6,7 @@ typedef struct app_runos_addon_wddm_resource {
     UINT width, height;
     D3DDDIFORMAT format;
     BYTE *data;
-    BOOL dynamic_texture;
+    BOOL dynamic_texture, primary;
 } app_runos_addon_wddm_resource;
 
 typedef struct app_runos_addon_wddm_stream {
@@ -47,6 +47,7 @@ static app_runos_addon_wddm_resource *app_runos_addon_wddm_view(HANDLE runtime,
     resource->format = data->format;
     resource->data = NULL;
     resource->dynamic_texture = FALSE;
+    resource->primary = FALSE;
     return resource;
 }
 
@@ -118,6 +119,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     resource->dynamic_texture = args->Flags.Dynamic && args->Flags.Texture;
     info.pPrivateDriverData = &data;
     info.PrivateDriverDataSize = sizeof(data);
+    resource->primary = args->Flags.Primary;
     info.Flags.Primary = args->Flags.Primary;
     if (args->Flags.Primary) info.VidPnSourceId = args->VidPnSourceId;
     request.hResource = args->hResource;

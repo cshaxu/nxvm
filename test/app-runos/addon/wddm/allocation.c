@@ -6,7 +6,7 @@ __declspec(dllimport) VOID __stdcall ExitProcess(UINT code);
 #define APP_RUNOS_TEST_ADDON_WDDM_CHECK(expr) do { if (!(expr)) ExitProcess(__LINE__); } while (0)
 
 typedef struct app_runos_addon_wddm_adapter {
-    ULONG capacity, draw_revision, dma_bytes;
+    ULONG capacity, draw_revision, dma_bytes, mode;
     DXGKRNL_INTERFACE kernel;
 } app_runos_addon_wddm_adapter;
 
@@ -398,6 +398,21 @@ VOID __stdcall entry(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(info.Size == adapter.capacity && !info.Flags.CpuVisible);
     destroy.pAllocationList = &info.hAllocation;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS && !app_runos_test_addon_wddm_busy);
+    {
+        static DXGKARG_PRESENT flip;
+        static DXGK_ALLOCATIONLIST list[DXGK_PRESENT_MAX_INDEX + 1];
+        static app_runos_addon_wddm_surface page = {640, 480};
+        static app_runos_addon_wddm_device device = {&adapter};
+        adapter.draw_revision = APP_RUNOS_BOARD_FLIP_REVISION;
+        adapter.mode = (32u << 24) | (480u << 12) | 640;
+        list[DXGK_PRESENT_SOURCE_INDEX].hDeviceSpecificAllocation = &page;
+        flip.Flags.Flip = 1;
+        flip.pAllocationList = list;
+        flip.FlipInterval = D3DDDI_FLIPINTERVAL_ONE;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_SUCCESS);
+        --page.height;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_INVALID_PARAMETER);
+    }
     app_runos_test_addon_wddm_check_render();
     app_runos_test_addon_wddm_check_textures();
     app_runos_test_addon_wddm_check_queue();

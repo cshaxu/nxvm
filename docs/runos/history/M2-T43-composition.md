@@ -297,3 +297,29 @@ Keep desktop admission, fullscreen primary acquisition and composition
 work in S3. No hardware Glass claim. Production +6/-3 and test +9/-1.
 No changes to frozen trees, installed disks or release package.
 Joint qualification remains pending after implementation.
+
+## S3 primary and synchronized flip candidate
+
+Admission 05444b8957. Follow the WDK
+[SetDisplayMode](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/nc-d3dumddi-pfnd3dddi_setdisplaymode)
+and [MMIO flip contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmddi/ns-d3dkmddi-_dxgk_flipcaps).
+Translate an explicit primary to its allocation. Accept one immediate
+or next-vsync page through the existing retrace interrupt. No DMA
+flip, extra worker or timing delay. Exercise selection error propagation,
+wrong geometry, end-of-memory rejection and deferred register writes.
+
+Strict WDK builds and checks for the mode callback took 8.015 s Vista
+and 7.651 s Win7. The flip fixture initially needed a security cookie in
+the standalone allocation entry. Use static storage as in adjacent
+cases without relaxing compiler protection. Checks passed in 7.838 s
+and 7.161 s respectively. Production +47/-5, tests +59/-3.
+
+A Win7 SP1 Overlay fullscreen application failed with the callback
+alone and with the MMIO path (win7-mode1-result, win7-vsync1-result).
+A Z-only test UMD initially resolved the wrong event header. Corrected
+include order and traced our own entry points. Even allowing a GPU-only
+NotLockable back buffer, creation logged 81 and allocation S_OK, then
+the process exited C0000005 before logging an open, mode selection or
+Present (win7-trace3-return). Do not retain the allocation experiment.
+No proof of a successful flip or DWM activity. All Overlay sessions
+exited. No installed disk changes or release. S3 remains open.

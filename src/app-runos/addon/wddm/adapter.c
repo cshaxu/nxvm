@@ -170,6 +170,11 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
         caps->PresentationCaps.AlignmentShift = 2;
 #endif
         caps->HighestAcceptableAddress.LowPart = MAXULONG;
+        if (adapter->draw_revision >= APP_RUNOS_BOARD_FLIP_REVISION) {
+            caps->FlipCaps.FlipOnVSyncMmIo = 1;
+            caps->FlipCaps.FlipImmediateMmIo = 1;
+            caps->MaxQueuedFlipOnVSync = 1;
+        }
         caps->MaxAllocationListSlotId = DXGK_PRESENT_MAX_INDEX;
         caps->SchedulingCaps.MultiEngineAware = 1;
         caps->PresentationCaps.NoScreenToScreenBlt = 1;

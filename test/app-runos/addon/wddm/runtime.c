@@ -91,6 +91,32 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE device, D3DDDI
     return app_runos_test_addon_wddm_allocation_result;
 }
 
+static HRESULT APIENTRY app_runos_test_addon_wddm_display_mode(HANDLE device, D3DDDICB_SETDISPLAYMODE *mode)
+{
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && mode->hPrimaryAllocation == 17);
+    return D3DERR_DEVICELOST;
+}
+
+static void app_runos_test_addon_wddm_primary(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    D3DDDI_SURFACEINFO surface = {800, 600, 1};
+    D3DDDIARG_CREATERESOURCE create;
+    D3DDDIARG_SETDISPLAYMODE mode = {0};
+    SecureZeroMemory(&create, sizeof(create));
+    create.Format = D3DDDIFMT_X8R8G8B8;
+    create.Pool = D3DDDIPOOL_VIDEOMEMORY;
+    create.SurfCount = 1;
+    create.pSurfList = &surface;
+    create.Flags.Primary = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+    mode.hResource = create.hResource;
+    mode.SubResourceIndex = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDisplayMode(device, &mode) == D3DERR_INVALIDCALL);
+    mode.SubResourceIndex = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDisplayMode(device, &mode) == D3DERR_DEVICELOST);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, create.hResource) == S_OK);
+}
+
 static UINT app_runos_test_addon_wddm_pixels[8][16];
 static D3DKMT_HANDLE app_runos_test_addon_wddm_unlocked;
 
@@ -1620,6 +1646,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     callbacks.pfnAllocateCb = app_runos_test_addon_wddm_allocate;
     callbacks.pfnLockCb = app_runos_test_addon_wddm_lock;
     callbacks.pfnUnlockCb = app_runos_test_addon_wddm_unlock;
+    callbacks.pfnSetDisplayModeCb = app_runos_test_addon_wddm_display_mode;
     callbacks.pfnRenderCb = app_runos_test_addon_wddm_submit;
     callbacks.pfnDeallocateCb = app_runos_test_addon_wddm_release_view;
     callbacks.pfnCreateContextCb = app_runos_test_addon_wddm_create;
@@ -1652,6 +1679,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         sampler.Value = D3DTEXF_LINEAR;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetTextureStageState(client.hDevice, &sampler) == D3DERR_NOTAVAILABLE);
     }
+    app_runos_test_addon_wddm_primary(client.hDevice, &ops);
     app_runos_test_addon_wddm_render_defaults(client.hDevice, &ops);
     app_runos_test_addon_wddm_sampler_defaults(client.hDevice, &ops);
     app_runos_test_addon_wddm_shared_view(client.hDevice, &ops);

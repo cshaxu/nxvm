@@ -338,15 +338,21 @@ static NTSTATUS app_runos_addon_wddm_commit(HANDLE context, const DXGKARG_COMMIT
 static NTSTATUS app_runos_addon_wddm_address(HANDLE context, const DXGKARG_SETVIDPNSOURCEADDRESS *args)
 {
     app_runos_addon_wddm_adapter *adapter = context;
-    ULONG origin;
+    ULONG origin, pixels = (adapter->mode & 0xfffu) * ((adapter->mode >> 12) & 0xfffu);
     if (args->VidPnSourceId || args->PrimarySegment != 1 ||
         args->PrimaryAddress.HighPart || (args->PrimaryAddress.LowPart & 3)) return STATUS_INVALID_PARAMETER;
     origin = args->PrimaryAddress.LowPart / 4;
+    if (origin >= adapter->capacity / 4 || pixels > adapter->capacity / 4 - origin)
+        return STATUS_INVALID_PARAMETER;
     /* A hidden source has no hardware mode. Publish its new page
      * together with the mode when visibility returns. */
     if (READ_PORT_ULONG(adapter->ports)) {
-        WRITE_PORT_ULONG(adapter->ports + 2, origin);
-        if (READ_PORT_ULONG(adapter->ports + 2) != origin) return STATUS_INVALID_PARAMETER;
+        if (args->Flags.FlipOnNextVSync) {
+            WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_NEXT_SCANOUT, args->PrimaryAddress.LowPart);
+        } else {
+            WRITE_PORT_ULONG(adapter->ports + 2, origin);
+            if (READ_PORT_ULONG(adapter->ports + 2) != origin) return STATUS_INVALID_PARAMETER;
+        }
     }
     adapter->origin = origin;
     return STATUS_SUCCESS;

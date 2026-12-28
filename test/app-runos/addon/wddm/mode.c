@@ -1,16 +1,20 @@
 /* Exercise the x86 miniport against a changing BAR viewport. */
 #include <ntddk.h>
 #include <dispmprt.h>
+#include "contract.h"
 
 __declspec(dllimport) VOID __stdcall ExitProcess(UINT code);
 #define APP_RUNOS_TEST_ADDON_WDDM_CHECK(expr) do { if (!(expr)) ExitProcess(__LINE__); } while (0)
 
 typedef struct app_runos_addon_wddm_adapter {
     DXGKRNL_INTERFACE kernel;
-    PULONG ports;
+    PULONG ports, control;
+    ULONG capacity;
     ULONG mode, origin;
 } app_runos_addon_wddm_adapter;
 
+#undef WRITE_REGISTER_ULONG
+#define WRITE_REGISTER_ULONG(port,value) (*(port) = (value))
 #undef READ_PORT_ULONG
 #undef WRITE_PORT_ULONG
 #define READ_PORT_ULONG(port) (*(port))
@@ -65,10 +69,12 @@ static VOID app_runos_test_addon_wddm_check_monitor(app_runos_addon_wddm_adapter
 VOID __stdcall app_runos_test_addon_wddm_run(VOID)
 {
     static app_runos_addon_wddm_adapter adapter;
-    static ULONG ports[4];
+    static ULONG ports[4], control[APP_RUNOS_BOARD_NEXT_SCANOUT + 1];
     app_runos_addon_wddm_modes list;
     DXGKARG_SETVIDPNSOURCEVISIBILITY visibility = {0};
     adapter.ports = ports;
+    adapter.control = control;
+    adapter.capacity = 16u << 20;
     app_runos_addon_wddm_snapshot(&adapter, &list);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.count == RTL_NUMBER_OF(app_runos_addon_wddm_timings) && list.items[list.preferred].width == 1024);
 
@@ -100,6 +106,13 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
         visibility.Visible = TRUE;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 2048 && ports[0] == adapter.mode);
+        address.Flags.FlipOnNextVSync = 1;
+        address.PrimaryAddress.LowPart = 16384;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_SUCCESS);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 2048 && control[APP_RUNOS_BOARD_NEXT_SCANOUT] == 16384);
+        address.PrimaryAddress.LowPart = adapter.capacity - 4;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_INVALID_PARAMETER);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(control[APP_RUNOS_BOARD_NEXT_SCANOUT] == 16384);
     }
     ExitProcess(0);
 }

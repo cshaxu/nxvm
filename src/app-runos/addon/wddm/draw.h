@@ -209,6 +209,19 @@ static HRESULT APIENTRY app_runos_addon_wddm_flush(HANDLE handle)
     return S_OK;
 }
 
+/* Allocation alone must not change scanout. The runtime selects a
+ * primary explicitly after it has acquired the display source. */
+static HRESULT APIENTRY app_runos_addon_wddm_set_display_mode(HANDLE handle,
+    const D3DDDIARG_SETDISPLAYMODE *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    const app_runos_addon_wddm_resource *surface = args->hResource;
+    D3DDDICB_SETDISPLAYMODE mode = {0};
+    if (!surface || !surface->primary || args->SubResourceIndex) return D3DERR_INVALIDCALL;
+    mode.hPrimaryAllocation = surface->allocation;
+    return device->callbacks.pfnSetDisplayModeCb(device->runtime, &mode);
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_present_surface(HANDLE handle,
     const D3DDDIARG_PRESENT *args)
 {
@@ -216,7 +229,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_present_surface(HANDLE handle,
     const app_runos_addon_wddm_resource *src = args->hSrcResource;
     const app_runos_addon_wddm_resource *dst = args->hDstResource;
     D3DDDICB_PRESENT request;
-    if (!src || args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Flip)
+    if (!src || args->SrcSubResourceIndex || args->DstSubResourceIndex ||
+        (args->Flags.Flip && args->FlipInterval > D3DDDI_FLIPINTERVAL_ONE))
         return D3DERR_INVALIDCALL;
     SecureZeroMemory(&request, sizeof(request));
     request.hContext = device->context.hContext;

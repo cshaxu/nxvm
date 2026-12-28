@@ -36,6 +36,12 @@ Present preserves the complete destination extent (up to 2048 on
 each axis) and the visible origin in that extent. Scale once per
 visible rectangle and collect only its staging box. Earlier hosts
 retain revision 5 drawing and reject the extension.
+Revision 7 provides one pending scanout address in bytes for the
+next retrace. The S3 driver candidate uses MMIO for immediate and
+next-vsync flips. Report the effective address at the existing interrupt.
+Present validates geometry. SetVidPnSourceAddress receives the resident
+page. No DMA submission or second timer is needed. Fullscreen runtime
+acceptance is still open.
 Revision 8 and addon ABI 12 distinguish XRGB to ARGB copies from
 ordinary copies. Both 1:1 and scaled conversions read BGRX through
 the hardware stretch path, so the unused byte becomes opaque. Include

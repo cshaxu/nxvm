@@ -205,6 +205,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     ops->pfnLock = app_runos_addon_wddm_lock;
     ops->pfnUnlock = app_runos_addon_wddm_unlock;
     ops->pfnColorFill = app_runos_addon_wddm_fill;
+    ops->pfnSetDisplayMode = app_runos_addon_wddm_set_display_mode;
     ops->pfnPresent = app_runos_addon_wddm_present_surface;
     ops->pfnCreateQuery = app_runos_addon_wddm_create_event;
     ops->pfnIssueQuery = app_runos_addon_wddm_issue_event;
