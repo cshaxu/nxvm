@@ -1,12 +1,3 @@
-/* No separate cursor plane or palette on the true-color scanout.
- * Windows draws the pointer. Hiding a hardware pointer needs no write. */
-static NTSTATUS app_runos_addon_wddm_position(HANDLE context, const DXGKARG_SETPOINTERPOSITION *args)
-{
-    UNREFERENCED_PARAMETER(context);
-    if (args->VidPnSourceId) return STATUS_INVALID_PARAMETER;
-    return args->Flags.Visible ? STATUS_NOT_SUPPORTED : STATUS_SUCCESS;
-}
-
 static NTSTATUS app_runos_addon_wddm_shape(HANDLE context, const DXGKARG_SETPOINTERSHAPE *args)
 {
     UNREFERENCED_PARAMETER(context);

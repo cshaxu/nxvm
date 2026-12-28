@@ -1864,3 +1864,29 @@ mode-selection or primary-allocation event there. See -dxgend,
 -metainfo, -meta2 and -meta3. No trace session started. Closed
 normally, host exit zero. Removed scratch source, staging binaries,
 image and raw capture. No code or installed disk change.
+
+### S3 P62 Disabled source pointer and Vista handoff
+
+Step 89 used a disposable COPY chain with one lockable 800x600 XRGB
+buffer on Vista SP2. Flags changed from 0x81 to 0x01, allocation
+succeeded and Flush was still the last observed operation. Event 1000
+reported d3d9.dll 6.0.6002.18005 c0000005 at 0003cc60 again.
+
+Step 90 restored the regular /flip probe. The three observed adapter
+opens all requested interface 9. No failed caps query was logged.
+The diagnostic miniport recorded the low 20 status bits of 13 callbacks
+in the existing temporary trace. After XRGB allocation at record 281
+(one-based), path update, pointer positioning and hiding returned zero
+in those bits. No scanline query, standard allocation or Describe
+intervened before the next path update and GDI restoration. These are
+ordering observations, not timings or proof about unobserved callbacks.
+Both runs used isolated disposable overlays. Screens and the step 90
+DDI trace are in the local S3 evidence archive.
+
+Independently align disabled-source positioning with Microsoft
+[DxgkDdiSetPointerPosition](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmddi/nc-d3dkmddi-dxgkddi_setpointerposition).
+Keep invalid source rejection and software cursor ownership. A hidden
+but committed source is still enabled. The mode fixture checks all four
+cases. Strict x86 builds and addon checks passed in 8.721 s on the
+Vista target and 8.693 s on the Win7 target. Production net zero lines,
+test +9. No Glass or performance gain claimed. S3 remains open.

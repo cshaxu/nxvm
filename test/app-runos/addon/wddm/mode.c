@@ -169,6 +169,10 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     app_runos_addon_wddm_modes list;
     static DXGKARG_SETVIDPNSOURCEADDRESS address;
     DXGKARG_SETVIDPNSOURCEVISIBILITY visibility = {0};
+    DXGKARG_SETPOINTERPOSITION pointer = {0};
+    pointer.Flags.Visible = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_position(&adapter, &pointer) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_test_addon_wddm_writes && !adapter.mode);
     adapter.ports = ports;
     adapter.control = control;
     adapter.capacity = 16u << 20;
@@ -176,6 +180,11 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.count == RTL_NUMBER_OF(app_runos_addon_wddm_timings) && list.items[list.preferred].width == 1024);
 
     adapter.mode = (32u << 24) | (521u << 12) | 664;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_position(&adapter, &pointer) == STATUS_NOT_SUPPORTED);
+    pointer.Flags.Visible = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_position(&adapter, &pointer) == STATUS_SUCCESS);
+    pointer.VidPnSourceId = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_position(&adapter, &pointer) == STATUS_INVALID_PARAMETER);
     app_runos_test_addon_wddm_scanline(&adapter);
     app_runos_test_addon_wddm_gamma(&adapter);
     /* The gamma commit left the mode visible. Set the next address
