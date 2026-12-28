@@ -2129,3 +2129,35 @@ See win7-step110-final. Both hosts exited zero. Removed the reporter,
 temporary media, loose binaries and raw frame. Test +36/-3,
 production unchanged. No new performance claim. Composed FlipEx
 remains failing. No credit for exclusive 9Ex or Vista DWM.
+
+### S3 P71 Composed handoff after completed rendering
+
+Win7 SP1 x86 isolated Overlay with stock Aero, same driver sources
+as P70. Trace only our test's UMD callback entries, allocation
+results and PresentCb boundary. Step 111 windowed FlipEx created
+three 320x240 XRGB textures (flags 10881 hex, one allocation each).
+All three returned S_OK with nonzero kernel resource and allocation.
+API Clear succeeded. No driver Clear or Present marker appeared
+before d3d9.dll +0001bf53. See win7-step111-trace.
+
+Step 112 held the diagnostic driver fixed and inserted the existing
+event query after Clear in the temporary test. The driver now logged
+Clear. The runtime used a 1x1 XRGB allocation, lock, flush, lock,
+unlock and destroy. EVENT returned S_OK, complete one, references
+zero. The same exception followed before any recorded Present entry.
+See win7-step112-trace. Waiting for prior drawing cannot by itself
+fix this handoff. Do not serialize production rendering.
+
+In the same session the normal desktop probe used OpenResource,
+Flush and Blt with no Present entry either. Device and API released,
+three RGB and live thumbnail checks passed, glass changed twice,
+submitted and confirmed 8503 to 8520, opaque zero, exit zero.
+See win7-step112-desktop. Absence of a driver Present alone does not
+prove a missing callback. The next distinction is how the runtime
+obtains a shared presentation surface versus a redirected blit.
+Do not attribute this windowed failure to Vista exclusive mode.
+
+Both RunOS processes exited normally. No VHD change, performance
+comparison or acceptance credit for FlipEx. Removed temporary trace
+sources, objects, media, loose binaries and raw capture. No production
+or permanent test code change. O free 280.74 GiB.
