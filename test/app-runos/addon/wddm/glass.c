@@ -599,6 +599,65 @@ done:
     return hr;
 }
 
+/* Present discards the previous contents. Start from blue and combine
+ * red 34*120/255 with blue 255*(255-191)/255 on the active driver. */
+static HRESULT app_runos_test_addon_wddm_factor(IDirect3DDevice9Ex *device,
+    IDirect3DSurface9 *back, const float *red)
+{
+    HRESULT hr;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_Clear(device, 0, NULL, D3DCLEAR_TARGET, 0xff0000ff, 1.f, 0));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_BLENDFACTOR, 0xff7800bf));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_SRCBLEND, D3DBLEND_BLENDFACTOR));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_DESTBLEND, D3DBLEND_INVBLENDFACTOR));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_ALPHABLENDENABLE, TRUE));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, red, 0x100040));
+    return IDirect3DDevice9Ex_SetRenderState(device, D3DRS_ALPHABLENDENABLE, FALSE);
+done:
+    return hr;
+}
+
+static HRESULT app_runos_test_addon_wddm_depth_planes(IDirect3DDevice9Ex *device,
+    IDirect3DSurface9 *back, const float *red, const float *blue)
+{
+    HRESULT hr;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_bias(device, back, red));
+    /* The flat strip has clip Z zero, so MinZ selects its window depth.
+     * A farther blue strip must fail until the depth-only clear. */
+    D3DVIEWPORT9 view;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_GetViewport(device, &view));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_Clear(device, 0, NULL,
+        D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1.f, 0));
+    view.MinZ = 0.5f;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetViewport(device, &view));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, red, 0.f, 1.f));
+    view.MinZ = 0.75f;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetViewport(device, &view));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, blue, 0.f, 1.f));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_readback(back, 160, 0x220000));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_Clear(device, 0, NULL, D3DCLEAR_ZBUFFER, 0, 1.f, 0));
+    return app_runos_test_addon_wddm_draw(device, back, blue, 0x000088);
+done:
+    return hr;
+}
+
+static HRESULT app_runos_test_addon_wddm_color_stages(IDirect3DDevice9Ex *device,
+    IDirect3DSurface9 *back, const float *red, const float *blue, BOOL desktop)
+{
+    HRESULT hr;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, red, 0x220000));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x000088));
+    if (desktop)
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_factor(device, back, red));
+    /* Select the texture, then square CURRENT without a second sampler. */
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTextureStageState(device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTextureStageState(device, 1, D3DTSS_COLORARG1, D3DTA_CURRENT));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTextureStageState(device, 1, D3DTSS_COLOROP, D3DTOP_MODULATE));
+    return app_runos_test_addon_wddm_draw(device, back, blue, 0x052949);
+done:
+    return hr;
+}
+
 static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_runos_test_addon_wddm_probe probe)
 {
     /* ps_2_0: dcl_cube or dcl_volume s0, mov r0,c0, texld r1,r0,s0, mov oC0,r1 */
@@ -664,33 +723,11 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_
         hr = app_runos_test_addon_wddm_stencil(device, back, red, blue);
         goto done;
     }
-    if (probe == APP_RUNOS_TEST_ADDON_WDDM_DEPTH) {
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_bias(device, back, red));
-        /* The flat strip has clip Z zero, so MinZ selects its window depth.
-         * A farther blue strip must fail until the depth-only clear. */
-        D3DVIEWPORT9 view;
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_GetViewport(device, &view));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_Clear(device, 0, NULL,
-            D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1.f, 0));
-        view.MinZ = 0.5f;
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetViewport(device, &view));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, red, 0.f, 1.f));
-        view.MinZ = 0.75f;
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetViewport(device, &view));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, blue, 0.f, 1.f));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_readback(back, 160, 0x220000));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_Clear(device, 0, NULL, D3DCLEAR_ZBUFFER, 0, 1.f, 0));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x000088));
-        goto done;
-    }
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, red, 0x220000));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x000088));
-    /* Select the texture, then square CURRENT without a second sampler. */
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, NULL));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTextureStageState(device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTextureStageState(device, 1, D3DTSS_COLORARG1, D3DTA_CURRENT));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTextureStageState(device, 1, D3DTSS_COLOROP, D3DTOP_MODULATE));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x052949));
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_DEPTH)
+        hr = app_runos_test_addon_wddm_depth_planes(device, back, red, blue);
+    else
+        hr = app_runos_test_addon_wddm_color_stages(device, back, red, blue,
+            probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP);
 done:
     if (pixel) IDirect3DPixelShader9_Release(pixel);
     if (vertex) IDirect3DVertexShader9_Release(vertex);
@@ -720,7 +757,11 @@ static void app_runos_test_addon_wddm_modes(IDirect3D9Ex *api, D3DFORMAT format)
 
 static BOOL app_runos_test_addon_wddm_matches_adapter(const D3DADAPTER_IDENTIFIER9 *id)
 {
-    return id->VendorId == 0x5255 && id->DeviceId == 0x0004;
+    app_runos_test_addon_wddm_report("Driver %s %u.%u.%u.%u\n", id->Driver,
+        HIWORD(id->DriverVersion.HighPart), LOWORD(id->DriverVersion.HighPart),
+        HIWORD(id->DriverVersion.LowPart), LOWORD(id->DriverVersion.LowPart));
+    return id->VendorId == 0x5255 && id->DeviceId == 0x0004 &&
+        id->DriverVersion.HighPart == MAKELONG(14, 7) && !lstrcmpiA(id->Driver, "runumd.dll");
 }
 
 static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api, BOOL output)
@@ -745,9 +786,12 @@ static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api, BOOL outp
     ok &= have_mode;
     hr = IDirect3D9Ex_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
     app_runos_test_addon_wddm_report("GetDeviceCaps %08lx\n", (DWORD)hr);
-    if (SUCCEEDED(hr))
+    if (SUCCEEDED(hr)) {
+        const DWORD hardware = D3DDEVCAPS_HWRASTERIZATION | D3DDEVCAPS_HWTRANSFORMANDLIGHT;
+        ok &= (caps.DevCaps & hardware) == hardware;
         app_runos_test_addon_wddm_report("DevCaps %08lx VS %08lx PS %08lx streams %lu\n",
             caps.DevCaps, caps.VertexShaderVersion, caps.PixelShaderVersion, caps.MaxStreams);
+    }
     ok &= SUCCEEDED(hr);
     if (output && SUCCEEDED(hr)) ok &= !!(caps.Caps2 & D3DCAPS2_CANAUTOGENMIPMAP);
     if (have_mode) {
@@ -1141,13 +1185,10 @@ static BOOL app_runos_test_addon_wddm_identity(IDirect3D9 *api)
     D3DCAPS9 caps;
     HRESULT hr = IDirect3D9_GetAdapterIdentifier(api, D3DADAPTER_DEFAULT, 0, &id);
     if (FAILED(hr)) return FALSE;
-    app_runos_test_addon_wddm_report("Driver %s %u.%u.%u.%u\n", id.Driver,
-        HIWORD(id.DriverVersion.HighPart), LOWORD(id.DriverVersion.HighPart),
-        HIWORD(id.DriverVersion.LowPart), LOWORD(id.DriverVersion.LowPart));
     hr = IDirect3D9_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
     if (FAILED(hr)) return FALSE;
     app_runos_test_addon_wddm_report("HAL PS %08lx Caps2 %08lx\n", caps.PixelShaderVersion, caps.Caps2);
-    return app_runos_test_addon_wddm_matches_adapter(&id) && id.DriverVersion.HighPart == MAKELONG(14, 7) &&
+    return app_runos_test_addon_wddm_matches_adapter(&id) &&
         caps.PixelShaderVersion >= D3DPS_VERSION(2, 0);
 }
 

@@ -2417,3 +2417,33 @@ bytes. Removed temporary helper, raw frame and test media. S3 owns
 the isolated Overlay preview (1254577 bytes) until replacement by
 the qualified host. O free 280.49 GiB. No release or joint acceptance
 credit. Vista remains open.
+
+### S3 desktop hardware and blend gate
+
+Step 129 on installed Win7 SP1 x86 in isolated Overlay. The shared
+adapter predicate now requires runumd.dll and the 7.14 driver family
+in addition to the PCI pair. Report the full runtime version. The
+9Ex probe requires hardware rasterization and transform/lighting.
+These fields alone do not identify a build. Exercise the negotiated
+constant blend operation on the desktop before fixed-function draws.
+After DISCARD clear to blue. Source red 34 times 120/255 gives 16,
+destination blue 255 times (1 - 191/255) gives 64. Readback 100040
+matched and the original three colors passed. See win7-step129-test.
+
+Step 130 after separating the depth and color fixtures. Same installed
+driver 7.14.1.3 on 5255:0004. Depth reads 0, 0, 220000, 220000,
+000088. Event completed, references zero. Recovery observed composition
+off at 390 ms and on at 32 ms from the respective requests. These
+measure notifications and state checks, not first paint. RGB 220000,
+000088, 100040, 052949 matched. Live thumbnail and transparent pixel
+returned to their starting values. Submitted 3459 to 3497, confirmed
+3452 to 3492. Exit zero. See win7-step130-depth-end, -messages and
+-verified. Both hosts exited zero.
+
+Test only +74/-33. Strict MinGW final build 2.447 s, 56320 bytes
+(+512). Count each REQUIRE failure branch once, excluding its fixed
+do-while(0). Render 50 to 33, new depth planes 10, color stages 9,
+factor 7, adapter match 2 to 4, identity 5 to 4, adapter check 8
+unchanged. Render still owns references and cleanup. No new production
+state or dependency. Removed test media and scratch output. O free
+280.48 GiB. No Vista, full qualification or performance credit.
