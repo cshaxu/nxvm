@@ -55,18 +55,70 @@ static BOOLEAN app_runos_addon_wddm_location(const DXGK_ALLOCATIONLIST *list,
     return TRUE;
 }
 
+/* Dxgkrnl clips the subrectangles, not the original scale transform.
+ * Keep the complete source and a signed destination origin until the
+ * visible rectangle has been located inside the scaled image. */
+static NTSTATUS app_runos_addon_wddm_stretch(const app_runos_addon_wddm_device *device,
+    DXGKARG_PRESENT *args)
+{
+    const RECT *src = &args->SrcRect, *dst = &args->DstRect;
+    const RECT *rect = args->SubRectCnt ? &args->pDstSubRects[args->MultipassOffset] : dst;
+    LONGLONG width = (LONGLONG)dst->right - dst->left;
+    LONGLONG height = (LONGLONG)dst->bottom - dst->top;
+    app_runos_board_stretch_clip clip = {0};
+    app_runos_board_packet packet = {APP_RUNOS_BOARD_PROTOCOL, sizeof(packet), APP_RUNOS_BOARD_STRETCH};
+    D3DDDI_PATCHLOCATIONLIST *out = args->pPatchLocationListOut;
+    UINT sw, sh, extra;
+    if (!app_runos_addon_wddm_valid_rect(src) || !app_runos_addon_wddm_valid_rect(rect) ||
+        rect->left < dst->left || rect->top < dst->top || rect->right > dst->right || rect->bottom > dst->bottom)
+        return STATUS_INVALID_PARAMETER;
+    sw = src->right - src->left;
+    sh = src->bottom - src->top;
+    if (width > APP_RUNOS_BOARD_STRETCH_LIMIT || height > APP_RUNOS_BOARD_STRETCH_LIMIT ||
+        sw > MAXUSHORT || sh > MAXUSHORT) return STATUS_NOT_SUPPORTED;
+    clip.width = (UINT)width;
+    clip.height = (UINT)height;
+    clip.x = rect->left - dst->left;
+    clip.y = rect->top - dst->top;
+    packet.bytes = (rect->right - rect->left) * 4u;
+    packet.rows = rect->bottom - rect->top;
+    extra = packet.bytes == clip.width * 4 && packet.rows == clip.height ? 0 : sizeof(clip);
+    if (extra && device->adapter->draw_revision < APP_RUNOS_BOARD_STRETCH_CLIP_REVISION)
+        return STATUS_NOT_SUPPORTED;
+    if (args->DmaSize < sizeof(packet) + extra || args->PatchLocationListOutSize < 2)
+        return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
+    if (!app_runos_addon_wddm_location(args->pAllocationList, &out, DXGK_PRESENT_DESTINATION_INDEX,
+            FIELD_OFFSET(app_runos_board_packet, offset), rect->left, rect->top,
+            packet.bytes, packet.rows, &packet.pitch, &packet.offset) ||
+        !app_runos_addon_wddm_location(args->pAllocationList, &out, DXGK_PRESENT_SOURCE_INDEX,
+            FIELD_OFFSET(app_runos_board_packet, source), src->left, src->top,
+            sw * 4u, sh, &packet.source_pitch, &packet.source)) return STATUS_INVALID_PARAMETER;
+    packet.bytes |= sw << 16;
+    packet.rows |= sh << 16;
+    RtlCopyMemory(args->pDmaBuffer, &packet, sizeof(packet));
+    if (extra) RtlCopyMemory((PUCHAR)args->pDmaBuffer + sizeof(packet), &clip, sizeof(clip));
+    args->pDmaBuffer = (PUCHAR)args->pDmaBuffer + sizeof(packet) + extra;
+    args->pPatchLocationListOut = out;
+    /* One GPU operation per DMA list. Resume at the next visible region. */
+    if (args->MultipassOffset + 1 < args->SubRectCnt) {
+        ++args->MultipassOffset;
+        return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
+    }
+    return STATUS_SUCCESS;
+}
+
 static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *args)
 {
     UINT i = args->MultipassOffset;
     UINT count = args->SubRectCnt ? args->SubRectCnt : 1;
     UINT patches = args->Flags.Blt ? 2 : 1;
     UINT emitted = 0;
-    UNREFERENCED_PARAMETER(context);
     if (args->Flags.Value != 1 && args->Flags.Value != 2) return STATUS_NOT_SUPPORTED;
+    if (i >= count) return STATUS_INVALID_PARAMETER;
     if (args->Flags.Blt &&
         ((LONGLONG)args->SrcRect.right - args->SrcRect.left != (LONGLONG)args->DstRect.right - args->DstRect.left ||
          (LONGLONG)args->SrcRect.bottom - args->SrcRect.top != (LONGLONG)args->DstRect.bottom - args->DstRect.top))
-        return STATUS_NOT_SUPPORTED;
+        return app_runos_addon_wddm_stretch(context, args);
     for (; i < count; ++i) {
         const RECT *rect = args->SubRectCnt ? &args->pDstSubRects[i] : &args->DstRect;
         app_runos_board_packet packet = {APP_RUNOS_BOARD_PROTOCOL, sizeof(packet)};

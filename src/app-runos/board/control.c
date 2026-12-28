@@ -4,6 +4,7 @@
 #include "x86-core-base/machine/yield_interface.h"
 
 _Static_assert(sizeof(app_runos_board_packet) == 36, "BAR3 packet");
+_Static_assert(sizeof(app_runos_board_stretch_clip) == sizeof(app_runos_board_packet), "BAR3 stretch clip");
 _Static_assert(sizeof(app_runos_board_strip) % sizeof(app_runos_board_packet) == 0, "BAR3 draw");
 
 void app_runos_board_display_interrupt(app_runos_board_display *display)
@@ -148,6 +149,19 @@ static lib_bool app_runos_board_textures(const app_runos_board_strip *strip, lib
     return LIB_TRUE;
 }
 
+static lib_bool app_runos_board_stretch_region(app_runos_board_control *control,
+    app_runos_board_render *job)
+{
+    app_runos_board_stretch_clip *clip = &job->clip;
+    if (app_runos_board_pci_transfer(control->bus, &control->display->pci,
+            control->descriptor + sizeof(app_runos_board_packet), clip, sizeof(*clip),
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) return LIB_FALSE;
+    /* The host scales to the complete image, even for a one-pixel clip. */
+    return clip->width <= APP_RUNOS_BOARD_STRETCH_LIMIT && clip->height <= APP_RUNOS_BOARD_STRETCH_LIMIT &&
+        clip->x < clip->width && clip->y < clip->height &&
+        job->bytes / 4u <= clip->width - clip->x && job->rows <= clip->height - clip->y;
+}
+
 static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
     const app_runos_board_packet *p)
 {
@@ -180,7 +194,9 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
         if (bytes == sizeof(control->strip) && !app_runos_board_textures(&control->strip, size))
             return LIB_FALSE;
     } else {
-        if (control->packets != 1) return LIB_FALSE;
+        if (p->operation == APP_RUNOS_BOARD_STRETCH && control->packets == 2) {
+            if (!app_runos_board_stretch_region(control, &job)) return LIB_FALSE;
+        } else if (control->packets != 1) return LIB_FALSE;
         control->strip.count = 0;
     }
     control->render = job;

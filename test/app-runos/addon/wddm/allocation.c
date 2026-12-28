@@ -6,7 +6,8 @@ __declspec(dllimport) VOID __stdcall ExitProcess(UINT code);
 #define APP_RUNOS_TEST_ADDON_WDDM_CHECK(expr) do { if (!(expr)) ExitProcess(__LINE__); } while (0)
 
 typedef struct app_runos_addon_wddm_adapter {
-    ULONG capacity;
+    ULONG capacity, draw_revision, dma_bytes;
+    DXGKRNL_INTERFACE kernel;
 } app_runos_addon_wddm_adapter;
 
 enum { APP_RUNOS_TEST_ADDON_WDDM_QUEUE_DEPTH = 16 };
@@ -33,7 +34,59 @@ static VOID app_runos_test_addon_wddm_release(PVOID block)
 #include "allocation.h"
 #include "queue.h"
 #include "paging.h"
+#include "device.h"
 #include "present.h"
+
+static VOID app_runos_test_addon_wddm_scaled_present(DXGK_ALLOCATIONLIST *list)
+{
+    static app_runos_addon_wddm_adapter adapter = {16u << 20, APP_RUNOS_BOARD_FOG_REVISION};
+    static app_runos_addon_wddm_device device = {&adapter};
+    static const RECT visible[] = {{0, 3, 9, 12}, {9, 3, 33, 12}};
+    static struct {
+        app_runos_board_packet packet;
+        app_runos_board_stretch_clip clip;
+    } dma;
+    static DXGKARG_PRESENT present;
+    static D3DDDI_PATCHLOCATIONLIST patches[2];
+    present.Flags.Blt = 1;
+    present.SrcRect.left = 2;
+    present.SrcRect.right = 44;
+    present.SrcRect.bottom = 24;
+    present.DstRect.right = 33;
+    present.DstRect.bottom = 18;
+    present.pAllocationList = list;
+    present.pDmaBuffer = &dma;
+    present.DmaSize = sizeof(dma.packet);
+    present.pPatchLocationListOut = patches;
+    present.PatchLocationListOutSize = 2;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &present) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(dma.packet.operation == APP_RUNOS_BOARD_STRETCH &&
+        dma.packet.bytes == ((42u << 16) | 132) && dma.packet.rows == ((24u << 16) | 18));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(present.pDmaBuffer == &dma.clip && patches[1].AllocationOffset == 8);
+
+    present.DstRect.left = -2;
+    present.DstRect.top = -2;
+    present.SubRectCnt = ARRAYSIZE(visible);
+    present.pDstSubRects = visible;
+    present.pDmaBuffer = &dma;
+    present.pPatchLocationListOut = patches;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &present) == STATUS_NOT_SUPPORTED);
+    adapter.draw_revision = APP_RUNOS_BOARD_STRETCH_CLIP_REVISION;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &present) == STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!present.MultipassOffset && present.pDmaBuffer == &dma);
+    present.DmaSize = sizeof(dma);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &present) == STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(present.MultipassOffset == 1 && present.pDmaBuffer == &dma + 1);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(dma.clip.width == 35 && dma.clip.height == 20 && dma.clip.x == 2 && dma.clip.y == 5);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(patches[0].AllocationOffset == 3 * 512 && patches[1].AllocationOffset == 8);
+    present.pDmaBuffer = &dma;
+    present.pPatchLocationListOut = patches;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &present) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(dma.clip.x == 11 && dma.clip.y == 5 &&
+        patches[0].AllocationOffset == 3 * 512 + 36 && patches[1].AllocationOffset == 8);
+    present.DstRect.right = 32;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &present) == STATUS_INVALID_PARAMETER);
+}
 
 static VOID app_runos_test_addon_wddm_check_present(VOID)
 {
@@ -84,6 +137,7 @@ static VOID app_runos_test_addon_wddm_check_present(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_patch(NULL, &patch) == STATUS_SUCCESS);
     patches[1].PatchOffset = sizeof(packet) - 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_patch(NULL, &patch) == STATUS_INVALID_PARAMETER);
+    app_runos_test_addon_wddm_scaled_present(list);
 }
 
 

@@ -31,6 +31,11 @@ Preserve pixel alpha. The SM2 candidate supports one color target,
 whole dynamic texture discard and eight interleaved texture coordinates.
 Point size stays fixed at one and no depth surface is exposed. A
 D3D9 capability reply does not establish HAL acceptance.
+Revision 6 adds a 36-byte clipping extension to STRETCH. A clipped
+Present preserves the complete destination extent (up to 2048 on
+each axis) and the visible origin in that extent. Scale once per
+visible rectangle and collect only its staging box. Earlier hosts
+retain revision 5 drawing and reject the extension.
 The host validates reachable
 control flow within the execution budget. A newer driver on an older
 host keeps Basic scanout and declines incompatible draw instructions.

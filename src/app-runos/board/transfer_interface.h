@@ -5,7 +5,10 @@
  * One DMA list at a time. Completion remains latched until acknowledged. */
 enum {
     APP_RUNOS_BOARD_PROTOCOL = 1,
-    APP_RUNOS_BOARD_DRAW_REVISION = 5
+    APP_RUNOS_BOARD_FOG_REVISION = 5,
+    APP_RUNOS_BOARD_STRETCH_CLIP_REVISION = 6,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_STRETCH_CLIP_REVISION,
+    APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
 /* BAR3 register indices in 32-bit words. */
@@ -38,6 +41,13 @@ typedef struct app_runos_board_packet {
     unsigned int version, size, operation;
     unsigned int source, offset, bytes, rows, pitch, source_pitch;
 } app_runos_board_packet;
+
+/* Optional second STRETCH record. The packet names only writable pixels.
+ * Sample them at (x,y) in the complete width x height scaled image. */
+typedef struct app_runos_board_stretch_clip {
+    unsigned int x, y, width, height;
+    unsigned int reserved[5];
+} app_runos_board_stretch_clip;
 
 enum {
     APP_RUNOS_BOARD_VIEWPORT = 1u,

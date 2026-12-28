@@ -675,9 +675,13 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
         HRESULT hr = app_runos_machine_gpu_create(gpu);
         if (FAILED(hr)) return hr;
     }
-    HRESULT hr = app_runos_machine_gpu_target(gpu, job->bytes / 4u, job->rows);
+    const app_runos_board_stretch_clip *clip = &job->clip;
+    const UINT width = job->bytes / 4u;
+    HRESULT hr = app_runos_machine_gpu_target(gpu, clip->width ? clip->width : width,
+        clip->height ? clip->height : job->rows);
     if (FAILED(hr)) return hr;
-    D3D11_BOX box = {0, 0, 0, gpu->width, gpu->height, 1};
+    /* The destination address already includes the visible region's origin. */
+    D3D11_BOX box = {clip->x, clip->y, 0, clip->x + width, clip->y + job->rows, 1};
     gpu->read_offset = job->offset;
     if (job->source_width || display->control.strip.count) {
         hr = app_runos_machine_stretch(gpu, &display->control, (const lib_u8 *)display->chip.pixels, &box);

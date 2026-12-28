@@ -15,7 +15,7 @@ typedef struct app_runos_addon_wddm_adapter {
     ULONG mode, origin, interrupt_mask;
     volatile LONG viewport_pending;
     PHYSICAL_ADDRESS framebuffer;
-    ULONG aperture, capacity, dma_bytes;
+    ULONG aperture, capacity, dma_bytes, draw_revision;
     app_runos_addon_wddm_queue queue;
 } app_runos_addon_wddm_adapter;
 
@@ -90,6 +90,7 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
     }
     adapter->dma_bytes = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DMA_LIMIT)
         >= APP_RUNOS_BOARD_DMA_BYTES ? APP_RUNOS_BOARD_DMA_BYTES : PAGE_SIZE;
+    adapter->draw_revision = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_VERSION);
     adapter->capacity = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_CAPACITY);
     if (!adapter->capacity || adapter->capacity > adapter->aperture) {
         app_runos_addon_wddm_stop(adapter);
@@ -141,8 +142,7 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
         if (request->OutputDataSize != sizeof(*info)) return STATUS_INVALID_PARAMETER;
         /* Older hosts retain Basic scanout. The draw revision covers
          * instructions as well as the maximum packet layout. */
-        info->version = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_VERSION)
-            >= APP_RUNOS_BOARD_DRAW_REVISION ? APP_RUNOS_ADDON_WDDM_ABI : 0;
+        info->version = adapter->draw_revision >= APP_RUNOS_BOARD_FOG_REVISION ? APP_RUNOS_ADDON_WDDM_ABI : 0;
         info->capacity = adapter->capacity;
         return STATUS_SUCCESS;
     }

@@ -19,3 +19,23 @@ See vista-winsat.png, vista-share.png and vista-scaled.png.
 Neither system proves DWM submission. Keep this open through S3.
 Both exited normally. Reuse the authorized WDK inputs and guest
 staging recipe, remove spent packages. No release at diagnosis.
+
+## S2 presentation
+
+P1 5288dfcecd admitted implementation. P2 9692a5ea7d restored
+historical fields changed outside the active packet. S2 first WDK
+build lacked the fixture device definition and then the variable
+length copy required CRT memcpy. Included device definitions and
+used the actual fixed clip size. Both strict builds passed (5.862
+and 5.805 seconds). Targeted BAR and D3D11 checks passed, including
+a clipped 3x2 to 5x3 stretch. Visible Vista and Win7 Overlays
+both passed /scaled with the 384x288 buffer on a 320x240 window.
+See vista-scaled-ok.png and win7-scaled-ok.png. These prove four
+back buffer reads and successful PresentEx. Host tests check the
+destination pixels. Neither proves composition.
+
+Vista pfnAllocateCb returned 80070057 (vista-allocation.png).
+Four additional bytes of shared flags failed to help and were
+removed. Win7 KMT shared allocation returned C000000D. Win7
+/share failed in d3d9.dll with C0000005 before create returned.
+See win7-kmt.png and win7-share-fault.png. Keep S2 open.

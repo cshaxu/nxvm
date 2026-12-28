@@ -533,6 +533,27 @@ static void app_runos_test_machine_gpu_fog(app_runos_machine_engine *engine, lib
     lib_test_assert(pixels[6] == 0x40ff0000u && pixels[7] == pixels[6]);
 }
 
+static void app_runos_test_machine_gpu_clipped_stretch(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    control->strip.count = 0;
+    control->render = (app_runos_board_render){
+        .offset = 4, .pitch = 24, .rows = 1, .operand = 64,
+        .source_pitch = 12, .source_width = 3, .source_height = 2,
+        .clip = {.x = 1, .y = 2, .width = 5, .height = 3}
+    };
+    for (lib_u32 i = 16; i < 22; ++i) pixels[i] = 0xff000000u | i;
+    app_runos_test_machine_gpu_submit(engine);
+    pixels[0] = 1;
+    pixels[5] = 2;
+    app_runos_test_machine_gpu_finish(engine, 36);
+    /* Last row of the whole 5x3 image samples columns 0,0,1,2,2.
+     * Scaling the visible four pixels separately would sample 0,1,1,2. */
+    lib_test_assert(pixels[0] == 1 && pixels[5] == 2);
+    lib_test_assert(pixels[1] == pixels[19] && pixels[2] == pixels[20] &&
+        pixels[3] == pixels[21] && pixels[4] == pixels[21]);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -648,6 +669,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_calls(&engine, pixels);
     app_runos_test_machine_gpu_scalars(&engine, pixels);
     app_runos_test_machine_gpu_fog(&engine, pixels);
+    app_runos_test_machine_gpu_clipped_stretch(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }
