@@ -137,31 +137,32 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T42 S3 Hardware device creation
+### M2 T42 S4 Hardware drawing
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation. T42 [S2 completed](../history/M2-T42-9ex.md#s2-disposition). |
-| Admission And Approval | Owner T42 implementation and hardware Glass goal, continued from 5e75dcb735. RunOS only. |
+| Identifier Mode | Continuation. T42 [S3 completed](../history/M2-T42-9ex.md#s3-disposition). |
+| Admission And Approval | Owner T42 implementation and hardware Glass goal, continued from 430bdf149b. RunOS only. |
 | Original Owner Request | 自行设定目标 多agent并行预研 主线负责合入完成验收 |
-| Objective | Reach CreateDeviceEx HAL through the real Windows 9Ex runtime on both NT6 installations. Trace public driver calls and implement missing hardware paths. |
+| Objective | Audit the submitted hardware draw through readback on both NT6 guests. |
 | Non-goals | No fabricated caps, software fallback, second GPU, frozen edits or installed disk changes. |
-| Reference Baseline | 5e75dcb735. Keep S1 dual runtime refusals and T45 performance debt. |
-| Candidate Proposal | [9Ex sequence](../proposals/m2-9ex.md). P1 admission, P2 prerequisite implementation and tests, subsequent P by verified gap, final P evidence. |
+| Reference Baseline | 430bdf149b. Keep S1 dual runtime refusals and T45 performance debt. |
+| Candidate Proposal | [9Ex sequence](../proposals/m2-9ex.md). Admission, focused verification and disposition. |
 | Files And ABI Surface | RunOS addon/wddm, Board transfer layout, Machine GPU input and matching tests, build wiring and records. Keep one adapter and the existing queue. Preserve Basic display and NT5. |
 | Applicable Rules | [RunOS reading set](../README.md#task-reading-set), [graphics design](../design/WDDM.md), source policy, performance, execution, architecture, coding and documentation. |
 | Verification | Strict Vista and Win7 x86 addon builds, driver callback tests and RunOS Large. Use Win7 SP1 and Vista SP2 x86 serial visible Overlays with the installed WDDM stack and candidate driver. |
-| Expected Markers | Adapter and format success, hardware caps, device creation, balanced release and normal guest exit. |
+| Expected Markers | Two exact shader outputs, PresentEx and hardware-only submission on both systems. |
 | Asset Needs | Existing WDK, Z scratch and RunOS qualification media. No Direct. |
-| Reporting Requirements | Eight gates, timing, size, failures, remaining HAL prerequisites and cleanup. |
+| Reporting Requirements | Eight gates, size, timing, outstanding gaps and cleanup. |
 | Stop Conditions | Scope loss, unsupported claims, lost Basic or O below 275 GiB. |
-| Exit Criteria | Both systems must create a hardware device. Keep S3 open on refusal or missing proof. |
-| Similar-Issue Sweep | Review adapter queries, device table lifetime, default states, shader and allocation support against runtime requirements. |
+| Exit Criteria | Two exact shader outputs, PresentEx and hardware-only submission on both systems. Record failures and cleanup before advancing. |
+| Similar-Issue Sweep | Review host backend selection, readback and failure propagation. |
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T42 S3 | [S3 evidence](../history/M2-T42-9ex.md#s3-disposition) closed after 430bdf149b. |
 | T42 S2 | [Resource contracts](../history/M2-T42-9ex.md#s2-disposition) closed after 9cc2794484. |
 | T42 S1 | [HAL diagnosis](../history/M2-T42-9ex.md#s1-disposition) closed after 6b17df79f4. |
 | T41 | [Display quality correction](../history/M2-T41-wddm.md#s15-disposition) closed after 8652298a0e. Basic display. Keep T45 exceptions. |
