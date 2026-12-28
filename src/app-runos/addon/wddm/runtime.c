@@ -31,11 +31,12 @@ static HRESULT app_runos_addon_wddm_reply(const D3DDDIARG_GETCAPS *query,
 }
 
 /* SM2 path with one color target and optional D16 depth. */
-static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
+static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BOOL raster)
 {
     D3DCAPS9 *caps = query->pData;
     if (query->DataSize != sizeof(*caps)) return E_INVALIDARG;
     SecureZeroMemory(caps, sizeof(*caps));
+    if (raster) caps->Caps = D3DCAPS_READ_SCANLINE;
     caps->Caps2 = D3DCAPS2_CANSHARERESOURCE | D3DCAPS2_DYNAMICTEXTURES;
     caps->PresentationIntervals = D3DPRESENT_INTERVAL_IMMEDIATE | D3DPRESENT_INTERVAL_ONE;
     caps->DeviceType = D3DDEVTYPE_HAL;
@@ -109,12 +110,12 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
     static const UINT query_count = ARRAYSIZE(queries);
     /* The D3D9 runtime also asks for legacy capabilities. No overlay,
-     * color key, multiple refresh intervals or scan-line query. */
+     * color key, or multiple refresh intervals. */
     static const DDRAW_CAPS legacy = {0, DDRAW_CAPS2_DYNAMICTEXTURES};
-    static const DDRAW_MODE_SPECIFIC_CAPS output = {0};
+    const BOOL raster = *(const BYTE *)adapter;
+    const DDRAW_MODE_SPECIFIC_CAPS output = {0, raster ? MODE_CAPS_READSCANLINE : 0};
     static const DDIGAMMACAPS gamma = {0};
     static const UINT format_count = ARRAYSIZE(formats);
-    UNREFERENCED_PARAMETER(adapter);
     switch (query->Type) {
     case D3DDDICAPS_DDRAW:
         return app_runos_addon_wddm_reply(query, &legacy, sizeof(legacy));
@@ -123,7 +124,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
             return E_INVALIDARG;
         return app_runos_addon_wddm_reply(query, &output, sizeof(output));
     case D3DDDICAPS_GETD3D9CAPS:
-        return app_runos_addon_wddm_hardware(query);
+        return app_runos_addon_wddm_hardware(query, raster);
     case D3DDDICAPS_GETFORMATCOUNT:
         return app_runos_addon_wddm_reply(query, &format_count, sizeof(format_count));
     case D3DDDICAPS_GETFORMATDATA:
@@ -258,11 +259,12 @@ HRESULT APIENTRY OpenAdapter(D3DDDIARG_OPENADAPTER *open)
     if (open->Interface != 9) return E_NOINTERFACE;
     status = open->pAdapterCallbacks->pfnQueryAdapterInfoCb(open->hAdapter, &query);
     if (FAILED(status)) return status;
-    if (info.version != APP_RUNOS_ADDON_WDDM_ABI) return E_NOINTERFACE;
+    if (info.version != APP_RUNOS_ADDON_WDDM_ABI && info.version != APP_RUNOS_ADDON_WDDM_DEPTH_ABI) return E_NOINTERFACE;
     /* OpenAdapter needs a unique handle until CloseAdapter. All mutable
-     * state belongs to the device. No callback or capability snapshot. */
+     * state belongs to the device. Keep only the negotiated raster capability. */
     adapter = HeapAlloc(GetProcessHeap(), 0, sizeof(BYTE));
     if (!adapter) return E_OUTOFMEMORY;
+    *(BYTE *)adapter = info.version == APP_RUNOS_ADDON_WDDM_ABI;
     open->hAdapter = adapter;
     open->DriverVersion = D3D_UMD_INTERFACE_VERSION;
     open->pAdapterFuncs->pfnGetCaps = app_runos_addon_wddm_caps;

@@ -771,3 +771,29 @@ respectively with variable individual intervals. Both HAL probes
 matched all three pixels. Composition remained off on both and Win7
 fullscreen still stopped working. See vista-phase22-check and -glass,
 win7-phase22-check, -glass and -flip. No speedup inferred.
+
+### S3 P20 raster capability
+
+At e87e34901c a Win7 Overlay diagnostic recorded the D3D9 device
+entry points plus explicit unsupported returns for absent rendering
+operations. It excluded video, overlay and extension functions.
+WinSAT dwm was invoked and Aero selected. Dwm.exe 1232 opened the
+adapter repeatedly without a device creation in the captured log.
+The unelevated service restart was denied. GLASS.EXE 3272 /flip
+still stopped after the first 0x81 resource and successful Flush.
+None of the additional functions logged a call. Rebooting within
+the Overlay recovered the log and showed the WDDM not in use
+event again. See win7-ddi23-events, -restart, -flip, -real and
+-evt. Host exited 0. No diagnostic callbacks shipped.
+
+The miniport could answer scan line queries but both mode and
+hardware caps still denied support. Bind the two reports to the
+negotiated adapter and exercise old and new adapters together.
+Targeted host build 15 steps, BAR_PASS. Strict checks Vista
+7.584 s and Win7 7.462 s. Production +16/-10, tests +15/-3.
+Win7 /hal returned S_OK with Caps 00020000 and active line 214.
+Vista returned the same caps and active line 269. Both transfers
+passed and all three pixel checks matched. Both reported DWM 0,
+opaque 1. See win7-raster24-hal and -glass, vista-raster24-hal
+and -glass. Both Overlay hosts exited 0. This closes the raster
+query discrepancy only. No performance or composition claim.

@@ -49,8 +49,11 @@ an unavailable raster, including an older host. The sample comes
 from the last Machine settlement and the same next vertical
 deadline used for flips. The miniport maps that sample to the
 active signal's total rows. Blanking comes first, followed by
-zero-based visible lines. This query does not advance the clock,
-acknowledge interrupts or change the draw revision.
+zero-based visible lines. This query does not advance the clock
+or acknowledge interrupts. Host revision 10 and addon ABI 15
+allow the UMD to advertise READ_SCANLINE through both D3D9 and
+DirectDraw. Revision 9 hosts retain ABI 14 rendering without
+this query. The driver stores that distinction per open adapter.
 
 Revision 8 and addon ABI 12 distinguish XRGB to ARGB copies from
 ordinary copies. Both 1:1 and scaled conversions read BGRX through

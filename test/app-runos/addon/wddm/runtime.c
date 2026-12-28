@@ -7,11 +7,13 @@
 
 #define APP_RUNOS_TEST_ADDON_WDDM_CHECK(expr) do { if (!(expr)) ExitProcess(__LINE__); } while (0)
 
+static BYTE previous;
+
 static HRESULT APIENTRY app_runos_test_addon_wddm_query(HANDLE handle, const D3DDDICB_QUERYADAPTERINFO *args)
 {
     app_runos_addon_wddm_info *info = args->pPrivateDriverData;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && args->PrivateDriverDataSize == sizeof(*info));
-    info->version = APP_RUNOS_ADDON_WDDM_ABI;
+    info->version = handle == &previous ? APP_RUNOS_ADDON_WDDM_DEPTH_ABI : APP_RUNOS_ADDON_WDDM_ABI;
     info->capacity = 16u << 20;
     return S_OK;
 }
@@ -1711,6 +1713,7 @@ static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK((caps->RasterCaps & D3DPRASTERCAPS_ZTEST) &&
         (caps->PrimitiveMiscCaps & D3DPMISCCAPS_MASKZ));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->Caps2 & D3DCAPS2_DYNAMICTEXTURES);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->Caps == D3DCAPS_READ_SCANLINE);
 }
 
 static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDDI_ADAPTERFUNCS *api)
@@ -1733,7 +1736,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &mode) == E_INVALIDARG && output.Head == 1);
     output.Head = 0;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &mode) == S_OK &&
-        !output.Caps && !output.MaxVisibleOverlays);
+        output.Caps == MODE_CAPS_READSCANLINE && !output.MaxVisibleOverlays);
     for (pass = 0; pass < 2; ++pass) {
         D3DDDIARG_GETCAPS hardware = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps)};
         D3DDDIARG_GETCAPS size = {D3DDDICAPS_GETFORMATCOUNT, NULL, &count, sizeof(count)};
@@ -1858,12 +1861,15 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == S_OK);
     {
         D3DDDIARG_OPENADAPTER other = open;
-        other.hAdapter = &adapter;
+        DDRAW_MODE_SPECIFIC_CAPS output = {0};
+        D3DDDIARG_GETCAPS mode = {D3DDDICAPS_DDRAW_MODE_SPECIFIC, NULL, &output, sizeof(output)};
+        other.hAdapter = &previous;
         other.DriverVersion = 0;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(open.DriverVersion == D3D_UMD_INTERFACE_VERSION &&
             other.DriverVersion == open.DriverVersion);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(open.hAdapter && other.hAdapter && other.hAdapter != open.hAdapter);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &mode) == S_OK && !output.Caps);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
     }
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);

@@ -409,6 +409,12 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
         hr = IDirect3DDevice9Ex_GetDeviceCaps(device, &caps);
         app_runos_test_addon_wddm_report("Device caps %08lx Caps2 %08lx intervals %08lx\n",
             (DWORD)hr, caps.Caps2, caps.PresentationIntervals);
+        if (SUCCEEDED(hr) && probe == APP_RUNOS_TEST_ADDON_WDDM_HAL) {
+            D3DRASTER_STATUS raster = {0};
+            hr = IDirect3DDevice9Ex_GetRasterStatus(device, 0, &raster);
+            app_runos_test_addon_wddm_report("Raster %08lx caps %08lx blank %u line %u\n",
+                (DWORD)hr, caps.Caps, raster.InVBlank, raster.ScanLine);
+        }
         if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL && SUCCEEDED(hr))
             hr = app_runos_test_addon_wddm_exercise(device, &params, probe, token);
         ULONG refs = IDirect3DDevice9Ex_Release(device);

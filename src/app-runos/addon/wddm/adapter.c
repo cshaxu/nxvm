@@ -157,7 +157,9 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
         if (request->OutputDataSize != sizeof(*info)) return STATUS_INVALID_PARAMETER;
         /* Older hosts retain Basic scanout. The draw revision covers
          * instructions as well as the maximum packet layout. */
-        info->version = adapter->draw_revision >= APP_RUNOS_BOARD_DEPTH_REVISION ? APP_RUNOS_ADDON_WDDM_ABI : 0;
+        info->version = 0;
+        if (adapter->draw_revision >= APP_RUNOS_BOARD_RASTER_REVISION) info->version = APP_RUNOS_ADDON_WDDM_ABI;
+        else if (adapter->draw_revision >= APP_RUNOS_BOARD_DEPTH_REVISION) info->version = APP_RUNOS_ADDON_WDDM_DEPTH_ABI;
         info->capacity = adapter->capacity;
         return STATUS_SUCCESS;
     }
