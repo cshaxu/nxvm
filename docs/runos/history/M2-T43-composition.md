@@ -2705,3 +2705,20 @@ confirmation, thumbnail and recovery. Use P83 for the host suite and
 P85 for the cumulative quality checkpoint. P86 fullscreen evidence
 is for the previous guest package. No executable or code delta here.
 This confirms Win7 persistence only. Vista and joint S4 remain open.
+
+### S3 P89 Vista installed-file and theme check
+
+Step 138, Vista SP2 x86 isolated Overlay with the published P83 host.
+RunWDM 7.14.1.4 reported successful installation. Both installed
+binaries matched the Vista package with fc /b. Selected the original
+aero.theme and confirmed Windows Vista in Theme Settings. The
+maximized desktop was 1280x649. See vista-162, -164, -165 and -168.
+
+The live adapter 5255:0004 reported runumd.dll 7.14.1.4. Windowed
+9Ex HAL and all four RGB readbacks passed, device references zero.
+Desktop probe failed with DWM 0, opaque 1, visible 0 and exit 1.
+Selecting the theme alone did not enable Glass. No recovery credit.
+The host session ended during the subsequent color settings check
+(System 1074, StartMenuExperienceHost). No guest shutdown result or
+new application event was collected. Do not infer a guest failure
+from that interruption. No Direct write, Win7 change or timing claim.
