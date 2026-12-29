@@ -3650,3 +3650,40 @@ substitution error and consequent missing DLL before packaging.
 Driver build and staging 1.076 s. Host X exit zero. Removed scratch
 files and raw frame. O above 275 GiB. No installed disk, production,
 test suite, release or performance change. Vista Glass remains open.
+
+### S3 P118 Reference 32-bit display formats and allocation ownership
+
+Read the same [Oracle 7.0.20 release](https://download.virtualbox.org/virtualbox/7.0.20/)
+as P115, same SHA256 and GPL-3.0-only graphics subset. No code
+imported, linked or executed. Follow the selected 3D backend rather
+than the fallback base table. GaWddm.cpp:886-1211 selects the 45
+static entries. GaDdi.cpp:5074-5080 reports their count and copies
+the table. This reconstructs the source contract, not a live query.
+
+Evaluated named operations with the WDK 7.1 definitions. Compare
+P114 raw Vista UMD responses, not the application D3DCAPS9.
+
+| Format | Reference operations hex | RunOS hex | Display and 3D mode |
+| --- | --- | --- | --- |
+| A8R8G8B8 | 98e11f | 58e10f | Neither |
+| X8R8G8B8 | 98ec1f | 58ec1f | Both |
+
+Reference explicitly sets SAME_FORMAT_RENDERTARGET on ARGB.
+[FORMATOP](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ns-d3dumddi-_formatop)
+already implies this from OFFSCREEN_RENDERTARGET, present on both.
+After expanding implications the XOR is c00000 in both rows:
+vertex texture on reference, autogen mipmaps here. Neither identifies
+a missing scanout role. Reference also lists R5G6B5 and P8 as display
+formats. No observation of either being requested for the failing
+32-bit target. Do not advertise those modes or vertex texture support.
+
+GaDdi.cpp:1904-1985 sets the allocation primary flag on a runtime
+primary request. RunOS resource.h follows the same condition.
+Device-only allocation for an ordinary target was covered by P98.
+No basis to promote P116 allocation 316 or change table order.
+P117 excludes a fresh legacy open but does not establish 9Ex mode
+selection. Further comparison should distinguish a missing primary
+request at swap chain construction from a later loss during takeover.
+
+Removed the extracted subset and archive. O above 275 GiB.
+No VM run, product change, performance credit or Glass claim. S3 open.
