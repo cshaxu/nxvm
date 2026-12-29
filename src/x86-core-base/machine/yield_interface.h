@@ -13,6 +13,11 @@ extern "C" {
  * The owner must quiesce callers before destroying the Machine. */
 void x86_core_base_machine_yield_budget(x86_core_base_machine_context *machine);
 
+/* The owner brackets a live session across budget returns. End before
+ * pausing. Without this opt-in each budget remains a separate session.
+ * Only host-backed clocks need the notification. Call outside run. */
+lib_status x86_core_base_machine_set_session_active(x86_core_base_machine_context *machine, lib_bool active);
+
 #ifdef __cplusplus
 }
 #endif

@@ -19,6 +19,7 @@ struct x86_core_base_machine_cpu_execution_context {
     lib_bool nmi_level;
     lib_bool reset_pending;
     lib_bool local_apic;
+    lib_bool session_active;
     x86_core_base_machine_interrupt_source interrupts;
     lib_bool stop_enabled;
     lib_u32 service_poll_ticks;
@@ -86,7 +87,19 @@ static void x86_core_whp_wake(x86_core_base_machine_cpu_execution_context *cpu)
     lib_win32_release_srwlock_exclusive(&cpu->vp_lock);
 }
 
+static lib_status x86_core_whp_set_session_active(x86_core_base_machine_cpu_execution_context *cpu, lib_bool active)
+{
+    if (!cpu->local_apic || cpu->session_active == active) return LIB_STATUS_OK;
+    if (cpu->vp) {
+        const lib_status status = x86_core_whp_partition_time(cpu->vp, active);
+        if (status != LIB_STATUS_OK) return status;
+    }
+    cpu->session_active = active;
+    return LIB_STATUS_OK;
+}
+
 const x86_core_base_machine_processor_operations x86_core_base_machine_processor = {
+    .set_session_active = x86_core_whp_set_session_active,
     .wake = x86_core_whp_wake,
     .set_stop_clock = x86_core_whp_set_stop_clock,
     .set_clock_running = x86_core_whp_set_clock_running,
@@ -530,7 +543,7 @@ lib_status x86_core_base_machine_execute_budget(x86_core_base_machine_context *m
     x86_core_base_machine_stop_reason reason = X86_CORE_BASE_MACHINE_STOP_BUDGET;
     lib_status status = LIB_STATUS_OK;
     machine->lifecycle = X86_CORE_BASE_MACHINE_RUNNING;
-    if (cpu->local_apic && cpu->vp != LIB_NULL)
+    if (cpu->local_apic && !cpu->session_active && cpu->vp != LIB_NULL)
         status = x86_core_whp_partition_time(cpu->vp, LIB_TRUE);
     while (status == LIB_STATUS_OK && result->ticks < budget.ticks && !x86_core_whp_stopped(machine)) {
         lib_bool waiting = LIB_FALSE;
@@ -543,7 +556,7 @@ lib_status x86_core_base_machine_execute_budget(x86_core_base_machine_context *m
         }
         if (lib_atomic_i32_load_explicit(&machine->yield_budget, LIB_MEMORY_ORDER_ACQUIRE)) break;
     }
-    if (status == LIB_STATUS_OK && cpu->local_apic && cpu->vp != LIB_NULL)
+    if (status == LIB_STATUS_OK && cpu->local_apic && !cpu->session_active && cpu->vp != LIB_NULL)
         status = x86_core_whp_partition_time(cpu->vp, LIB_FALSE);
     if (status == LIB_STATUS_OK && machine->lifecycle != X86_CORE_BASE_MACHINE_FAULTED &&
         x86_core_whp_stopped(machine)) {

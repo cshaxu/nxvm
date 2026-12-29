@@ -726,8 +726,16 @@ static void x86_core_whp_test_integration_check_local_apic(void)
             sizeof(state)) == LIB_STATUS_OK);
         lib_test_assert(x86_core_base_machine_memory_write(machine, 0x100u, program,
             sizeof(program)) == LIB_STATUS_OK);
+        /* First boot exercises isolated budgets. Second boot uses one
+         * session across slices, then pauses and resumes at CLI/HLT. */
+        if (boot)
+            lib_test_assert(x86_core_base_machine_set_session_active(machine, LIB_TRUE) == LIB_STATUS_OK);
         for (lib_u32 i = 0; i < 100u && !state[8]; ++i) {
             if (state[6] && !sent) {
+                if (boot) {
+                    lib_test_assert(x86_core_base_machine_set_session_active(machine, LIB_FALSE) == LIB_STATUS_OK);
+                    lib_test_assert(x86_core_base_machine_set_session_active(machine, LIB_TRUE) == LIB_STATUS_OK);
+                }
                 lib_test_assert(x86_core_base_machine_signal_nmi(machine));
                 sent = LIB_TRUE;
             }
@@ -741,6 +749,7 @@ static void x86_core_whp_test_integration_check_local_apic(void)
         lib_test_assert(state[0] == 0xffu && state[1] == 1u && state[2] == 1u);
         lib_test_assert(!state[3] && !state[4] && !state[5] && state[6] == 0x42u);
         lib_test_assert(sent && state[7] == 1u && state[8] == 1u);
+        lib_test_assert(x86_core_base_machine_set_session_active(machine, LIB_FALSE) == LIB_STATUS_OK);
     }
     lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(test.released == 1u);

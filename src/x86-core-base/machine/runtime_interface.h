@@ -73,6 +73,7 @@ typedef struct x86_core_base_machine_processor_operations {
         lib_bool running);
     lib_status (*set_flush)(x86_core_base_machine_cpu_execution_context *context,
         lib_bool asserted);
+    lib_status (*set_session_active)(x86_core_base_machine_cpu_execution_context *context, lib_bool active);
 } x86_core_base_machine_processor_operations;
 extern const x86_core_base_machine_processor_operations x86_core_base_machine_processor;
 

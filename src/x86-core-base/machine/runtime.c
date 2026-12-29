@@ -438,6 +438,13 @@ lib_status x86_core_base_machine_stop_run(x86_core_base_machine_context *machine
     return LIB_STATUS_OK;
 }
 
+lib_status x86_core_base_machine_set_session_active(x86_core_base_machine_context *machine, lib_bool active)
+{
+    if (!x86_core_base_machine_mutable_operation_is_allowed(machine)) return LIB_STATUS_INVALID_STATE;
+    if (!x86_core_base_machine_processor.set_session_active) return LIB_STATUS_OK;
+    return x86_core_base_machine_processor.set_session_active(machine->executor_cpu_execution, active);
+}
+
 void x86_core_base_machine_yield_budget(x86_core_base_machine_context *machine)
 {
     lib_atomic_i32_store_explicit(&machine->yield_budget, 1, LIB_MEMORY_ORDER_RELEASE);
