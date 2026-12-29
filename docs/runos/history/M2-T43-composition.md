@@ -3255,3 +3255,34 @@ No claim about binding after exclusive transition or Glass.
 Reference shut down, detached and unregistered, guard released after
 hash check. Removed temporary VM, child and tools. RunOS X exit zero,
 seven VHDs, O above 275 GiB. No release change. S3 open.
+
+### S3 P106 Exclusive mode availability
+
+On P83 with P90 in an isolated Vista SP2 x86 Overlay, repeat the
+P105 FLIP workload using the P99 owner observer. The regular /primary
+probe requires a live shared primary before enumeration. Here the
+same HDC-derived adapter stays open while checking ownership, shared
+handle presence, current mode and D3DKMTGetDisplayModeList independently.
+Use WDK 7.1 field names, x86 layout and the same source in both samples.
+
+| CHECK.EXE boundary | Exclusive | Shared | Source, LUID low | Current, list status | Listed count |
+| --- | --- | --- | --- | --- | --- |
+| Before factory | 0 | 1 | 0, 0004cfc6 | 0, 0 | 14 |
+| Failure | 1 | 0 | 0, 0004cfc6 | 0, 0 | 14 |
+
+At both boundaries the current mode was 800x600 ARGB. Matching ARGB
+and XRGB entries had integer 60, 40000000/663168 Hz, progressive,
+identity, fixed output 0, validated 1, not rounded, pruning reason 7
+(driver recommended). 9Ex selected XRGB 60. No evidence of target
+mode removal at failure. These samples do not establish intermediate
+state, equivalent entries at other sizes or a runtime primary.
+
+The WDK rejected a nonexistent flags union. Used named fields and
+static query storage to resolve the cross-compiler cookie link failure.
+GNU ld warned about the directive section as in P97. First attempted
+launch produced no file. Confirmed the guest media and command window
+before the recorded invocation. See vista-sdk-mode106c, -mode106f,
+-mode106h and -mode106m. Ended only failed guest CHECK.EXE. Host X
+exit zero. No mode, capability, installed disk or product change.
+Removed temporary media, observer and raw capture. O above 275 GiB.
+No timing or Glass credit. S3 open.
