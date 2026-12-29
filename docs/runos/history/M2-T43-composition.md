@@ -2950,3 +2950,63 @@ installed disk modifications or performance credit.
 The three test sessions closed normally after ending only guest
 CHECK.EXE through Task Manager. No additional swap effect or format
 ordering trials planned. No Win7 rerun or production change. S3 open.
+
+### S3 P98 Separate ownership, allocation and scanout
+
+Read-only comparison, no code adapted or linked. Oracle
+[VirtualBox 6.0.24 OSE](https://download.virtualbox.org/virtualbox/6.0.24/)
+source archive SHA256
+603ec8bb8d80e3c29355f9257981b8356ddc3a9daad149180d06be88209aaffc
+matches Oracle SHA256SUMS. The inspected graphics files bear GPLv2
+notices. The [6.0 manual](https://docs.oracle.com/en/virtualization/virtualbox/6.0/user/E97727.pdf#page=83)
+distinguishes Vista and Win7 WDDM Aero support from default XPDM.
+The code has a Vista DDI and 9Ex backend. This is not a reference VM
+trace or proof of a particular fullscreen result.
+
+Under src/VBox/Additions/WINNT/Graphics/Video, compare disp/wddm
+VBoxDispD3D.cpp, VBoxDispD3DIf.cpp, VBoxDispCm.cpp and gallium/GaDdi.cpp
+with mp/wddm VBoxMPWddm.cpp and VBoxMPVidPn.cpp.
+
+| Boundary | Reference architecture | RunOS observation |
+| --- | --- | --- |
+| Runtime | 9Ex backend and DWM presentation handling | Vista native DWM and 9Ex agree through initial target. Win7 DXGI works separately. |
+| Adapter and device | Vista UMD table, context through runtime, XRGB API display | Same roles. P91 caps succeed and context precedes target. |
+| Nonshared 3D target | Both implementations can allocate on device without kernel resource | Resource-associated by default. Device-only trial below. |
+| Shared surface | Kernel resource and allocation, standard surface identified at open | Resource handle retained. No open callback on failing path, consistent with [9L creation](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/full-screen-mode-behavior). |
+| Primary and VidPN | Primary bit forwarded when requested, ARGB source, explicit mode callback | XRGB API and valid ARGB desktop. No Primary request or mode callback in P91. |
+| Scanout | Reference does not advertise the same MMIO flip queue | RunOS retains the queue. Only the direct path reaches selection here. |
+
+The SDK panel Maximum Validation option still yielded only the P92
+assertion from the process-local Vista debug runtime. The verbosity
+slider was disabled. No system library replaced. See vista-sdk-level98l,
+-level98n and -level98r. Used the P92 package hash, Windows expand after
+tar LZX failure and the project's COBJMACROS after a scratch compile error.
+
+One isolated unshipped UMD used [device association](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ns-d3dumddi-_d3dddicb_allocate)
+for nonshared allocations with matching lifetime. A scratch generation
+error failed compilation before packaging and was corrected. PID 0ec0
+created one 0x81 XRGB target, status zero, kernel resource zero,
+allocation 4000ff00. Still failed with no Primary or OpenResource.
+See vista-sdk-alloc98c and -alloc98e. Discarded this variation.
+
+The direct /scanout check now holds a separate display-sized,
+non-lockable XRGB target across flush, exclusive ownership, both
+scanout allocations and return to desktop. It does not promote that
+target or bypass the original presents. Vista SP2 x86 at 800x600
+returned two presents, zero flip, destroy, source release and process
+status. Shared ARGB desktop reopened. The optional driver version
+query remains unavailable (C000000D). See vista-sdk-pre98c and -pre98d.
+
+First demonstrated divergence after acquisition is the explicit
+primary request in the fixture versus its absence in 9Ex. No proof
+that Vista runtime alone is responsible. The actual swap-chain
+decision is above this direct test. No synthetic success or extra
+swap parameter trials. All three hosts exited zero. No Win7 guest,
+installed disk update, product change or performance claim.
+
+Eight checks: no retries or time threshold, test-to-DDI direction,
+one page constructor, separate role and selection decisions, named
+lifetimes, strict build plus allocation/mode/runtime tests Vista
+7.253 s and Win7 7.294 s, existing scanout case only, test-local
+types and no protocol or platform leakage. Production unchanged,
+test +31/-14. S3 open.

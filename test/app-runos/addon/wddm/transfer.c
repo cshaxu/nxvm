@@ -472,34 +472,46 @@ static HRESULT app_runos_test_addon_wddm_page(HANDLE device, HANDLE back, D3DCOL
     return app_runos_test_addon_wddm_ops.pfnPresent(device, &present);
 }
 
-static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary, HANDLE *back)
+typedef enum app_runos_test_addon_wddm_page_role {
+    APP_RUNOS_TEST_ADDON_WDDM_FRONT,
+    APP_RUNOS_TEST_ADDON_WDDM_BACK,
+    APP_RUNOS_TEST_ADDON_WDDM_OFFSCREEN
+} app_runos_test_addon_wddm_page_role;
+
+static HRESULT app_runos_test_addon_wddm_output_page(app_runos_test_addon_wddm_page_role role, HANDLE *page)
 {
     const D3DKMT_DISPLAYMODE *mode = &app_runos_test_addon_wddm_current;
     D3DDDI_SURFACEINFO surface = {mode->Width, mode->Height, 1};
     D3DDDIARG_CREATERESOURCE args = {0};
-    D3DDDIARG_SETDISPLAYMODE select = {0};
-    HANDLE device = app_runos_test_addon_wddm_client.hDevice;
     HRESULT hr;
     args.Format = D3DDDIFMT_X8R8G8B8;
     args.Pool = D3DDDIPOOL_VIDEOMEMORY;
-    args.Flags.Primary = 1;
     args.Flags.RenderTarget = 1;
-    args.VidPnSourceId = app_runos_test_addon_wddm_adapter.VidPnSourceId;
-    args.RefreshRate = mode->RefreshRate;
+    args.Flags.NotLockable = role != APP_RUNOS_TEST_ADDON_WDDM_FRONT;
+    if (role != APP_RUNOS_TEST_ADDON_WDDM_OFFSCREEN) {
+        args.Flags.Primary = 1;
+        args.VidPnSourceId = app_runos_test_addon_wddm_adapter.VidPnSourceId;
+        args.RefreshRate = mode->RefreshRate;
+    }
     args.pSurfList = &surface;
     args.SurfCount = 1;
-    args.hResource = app_runos_test_addon_wddm_surfaces;
-    hr = app_runos_test_addon_wddm_ops.pfnCreateResource(device, &args);
+    args.hResource = app_runos_test_addon_wddm_surfaces + role;
+    hr = app_runos_test_addon_wddm_ops.pfnCreateResource(app_runos_test_addon_wddm_client.hDevice, &args);
+    if (SUCCEEDED(hr)) *page = args.hResource;
+    return hr;
+}
+
+static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary, HANDLE *back)
+{
+    D3DDDIARG_SETDISPLAYMODE select = {0};
+    HANDLE device = app_runos_test_addon_wddm_client.hDevice;
+    HRESULT hr = app_runos_test_addon_wddm_output_page(APP_RUNOS_TEST_ADDON_WDDM_FRONT, primary);
     if (hr) return app_runos_test_addon_wddm_failed("Primary", hr);
-    *primary = select.hResource = args.hResource;
+    select.hResource = *primary;
     hr = app_runos_test_addon_wddm_ops.pfnSetDisplayMode(device, &select);
     if (hr) return app_runos_test_addon_wddm_failed("Mode", hr);
-    /* Both pages must be eligible for scanout. */
-    args.Flags.NotLockable = 1;
-    args.hResource = app_runos_test_addon_wddm_surfaces + 1;
-    hr = app_runos_test_addon_wddm_ops.pfnCreateResource(device, &args);
+    hr = app_runos_test_addon_wddm_output_page(APP_RUNOS_TEST_ADDON_WDDM_BACK, back);
     if (hr) return app_runos_test_addon_wddm_failed("Back", hr);
-    *back = args.hResource;
     app_runos_test_addon_wddm_interval = D3DDDI_FLIPINTERVAL_ONE;
     hr = app_runos_test_addon_wddm_page(device, *back, 0xff226688);
     if (hr) return hr;
@@ -796,6 +808,11 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_client.pDeviceFuncs = &app_runos_test_addon_wddm_ops;
     APP_RUNOS_TEST_ADDON_WDDM_STEP(api.pfnCreateDevice(open.hAdapter, &app_runos_test_addon_wddm_client));
     if (length >= 9 && !lstrcmpW(line + length - 9, L" /scanout")) {
+        /* Match the 9Ex allocation and flush before ownership. Keep this
+         * ordinary target alive but never select it for scanout. */
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_output_page(
+            APP_RUNOS_TEST_ADDON_WDDM_OFFSCREEN, &second.hResource));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnFlush(app_runos_test_addon_wddm_client.hDevice));
         APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_desktop_flip());
         goto done;
     }
