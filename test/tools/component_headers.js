@@ -107,6 +107,9 @@ function verify(file, target) {
     if (from.startsWith('app-') && to.startsWith('app-') &&
         from.split('/')[0] !== to.split('/')[0]) throw Error('foreign App');
     if (!from.startsWith('app-') && to.startsWith('app-')) throw Error('upward App import');
+    // The guest driver consumes the Board wire protocol, never the device implementation.
+    if (file === 'src/app-runos/addon/wddm/contract.h' &&
+        target === 'src/app-runos/board/transfer_interface.h') return;
     if (!test && !isTest(file) && /^(app-my(nes|raidenii)|app-runos)\//.test(from) &&
         to.split('/')[0] === from.split('/')[0] &&
         !dependencies[from]?.includes(to.split('/')[1])) throw Error('upward import');
@@ -136,6 +139,7 @@ function check(files, file, source) {
         const target = resolve(files, file, name);
         if (!target) {
             if (match[2] && !name.startsWith('.') && !/^(src|test|app-|lib|emulator|x86-)/.test(name)) continue;
+            if (file === 'src/app-runos/machine/gpu.c' && name === 'runos_shaders.h') continue;
             if (file === 'test/app-runos/integration/firmware/check.c' && name === 'memory_rom.h') continue;
             if (/^test\/nxvm-hardware\/board-base\/qualification\/machine_(8086|80186|80286|80386)_timing_manifest_runner\.c$/.test(file) &&
                 name === 'cpu_timing_manifest_metadata_catalog.inc') continue;
@@ -178,6 +182,10 @@ assert.throws(() => verify('src/nxvm-machine/runtime/fake.c',
 assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
     'src/x86-core-base/machine/transaction_interface.h'), /outside backend/);
 
+const wire = 'src/app-runos/addon/wddm/contract.h';
+verify(wire, 'src/app-runos/board/transfer_interface.h');
+assert.throws(() => verify(wire, 'src/app-runos/board/display_interface.h'), /upward import/);
+assert.throws(() => check(files, wire, '#include "runos_shaders.h"'), /unknown include/);
 verify('src/app-runos/product/config.c', 'src/lib/ini/ini_interface.h');
 for (const layer of ['machine', 'board', 'firmware', 'storage'])
     assert.throws(() => verify('src/app-runos/' + layer + '/bad.c',
