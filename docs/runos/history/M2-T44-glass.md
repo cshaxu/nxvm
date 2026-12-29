@@ -162,3 +162,67 @@ de2b2a5434 (2) deliver the remaining receivers from the same publication.
 All 18 working files and committed blobs matched the publication digests
 and the successful resume inventory. Removed 17 temporary rollback copies.
 Keep the hash journal. This does not claim non-RunOS integration coverage.
+
+### S2 batch delivery
+
+P8 0e3d297d0e. Revision 26 negotiates ABI 31 in 7.14.1.6.
+Group 2 to 32 ordered four-vertex strips in one Draw with at most
+three attributes and one sampler. Keep individual packets for depth,
+extended code, flow, volume and other layouts. One instanced draw per
+batch shares binding, upload, readback and completion. Do not merge
+separate Draw calls, cross a fence or cache writable guest memory.
+Keep the viewport and scissor for the entire batch. Single-strip
+position bounds cannot describe the other instances.
+
+Same motion protocol as S1 on this AMD Radeon 890M host. Development
+build from P8 sources, serial Overlay install and reboot. Compare
+the preceding S2 checkpoint without replaying an old build.
+
+| Guest | Calls / 76 guest s | Changes / 60 host s | Updates/s | p50/p95/p99/max ms | CPU cores |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Vista SP2 | 2695 | 325 | 5.42 | 183/234/302/352 | 0.988 |
+| Win7 SP1 | 4560 | 718 | 11.97 | 83/85/114/169 | 0.902 |
+
+3600 samples each. Both reported DWM enabled. Changes increased
+2.20x and 2.58x respectively. Vista still showed a Basic suggestion,
+USB serial wizard and sidebar. No theme switch. This measures any
+client pixel change, not physical refresh, isolated GPU time or
+a count of batched Draw calls. Neither reaches 60 distinct updates/s.
+No claim of cross-draw residency or multiple host coverage.
+
+Large run-cc7a95f6-b678-4680-92f8-11c85fbe14a3 from reconciled P7
+b864f18b2e, publication run-1ef7285d-d27d-46d6-97bf-fa519615e2d7.
+RunOS only. 53.58 s total, 12.417 build, 0.033 publication, 29.077
+tests. One check, nine units and 22 integrations passed. Both WDK
+packages passed their separate interface checks. Initial Vista line
+46 failure exposed a legacy command length change for control flow.
+Preserved old lengths and excluded those programs from grouping.
+Corrected the high-byte operand in the pixel test before acceptance.
+
+Published SHA-256
+90834cc42c6ab72ccd3ebb2c7cd4fe70fb60c2d864ee4fc71710df16eb010fe6.
+Updated each installed driver in Direct after Overlay validation.
+Each fresh Overlay process read 1.6 version suffixes from the installed
+SYS and DLL with DWM enabled. Both Direct sessions and both cold
+checks exited normally. No service or theme edits. Temporary test
+media included the checker. Keep compressed traces and install, motion
+and cold screenshots under t44-s2 for the T44 owner through task review.
+Removed local scratch and 13 managed outputs after all processes exited.
+
+S2 review. Production +91/-42 and tests +59/-1, preview +2048 bytes.
+No new threads, resources retained across calls, library dependencies
+or alternative submission protocol. UMD owns topology, KMD the negotiated
+length, Board the wire check, host the D3D11 buffer. Separate tests
+check one callback with ordered indices, invalid vs valid DMA and
+overlapping instanced color and clip. Same shader path for both guests.
+S2 closes on measured improvement only. Track geometry complexity
+and the remaining severe stalls in T44. S3 is next. RTM and another
+host GPU remain outstanding.
+
+Manual decision count (one plus if, loop, case, conditional and
+short circuit in P8). Render 14 to 16, geometry 35 to 50, extended
+new 5, strip bytes 7 to 3, pack 31 to 32, board render 30 to 34,
+batch count new 4, bind 35 to 37, box 9 to 10, stretch 24 to 26.
+Test pairs 7 to 9, solid draw 25 to 29, batch new 9. Geometry now
+checks eligibility and handles incomplete groups. Separate topology
+from eligibility in the next change to this path.

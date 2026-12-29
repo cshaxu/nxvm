@@ -145,9 +145,11 @@ four documentation gates, actual paths, whitespace and remote.
 No technical admission, media, build or release changes.
 Closed on this planning delivery. T44 remains a candidate.
 
-## Active packet
+## T44 status
 
-### M2 T44 S2 Batched rendering
+No active S. S3 follows the [batch delivery](../history/M2-T44-glass.md#s2-batch-delivery).
+
+### M2 T44 S2 Batched rendering (closed)
 
 | Field | Required record |
 | --- | --- |
@@ -168,7 +170,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Exit Criteria | Demonstrate measured improvement with correct pixels and synchronization. |
 | Similar-Issue Sweep | Contrast active motion and idle, Basic fallback and resize paths. |
 
-[S2 transfer checkpoint](../history/M2-T44-glass.md#s2-motion-checkpoint) after 87bb38b9d7. Continue batching and investigate Vista tails.
+[S2 transfer checkpoint](../history/M2-T44-glass.md#s2-motion-checkpoint) after 87bb38b9d7. P8 0e3d297d0e and P9 close S2.
 
 ### M2 T44 S1 Glass frame attribution (closed)
 
