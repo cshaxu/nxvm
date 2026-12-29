@@ -3219,3 +3219,39 @@ trace. No changes to mode order or shared semantics.
 X exited zero. Released read-only probe mount, removed temporary
 files, seven disks retained, O above 275 GiB. No production, test
 suite or release change, timing credit or Glass claim. S3 open.
+
+### S3 P105 Vista exclusive reference
+
+Owner approved one temporary VirtualBox 7.0.20 reference VM and a
+differencing disk outside the usual seven. Held a Windows read handle
+denying writes and deletion throughout, verified immutable parent and
+separate attached child. Vista SP2 x86 parent SHA256 before and after
+654808ddcd4cc30f8ee1fca6ba9e1747f22f077fe5de728575ff18661bb57768.
+PIIX4 boot stopped 7B, LsiLogic booted the same child. No network.
+Used [Oracle 7.0 extraction](https://docs.oracle.com/en/virtualization/virtualbox/7.0/user/EN-VBOX-7-0-USER.pdf#page=119)
+on the bundled CD inside the child. Vista could not verify the publisher
+(800b010a). PnPUtil staged oem6 without replacing VGA. Selected matching
+NTx86.6.0 WDDM from Device Manager, rebooted, VBoxDispD3D.dll
+7.0.20.13906 on 80ee:beef, SVGA3D, host Radeon 890M. No host install.
+
+Scratch glass.c changed only adapter identity predicate to that PCI
+pair. /flip and /resetflip each completed exclusive HAL, two successful
+Clear/PresentEx pairs, event and release, exit 0. /output separately
+failed RGB 404040 vs 888888 at line 589, exit 1. Reference establishes
+working exclusive creation only. See vista-oracle105-{check,flip,
+resetflip,output,installed,list,stop} and caps record. No internal
+Oracle callback ordering inferred.
+
+Identical display probe on reference and RunOS P83 host P90 package
+(Vista Overlay, after setup, vista-sdk-compat105e and -compat105i).
+Initial pre-setup attempt gave no data. Both report one primary
+monitor consistent with adapter name and LUID within each system,
+source 0, raster 7e99, 800x600 XRGB 60 Hz progressive identity,
+shared primary present, 9Ex NONE quality 1. KMT multisample lists
+empty, ARGB success both, XRGB c01e0306 on Oracle and success on
+RunOS. P97 ARGB-only failed, so no basis to repeat mode permutations.
+No claim about binding after exclusive transition or Glass.
+
+Reference shut down, detached and unregistered, guard released after
+hash check. Removed temporary VM, child and tools. RunOS X exit zero,
+seven VHDs, O above 275 GiB. No release change. S3 open.
