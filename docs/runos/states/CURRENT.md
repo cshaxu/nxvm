@@ -145,9 +145,28 @@ four documentation gates, actual paths, whitespace and remote.
 No technical admission, media, build or release changes.
 Closed on this planning delivery. T44 remains a candidate.
 
-## T44 status
+## Active packet
 
-No active S. S3 follows the [batch delivery](../history/M2-T44-glass.md#s2-batch-delivery).
+### M2 T44 S3 Glass pacing and interaction
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S2](../history/M2-T44-glass.md#s2-batch-delivery) at 36fc1e8aef. |
+| Admission And Approval | Owner requested continuous execution toward 60 FPS Glass. |
+| Original Owner Request | Smooth hardware Glass on Vista and Windows 7. |
+| Objective | Attribute post-batch frame gaps, remove measured stalls and check input, resize and recovery. |
+| Non-goals | No frozen changes, software substitution or change to guest policy. |
+| Reference Baseline | S2 installed 7.14.1.6, 5.42 and 11.97 changes/s. |
+| Candidate Proposal | [Glass qualification](../proposals/m2-glass.md). |
+| Files And ABI Surface | RunOS renderer, scanout, board, WDDM and corresponding tests. Keep protocol compatibility. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), WDDM, performance, execution, coding and source policy. |
+| Verification | Diagnostic motion trace, targeted pixels, both installed systems, RunOS Large after implementation. |
+| Expected Markers | DWM on, distinct motion, measured stall distribution and correct pixels. |
+| Asset Needs | Vista SP2 and Win7 SP1 x86 serial Overlay, isolated Ethernet. |
+| Reporting Requirements | Separate measured output from driver counters and disclose misses. |
+| Stop Conditions | Ownership conflict, O below 275 GiB, temp.ini limit, failed guest or no progress within five minutes per probe. RunOS owns current/t44s3 and removes scratch after exit. |
+| Exit Criteria | Verify measured gains and lifecycle, retain unmet gates in T44. |
+| Similar-Issue Sweep | Review long frames across both systems, submission and display boundaries. |
 
 ### M2 T44 S2 Batched rendering (closed)
 
