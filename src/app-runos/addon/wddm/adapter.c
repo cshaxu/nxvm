@@ -167,7 +167,7 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
             APP_RUNOS_ADDON_WDDM_VOLUME_ABI, APP_RUNOS_ADDON_WDDM_FORMAT_ABI, APP_RUNOS_ADDON_WDDM_OUTPUT_ABI,
             APP_RUNOS_ADDON_WDDM_RG16_ABI, APP_RUNOS_ADDON_WDDM_BLEND_ABI, APP_RUNOS_ADDON_WDDM_FACTOR_ABI,
             APP_RUNOS_ADDON_WDDM_RGB565_ABI, APP_RUNOS_ADDON_WDDM_BATCH_ABI,
-            APP_RUNOS_ADDON_WDDM_MESH_ABI, APP_RUNOS_ADDON_WDDM_LIST_ABI
+            APP_RUNOS_ADDON_WDDM_MESH_ABI, APP_RUNOS_ADDON_WDDM_COPY_ABI
         };
         C_ASSERT(ARRAYSIZE(versions) == APP_RUNOS_BOARD_DRAW_REVISION - APP_RUNOS_BOARD_DEPTH_REVISION + 1);
         ULONG revision = min(adapter->draw_revision, APP_RUNOS_BOARD_DRAW_REVISION);
@@ -422,6 +422,7 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     app_runos_board_list list = {APP_RUNOS_BOARD_PROTOCOL, sizeof(list), APP_RUNOS_BOARD_DRAW_LIST};
     PUCHAR base = args->pDmaBuffer;
     UINT offset = 0, i = 0, used = sizeof(list);
+    BOOLEAN copies = FALSE;
     C_ASSERT(sizeof(list) == sizeof(app_runos_board_packet));
     while (offset < args->CommandLength) {
         app_runos_addon_wddm_command cmd;
@@ -435,15 +436,30 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
         } __except (EXCEPTION_EXECUTE_HANDLER) {
             return GetExceptionCode();
         }
-        if (!offset && cmd.operation != APP_RUNOS_ADDON_WDDM_LIST)
-            return app_runos_addon_wddm_one(device, args, cmd);
-        source = cmd.color >> 16;
-        bytes = cmd.color & 0xffffu;
-        if (device->adapter->draw_revision < APP_RUNOS_BOARD_LIST_REVISION ||
-            cmd.operation != APP_RUNOS_ADDON_WDDM_LIST || i >= ARRAYSIZE(list.length) ||
-            source >= args->AllocationListSize || (source != 0) != (cmd.source_width != 0) ||
-            !bytes || bytes > args->CommandLength - offset - sizeof(cmd))
-            return STATUS_INVALID_PARAMETER;
+        if (!offset && cmd.operation != APP_RUNOS_ADDON_WDDM_LIST) {
+            if (cmd.operation != APP_RUNOS_ADDON_WDDM_COPY || args->CommandLength == sizeof(cmd))
+                return app_runos_addon_wddm_one(device, args, cmd);
+            if (args->AllocationListSize != 2 || args->CommandLength % sizeof(cmd) ||
+                args->CommandLength / sizeof(cmd) > APP_RUNOS_BOARD_LIST_LIMIT) return STATUS_INVALID_PARAMETER;
+            copies = TRUE;
+            used = 0;
+        }
+        if (i >= ARRAYSIZE(list.length)) return STATUS_INVALID_PARAMETER;
+        if (copies) {
+            if (app_runos_addon_wddm_operation(&cmd) != APP_RUNOS_BOARD_BLIT)
+                return STATUS_INVALID_PARAMETER;
+            source = 1;
+            bytes = 0;
+        } else {
+            source = cmd.color >> 16;
+            bytes = cmd.color & 0xffffu;
+            if (device->adapter->draw_revision < APP_RUNOS_BOARD_LIST_REVISION ||
+                cmd.operation != APP_RUNOS_ADDON_WDDM_LIST ||
+                source >= args->AllocationListSize || (source != 0) != (cmd.source_width != 0) ||
+                !bytes || bytes > args->CommandLength - offset - sizeof(cmd))
+                return STATUS_INVALID_PARAMETER;
+            cmd.operation = APP_RUNOS_ADDON_WDDM_DRAW;
+        }
         if (used > args->DmaSize) return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
         pair[0] = args->pAllocationList[0];
         if (source) pair[1] = args->pAllocationList[source];
@@ -455,7 +471,6 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
             single.AllocationListSize = source ? 2 : 1;
             single.pDmaBuffer = base + used;
             single.DmaSize = args->DmaSize - used;
-            cmd.operation = APP_RUNOS_ADDON_WDDM_DRAW;
             cmd.color = 0;
             status = app_runos_addon_wddm_one(device, &single, cmd);
             if (!NT_SUCCESS(status)) return status;
@@ -471,7 +486,7 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
         offset += sizeof(cmd) + bytes;
     }
     if (!i) return STATUS_INVALID_PARAMETER;
-    RtlCopyMemory(base, &list, sizeof(list));
+    if (!copies) RtlCopyMemory(base, &list, sizeof(list));
     args->pDmaBuffer = base + used;
     return STATUS_SUCCESS;
 }

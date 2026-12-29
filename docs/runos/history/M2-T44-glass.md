@@ -495,3 +495,35 @@ often one plus two groups of four per frame. Batch only adjacent
 eligible copies with the same source and destination in one context.
 Preserve the normal ordered board packets and legacy single command.
 Only one display adapter is present. Keep qualification open.
+
+### S8 rectangle scheduling evidence
+
+P2 2cad7a8194 narrowed the change. Candidate 7.14.1.10 with private
+ABI 34, unchanged board protocol. Both WDK builds and interface tests
+passed, including two overlapping destination rectangles in order,
+one render callback at flush and the older immediate path. Installed
+only in Overlay. Both restored DWM composition, reported matching 1.10
+files and zero present USB serial devices, then exited normally.
+Instrumented development host, 60 s pixel comparison at 60 samples/s,
+not a release measurement or a DWM frame counter.
+
+| Guest | Changes/s | p50/95/99 ms | Process CPU s |
+| --- | ---: | --- | ---: |
+| Win7 SP1 | 26.03 | 33.579/67.307/100.351 | 30.828 |
+| Vista SP2 | 27.97 | 33.353/65.576/67.530 | 48.297 |
+
+Win7 eight seconds ending 118430.486 had 480 scans, 202 flips,
+1804 copies and 396 four-packet submissions. Vista ending 118751.104
+had 480 scans, 234 flips, 1138 copies, 226 primary four-packet
+submissions and 936 linear scales. Keep the DMA submission reduction.
+No material rate improvement proved. Vista p95 exceeded S7.
+
+Win7 flip starts in (118428,118468) with six GPU groups and six
+collections (964 intervals) averaged 37.60 ms. Flip to next scan
+9.65 ms, scan to first primary submit 10.28 ms. Separately selecting
+by fifth collection in that window, 467 intervals above 5 ms to the
+sixth submission averaged 14.50 ms. First interrupt ACK at 0.27 ms,
+next board request at 13.48 ms, 437 crossed retrace. Other 497
+averaged 1.32 ms with request at 0.45 ms. Inspect guest execution
+and waiting before submission. The host GPU was not processing the
+sixth group during that gap. No claim that all waiting is removable.

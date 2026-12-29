@@ -29,16 +29,23 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     app_runos_board_strip *packed;
     UINT i, inputs = 1 + (strip ? strip->sources : (src != NULL));
     HRESULT hr;
+    /* Copies share both allocation slots. Never batch a stretch, a
+     * conversion, an in-place copy or an operation crossing a flush. */
+    const BOOL copy = device->abi >= APP_RUNOS_ADDON_WDDM_COPY_ABI &&
+        command->operation == APP_RUNOS_ADDON_WDDM_COPY && src && src->allocation != dst->allocation &&
+        command->width == command->source_width && command->height == command->source_height;
     const BOOL defer = device->abi >= APP_RUNOS_ADDON_WDDM_LIST_ABI && strip &&
         strip->sources <= 1 && !strip->depth && strip->bytes != sizeof(app_runos_board_strip) &&
         sizeof(*command) + strip->bytes + sizeof(app_runos_board_list) <= context->CommandBufferSize;
     UINT length = sizeof(*command) + (strip ? strip->bytes : 0);
     UINT slots = inputs + (strip && strip->depth);
     app_runos_addon_wddm_command record = *command;
-    if (device->used && (!defer || device->draws == APP_RUNOS_BOARD_LIST_LIMIT ||
+    if (device->used && ((!defer && !copy) || device->copies != copy ||
+        (copy && context->pAllocationList[1].hAllocation != src->allocation) ||
+        device->draws == APP_RUNOS_BOARD_LIST_LIMIT ||
         context->pAllocationList[0].hAllocation != dst->allocation ||
         device->used + length + sizeof(app_runos_board_list) > context->CommandBufferSize ||
-        device->allocations + slots - 1u > context->AllocationListSize)) {
+        (!copy && device->allocations + slots - 1u > context->AllocationListSize))) {
         hr = app_runos_addon_wddm_flush(device);
         if (FAILED(hr)) return hr;
     }
@@ -48,13 +55,16 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     if (strip && !app_runos_addon_wddm_pack_strip(device, packed, strip)) return D3DERR_INVALIDCALL;
     context->pAllocationList[0].hAllocation = dst->allocation;
     context->pAllocationList[0].Value = 1;
-    if (!device->used) device->allocations = 1;
+    if (!device->used) {
+        device->allocations = 1;
+        device->copies = copy;
+    }
     if (defer) {
         record.operation = APP_RUNOS_ADDON_WDDM_LIST;
         record.color = strip->bytes;
     }
     for (i = 1; i < inputs; ++i) {
-        UINT slot = device->allocations;
+        UINT slot = copy ? 1 : device->allocations;
         if (strip) src = device->texture[strip->slot[i - 1]];
         if (defer) {
             for (slot = 1; slot < device->allocations; ++slot)
@@ -74,7 +84,7 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     CopyMemory((BYTE *)context->pCommandBuffer + device->used, &record, sizeof(record));
     device->used += length;
     ++device->draws;
-    return defer ? S_OK : app_runos_addon_wddm_flush(device);
+    return (defer || copy) ? S_OK : app_runos_addon_wddm_flush(device);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_indices(HANDLE handle, UINT size, const VOID *data)

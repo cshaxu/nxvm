@@ -20,6 +20,7 @@ static BYTE app_runos_test_addon_wddm_buffer[APP_RUNOS_BOARD_DMA_BYTES];
 static UINT app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
 static D3DDDI_ALLOCATIONLIST app_runos_test_addon_wddm_allocations[3];
 static UINT app_runos_test_addon_wddm_submitted;
+static UINT app_runos_test_addon_wddm_copies = 1;
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB_RENDER *args)
 {
@@ -39,9 +40,11 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->NumAllocations == 1 && list[0].hAllocation == 17);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd));
     } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_COPY) {
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd) && args->NumAllocations == 2);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == app_runos_test_addon_wddm_copies * sizeof(*cmd) && args->NumAllocations == 2);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(list[0].hAllocation == 21 && list[1].hAllocation == 17 && !list[1].Value);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->source_x == 1 && !cmd->x && cmd->source_width == 64 && cmd->width == 64);
+        if (app_runos_test_addon_wddm_copies == 2)
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd[1].operation == cmd->operation && cmd[1].x == 1 && cmd[1].width == 64);
     } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR || cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_DEPTH ||
         cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_STENCIL) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd) && args->NumAllocations == 1);
@@ -395,7 +398,7 @@ static void app_runos_test_addon_wddm_upload(HANDLE device, const D3DDDI_DEVICEF
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, texture.hResource) == S_OK);
 }
 
-static void app_runos_test_addon_wddm_rgb565(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+static void app_runos_test_addon_wddm_rgb565(HANDLE device, const D3DDDI_DEVICEFUNCS *ops, BOOL batch)
 {
     D3DDDI_SURFACEINFO surface = {65, 32, 1};
     D3DDDIARG_CREATERESOURCE create = {0};
@@ -445,6 +448,17 @@ static void app_runos_test_addon_wddm_rgb565(HANDLE device, const D3DDDI_DEVICEF
     copy.DstRect.bottom = 32;
     copy.DstRect.right = 64;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &copy) == S_OK);
+    if (batch) {
+        ++copy.DstRect.left;
+        ++copy.DstRect.right;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &copy) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 1);
+        app_runos_test_addon_wddm_copies = 2;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnFlush(device) == S_OK);
+        app_runos_test_addon_wddm_copies = 1;
+        --copy.DstRect.left;
+        --copy.DstRect.right;
+    }
     --copy.DstRect.right;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &copy) == D3DERR_NOTAVAILABLE);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, copy.hDstResource) == S_OK);
@@ -2884,16 +2898,17 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_vs11(client.hDevice, &ops);
     app_runos_test_addon_wddm_ps11(client.hDevice, &ops);
     app_runos_test_addon_wddm_dynamic(client.hDevice, &ops);
-    app_runos_test_addon_wddm_rgb565(client.hDevice, &ops);
+    app_runos_test_addon_wddm_rgb565(client.hDevice, &ops, FALSE);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(open.hAdapter) == S_OK);
-    current = APP_RUNOS_ADDON_WDDM_LIST_ABI;
+    current = APP_RUNOS_ADDON_WDDM_COPY_ABI;
     client.pCallbacks = &second;
     open.hAdapter = &current;
     client.hDevice = &client;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCreateDevice(open.hAdapter, &client) == S_OK);
     app_runos_test_addon_wddm_shaders(client.hDevice, &ops, TRUE);
+    app_runos_test_addon_wddm_rgb565(client.hDevice, &ops, TRUE);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(open.hAdapter) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(FreeLibrary(module));
