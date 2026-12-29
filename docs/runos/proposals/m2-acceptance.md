@@ -1,12 +1,12 @@
 # Combined NT6 acceptance
 
-T46 follows [multi-host qualification](m2-gpu.md) and [Glass](m2-glass.md) on one VP before optional [SMP](m2-dual-vcpu.md).
+T45 follows [joint Glass and GPU qualification](m2-glass.md) on one VP before optional [SMP](m2-dual-vcpu.md).
 Use the [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7),
 [media rules](../etc/operations/policy/source-policy.md#local-test-disks)
 and [M1 record](../history/M1-T29-acceptance.md).
 
 1. Reconcile original offline Setup, detached boot and recovery against
-   final hardware. Distinguish Vista RTM, Win7 RTM Setup and serviced
+   final hardware. Distinguish Vista RTM, serviced Vista SP2, Win7 RTM Setup and serviced
    Win7 SP1. Verify storage and boot order, IRQ, DMA, network, PnP,
    sound and input scope against the roadmap. Record missing evidence.
 2. Verify inbox VGA, optional RunVBE, WDDM, real hardware rendering,

@@ -116,10 +116,9 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 10. T41 [WDDM display and recovery](../proposals/m2-wddm.md). Preserve [offline Setup](../etc/display-firmware.md#vista-and-windows-7), NT5 rollback, dynamic resize and power transitions.
 11. T42 [Direct3D 9Ex runtime](../proposals/m2-9ex.md) on Vista SP2 and Win7 SP1 x86. Resolve the probe heap failure and prove actual HAL creation, draw, readback and present.
 12. T43 [Desktop rendering and shared resources](../proposals/m2-composition.md). Verify the DWM shader, state and sharing requirements through the same queue.
-13. T44 [Hardware Aero Glass on both guests](../proposals/m2-glass.md). Require visible transparency, hardware 9Ex, DWM and GPU activity together per guest.
-14. T45 [GPU performance and recovery across hosts](../proposals/m2-gpu.md). Keep a portable backend, measure frame tails and recover from device loss.
-15. T46 [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md). Reconcile the single-VP evidence and outstanding limits.
-16. T47 [Optional dual vCPU](../proposals/m2-dual-vcpu.md). Keep at the queue tail.
+13. T44 [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md). Verify both desktops, frame tails, input, resize and device loss across host GPUs in one qualification.
+14. T45 [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md). Reconcile the single-VP evidence and outstanding limits.
+15. T46 [Optional dual vCPU](../proposals/m2-dual-vcpu.md). Keep at the queue tail.
 
 Verify Vista and Windows 7 separately. Recheck firmware, ACPI, interrupt
 delivery, storage, graphics, input and power transitions under each guest.

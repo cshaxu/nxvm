@@ -1,7 +1,26 @@
-# Aero Glass and desktop performance
+# Aero Glass, GPU performance and recovery
 
 T44 follows [desktop rendering](m2-composition.md) on the [T41 adapter](m2-wddm.md). Require hardware-backed Glass separately on
-Windows 7 Ultimate SP1 x86 and Vista Ultimate RTM x86. Do not extrapolate across drivers or editions.
+Windows 7 Ultimate SP1 x86 and Vista Ultimate RTM x86. Keep the installed Vista SP2 results separate from RTM.
+Do not extrapolate across drivers, service packs or editions.
+
+## Execution sequence
+
+1. S1 reuse [T43 evidence](../history/M2-T43-composition.md#s4-disposition)
+   where inputs match. Trace frame time across guest submission,
+   host shader execution, transfers, synchronization and presentation.
+   Report WinSAT separately from distinct desktop paints.
+2. S2 optimize measured renderer and transfer costs while preserving
+   pixel correctness and the single negotiated WDDM protocol.
+3. S3 address resize, input and lifecycle stalls, including the
+   [T41 timing debt](#t41-follow-up). Test device loss and recovery.
+4. S4 qualify both guests across host GPUs. Use one measurement set
+   per guest, host and final driver combination for all gates below.
+   Reuse verified results at [combined acceptance](m2-acceptance.md).
+   Repeat only invalidated checks. Missing hardware composition on
+   either guest or missing second GPU evidence blocks closure.
+
+## Desktop and timing gates
 
 1. Record edition, desktop theme, DWM and actual GPU identity, DDI,
    format, shader caps, memory residency and assessment result.
@@ -21,6 +40,32 @@ Windows 7 Ultimate SP1 x86 and Vista Ultimate RTM x86. Do not extrapolate across
    Measure actual distinct paints, idle submissions, CPU/GPU, tails,
    input, boot and exit. Explain all regressions. Keep failed samples.
 
-Deliver both Glass records to [multi-host qualification](m2-gpu.md) and
-[combined acceptance](m2-acceptance.md). Missing composition on either OS blocks
-closure. Do not count an attractive static desktop as evidence.
+## Renderer and host coverage
+
+Use the first real render trace and the same adapter and command
+queue throughout. Preserve Basic, Classic and NT5 fallback.
+Keep guest isolation, negative tests and the portable backend.
+Do not infer game compatibility from one scene.
+
+1. Freeze a reviewed protocol revision. Specify supported formats,
+   operation bounds, resource budgets, queue ordering and reset.
+2. Recheck the [runtime](m2-9ex.md) and [composition](m2-composition.md) implementations of the measured D3D9/9Ex state and shader subset, textures,
+   vertex/index buffers, depth, blending, copies, locks and readback.
+   Declare unsupported features accurately. Test against known pixels.
+3. Optimize GPU-resident work, batching, dirty transfer, synchronization
+   and device loss. Keep host API types behind the Windows renderer.
+4. Verify actual hardware on different host GPUs. Identify adapter and
+   feature level, measure GPU and CPU, bandwidth, submission sizes,
+   stalls, p50/p95/p99 frame time and input. Reject WARP and reference
+   paths as accelerated results. Missing second adapter remains open.
+
+## T41 follow-up
+
+Use the [accepted first WDDM results](../history/M2-T41-wddm.md#s9-integrated-results).
+Distinguish Vista early X, taskbar plus 20 seconds and long-settled
+exit. Correlate service and device activity with pre-submit waits,
+IRQ delivery and S5. Preserve the slow samples. Identify the extra
+cold boot work independently of the USB wizard. For the resize samples above, measure from settled viewport request
+to complete repaint.
+Record stale frames, GPU activity, CPU, exits, interrupts, bytes and
+distinct 60 Hz output. A Start icon alone cannot qualify repaint.

@@ -170,7 +170,7 @@ T39 [Windows 7 Ultimate RTM x86](../proposals/m2-win7.md) [closed at S4](../hist
 T40 [Windows 7 performance](../history/M2-T40-performance-proposal.md) [closed at S11](../history/M2-T40-performance.md#t40-closure) on one VP before WDDM. [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing) serviced the installed Windows 7 guest to SP1. Keep T39 and T40 S1/S2 RTM results separate.
 S7 and S8 verified disk classification and learning. Retain the [startup gap](TODO.md) for NT6 review.
 
-T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 quality audit](../history/M2-T41-wddm.md#s15-disposition) after [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition). Keep the Vista timing spread and both resize tails in T45.
+T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 quality audit](../history/M2-T41-wddm.md#s15-disposition) after [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition). Keep the Vista timing spread and both resize tails in T44.
 
 [T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) closed with [S6 acceptance](../history/M2-T42-9ex.md#s6-disposition). Hardware rendering verified. DWM was pending at T42 closure.
 
@@ -180,10 +180,9 @@ T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 qualit
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
-1. [Hardware Aero Glass on both guests](../proposals/m2-glass.md).
-2. [GPU performance and recovery across hosts](../proposals/m2-gpu.md).
-3. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-4. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
+1. [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
+2. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+3. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 

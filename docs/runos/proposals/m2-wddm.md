@@ -53,4 +53,4 @@ on completed code with RunOS integrations. Do not claim accelerated composition 
 
 ## Delivery
 
-[T41 closed](../history/M2-T41-wddm.md#s9-disposition) at the owner-approved first display baseline. [T45](m2-gpu.md#t41-follow-up) retains the timing exceptions.
+[T41 closed](../history/M2-T41-wddm.md#s9-disposition) at the owner-approved first display baseline. [T44](m2-glass.md#t41-follow-up) retains the timing exceptions.

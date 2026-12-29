@@ -136,6 +136,15 @@ check, diff and actual remote verification.
 Reviewed the network delivery, performance evidence, links and unchanged
 queue. Closed with this documentation delivery.
 
+## M2 Td S4 GPU qualification planning
+
+Governance after Td S3 at 79d9b7c4ae. Owner requested one GPU task
+after T43. P1 reconciles the proposals, WDDM design, roadmap, queue,
+debt and status. Preserve all guest and host coverage. Check references,
+four documentation gates, actual paths, whitespace and remote.
+No technical admission, media, build or release changes.
+Closed on this planning delivery. T44 remains a candidate.
+
 ## Current status
 
 No active T. [T43 closed](../history/M2-T43-composition.md#s4-disposition). See the [queue](QUEUE.md#next-m2-candidates).
@@ -153,8 +162,8 @@ No active T. [T43 closed](../history/M2-T43-composition.md#s4-disposition). See 
 | T42 S3 | [S3 evidence](../history/M2-T42-9ex.md#s3-disposition) closed after 430bdf149b. |
 | T42 S2 | [Resource contracts](../history/M2-T42-9ex.md#s2-disposition) closed after 9cc2794484. |
 | T42 S1 | [HAL diagnosis](../history/M2-T42-9ex.md#s1-disposition) closed after 6b17df79f4. |
-| T41 | [Display quality correction](../history/M2-T41-wddm.md#s15-disposition) closed after 8652298a0e. Basic display. Keep T45 exceptions. |
-| T41 S4 through S9 | [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition) after e0ba6c8c1d. Owner accepts the first WDDM baseline with Vista latency and resize follow-up in T45. No Glass claim. |
+| T41 | [Display quality correction](../history/M2-T41-wddm.md#s15-disposition) closed after 8652298a0e. Basic display. Keep T44 exceptions. |
+| T41 S4 through S9 | [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition) after e0ba6c8c1d. Owner accepts the first WDDM baseline with Vista latency and resize follow-up in T44. No Glass claim. |
 | T41 S2 and S3 | [Host prototype and memory](../history/M2-T41-wddm.md#s3-disposition). Preview 0.1.0018. |
 | T41 S1 | [Design complete](../history/M2-T41-wddm.md#s1-disposition). Toolchain and guest proof outstanding. |
 | T40 | [Closed at S11 P2](../history/M2-T40-performance.md#t40-closure) with startup debt after S10 P3 4b2b705827. |
