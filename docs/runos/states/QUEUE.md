@@ -178,11 +178,12 @@ T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 qualit
 
 ## Next M2 candidates
 
+T44 S1 active. [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
+
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
-1. [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
-2. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-3. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
+1. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+2. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 

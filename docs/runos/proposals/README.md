@@ -31,8 +31,9 @@
 
 [T43 desktop rendering](../proposals/m2-composition.md) closed with [dual-system rendering](../history/M2-T43-composition.md#s4-disposition).
 
+T44 S1 active. [Aero Glass, GPU performance and recovery](m2-glass.md).
+
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
-1. [Aero Glass, GPU performance and recovery](m2-glass.md).
-2. [NT6 combined acceptance and M1 regression](m2-acceptance.md).
-3. [Optional dual vCPU](m2-dual-vcpu.md).
+1. [NT6 combined acceptance and M1 regression](m2-acceptance.md).
+2. [Optional dual vCPU](m2-dual-vcpu.md).

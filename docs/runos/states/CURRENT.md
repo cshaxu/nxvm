@@ -145,9 +145,28 @@ four documentation gates, actual paths, whitespace and remote.
 No technical admission, media, build or release changes.
 Closed on this planning delivery. T44 remains a candidate.
 
-## Current status
+## Active packet
 
-No active T. [T43 closed](../history/M2-T43-composition.md#s4-disposition). See the [queue](QUEUE.md#next-m2-candidates).
+### M2 T44 S1 Glass frame attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after T43 S4 and Td S4 at b7d8037b18. |
+| Admission And Approval | Owner approved parallel diagnosis and repair design. |
+| Original Owner Request | Identify display stalls and propose fixes. |
+| Objective | Separate guest composition, renderer, synchronization and presentation costs. |
+| Non-goals | No driver deployment, production changes or final qualification. |
+| Reference Baseline | T43 installed WDDM pair and released preview. |
+| Candidate Proposal | [Glass qualification](../proposals/m2-glass.md). |
+| Files And ABI Surface | RunOS documentation and disposable probes. No ABI change. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), WDDM, architecture, source policy, performance, coding, documentation, execution. |
+| Verification | Review all three paths, measure both installed guests serially, run documentation checks. |
+| Expected Markers | Distinct paints, stalls and limits of evidence. |
+| Asset Needs | Vista SP2 and Windows 7 SP1 x86 Overlay only. |
+| Reporting Requirements | Separate observations, hypotheses and falsifiable fixes. |
+| Stop Conditions | Unclear ownership, unsafe media or O below 275 GiB. |
+| Exit Criteria | Record measurements and prioritize implementation with regression checks. |
+| Similar-Issue Sweep | Contrast active motion and idle, Basic fallback and resize paths. |
 
 ## Earlier deliveries
 
