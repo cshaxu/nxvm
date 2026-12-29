@@ -3470,3 +3470,35 @@ Both X exits zero. Restored scratch Vista INI, removed temporary
 package, objects, source, preview and raw frame. O above 275 GiB.
 No product, test or installed disk change. No speed, release or Vista
 Glass credit. S3 remains open.
+
+### S3 P113 Same-device Vista desktop before ResetEx
+
+P112 identified different sequences across APIs. Check whether the
+Vista 9Ex device has already lost its desktop or cannot handle a
+display-sized target before entering exclusive mode. Reuse P90 on
+the published host, isolated Vista SP2 x86 Overlay. The installed
+UMD differed initially. Installed the package in the Overlay and
+confirmed binary equality. Formats exit 0. Level9 exit 1 with
+887a0004, no Level9 loaded. See vista-sdk-pre113b and -pre113c.
+
+One scratch /resetflip process, LUID low 56870. Device and API both
+reported XRGB 800x600 at 60 Hz. Windowed clear and presentation
+succeeded. GetFrontBufferData at (192,152) read 052949. Sequential
+800x600 XRGB and ARGB render targets were filled on that same device
+and downloaded to system memory. Both bottom-right pixels matched
+052949. Released both pairs. CheckDeviceState returned S_OK.
+The [memory estimate](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9-getavailabletexturemem)
+was 268435456, not proof of capacity for a further allocation.
+Caps3 300, CursorCaps 0. P62 logged a pointer hide with zero low
+status bits. Neither observation establishes a cursor failure.
+
+Exclusive type and mode entry succeeded, then the process failed
+without a ResetEx result. These checks rule out a preexisting lost
+device and inability to render a desktop-sized target in this sample.
+They do not establish availability of a primary under exclusive
+ownership. No change to ownership policy or format declarations.
+
+Strict scratch guest compile/link 3.286 s. Closed only failed guest
+fixture PID 3176. X exit zero. Removed scratch source, package and
+raw capture. O above 275 GiB. No installed media, production, test
+suite or release change. No speed or Vista Glass credit. S3 open.
