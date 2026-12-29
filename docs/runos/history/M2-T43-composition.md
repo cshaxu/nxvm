@@ -3405,3 +3405,38 @@ temporary client package, code, objects and raw frame. Archive
 retains all 33 captures (3390036 bytes) after cleanup review declined
 pruning. O above 275 GiB. No product, fixture, installed media or
 Win7 change, release, performance or Glass credit. S3 remains open.
+
+### S3 P111 Vista exclusive acquisition without MMIO flip queuing
+
+P98 identified a presentation architecture difference. P110 now
+allows checking whether the runtime chose a different creation path
+when MMIO flips and the one pending hardware slot were unavailable.
+In a disposable isolated Vista SP2 Overlay, omit the miniport block
+that advertises immediate and synchronized MMIO flip and queue depth.
+Keep the board, allocation code, mode list, API request and P110
+diagnostic UMD unchanged. Use /resetflip for a windowed device
+capability report in the same process as the exclusive request.
+
+| Observation | P110 | P111 |
+| --- | --- | --- |
+| Hardware/software queue | 0/30 | 0/0 |
+| Runtime PresentationIntervals | 8000000f | 80000001 |
+| Device Caps2 | e0020000 | e0020000 |
+| Windowed hardware device | S_OK | S_OK |
+| Exclusive 800x600 XRGB | failed | failed |
+
+The application interval mask now agrees with P105, even though the
+UMD mask was identical in both RunOS cases. Source zero on LUID low
+0004acb3 stayed at format 21. Ordinary 81 creation succeeded with
+shared handle 4000ffc0, exclusive false. Flush succeeded with handle
+zero and exclusive true. Still no Primary, OpenResource or mode
+request. See vista-sdk-mmio111a. Removing queue support does not
+resolve the missing request. Keep the shipping accelerated path.
+No Oracle internal behavior inferred.
+
+Strict scratch compile and link 0.443 s miniport, 0.768 s UMD.
+The guest missed the executable name in the initial command. Only
+the corrected command started the fixture. Ended the failed guest
+fixture and closed the host with X, exit zero. Removed scratch code,
+package, raw frame and temporary preview. O above 275 GiB. Product
+and tests unchanged. No Direct write, release, speed or Glass credit.
