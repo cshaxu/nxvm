@@ -392,7 +392,7 @@ static void app_runos_test_machine_gpu_samplers(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, 29);
     lib_test_assert(pixels[6] == 0x80406000u);
-    for (unsigned i = 1; i < 15; ++i) lib_test_assert(!engine->gpu.input[i]);
+    for (unsigned i = 1; i < 15; ++i) lib_test_assert(!engine->gpu.input[i].view);
 
     strip->pixel.count = 1;
     strip->pixel.code[0].destination = 48;
@@ -405,7 +405,7 @@ static void app_runos_test_machine_gpu_samplers(app_runos_machine_engine *engine
     control->render.source_width = 1;
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, 31);
-    lib_test_assert(pixels[6] == pixels[20] && !engine->gpu.input[15]);
+    lib_test_assert(pixels[6] == pixels[20] && !engine->gpu.input[15].view);
 
     strip->pixel.code[0].source[1].swizzle = 16;
     app_runos_test_machine_gpu_reject(engine);
@@ -1247,6 +1247,37 @@ static void app_runos_test_machine_gpu_batch(app_runos_machine_engine *engine, l
         lib_test_assert(pixels[i] == (i == 5 || i == 6 || i == 9 || i == 10 ? 0xff00ff00u : i));
 }
 
+static void app_runos_test_machine_gpu_mesh(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const lib_u32 before = control->completed;
+    const lib_u32 bytes = app_runos_board_mesh_bytes(60);
+    float input[6][10][4] = {0};
+    app_runos_test_machine_gpu_strip(strip);
+    control->render = (app_runos_board_render){.pitch = 16, .rows = 4};
+    control->packets = 1 + bytes / sizeof(app_runos_board_packet);
+    strip->state.x = strip->state.clip = 0;
+    strip->state.width = 4;
+    strip->count = 3;
+    strip->vertex.count = 2;
+    strip->vertex.code[1] = (app_runos_board_instruction){1,49,15,0,{{23,0xe4,0,1}}};
+    strip->pixel = (app_runos_board_program){.count = 1, .code = {{1,48,15,0,{{12,0xe4}}}}};
+    for (unsigned i = 0; i < 6; ++i) {
+        lib_memory_copy(input[i][0], strip->inputs[i < 3 ? i : 6 - i][0], sizeof(input[i][0]));
+        input[i][9][1] = input[i][9][3] = 1.f;
+    }
+    strip->inputs[0][0][0] = 2;
+    strip->inputs[0][0][1] = 10;
+    lib_test_assert(app_runos_board_mesh_valid(strip, bytes));
+    lib_test_assert(!app_runos_board_mesh_valid(strip, bytes - 36));
+    lib_memory_copy((lib_u8 *)strip + APP_RUNOS_BOARD_COMPACT_BYTES, input, sizeof(input));
+    for (unsigned i = 0; i < 16; ++i) pixels[i] = i;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 1);
+    for (unsigned i = 0; i < 16; ++i) lib_test_assert(pixels[i] == 0xff00ff00u);
+}
+
 static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine, lib_u32 *pixels)
 {
     app_runos_board_control *control = &engine->display.control;
@@ -1337,6 +1368,58 @@ static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, l
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 3);
     lib_test_assert(pixels[6] == pixels[20]);
+    /* Two packed coordinates per interpolator, one non-zero weight.
+     * Change the last tap after the first draw to require the interpreter. */
+    static const unsigned char taps[] = {0, 4, 5, 1, 6, 2, 7, 3};
+    const float ones[4] = {1, 1, 1, 1};
+    app_runos_board_instruction *ops = strip->pixel.code;
+    strip->pixel.count = 26;
+    for (unsigned char i = 0; i < 8; ++i) {
+        unsigned char t = taps[i];
+        ops[i] = (app_runos_board_instruction){1, i / 2, 1 + i % 2, 0,
+            {{16 + i / 2, i % 2 ? 0xff : 0xaa, 0, 1}}};
+        ops[i + 8] = (app_runos_board_instruction){66, t, 15, 0,
+            {{t < 4 ? t : 12 + t, 0xe4, 0, t >= 4}}};
+        ops[i + 16] = (app_runos_board_instruction){4, 0, 7, 0,
+            {{17 + i, 0xe4, 0, 0}, {t, 0xe4, 0, 0}, {0, 0xe4, 0, 0}}};
+    }
+    ops[16] = (app_runos_board_instruction){5, 0, 7, 0, {{0, 0xe4, 0, 0}, {17, 0xe4, 0, 0}}};
+    ops[24] = (app_runos_board_instruction){1, 0, 8, 0, {{16, 0, 0, 0}}};
+    ops[25] = (app_runos_board_instruction){1, 48, 15, 0, {{0, 0xe4, 0, 0}}};
+    static const float weights[8][4] = {{0}};
+    lib_memory_copy(strip->constants[1], weights, sizeof(weights));
+    lib_memory_copy(strip->constants[1][0], ones, sizeof(ones));
+    lib_memory_copy(strip->constants[1][8], ones, sizeof(ones));
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 4);
+    lib_test_assert(engine->gpu.filter_pixel && pixels[6] == 0xff4468aau);
+    ops[23].source[1].swizzle = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 5);
+    lib_test_assert(pixels[6] == 0xff444444u);
+    /* Coordinates in v0 and tint in t7 with a scalar opacity. */
+    strip->vertex.code[1].destination = 49;
+    strip->vertex.code[2].destination = 58;
+    strip->pixel = (app_runos_board_program){.count = 4, .code = {
+        {66, 0, 15, 0, {{12, 0xe4, 0, 0}}},
+        {5, 0, 15, 0, {{0, 0xe4, 0, 0}, {23, 0xe4, 0, 1}}},
+        {5, 0, 15, 0, {{0, 0xe4, 0, 0}, {16, 0xff, 0, 0}}},
+        {1, 48, 15, 0, {{0, 0xe4, 0, 0}}}
+    }};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 6);
+    lib_test_assert(pixels[6] == 0x804400aau);
+    /* Swap formats, then reuse the view with different guest bytes. */
+    strip->state.source_xrgb = APP_RUNOS_BOARD_L8;
+    pixels[20] = 0x80;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 7);
+    lib_test_assert(pixels[6] == 0xff800080u);
+    strip->state.source_xrgb = APP_RUNOS_BOARD_ARGB;
+    pixels[20] = 0xff42663au;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 8);
+    lib_test_assert(pixels[6] == 0xff42003au);
 }
 
 int app_runos_test_machine_gpu(void)
@@ -1478,6 +1561,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_image(&engine, pixels);
     app_runos_test_machine_gpu_coverage(&engine, pixels);
     app_runos_test_machine_gpu_batch(&engine, pixels);
+    app_runos_test_machine_gpu_mesh(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

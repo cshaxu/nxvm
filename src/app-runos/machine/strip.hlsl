@@ -11,8 +11,8 @@ cbuffer Params {
     float2 adjust;
     uint flags, fog;
     float2 zBias;
-    uint volumes, batched;
-    float4 batch[384];
+    uint volumes, vectorWidth, points;
+    float4 batch[1728];
 };
 Texture2D image[16] : register(t0);
 TextureCube cubeTex[16] : register(t16);
@@ -111,8 +111,8 @@ V run(bool px, uint id, V input, out float dz) {
             float4 v;
             if (k < 12)
                 v = r[k];
-            else if (!px && batched && (k == 12 || k == 13 || k == 272))
-                v = batch[id * 3 + (k == 272 ? 2 : k - 12)];
+            else if (!px && vectorWidth && (k == 12 || k == 13 || k >= 272))
+                v = batch[id * vectorWidth + (k >= 272 ? k - 270 : k - 12)];
             else if (k >= 272)
                 v = px ? ch[k - 271] : extra[id * 14 + k - 272];
             else if (k < 16)
@@ -214,7 +214,7 @@ V run(bool px, uint id, V input, out float dz) {
 }
 V vs(uint id : SV_VertexID, uint instance : SV_InstanceID) {
     float d;
-    V v = run(false, id + instance * 4, (V)0, d);
+    V v = run(false, id + instance * points, (V)0, d);
     /* FOGANDSPECULARALPHA with programmable vertices exposes zero in
      * PS v1.w even when the vertex shader writes oD1.w. */
     v.link[8] = saturate(v.link[8]);
@@ -233,8 +233,27 @@ float4 ps(V v) : SV_Target {
 }
 /* Full-mask TEXLD, optional modulation and MOV, without depth or fog. */
 float4 psImage(V v) : SV_Target {
+    if ((psCode[0].y & 255) == 12) {
+        float4 diffuse = image[0].SampleBias(smp[0], v.link[0].xy, 0) * v.link[8];
+        if (len2.y == 3) return diffuse;
+        return diffuse * (psCode[2].z >> 24 ? v.link[1] : pc[0].wwww);
+    }
     float4 c = image[0].SampleBias(smp[0], v.link[1].xy, 0);
     return len2.y == 3 ? c * v.link[2] : c;
+}
+/* Each pair contains the positive and negative coordinates of a tap.
+ * Accumulate in program order, including its optional colour transform. */
+float4 psFilter(V v) : SV_Target {
+    float2 uv[8] = {v.link[1].zw, v.link[1].xy, v.link[2].xy, v.link[2].zw,
+                    v.link[3].xy, v.link[3].zw, v.link[4].xy, v.link[4].zw};
+    float3 c = image[0].SampleBias(smp[0], uv[0], 0).rgb * pc[1].rgb;
+    [unroll] for (uint i = 1; i < 8; ++i)
+        c = pc[i + 1].rgb * image[0].SampleBias(smp[0], uv[i], 0).rgb + c;
+    if (len2.y == 26) return float4(c, pc[0].x);
+    float luminance = c.g * pc[0].x;
+    luminance = c.r * pc[0].y + luminance;
+    luminance = c.b * pc[0].z + luminance;
+    return float4((luminance * pc[10].rgb + c * pc[9].x) + pc[11].rgb, pc[0].w);
 }
 float4 psDepth(V v, out float d : SV_Depth) : SV_Target {
     float z = v.pos.z;

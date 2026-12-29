@@ -44,11 +44,25 @@ static inline lib_bool app_runos_machine_deadline_crossed(const app_runos_machin
 }
 
 /* Private driver state. Stop, boot status and wake cross executor ownership. */
+typedef struct app_runos_machine_target {
+    struct ID3D11Texture2D *surface, *staging;
+    struct ID3D11RenderTargetView *view, *srgb_view;
+    lib_u32 width, height;
+} app_runos_machine_target;
+
+/* The dual-pass compositor cycles through nine sampler-zero views. */
+enum { APP_RUNOS_MACHINE_VIEWS = 8 };
+
+typedef struct app_runos_machine_input {
+    struct ID3D11ShaderResourceView *view;
+    lib_u8 *pixels;
+    lib_u32 width, height, format;
+} app_runos_machine_input;
+
 typedef struct app_runos_machine_gpu {
     struct ID3D11Device *device;
     struct ID3D11DeviceContext *context;
-    struct ID3D11Texture2D *surface, *staging;
-    struct ID3D11RenderTargetView *view, *srgb_view;
+    app_runos_machine_target target, spare;
     struct ID3D11Texture2D *depth, *depth_upload, *depth_staging;
     struct ID3D11DepthStencilView *depth_view;
     lib_u32 depth_bytes;
@@ -56,16 +70,13 @@ typedef struct app_runos_machine_gpu {
     struct ID3D11DeviceContext3 *notifier;
     lib_win32_handle ready;
     struct ID3D11VertexShader *strip_vertex;
-    struct ID3D11PixelShader *strip_pixel, *depth_pixel, *image_pixel;
+    struct ID3D11PixelShader *strip_pixel, *depth_pixel, *image_pixel, *filter_pixel;
     struct ID3D11Buffer *parameters;
     struct ID3D11VertexShader *vertex;
     struct ID3D11PixelShader *pixel, *linear_pixel;
-    struct ID3D11ShaderResourceView *input[APP_RUNOS_BOARD_SAMPLERS];
-    lib_u8 *source_pixels;
-    lib_u32 input_format[APP_RUNOS_BOARD_SAMPLERS];
-    lib_u32 input_width[APP_RUNOS_BOARD_SAMPLERS], input_height[APP_RUNOS_BOARD_SAMPLERS];
+    app_runos_machine_input input[APP_RUNOS_BOARD_SAMPLERS];
+    app_runos_machine_input recent[APP_RUNOS_MACHINE_VIEWS];
     lib_u32 read_x, read_y, read_width, read_rows;
-    lib_u32 width, height;
     lib_bool read_depth, submitted;
 } app_runos_machine_gpu;
 

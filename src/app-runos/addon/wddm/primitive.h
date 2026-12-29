@@ -142,7 +142,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_ps_const(HANDLE handle,
 }
 
 typedef struct app_runos_addon_wddm_vertices {
-    UINT vertex[APP_RUNOS_BOARD_BATCH_LIMIT * 4], count, groups;
+    UINT vertex[APP_RUNOS_BOARD_MESH_LIMIT * 4], count, groups, vector_width;
     UINT bytes, last_vertex, fields;
     UINT sources;
     BOOL depth;
@@ -425,6 +425,16 @@ static BOOL app_runos_addon_wddm_pack_flow(const app_runos_addon_wddm_client *de
     return TRUE;
 }
 
+static UINT *app_runos_addon_wddm_vector(app_runos_board_strip *strip,
+    const app_runos_addon_wddm_vertices *vertices, UINT i, UINT slot)
+{
+    UINT *tail = (UINT *)((BYTE *)strip + APP_RUNOS_BOARD_COMPACT_BYTES);
+    if (vertices->groups == 1)
+        return slot < 2 ? strip->inputs[i][slot] : strip->extra_inputs[i][slot - 2];
+    if (vertices->vector_width) return tail + (i * vertices->vector_width + slot) * 4;
+    return tail + (i / 4) * (APP_RUNOS_BOARD_BATCH_STRIDE / sizeof(UINT)) + ((i % 4) * 3 + slot) * 4;
+}
+
 static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices)
 {
@@ -452,6 +462,10 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         }
     }
     strip->count = vertices->count;
+    if (vertices->groups > 1 && vertices->vector_width) {
+        strip->inputs[0][0][0] = vertices->groups;
+        strip->inputs[0][0][1] = vertices->vector_width;
+    }
     strip->state = device->state;
     if (!vertices->depth) {
         strip->state.depth_func = 0;
@@ -492,7 +506,7 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         }
     }
     app_runos_addon_wddm_pack_blend(device, &strip->state);
-    if (vertices->bytes >= APP_RUNOS_BOARD_EXTENDED_BYTES && device->abi >= APP_RUNOS_ADDON_WDDM_FACTOR_ABI)
+    if (vertices->groups == 1 && vertices->bytes >= APP_RUNOS_BOARD_EXTENDED_BYTES && device->abi >= APP_RUNOS_ADDON_WDDM_FACTOR_ABI)
         strip->blend_factor = device->blend_factor;
     if (!strip->state.width) {
         strip->state.width = device->target->width;
@@ -502,10 +516,7 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         UINT slot = vertices->input[j].slot;
         for (i = 0; i < strip->count * vertices->groups; ++i) {
             const BYTE *data = vertices->input[j].data + vertices->vertex[i] * vertices->input[j].stride;
-            UINT *out = vertices->groups > 1 ?
-                (UINT *)((BYTE *)strip + APP_RUNOS_BOARD_COMPACT_BYTES +
-                    (i / 4) * APP_RUNOS_BOARD_BATCH_STRIDE) + ((i % 4) * 3 + slot) * 4 :
-                slot < 2 ? strip->inputs[i][slot] : strip->extra_inputs[i][slot - 2];
+            UINT *out = app_runos_addon_wddm_vector(strip, vertices, i, slot);
             if (vertices->input[j].type > D3DDECLTYPE_FLOAT4)
                 app_runos_addon_wddm_unpack(out, vertices->input[j].type, data, vertices->input[j].bytes);
             else {

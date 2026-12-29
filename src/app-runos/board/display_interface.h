@@ -15,7 +15,10 @@ typedef struct app_runos_board_render {
 } app_runos_board_render;
 
 typedef struct app_runos_board_control {
-    app_runos_board_strip strip;
+    union {
+        app_runos_board_strip strip;
+        lib_u8 draw_data[APP_RUNOS_BOARD_DMA_BYTES];
+    };
     app_runos_board_render render;
     app_runos_board_pci_bus *bus;
     struct app_runos_board_display *display;

@@ -27,7 +27,8 @@ enum {
     APP_RUNOS_BOARD_FACTOR_REVISION = 24,
     APP_RUNOS_BOARD_RGB565_REVISION = 25,
     APP_RUNOS_BOARD_BATCH_REVISION = 26,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_BATCH_REVISION,
+    APP_RUNOS_BOARD_MESH_REVISION = 27,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_MESH_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -99,10 +100,12 @@ enum {
     APP_RUNOS_BOARD_COMPACT_BYTES = 3276,
     APP_RUNOS_BOARD_BATCH_LIMIT = 32,
     APP_RUNOS_BOARD_BATCH_STRIDE = 216, /* six packets, four vertices of three float4 inputs */
+    APP_RUNOS_BOARD_MESH_LIMIT = 128,
+    APP_RUNOS_BOARD_MESH_VECTORS = APP_RUNOS_BOARD_MESH_LIMIT * APP_RUNOS_BOARD_BATCH_STRIDE / 16,
     APP_RUNOS_BOARD_EXTENDED_BYTES = 10476,
     APP_RUNOS_BOARD_WIDE_BYTES = 11376,
     APP_RUNOS_BOARD_SAMPLERS = 16,
-    APP_RUNOS_BOARD_DMA_BYTES = 3 * 4096
+    APP_RUNOS_BOARD_DMA_BYTES = 8 * 4096
 };
 
 /* slot_hi bit 0 extends the register index. Bits 1..3 select direct
@@ -148,6 +151,23 @@ static __inline unsigned int app_runos_board_batch_count(unsigned int bytes)
     unsigned int tail = bytes - APP_RUNOS_BOARD_COMPACT_BYTES;
     unsigned int n = tail / APP_RUNOS_BOARD_BATCH_STRIDE;
     return n >= 2 && n <= APP_RUNOS_BOARD_BATCH_LIMIT && !(tail % APP_RUNOS_BOARD_BATCH_STRIDE) ? n : 0;
+}
+
+/* Four extra packets modulo six distinguish a dense batch from every
+ * legacy layout, including wide and multi-texture draws. The unused inline inputs hold group count and width.
+ * The tail contains vertex-major float4 vectors, then alignment padding. */
+static __inline unsigned int app_runos_board_mesh_bytes(unsigned int vectors)
+{
+    return APP_RUNOS_BOARD_COMPACT_BYTES + 4 * sizeof(app_runos_board_packet) +
+        (vectors * 16 + APP_RUNOS_BOARD_BATCH_STRIDE - 1) /
+        APP_RUNOS_BOARD_BATCH_STRIDE * APP_RUNOS_BOARD_BATCH_STRIDE;
+}
+
+static __inline int app_runos_board_mesh_length(unsigned int bytes)
+{
+    return bytes >= app_runos_board_mesh_bytes(1) &&
+        bytes <= app_runos_board_mesh_bytes(APP_RUNOS_BOARD_MESH_VECTORS) &&
+        !((bytes - APP_RUNOS_BOARD_COMPACT_BYTES - 4 * sizeof(app_runos_board_packet)) % APP_RUNOS_BOARD_BATCH_STRIDE);
 }
 
 static __inline int app_runos_board_block_format(unsigned int format)
@@ -301,5 +321,14 @@ typedef struct app_runos_board_strip {
     unsigned int reserved;
     app_runos_board_texture textures[APP_RUNOS_BOARD_SAMPLERS - 1];
 } app_runos_board_strip;
+
+static __inline int app_runos_board_mesh_valid(const app_runos_board_strip *strip, unsigned int bytes)
+{
+    unsigned int groups = strip->inputs[0][0][0], width = strip->inputs[0][0][1];
+    return groups >= 2 && groups <= APP_RUNOS_BOARD_MESH_LIMIT && width && width <= 16 &&
+        (strip->count == 3 || strip->count == 4) && !strip->state.depth_func && !strip->state.depth_write &&
+        groups * width * strip->count <= APP_RUNOS_BOARD_MESH_VECTORS &&
+        bytes == app_runos_board_mesh_bytes(groups * width * strip->count);
+}
 
 #endif

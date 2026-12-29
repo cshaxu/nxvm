@@ -44,6 +44,8 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB
         UINT inputs = args->NumAllocations;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->operation == APP_RUNOS_ADDON_WDDM_DRAW && list[0].hAllocation == 18);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd) + app_runos_test_addon_wddm_bytes);
+        if (app_runos_board_mesh_length(app_runos_test_addon_wddm_bytes))
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_board_mesh_valid(strip, app_runos_test_addon_wddm_bytes));
         if (strip->state.depth_func) {
             APP_RUNOS_TEST_ADDON_WDDM_CHECK(inputs > 1);
             --inputs;
@@ -722,20 +724,25 @@ static void app_runos_test_addon_wddm_pairs(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 4 && app_runos_test_addon_wddm_submitted == before + 1);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[0][0][0] == 0x40000000u && strip->inputs[1][0][0] == 0x40400000u &&
         strip->inputs[2][0][0] == 0x3f800000u && strip->inputs[3][0][0] == 0x40800000u);
+    app_runos_test_addon_wddm_bytes = app_runos_board_mesh_bytes(12);
     draw.StartIndex = 6;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 3 && app_runos_test_addon_wddm_submitted == before + 3);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 3 && app_runos_test_addon_wddm_submitted == before + 2);
     draw.StartIndex = 12;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 3 && app_runos_test_addon_wddm_submitted == before + 5);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 3 && app_runos_test_addon_wddm_submitted == before + 3);
+    {
+        const UINT *tail = (const UINT *)((const BYTE *)strip + APP_RUNOS_BOARD_COMPACT_BYTES);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(tail[24] == 0x40800000u && tail[32] == 0x40a00000u && tail[40] == 0x40c00000u);
+    }
     {
         D3DDDIARG_DRAWPRIMITIVE group = {D3DPT_TRIANGLESTRIP, 0, 4};
         const UINT *second = (const UINT *)((const BYTE *)strip +
-            APP_RUNOS_BOARD_COMPACT_BYTES + APP_RUNOS_BOARD_BATCH_STRIDE);
-        app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_COMPACT_BYTES + 2 * APP_RUNOS_BOARD_BATCH_STRIDE;
+            APP_RUNOS_BOARD_COMPACT_BYTES + 4 * 2 * 16);
+        app_runos_test_addon_wddm_bytes = app_runos_board_mesh_bytes(16);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &group, NULL) == S_OK);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 6);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 4 && second[0] == 0x40400000u && second[36] == 0x40c00000u);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 4);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 4 && second[0] == 0x40400000u && second[24] == 0x40c00000u);
         app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
     }
 }
@@ -799,7 +806,7 @@ static void app_runos_test_addon_wddm_stream_offset(HANDLE device, const D3DDDI_
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, resource.hResource) == S_OK);
     draw.VStart = 0;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == D3DERR_INVALIDCALL);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == 10);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == 8);
 }
 
 static void app_runos_test_addon_wddm_raster(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
@@ -2377,9 +2384,11 @@ static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVI
         strip->state.destination == D3DBLEND_ZERO);
     draw.BaseVertexIndex = -2;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == D3DERR_INVALIDCALL && app_runos_test_addon_wddm_submitted == 2);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &list, NULL) == S_OK && app_runos_test_addon_wddm_submitted == 4);
+    app_runos_test_addon_wddm_bytes = app_runos_board_mesh_bytes(12);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &list, NULL) == S_OK && app_runos_test_addon_wddm_submitted == 3);
     list.PrimitiveType = D3DPT_TRIANGLEFAN;
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &list, NULL) == S_OK && app_runos_test_addon_wddm_submitted == 6);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &list, NULL) == S_OK && app_runos_test_addon_wddm_submitted == 4);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
     app_runos_test_addon_wddm_stream_offset(device, ops);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
     app_runos_test_addon_wddm_texture_controls(device, ops, strip, args.hResource);

@@ -144,19 +144,59 @@ static BOOL app_runos_addon_wddm_pair(UINT *v, const UINT *next)
     return FALSE;
 }
 
+typedef struct app_runos_addon_wddm_shape { UINT size, advance; } app_runos_addon_wddm_shape;
+
+static UINT app_runos_addon_wddm_primitive(const app_runos_addon_wddm_client *device,
+    D3DPRIMITIVETYPE type, app_runos_addon_wddm_shape shape, UINT count, INT base, UINT start,
+    const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed, UINT last, UINT n, UINT *vertex)
+{
+    UINT i, points;
+    points = type == D3DPT_TRIANGLESTRIP && n + 1 < count ? 4 : shape.size;
+    for (i = 0; i < points; ++i) {
+        UINT relative = shape.advance * n + i;
+        if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
+        if (!app_runos_addon_wddm_vertex_index(device, indexed, start + relative, base,
+                last, &vertex[i]))
+            return 0;
+    }
+    if (indexed && type == D3DPT_TRIANGLELIST && n + 1 < count) {
+        UINT next[3];
+        for (i = 0; i < 3; ++i)
+            if (!app_runos_addon_wddm_vertex_index(device, indexed, start + 3 * (n + 1) + i,
+                    base, last, &next[i])) return 0;
+        if (app_runos_addon_wddm_pair(vertex, next)) points = 4;
+    }
+    return points;
+}
+
+static UINT app_runos_addon_wddm_group_limit(const app_runos_addon_wddm_client *device,
+    app_runos_addon_wddm_vertices *packet)
+{
+    packet->vector_width = 0;
+    if (device->abi < APP_RUNOS_ADDON_WDDM_BATCH_ABI || packet->depth ||
+        packet->bytes == sizeof(app_runos_board_strip) || app_runos_addon_wddm_extended(device) ||
+        device->vertex->loops || device->vertex->calls ||
+        (packet->sources && device->texture[0]->volume_depth)) return 1;
+    if (device->abi < APP_RUNOS_ADDON_WDDM_MESH_ABI)
+        return device->vertex->input_mask & ~7u ? 1 : APP_RUNOS_BOARD_BATCH_LIMIT;
+    /* Inputs were resolved in ascending register order, including holes. */
+    packet->vector_width = packet->fields ? packet->input[packet->fields - 1].slot + 1 : 1;
+    return min(APP_RUNOS_BOARD_MESH_LIMIT, APP_RUNOS_BOARD_MESH_VECTORS / (4 * packet->vector_width));
+}
+
 static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device,
     D3DPRIMITIVETYPE type, UINT count, INT base, UINT start, const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed)
 {
     app_runos_addon_wddm_command command = {APP_RUNOS_ADDON_WDDM_DRAW};
     /* Lists consume an entire primitive. Strips share vertices, and
      * a fan reuses the first vertex of the draw. */
-    static const struct { UINT size, advance; } topology[] = {
+    static const app_runos_addon_wddm_shape topology[] = {
         {1, 1}, {2, 2}, {2, 1}, /* point list, line list, line strip */
         {3, 3}, {3, 1}, {3, 1}  /* triangle list, strip, fan */
     };
     const UINT shape = (UINT)type - D3DPT_POINTLIST;
     app_runos_addon_wddm_vertices packet;
-    UINT n = 0, span, bytes, limit = 1;
+    UINT n = 0, span, bytes, limit;
     if (shape >= ARRAYSIZE(topology) || !count || count > 65535 || !device->target)
         return D3DERR_INVALIDCALL;
     span = topology[shape].size + (count - 1) * topology[shape].advance;
@@ -176,40 +216,26 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     if (!app_runos_addon_wddm_bind_sources(device, &command, &packet)) return D3DERR_INVALIDCALL;
 
     bytes = packet.bytes;
-    if (device->abi >= APP_RUNOS_ADDON_WDDM_BATCH_ABI && !packet.depth &&
-        bytes != sizeof(app_runos_board_strip) && !(device->vertex->input_mask & ~7u) &&
-        !app_runos_addon_wddm_extended(device) && !device->vertex->loops && !device->vertex->calls &&
-        (!packet.sources || !device->texture[0]->volume_depth))
-        limit = APP_RUNOS_BOARD_BATCH_LIMIT;
+    limit = app_runos_addon_wddm_group_limit(device, &packet);
 
     /* Advance strips in pairs so each new packet retains the original winding. */
     while (n < count) {
         HRESULT hr;
         packet.groups = 0;
+        packet.count = 0;
         do {
-            UINT *vertex = packet.vertex + packet.groups * 4;
-            UINT i, points;
-            points = type == D3DPT_TRIANGLESTRIP && n + 1 < count ? 4 : topology[shape].size;
-            for (i = 0; i < points; ++i) {
-                UINT relative = topology[shape].advance * n + i;
-                if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
-                if (!app_runos_addon_wddm_vertex_index(device, indexed, start + relative, base,
-                        packet.last_vertex, &vertex[i]))
-                    return D3DERR_INVALIDCALL;
-            }
-            if (indexed && type == D3DPT_TRIANGLELIST && n + 1 < count) {
-                UINT next[3];
-                for (i = 0; i < 3; ++i)
-                    if (!app_runos_addon_wddm_vertex_index(device, indexed, start + 3 * (n + 1) + i,
-                            base, packet.last_vertex, &next[i])) return D3DERR_INVALIDCALL;
-                if (app_runos_addon_wddm_pair(vertex, next)) points = 4;
-            }
-            if (points != 4 && packet.groups) break;
+            UINT *vertex = packet.vertex + packet.groups * packet.count;
+            UINT points = app_runos_addon_wddm_primitive(device, type, topology[shape], count, base,
+                start, indexed, packet.last_vertex, n, vertex);
+            if (!points) return D3DERR_INVALIDCALL;
+            if (packet.groups && packet.count != points) break;
             packet.count = points;
             ++packet.groups;
             n += points == 4 ? 2 : 1;
-        } while (packet.count == 4 && packet.groups < limit && n < count);
-        packet.bytes = packet.groups == 1 ? bytes :
+        } while (packet.groups < limit && n < count &&
+            (packet.count == 4 || (packet.count == 3 && packet.vector_width)));
+        packet.bytes = packet.groups == 1 ? bytes : packet.vector_width ?
+            app_runos_board_mesh_bytes(packet.groups * packet.count * packet.vector_width) :
             APP_RUNOS_BOARD_COMPACT_BYTES + APP_RUNOS_BOARD_BATCH_STRIDE * packet.groups;
         hr = app_runos_addon_wddm_send(device, device->target, NULL, &command, &packet);
         if (FAILED(hr)) return hr;

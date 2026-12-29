@@ -102,8 +102,9 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
         app_runos_addon_wddm_stop(adapter);
         return STATUS_DEVICE_PROTOCOL_ERROR;
     }
-    adapter->dma_bytes = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DMA_LIMIT)
-        >= APP_RUNOS_BOARD_DMA_BYTES ? APP_RUNOS_BOARD_DMA_BYTES : PAGE_SIZE;
+    adapter->dma_bytes = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DMA_LIMIT);
+    if (adapter->dma_bytes >= APP_RUNOS_BOARD_DMA_BYTES) adapter->dma_bytes = APP_RUNOS_BOARD_DMA_BYTES;
+    else adapter->dma_bytes = adapter->dma_bytes >= 3 * PAGE_SIZE ? 3 * PAGE_SIZE : PAGE_SIZE;
     adapter->draw_revision = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_VERSION);
     adapter->capacity = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_CAPACITY);
     if (!adapter->capacity || adapter->capacity > adapter->aperture) {
@@ -164,7 +165,8 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
             APP_RUNOS_ADDON_WDDM_GAMMA_ABI, APP_RUNOS_ADDON_WDDM_MIP_ABI, APP_RUNOS_ADDON_WDDM_CUBE_ABI,
             APP_RUNOS_ADDON_WDDM_VOLUME_ABI, APP_RUNOS_ADDON_WDDM_FORMAT_ABI, APP_RUNOS_ADDON_WDDM_OUTPUT_ABI,
             APP_RUNOS_ADDON_WDDM_RG16_ABI, APP_RUNOS_ADDON_WDDM_BLEND_ABI, APP_RUNOS_ADDON_WDDM_FACTOR_ABI,
-            APP_RUNOS_ADDON_WDDM_RGB565_ABI, APP_RUNOS_ADDON_WDDM_BATCH_ABI
+            APP_RUNOS_ADDON_WDDM_RGB565_ABI, APP_RUNOS_ADDON_WDDM_BATCH_ABI,
+            APP_RUNOS_ADDON_WDDM_MESH_ABI
         };
         C_ASSERT(ARRAYSIZE(versions) == APP_RUNOS_BOARD_DRAW_REVISION - APP_RUNOS_BOARD_DEPTH_REVISION + 1);
         ULONG revision = min(adapter->draw_revision, APP_RUNOS_BOARD_DRAW_REVISION);
@@ -394,7 +396,8 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     if (command.operation == APP_RUNOS_ADDON_WDDM_DRAW) {
         if (extra != APP_RUNOS_ADDON_WDDM_DRAW_BYTES && extra != APP_RUNOS_BOARD_EXTENDED_BYTES &&
             extra != APP_RUNOS_BOARD_WIDE_BYTES && extra != sizeof(app_runos_board_strip) &&
-            (device->adapter->draw_revision < APP_RUNOS_BOARD_BATCH_REVISION || !app_runos_board_batch_count(extra)))
+            (device->adapter->draw_revision < APP_RUNOS_BOARD_BATCH_REVISION || !app_runos_board_batch_count(extra)) &&
+            (device->adapter->draw_revision < APP_RUNOS_BOARD_MESH_REVISION || !app_runos_board_mesh_length(extra)))
             return STATUS_INVALID_PARAMETER;
     } else if (extra) return STATUS_INVALID_PARAMETER;
     if (args->DmaSize < sizeof(app_runos_board_packet) + extra)
@@ -406,6 +409,9 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return GetExceptionCode();
     }
+    if (app_runos_board_mesh_length(extra) && !app_runos_board_mesh_valid(
+            (const app_runos_board_strip *)((PUCHAR)args->pDmaBuffer + sizeof(app_runos_board_packet)), extra))
+        return STATUS_INVALID_PARAMETER;
     /* Relocate the immutable DMA copy, including sparse texture sources. */
     status = app_runos_addon_wddm_translate(args, &command);
     if (!NT_SUCCESS(status)) return status;

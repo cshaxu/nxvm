@@ -313,7 +313,8 @@ static BOOLEAN app_runos_addon_wddm_draw_locations(DXGKARG_RENDER *args,
     app_runos_board_strip *strip = (app_runos_board_strip *)(base + sizeof(app_runos_board_packet));
     app_runos_board_draw_state *state = &strip->state;
     const app_runos_addon_wddm_surface *depth;
-    const app_runos_board_stencil *stencil = args->CommandLength >=
+    const app_runos_board_stencil *stencil = !app_runos_board_mesh_length(args->CommandLength - sizeof(*command)) &&
+        args->CommandLength >=
         sizeof(*command) + APP_RUNOS_BOARD_EXTENDED_BYTES ? &strip->stencil : NULL;
     BOOLEAN d24 = stencil && stencil->d24s8;
     BOOLEAN writes = state->depth_write || (stencil && app_runos_board_stencil_writes(stencil));
