@@ -27,7 +27,10 @@ Do not extrapolate across drivers, service packs or editions.
    S4 through S6 each require actual Vista SP2 and Windows 7 SP1 Glass
    evidence for residency, transfers, queue depth, waits, distinct visible
    changes, interval tails, interaction, pixel correctness and recovery.
-7. S7 qualify both guests across host GPUs. Use one measurement set
+7. S7 suspend guest USB serial enumeration until real host data transfer
+   is implemented and verified. Retain OHCI, optical hotplug and native
+   COM/LPT. Verify present devices separately from historical bindings.
+8. S8 qualify both guests across host GPUs. Use one measurement set
    per guest, host and final driver combination for all gates below.
    Reuse verified results at [combined acceptance](m2-acceptance.md).
    Repeat only invalidated checks. Missing hardware composition on

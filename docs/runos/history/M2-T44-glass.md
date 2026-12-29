@@ -327,3 +327,48 @@ removal and recovery on another GPU remain separate S7 obligations.
 RunOS removed S3 scratch after S5 shutdown and retained only receipts,
 measurements, selected captures and reusable probes in archive for T44.
 After fixture cleanup, total retained 3528485604 bytes.
+
+## S4 residency checkpoint
+
+P1 fbd68a8323. P2 implements draw revision 28, UMD ABI 33 and
+development build 7.14.1.8. Keep 32 and earlier immediate. A KMD-only
+candidate offered extra descriptors on head retirement. Zero extra
+descriptors in 24385 logged Win7 jobs including startup and motion.
+Motion 24.13 changes/s. Removed that candidate. This does not exclude
+a second arrival while the first buffer is in flight.
+
+At RenderCb the UMD now groups up to six simple draws sharing one
+destination. The list header fits one 36-byte packet, with one length
+per draw after the three common words. Use the existing DMA size.
+Kernel translation validates each draw against destination and optional
+source, adjusts patches and never imports user physical addresses.
+Flush at locks, release, presentation, query issue, other operations,
+capacity and explicit runtime boundaries. The Machine issues compatible
+draws in order with no VP reentry or DMA service between them. Slot zero
+can reuse an unchanged binding without touching pixels during this span.
+No cached content authority across grants. Require matching destination
+layout and contained clip, no depth and no possible pending target read.
+Recheck after collection otherwise. A rejected suffix stays inside the
+same DMA fence. Report completion only after the final collection.
+
+| Overlay probe | Changes/s | Interval p50/p95/p99 ms | CPU seconds |
+| --- | ---: | ---: | ---: |
+| Win7 SP1 | 26.87 | 33.557/66.895/98.406 | 34.938 |
+| Vista SP2 | 27.72 | 33.444/65.799/68.464 | 49.078 |
+
+Same motion probe over 60 seconds, both DWM enabled. Diagnostic host,
+not final qualification. Win7 p99 worse than S3. No old version rerun.
+Win7 12 s subwindow had 1216 singles and 303 each double and triple
+group collections. Avoided 326.7 MiB destination upload and equal
+readback, no direct input reuse there. Vista 10 s subwindow had 3342
+collections including 63 six-draw completions. Skipped 740.2 MiB of
+input checks, 285.9 MiB of destination upload and corresponding
+readback, still 536.7 MiB colour collected. Input checks avoided are
+not necessarily uploads saved. Vista submit/in-flight/collection/gaps
+2.784/1.995/0.145/5.075 s. Gaps include guest work. One WDDM fence
+at a time. Neither multi-fence progress nor 60 FPS demonstrated here.
+
+P2 59751b3d3d. Both WDK checks, host pixel and BAR tests passed.
+Corrected C11 const array fixtures and fresh test callbacks and shader
+state on second device after negative tests. Hold release, interaction,
+recovery and cleanup for the S4-S6 joint candidate.
