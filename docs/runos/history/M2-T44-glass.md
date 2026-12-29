@@ -651,3 +651,46 @@ Win7 frames from 121141 over 45 s. Median/p95 separation 2.656/8.876
 and 1.851/17.666 ms respectively. This does not prove independence.
 Retain allocation and draw visibility checks. Test negotiated longer
 lists without changing the packet size, clock or legacy behavior.
+
+### S8 packed list validation
+
+Correction to P6 and P7 evidence. The original SCANOK invocation
+exercised default scanout only. It omitted the gpu argument. P8
+ran the actual GPU branch including the L8 and two-filter cases.
+The new twelve-item test first failed because its expected blue
+channel was zero despite the shader writing white through a blue
+mask. Corrected to FF. The GPU branch passed with red and blue
+written, original green retained, all twelve accepted and a single
+completion. Default scanout and BAR passed separately. WDK C4018
+on the negotiated bound was corrected with a UINT comparison.
+Both Vista and Win7 WDK builds and checks passed.
+
+Offer 128 KiB DMA with 64 and 32 KiB fallback, maintaining the
+individual draw bound. Revision 30 and ABI 36 use the high halves
+of the six existing length words for draws seven through twelve.
+Only draw lists expand. Limit filters to six and keep prior drivers'
+packet layout, execution order and independent visibility barriers.
+
+Win7 SP1 Overlay 1.12 both modules, DWM on, 664 by 521. Eight
+seconds ending 840.735 recorded 420 flips, 420 changes, 1260 GPU
+submissions including 420 seven-draw lists of 2841 packets. The
+individual lists of 1758 and 1084 packets now share one header and
+one completion. Host 60 s recorded 50.13 changes/s, p50/95/99
+16.847/34.209/50.445 ms, process CPU 30.547 s. Guest reported
+4099 frames across the longer 4560-move interval. Normal exit.
+No 60 FPS claim. Different host uptime between traces precludes isolating
+all rate changes from external load.
+
+In Win7 trace [823,878) with a scan and a primary submission,
+2530 flip intervals below 25 ms averaged 17.25 ms (4.57 to scan,
+5.71 to first primary, 6.97 to flip). The other 335 averaged 33.87
+(6.75, 19.35, 7.77). This retrospective grouping does not impose a
+runtime threshold. Trace the pre-submit gap before changing rendering.
+
+Vista SP2 Overlay 1.12 both modules, DWM on, 664 by 521. Eight
+seconds ending 1140.694 recorded 425 flips, 423 changes, 1279 GPU
+submissions, 385 eleven-draw and 40 ten-draw groups. Host 60 s
+47.88 changes/s, p50/95/99 17.028/33.518/49.717 ms, 42.984 CPU s.
+Guest reported 4706 frames across 4560 moves, not a host frame rate.
+Normal exit. No installation media changed. Both samples are development
+measurements on one GPU, not release acceptance.

@@ -104,6 +104,7 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
     }
     adapter->dma_bytes = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DMA_LIMIT);
     if (adapter->dma_bytes >= APP_RUNOS_BOARD_DMA_BYTES) adapter->dma_bytes = APP_RUNOS_BOARD_DMA_BYTES;
+    else if (adapter->dma_bytes >= APP_RUNOS_BOARD_SHORT_DMA_BYTES) adapter->dma_bytes = APP_RUNOS_BOARD_SHORT_DMA_BYTES;
     else if (adapter->dma_bytes >= APP_RUNOS_BOARD_DRAW_BYTES) adapter->dma_bytes = APP_RUNOS_BOARD_DRAW_BYTES;
     else adapter->dma_bytes = adapter->dma_bytes >= 3 * PAGE_SIZE ? 3 * PAGE_SIZE : PAGE_SIZE;
     adapter->draw_revision = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_VERSION);
@@ -169,7 +170,7 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
             APP_RUNOS_ADDON_WDDM_RG16_ABI, APP_RUNOS_ADDON_WDDM_BLEND_ABI, APP_RUNOS_ADDON_WDDM_FACTOR_ABI,
             APP_RUNOS_ADDON_WDDM_RGB565_ABI, APP_RUNOS_ADDON_WDDM_BATCH_ABI,
             APP_RUNOS_ADDON_WDDM_MESH_ABI, APP_RUNOS_ADDON_WDDM_COPY_ABI,
-            APP_RUNOS_ADDON_WDDM_FILTER_ABI
+            APP_RUNOS_ADDON_WDDM_FILTER_ABI, APP_RUNOS_ADDON_WDDM_LONG_ABI
         };
         C_ASSERT(ARRAYSIZE(versions) == APP_RUNOS_BOARD_DRAW_REVISION - APP_RUNOS_BOARD_DEPTH_REVISION + 1);
         ULONG revision = min(adapter->draw_revision, APP_RUNOS_BOARD_DRAW_REVISION);
@@ -453,7 +454,8 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
                 used = 0;
             }
         }
-        if (i >= ARRAYSIZE(list.length)) return STATUS_INVALID_PARAMETER;
+        if (i >= (UINT)(device->adapter->draw_revision >= APP_RUNOS_BOARD_LONG_LIST_REVISION
+                ? APP_RUNOS_BOARD_LONG_LIMIT : APP_RUNOS_BOARD_LIST_LIMIT)) return STATUS_INVALID_PARAMETER;
         if (transfer) {
             if (app_runos_addon_wddm_operation(&cmd) != transfer)
                 return STATUS_INVALID_PARAMETER;
@@ -490,7 +492,9 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
             args->PatchLocationListOutSize -= (UINT)(fix - args->pPatchLocationListOut);
             args->pPatchLocationListOut = fix;
         }
-        list.length[i++] = 1u + bytes / sizeof(app_runos_board_packet);
+        list.length[i % APP_RUNOS_BOARD_LIST_LIMIT] |= (1u + bytes / sizeof(app_runos_board_packet))
+            << (i < APP_RUNOS_BOARD_LIST_LIMIT ? 0 : 16);
+        ++i;
         used += sizeof(app_runos_board_packet) + bytes;
         offset += sizeof(cmd) + bytes;
     }

@@ -2923,7 +2923,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_rgb565(client.hDevice, &ops, FALSE);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(open.hAdapter) == S_OK);
-    current = APP_RUNOS_ADDON_WDDM_FILTER_ABI;
+    current = APP_RUNOS_ADDON_WDDM_LONG_ABI;
     client.pCallbacks = &second;
     open.hAdapter = &current;
     client.hDevice = &client;

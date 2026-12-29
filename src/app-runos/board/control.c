@@ -336,15 +336,19 @@ static lib_bool app_runos_board_list_start(app_runos_board_control *control,
     lib_memory_copy(&list, header, sizeof(list));
     lib_u32 left = control->packets - 1u;
     lib_u32 count = 0;
-    while (count < APP_RUNOS_BOARD_LIST_LIMIT && list.length[count]) {
+    const lib_bool filters = app_runos_board_list_length(&list, 0) == 1;
+    const lib_u32 limit = filters ? APP_RUNOS_BOARD_LIST_LIMIT : APP_RUNOS_BOARD_LONG_LIMIT;
+    while (count < limit) {
+        const lib_u32 length = app_runos_board_list_length(&list, count);
+        if (!length) break;
         /* Filter records are single packets. Draws always carry vertex data.
          * Do not mix the two completion paths in a list. */
-        if (list.length[count] > left || (list.length[count] == 1) != (list.length[0] == 1))
+        if (length > left || (length == 1) != filters)
             return LIB_FALSE;
-        left -= list.length[count++];
+        control->lengths[count++] = length;
+        left -= length;
     }
     if (left || !count) return LIB_FALSE;
-    lib_memory_copy(control->lengths, list.length, sizeof(list.length));
     control->cursor = control->descriptor + (lib_u32)sizeof(list);
     control->accepted = 0;
     control->offered = count;
@@ -383,7 +387,7 @@ lib_bool app_runos_board_display_second(app_runos_board_control *control)
         app_runos_board_pci_transfer(control->bus, &control->display->pci, address,
             &list, sizeof(list), X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
         list.version != APP_RUNOS_BOARD_PROTOCOL || list.size != sizeof(list) ||
-        list.operation != APP_RUNOS_BOARD_DRAW_LIST || list.length[0] == 1)
+        list.operation != APP_RUNOS_BOARD_DRAW_LIST || app_runos_board_list_length(&list, 0) == 1)
         return LIB_FALSE;
     control->descriptor = address;
     control->packets = packets;

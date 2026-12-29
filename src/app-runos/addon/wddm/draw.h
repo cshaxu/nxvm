@@ -44,7 +44,8 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     app_runos_addon_wddm_command record = *command;
     if (device->used && ((!defer && !copy) || device->copy_operation != copy ||
         (copy && context->pAllocationList[1].hAllocation != src->allocation) ||
-        device->draws == APP_RUNOS_BOARD_LIST_LIMIT ||
+        device->draws == (UINT)(defer && device->abi >= APP_RUNOS_ADDON_WDDM_LONG_ABI
+            ? APP_RUNOS_BOARD_LONG_LIMIT : APP_RUNOS_BOARD_LIST_LIMIT) ||
         context->pAllocationList[0].hAllocation != dst->allocation ||
         device->used + length + sizeof(app_runos_board_list) > context->CommandBufferSize ||
         (!copy && device->allocations + slots - 1u > context->AllocationListSize))) {

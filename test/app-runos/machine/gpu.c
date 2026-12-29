@@ -1470,6 +1470,36 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         lib_test_assert(pixels[0] == 42 && pixels[5] == (gap ? 0xffff0011u : 0xffffff11u));
         lib_test_assert(pixels[6] == (gap ? 43 : 0xff00ff11u) && pixels[7] == 0xff00ff11u);
     }
+    /* Twelve ordered writes. The last item writes blue only, proving
+     * that the upper six lengths were consumed before the single ACK. */
+    {
+        const lib_u32 serial = control->completed;
+        app_runos_board_list full = {1, 36, APP_RUNOS_BOARD_DRAW_LIST, {0}};
+        for (unsigned i = 0; i < APP_RUNOS_BOARD_LIST_LIMIT; ++i)
+            full.length[i] = length | (length << 16);
+        control->descriptor = 0x20000;
+        control->packets = 1 + length * APP_RUNOS_BOARD_LONG_LIMIT;
+        control->pending = 0;
+        control->queued = LIB_TRUE;
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x20000, &full, sizeof(full)) == LIB_STATUS_OK);
+        strip.state.scissor[0] = 1;
+        strip.state.scissor[2] = 2;
+        for (unsigned i = 0; i < APP_RUNOS_BOARD_LONG_LIMIT; ++i) {
+            const lib_u32 at = 0x20000 + (1 + i * length) * (lib_u32)sizeof(draw);
+            strip.state.write_mask = i == APP_RUNOS_BOARD_LONG_LIMIT - 1 ? 4u : 1u;
+            lib_test_assert(x86_core_base_machine_memory_write(bus.core, at, &draw, sizeof(draw)) == LIB_STATUS_OK);
+            lib_test_assert(x86_core_base_machine_memory_write(bus.core, at + sizeof(draw), &strip,
+                APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
+        }
+        pixels[5] = 0xff002211u;
+        app_runos_machine_gpu_service(engine);
+        lib_test_assert(engine->gpu.submitted && control->accepted == APP_RUNOS_BOARD_LONG_LIMIT);
+        app_runos_test_machine_gpu_finish(engine, serial + 1);
+        lib_test_assert(pixels[5] == 0xffff22ffu);
+        strip.state.write_mask = 2;
+        strip.state.scissor[0] = 3;
+        strip.state.scissor[2] = 4;
+    }
     /* The following DMA owns another surface. Both are submitted
      * before the first Map. The second result waits for its own ACK. */
     const lib_u32 before = control->completed;

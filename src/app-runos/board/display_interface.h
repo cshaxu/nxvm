@@ -24,7 +24,7 @@ typedef struct app_runos_board_control {
     app_runos_board_pci_bus *bus;
     struct app_runos_board_display *display;
     lib_u32 pending, mask, surface, scanout, next_surface, descriptor, completed, packets;
-    lib_u32 lengths[APP_RUNOS_BOARD_LIST_LIMIT], cursor, offered, accepted;
+    lib_u32 lengths[APP_RUNOS_BOARD_LONG_LIMIT], cursor, offered, accepted;
     lib_u32 next_descriptor, next_packets;
     lib_bool active, queued, gamma_enabled, posted;
     lib_u32 ramp[APP_RUNOS_BOARD_GAMMA_ENTRIES], staging[APP_RUNOS_BOARD_GAMMA_ENTRIES];

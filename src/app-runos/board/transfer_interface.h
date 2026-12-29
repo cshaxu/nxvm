@@ -30,7 +30,8 @@ enum {
     APP_RUNOS_BOARD_MESH_REVISION = 27,
     APP_RUNOS_BOARD_LIST_REVISION = 28,
     APP_RUNOS_BOARD_FILTER_LIST_REVISION = 29,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_FILTER_LIST_REVISION,
+    APP_RUNOS_BOARD_LONG_LIST_REVISION = 30,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_LONG_LIST_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -77,10 +78,18 @@ enum {
 
 /* One packet of per-draw lengths, in packets including the draw header.
  * Zero terminates a short list. All draws complete under one DMA fence. */
-enum { APP_RUNOS_BOARD_LIST_LIMIT = 6 };
+enum { APP_RUNOS_BOARD_LIST_LIMIT = 6, APP_RUNOS_BOARD_LONG_LIMIT = 2 * APP_RUNOS_BOARD_LIST_LIMIT };
 typedef struct app_runos_board_list {
     unsigned int version, size, operation, length[APP_RUNOS_BOARD_LIST_LIMIT];
 } app_runos_board_list;
+
+/* A single draw fits in 16 bits of packet count. Revision 30 appends
+ * slots in the unused high halves, preserving every short list byte. */
+static __inline unsigned int app_runos_board_list_length(const app_runos_board_list *list, unsigned int index)
+{
+    unsigned int word = list->length[index % APP_RUNOS_BOARD_LIST_LIMIT];
+    return index < APP_RUNOS_BOARD_LIST_LIMIT ? word & 0xffffu : word >> 16;
+}
 
 typedef struct app_runos_board_packet {
     unsigned int version, size, operation;
@@ -119,7 +128,8 @@ enum {
     APP_RUNOS_BOARD_WIDE_BYTES = 11376,
     APP_RUNOS_BOARD_SAMPLERS = 16,
     APP_RUNOS_BOARD_DRAW_BYTES = 8 * 4096,
-    APP_RUNOS_BOARD_DMA_BYTES = 2 * APP_RUNOS_BOARD_DRAW_BYTES
+    APP_RUNOS_BOARD_SHORT_DMA_BYTES = 2 * APP_RUNOS_BOARD_DRAW_BYTES,
+    APP_RUNOS_BOARD_DMA_BYTES = 2 * APP_RUNOS_BOARD_SHORT_DMA_BYTES
 };
 
 /* slot_hi bit 0 extends the register index. Bits 1..3 select direct
