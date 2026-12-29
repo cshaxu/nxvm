@@ -145,9 +145,11 @@ four documentation gates, actual paths, whitespace and remote.
 No technical admission, media, build or release changes.
 Closed on this planning delivery. T44 remains a candidate.
 
-## Active packet
+## Current status
 
-### M2 T44 S1 Glass frame attribution
+T44 open. [S1 closed](../history/M2-T44-glass.md#s1-disposition) after 3761bda4a4. S2 pending admission.
+
+### M2 T44 S1 Glass frame attribution (closed)
 
 | Field | Required record |
 | --- | --- |

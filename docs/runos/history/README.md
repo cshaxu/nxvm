@@ -89,4 +89,6 @@ documentation scope does not change or requalify the T5 executable.
 [T41 WDDM](M2-T41-wddm.md).
 
 [T42 Direct3D 9Ex runtime](M2-T42-9ex.md).
+[T44 Glass frame attribution](M2-T44-glass.md).
+
 [T43 desktop rendering](M2-T43-composition.md).

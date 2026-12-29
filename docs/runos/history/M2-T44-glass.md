@@ -1,0 +1,94 @@
+# M2 T44 Glass frame attribution
+
+## S1 disposition
+
+Admitted at 3761bda4a4 after b7d8037b18. S1 closes on this diagnostic
+record. [T44](../proposals/m2-glass.md) remains open. No production
+or protocol change. Reuse [T43](M2-T43-composition.md#s4-disposition)
+for hardware composition identity only.
+
+### Published preview
+
+RunOS 0.1.0018 SHA-256
+24eea6a8ba3a33863f51d96ffea021481bd4bd8065595354ad6252ed1121905f.
+Installed x86 guests serially in Overlay, isolated network, LSI, one VP.
+A temporary x86 program moved a 260 by 160 window across the 664 by
+521 desktop. It targeted 60 calls/s for 76 guest seconds with a
+one millisecond sleep between iterations. Both composition queries
+returned enabled. Movement counts are calls, not displayed frames.
+DWM timing returned zero displayed and missed deltas despite visible
+updates. Do not interpret these counters as actual presentation.
+
+Host QPC sampled 996 by 781 client pixels at 60 Hz for 60 s per phase.
+All four runs had 3600 samples. Exclude the first sample. Count any
+changed pixels, including gadgets and dialogs. These are observed
+updates, not exact DWM FPS or physical monitor refreshes.
+
+| Guest | Move calls in 76 s | Changes in 60 s | Changes/s | Interval p50/p95/p99/max ms | Motion CPU cores | Idle changes / CPU cores |
+| --- | ---: | ---: | ---: | --- | ---: | --- |
+| Vista SP2 | 843 | 137 | 2.28 | 435/518/684/716 | 0.993 | 35 / 0.175 |
+| Win7 SP1 | 3555 | 238 | 3.97 | 250/284/483/499 | 0.999 | 1 / 0.106 |
+
+Sampling interval p99 was 19.04/19.06 ms. Pixel acquisition p95
+was 1.48/1.29 ms. A second sampler overlapped early Vista motion
+after slow Start search, so treat the rate as diagnostic. Vista showed
+a USB wizard, sidebar and an Aero performance warning. Retained Glass.
+The initial UCRT probe could not start on Vista. Exclude that attempt
+and the Start search, use native Win32 imports for both guests.
+
+### Internal trace
+
+Temporary diagnostic link from the current Ninja graph with timing
+in machine/gpu.c and machine/scanout.c. Distinct from the published
+run. Each row covers 15 s during verified motion. QPC seconds
+[103820,103835) and [103720,103735) respectively. Count completed
+jobs by submission start. No failures. Small boundary rounding applies.
+
+| Guest | Jobs | Submit s | Outstanding s | Collect s | Between jobs s | Color readback MiB | Scans / changed | Scan time s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| Vista SP2 | 12372 | 6.350 | 2.536 | 0.696 | 5.417 | 4455.7 | 900 / 28 | 0.083 |
+| Win7 SP1 | 11172 | 6.743 | 2.832 | 0.787 | 4.637 | 4640.1 | 900 / 60 | 0.092 |
+
+Submission includes CPU preparation, uploads and dispatch. Outstanding
+excludes all collection calls but can include VP work and scheduling.
+Collection includes readiness tests, Map and row copies. Gaps include
+guest work, completion and diagnostic logging. Scan time overlaps these
+buckets. Payload is width times height times four per collected job,
+excluding pitch padding, depth and uploads. Neither GPU utilization nor
+recoverable time follows from these sums. Scanout already had too few
+changed frames before KVM. Faster window painting alone cannot fix it.
+
+### Repair order
+
+1. addon/wddm/draw.h emits one RenderCb per one or two triangles.
+   adapter.c and submit.h serialize the queue head until completion.
+   gpu.c uploads and flushes individual jobs, then collects before
+   proceeding. Consecutive runs of at least 100 matching read widths,
+   heights and strip counts covered 11253 jobs in 64 runs over 12.681 s
+   on Vista and 9480 in 60 runs over 12.033 s on Win7. Each long Win7
+   run contained 158 jobs. This includes gaps inside each run.
+   The cutoff describes the sample only. It is not a runtime rule.
+2. S2 should correlate Draw, binding, shader, target, scissor, dirty
+   bounds and fence identities first. Equal dimensions do not establish
+   mergeability. Batch compatible strips within one Draw, keep target
+   resident until a visibility boundary and limit transfers to proven
+   coverage. If independent Draws dominate, target dependency-safe
+   residency rather than a larger strip packet alone. Preserve blend
+   order, depth, CPU locks, aliases, queries, reset and completion.
+   Compare known pixels and actual job counts, bytes and frame tails.
+   Count flips separately from blits. Reject stale pixels or worse tails.
+3. Preserve the normal KVM path. S3 must measure settled resize to full
+   repaint and input separately. S4 retains idle submission, GPU activity,
+   host diversity, Vista RTM and recovery requirements. Neither WinSAT
+   nor this SP2 sample qualifies them.
+
+### Review
+
+Eight checks applied to diagnostic scope. No added product guards,
+dependency edges, duplicate paths or control flow. Trace fields and
+timing boundaries documented. Performance and coverage separated.
+No persistent test or interface change. No new types moved to lower
+layers. RunOS production and test line deltas both zero. Documentation
+gates only. Local t44-s1 archive retains probes, measurements and
+screenshots through T44 review under RunOS ownership. Both published
+and diagnostic processes exited zero. No VHD writes or new release.
