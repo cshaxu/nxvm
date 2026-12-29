@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S13 Interaction
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S12 P2 b073ab1306. Joint qualification through S14. |
+| Admission And Approval | Owner requested key and settled resize responsiveness on both guests. |
+| Original Owner Request | Hardware Glass at 60 FPS with complete repaints. |
+| Objective | Separate delivery, guest mode change, render and visible response. Reduce proven delays. |
+| Non-goals | No fake resizes, polling shortcut, hidden frames or driver policy changes. |
+| Reference Baseline | [S7 joint preview](../history/M2-T44-glass.md#s4-s7-joint-release). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS Machine, board, add-on and corresponding tests. Retain NT5. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | Overlay on Vista SP2 and Win7 SP1 with visible key and four-corner probes. |
+| Expected Markers | 20 keys and 20 transitions each, p95 budgets 30 and 200 ms. |
+| Asset Needs | Serial installed guests, S8 staging within temp.ini. |
+| Reporting Requirements | Record latency distribution, first bottleneck, paint completeness and CPU. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Exit Criteria | Address measured stalls and carry missing evidence into joint qualification. |
+| Similar-Issue Sweep | Maximize, restore, repeat, startup, unsupported modes and input focus. |
+
 ### M2 T44 S12 Idle work
 
 | Field | Required record |
