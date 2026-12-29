@@ -3054,3 +3054,38 @@ existing paired scanout coverage, no new shared types. Production
 unchanged. The direct driver path does not explain why the 9Ex
 runtime never issues the next primary request. No Glass credit,
 installed disk update or performance claim. S3 open.
+
+### S3 P100 Surface lifetime across Vista ResetEx
+
+Vista SP2 isolated Overlay, current P83 host and P90 package with
+temporary allocation, destruction, residency and ownership markers.
+Test the P9 standalone residency suspicion separately from premature
+retirement of the ordinary back buffer. No changed capability,
+display mode list, feature selection or new swap effect.
+
+- Process 0ef0 created a windowed 320x240 9Ex HAL device, acquired
+  its back buffer and created a shared 800x600 XRGB render target
+  and render-target texture. QueryInterface for IDirect3DResource9
+  returned 80004002 on both surfaces. No residency call made for
+  either. Only the texture exposed that interface (type 3), with
+  [CheckResourceResidency](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9ex-checkresourceresidency)
+  08760875 before fill. UMD observed exactly one query, on texture
+  allocation 4000fdc0. This does not trace the earlier Win7 call.
+- ColorFill, StretchRect to the actual back buffer, PresentEx and
+  extended mode query all returned S_OK. Released test references.
+  No ResetEx result before the application error. See
+  vista-sdk-res100b, -res100c and -res100d.
+- The driver saw windowed Present, destroys for the shared target,
+  texture and old back buffer (4000fe40, 4000fdc0 and 4000fec0).
+  Before exclusive, new 800x600 XRGB flags 81, allocation 8000fec0
+  with runtime resource. Flush with exclusive true. No intervening
+  destroy of the new allocation or observed CreateResource with
+  Primary, OpenResource or SetDisplayMode. See vista-sdk-res100e
+  and -res100f. No evidence of premature UMD retirement. A live
+  ordinary allocation does not establish a runtime primary.
+
+Corrected a replacement expression in scratch generation after a
+compiler error and failed pack. Strict x86 builds passed before
+guest use. Closed the failed check in guest Task Manager. X exit
+zero. Removed scratch files. No production or installed disk change,
+new benchmark, release or Glass credit. S3 remains open.
