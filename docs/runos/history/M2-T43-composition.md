@@ -4089,3 +4089,55 @@ or DdCreateSurfaceFilter, before activation.
   explicit key codes.
 - X exit zero, optical handle released and staging removed. No
   production, release, installed disk or performance delta. S3 open.
+
+### S3 P131 Successful Vista capability path
+
+P122 isolation and P130 client stop, matching P127 reference adapter
+predicate. Verified read-only Vista SHA256 before and after under
+write and deletion exclusion. No NIC, one CPU, no paravirtual provider,
+immutable parent and private child. Oracle WDDM 7.0.20.13906, Vista
+SP2 x86. Strict scratch client build 3.949 s. See vista-oracle131.
+
+- After binding and restart, untraced 800x600 XRGB FLIP, both
+  Clear/PresentEx pairs, event, zero references and exit zero
+  (-installed, -flip). Separate diagnostic runs stop before activation.
+  With the guest per-user file moved aside, GetDX8HALCaps called
+  IsD3DHALSupported and RegisterD3DCaps directly. Neither cache read
+  nor UpdateDriverCaps observed there. DdCreateSurfaceFilter preceded
+  the first wrapper (-profile and -calls).
+- InternalDirectDrawCreate from CEnum requested FetchDirectDrawData.
+  All five observed IsSupportedOp returns were zero (-early2).
+  Success therefore does not require all those returns to be nonzero.
+  The inputs under FetchDirectDrawData include 18, 4a and 4c hex,
+  count 2d. The caller frame includes 17 hex in later sequences
+  where P130 showed 16 (-ops, -ops2 and -sources2). These values
+  coincide with formats in P124, without proving the argument types.
+  CEnum shows InternalDirectDrawCreate returning zero before
+  GetDX8HALCaps returned 1 (-enum, -enum2 and -enum3). Distinguish
+  enumeration from selection of the exclusive pages.
+- Normal ACPI shutdown, detached all media, deleted only the child
+  and unregistered the guest. Parent still 654808ddcd4cc30f8ee1fca6ba9e1747f22f077fe5de728575ff18661bb57768.
+  No release or Glass credit for a reference result.
+
+### S3 P132 Vista exclusive surface dependency
+
+- P131 and P124 suggested the missing 0x17 (R5G6B5) display entry.
+  P130 client, 3.522 s build. Corrected local header search order
+  after an event header collision. Published host, private Vista SP2
+  overlays, byte-matched scratch UMD only. Archive vista-sdk-132.
+- Adding the 16-bit entry before D16 changed the 32-bit path.
+  CreateFullscreen called DdCreateSurfaceFilter at +339 before
+  the wrapper at +49a (-g, -j). The format count reached 14 (-k).
+  Untraced 800x600 XRGB FLIP cleared and presented twice, event
+  completed and references returned to zero (-i). WinSAT DWM
+  7.36 FPS, 389.46 MB/s, 13.56 s (-q). DWM active, nonopaque,
+  visible, submissions 15115 to 15276 and confirmations 15097 to
+  15276 with HAL, thumbnail and blur probes passing (-p).
+- Reduced to DISPLAYMODE and OFFSCREENPLAIN alone on a fresh overlay
+  (-x, -w). Same FLIP success. WinSAT DWM 7.37 FPS, 390.07 MB/s,
+  13.91 s (-y). Submissions 8095 to 8286, confirmations 8032 to
+  8286. Thumbnail 0000ff / ff0000 / 0000ff, Glass 6969ff / ff6969 /
+  6969ff (-za). Both guests shut down via X, process exit zero.
+  This isolates the missing capability for the observed 32-bit path.
+  Neither scratch DLL implements the full 16-bit contract. Discarded
+  both without deployment. Production requires real scanout and copy.
