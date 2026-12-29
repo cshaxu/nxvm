@@ -3541,3 +3541,52 @@ Protected parent SHA256 unchanged before releasing the read guard:
 Removed reference workspace and scratch outputs. O above 275 GiB.
 No changes to host drivers, system libraries, installed disks or
 product. No release, performance or Vista Glass credit. S3 open.
+
+### S3 P115 Recover the reference capability producer and handoff markers
+
+P105's original archival command read the temporary reference VM's
+VBox.log, selected VBoxMP::vboxUmdDumpDword lines and joined the
+payloads in file order. Recounted exactly 76 DWORDs (304 bytes) in
+vista-oracle105-caps.txt. P107 was right to separate the application
+samples. The log producer can now be identified without a new VM.
+
+Read-only [Oracle 7.0.20 source](https://download.virtualbox.org/virtualbox/7.0.20/),
+[verified SHA256](https://download.virtualbox.org/virtualbox/7.0.20/SHA256SUMS)
+5cf5979bef66ebab3fcd495796b215a940e8a07c469d4bc56d064de44222dd02.
+GPL-3.0-only graphics sources under src/VBox/Additions/WINNT/Graphics/Video.
+No code imported, built or adapted.
+
+- GaWddm.cpp:834-883 and 1204 query the backend, adjust the adapter
+  capabilities and log the resulting D3DCAPS9. VBoxDispMpLogger.cpp:238
+  sends that typed record. VBoxMPMisc.cpp:1131-1174 checks its size,
+  suppresses repeats and emits the words. This is a post-adjustment
+  adapter record, not a device query by the application.
+- VBoxDispD3DIf.cpp:678-701 selects the VMSVGA backend. VBoxDispD3D.cpp:187
+  registers GaDdiAdapterGetCaps. GaDdi.cpp:5187 copies that adapter
+  capability table for the 3D DDI. This is source-correlated evidence,
+  not a trace of a specific process calling GetCaps. The 76 words do
+  not include FORMATOP or legacy DirectDraw replies.
+- Oracle's table has Caps2 e00a0000, DevCaps 001bbef1, CursorCaps 1
+  and intervals 8000000f. P114 RunOS DDI has e0020000, 0009a200,
+  0 and 80000001. The extra Caps2 bit is the legacy windowed flag.
+  P113 already demonstrates windowed operation. Direct3D provides
+  [cursor emulation](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9-setcursorproperties).
+  The [format contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ns-d3dumddi-_formatop)
+  excludes alpha display declarations. Do not mirror flags on the
+  strength of these differences.
+
+Also recovered P62's original marker generator and command output.
+Host clock 118303 shows format 22 at 800x600, Allocate returned
+low 20 bits zero. At 118306 the recorded callbacks are path update,
+position and visibility, with mode cleared. The next path update
+and standard allocation type 2 appear at 118483, then type 1.
+There is no intervening standard allocation in this captured interval.
+These are host clock samples without a process exit marker. Do not
+count the later desktop allocations as an exclusive primary or
+infer that the elapsed 177 ms is driver work. To distinguish a
+silent kernel allocation failure from recovery, correlate full
+status and ownership with the same application's Flush and exit.
+
+Removed the source archive and extracted subset. O above 275 GiB.
+No VM, driver, guest media, performance, release or Glass change.
+S3 remains open.
