@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S12 Idle work
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S11 P2 d4249c7c3f. Joint qualification through S14. |
+| Admission And Approval | Owner requested attribution and reduction of idle CPU on both NT6 guests. |
+| Original Owner Request | 60 FPS hardware Glass with responsive input and correct static display. |
+| Objective | Account for VP runtime, waits, timers, scans and actual desktop changes. |
+| Non-goals | No skipped guest writes, delayed input, altered refresh or disabled services. |
+| Reference Baseline | [S11 transfers](../history/M2-T44-glass.md#s11-native-desktop-transfers). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS Machine, board, matching tests and evidence. Preserve ABI. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | Correlate 60 s guest traces with thread time, cancellations and display work. |
+| Expected Markers | Separate changed frames from unchanged checks and VP wall from runtime. |
+| Asset Needs | Existing Win7 SP1 and Vista SP2 Overlay evidence and S8 staging within temp.ini. |
+| Reporting Requirements | State attribution limits, wall and CPU time, visible changes and wake rates. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Exit Criteria | Account for static costs and remove proven waste without losing changes. Joint review in S14. |
+| Similar-Issue Sweep | Check gamma, aliases, direct CPU writes, DMA, viewport and input. |
+
 ### M2 T44 S11 Native 1080p
 
 | Field | Required record |
