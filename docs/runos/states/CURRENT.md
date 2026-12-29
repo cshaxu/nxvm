@@ -168,6 +168,8 @@ Closed on this planning delivery. T44 remains a candidate.
 | Exit Criteria | Demonstrate measured improvement with correct pixels and synchronization. |
 | Similar-Issue Sweep | Contrast active motion and idle, Basic fallback and resize paths. |
 
+[S2 transfer checkpoint](../history/M2-T44-glass.md#s2-motion-checkpoint) after 87bb38b9d7. Continue batching and investigate Vista tails.
+
 ### M2 T44 S1 Glass frame attribution (closed)
 
 | Field | Required record |

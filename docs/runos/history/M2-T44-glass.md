@@ -92,3 +92,67 @@ layers. RunOS production and test line deltas both zero. Documentation
 gates only. Local t44-s1 archive retains probes, measurements and
 screenshots through T44 review under RunOS ownership. Both published
 and diagnostic processes exited zero. No VHD writes or new release.
+
+## S2 transfer bounds
+
+Continuation after S1, admitted in 7e32d21d2c. Source diagnosis on
+installed x86 guests in Overlay, one VP, isolated network and LSI.
+The Windows 7 motion trace included 120 consecutive draws matching
+target and source offsets, prefix programs, first constants and state.
+Vista had runs of 123. These samples did not compare every vertex,
+tail or memory write. They cannot authorize skipping a fence.
+In a 4999-job sample, 3360 Win7 jobs used the 15/3 instruction pair
+and 3159 Vista jobs used 12/4. Both used the 317-record wide packet.
+A second full vertex set cannot fit in its remaining DMA space.
+Do not concatenate independent operations or assume a single Draw.
+
+For triangles with direct homogeneous projection or unit expansion,
+dot products and half-pixel translation, bound the upload and color
+readback by projected vertices intersected with viewport and scissor.
+No change to hardware shading, depth, guest ABI, physical residency,
+fences or shared code. Keep the old box for unproven transforms.
+Preserve the full target when a subsequent instruction replaces position.
+Validated both paths and the override on the real D3D11 test device.
+The initial strict compile rejected incomplete operand initializers.
+Fully initialized every field and ran the explicit gpu test entry.
+
+### S2 Windows verification
+
+- Run run-e129bf46-7b80-4b23-97b1-9cdd2c6939f3 took 138.392 s.
+  Missing or changed pending output proof widened the selection to all
+  owners. Cached build 26.202 s, publication 0.587 s
+  (run-dced32ad-a1af-4660-ac5e-81b1ffe65e36). Excluded 147 unrelated integrations.
+  Linear and lease hit VP 7 at FFFFFFF0 before graphics. Qualify reset
+  took 1225 ms. PCI missed the DOS date prompt after PCI CHECKED.
+  Keep the reset risk. No proven common cause.
+- Resume run-147e0dd8-8e7f-4590-a4f3-29d244ef5592 passed all four unchanged
+  and completed pending tests in 131.376 s, 1490 covered including
+  22 RunOS integrations. No repeated build or changed thresholds.
+  Preview 955650 bytes (+2130), SHA-256
+  f9faff558fbca7ff7b4978d72f2baccbc4f86f1a0f5859d0acb6fd6c6b15fdd6.
+  Production +89, tests +59 lines. Only RunOS preview tracked here.
+
+### S2 motion checkpoint
+
+P2 87bb38b9d7. Same S1 workload and published host in Overlay.
+Both DWM enabled. No claims about physical frame rate or GPU busy time.
+
+| Guest | Calls / 76 guest s | Changes / 60 host s | Updates/s | p50/p95/p99/max ms | CPU cores |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Vista SP2 | 804 | 148 | 2.47 | 400/599/900/984 | 0.988 |
+| Win7 SP1 | 3791 | 278 | 4.63 | 216/250/399/418 | 0.988 |
+
+Win7 observed 16.8 percent more changes. Vista observed 8.0 percent
+more but fewer move calls and worse tails. The performance warning
+and sidebar remained visible. S1 also overlapped a second sampler.
+No attribution of the tail to a specific component yet. S2 stays open.
+Next trace per-Draw spans, bound the actual input channels used,
+batch compatible geometry with a negotiated packet, preserve ordering
+and verify pixel parity and Vista tails before accepting the change.
+
+Both processes exited zero. Probes and screenshots retained locally
+under t44-s2 for RunOS review through T44. Reviewed 1645 graph entries,
+removed 1770 temporary files. Automatic review blocked restoration of
+17 unrelated previously modified receivers after broad publication.
+Keep original hashes and originals in pending-originals for owner
+resolution. Do not stage these receivers with RunOS.
