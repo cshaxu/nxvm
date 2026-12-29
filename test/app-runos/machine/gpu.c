@@ -1216,6 +1216,22 @@ static void app_runos_test_machine_gpu_refresh(app_runos_machine_engine *engine,
         app_runos_test_machine_gpu_finish(engine, before + i + 1);
         lib_test_assert(pixels[18] == pixels[20 + pitches[i] / 4]);
     }
+    /* Cycle more than the old eight views, then change the original
+     * source while its view is inactive. A hit must still see the write. */
+    struct ID3D11ShaderResourceView *original = engine->gpu.input[0].view;
+    for (unsigned width = 2; width <= 12; ++width) {
+        control->render.source_width = width;
+        control->render.source_pitch = width * 4;
+        app_runos_test_machine_gpu_submit(engine);
+        app_runos_test_machine_gpu_finish(engine, before + 5 + width);
+    }
+    lib_test_assert(engine->gpu.recent[10].view == original);
+    control->render.source_width = 1;
+    control->render.source_pitch = 4;
+    pixels[21] = 0xff102030u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 18);
+    lib_test_assert(engine->gpu.input[0].view == original && pixels[18] == pixels[21]);
 }
 
 static void app_runos_test_machine_gpu_batch(app_runos_machine_engine *engine, lib_u32 *pixels)

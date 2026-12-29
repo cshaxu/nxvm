@@ -50,8 +50,8 @@ typedef struct app_runos_machine_target {
     lib_u32 width, height;
 } app_runos_machine_target;
 
-/* The dual-pass compositor cycles through nine sampler-zero views. */
-enum { APP_RUNOS_MACHINE_VIEWS = 8 };
+/* Keep small compositor inputs without increasing the retained pixel budget. */
+enum { APP_RUNOS_MACHINE_VIEWS = 24, APP_RUNOS_MACHINE_VIEW_PIXELS = 16u * 1024 * 1024 };
 
 typedef struct app_runos_machine_input {
     struct ID3D11ShaderResourceView *view;

@@ -758,3 +758,35 @@ instrumentation. 280601 PM timer exits vs 23 on Win7. QPC 3579545 Hz,
 77694 ms vs multimedia 76001 ms. No present USB serial on either guest.
 Normal X exit. Retain these traces for S10. Neither result qualifies
 60 FPS or resolves clock drift. Joint qualification remains pending.
+
+### S10 Vista composition
+
+S9 Vista trace, 2775 complete three-group intervals. The 2015 below
+25 ms averaged 16.861 ms. The other 760 averaged 33.906 ms. Of these,
+494 crossed a retrace between second collection and third draw. Mean
+completion ACK 0.285 ms into a 12.211 ms gap, including 7.020 ms in
+long VP calls ending in cancellation. This is not GPU busy time.
+
+Vista SP2 1.12 Overlay with disjoint-checked GPU timestamps on every
+17th group. At 4229.1579651 the common eleven-draw lists (157 sampled)
+averaged 5492303 source bytes by pitch times rows and 270501 readback
+bytes. The third draw averaged 3499308 source bytes. The input working
+set exceeded eight historical views. Retain up to 24 within the same
+16 megapixel historical budget. Trim on exchanges too. Retain actual
+byte comparison on reuse, including after DMA and CPU stores.
+Hardware pixel regression cycled eleven other widths and verified
+a changed second row on the original view. RunOS source +10 net,
+test +16. No shared ABI change in S10.
+
+At 4720.2664091 the same 60 s motion protocol had 182 such samples,
+1811060 source bytes on average, zero third-draw uploads and 269538
+readback bytes. External changes/s 47.15 to 55.85, p50/95/99
+16.999/34.417/65.545 to 16.717/32.659/49.171 ms. CPU 47.484 to
+48.922 s. Outstanding draw intervals without flip 475 to 10, but 228
+still lacked a new submission and 9 flipped unchanged. 3353 scans
+changed and painted. First primary to flip p95 7.539 ms. Remaining
+timing and CPU gaps open. Diagnostic samples only, not release results.
+
+Sidebar enabled at 4810.666356. Over 60 s the 45 flips gave 45
+changed scans and 45 completed paints after log flush. CPU 4.797 s,
+VP runtime 2.002 s, 182 GPU groups. This is not static idle. Normal X exit.

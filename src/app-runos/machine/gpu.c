@@ -683,6 +683,16 @@ static lib_bool app_runos_machine_find_input(app_runos_machine_gpu *gpu,
     }
     gpu->recent[0] = *input;
     *input = hit;
+    /* Exchanging a large active view for a small hit can also grow
+     * history. Keep its newest prefix within the original budget. */
+    UINT remaining = APP_RUNOS_MACHINE_VIEW_PIXELS;
+    for (i = 0; i < APP_RUNOS_MACHINE_VIEWS; ++i) {
+        const app_runos_machine_input *slot = &gpu->recent[i];
+        const UINT pixels = slot->width * slot->height;
+        if (pixels > remaining) break;
+        remaining -= pixels;
+    }
+    for (; i < APP_RUNOS_MACHINE_VIEWS; ++i) app_runos_machine_release_input(&gpu->recent[i]);
     return found;
 }
 
@@ -711,7 +721,7 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     const UINT code = app_runos_board_sample_format(tex->xrgb);
     const DXGI_FORMAT format = formats[code][srgb];
     if (format == DXGI_FORMAT_UNKNOWN) return APP_RUNOS_MACHINE_BAD_DRAW;
-    /* Bound extra storage to eight 8 MiB textures and their CPU copies. */
+    /* Retain only views with a bounded, single-level pixel layout. */
     if (!unit && app_runos_machine_retain_view(tex->width, tex->height, tex->xrgb) &&
         app_runos_machine_find_input(gpu, tex, key)) return S_FALSE;
     app_runos_machine_release_input(&gpu->input[unit]);
