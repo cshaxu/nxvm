@@ -3620,3 +3620,33 @@ The parent probe first failed to link memset, then used static storage.
 Both hosts exited normally via X. Removed transient binaries, sources
 and staging images. O above 275 GiB. No installed disk, production
 code, release or performance change. Vista Glass remains open.
+
+### S3 P117 Vista DirectDraw and 9Ex interface selection
+
+P103 reported a DirectDraw blit warning. Test whether a rejected
+legacy adapter open or legacy capability query intervenes in the
+failing exclusive transition. One Vista SP2 Overlay, same UMD with
+temporary entry marks in OpenAdapter (before interface validation),
+GetCaps, CreateDevice, CreateResource and Flush. No API policy change.
+
+- A separate DirectDrawCreateEx client requested interface 7. The
+  driver declines it. Normal cooperative level, primary creation
+  (caps 8a00), offscreen creation, 20x20 fill and Blt to the console
+  client all returned zero. Hardware caps 02000000 (DDCAPS_NOHARDWARE),
+  video memory zero, emulation caps f4c08241. No accelerated copy or
+  pixel fidelity claim. See vista-sdk-dd117p.
+- Same boot, glass /flip at 800x600 60 Hz. All three observed UMD
+  opens used interface 9. The hex queries d, 3, 6, 22, 4, 7 cover
+  D3D9 caps, format and query counts, gamma and the two data arrays.
+  Neither DDRAW nor DDRAW_MODE_SPECIFIC was requested. Device entry,
+  ordinary create 81, Flush, no primary. The application faulted.
+  See vista-sdk-dd117q and -dd117s through -dd117u.
+- This excludes a direct interface 7 rejection in the observed 9Ex
+  sequence. It does not rule out cached OS state. No justification
+  for adding a legacy driver path to repair this transition.
+
+Strict client compile/link 0.418 s. Corrected a diagnostic source
+substitution error and consequent missing DLL before packaging.
+Driver build and staging 1.076 s. Host X exit zero. Removed scratch
+files and raw frame. O above 275 GiB. No installed disk, production,
+test suite, release or performance change. Vista Glass remains open.
