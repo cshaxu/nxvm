@@ -3590,3 +3590,33 @@ status and ownership with the same application's Flush and exit.
 Removed the source archive and extracted subset. O above 275 GiB.
 No VM, driver, guest media, performance, release or Glass change.
 S3 remains open.
+### S3 P116 Vista exclusive allocation lifetime
+
+Two disposable SP2 Overlay runs correlated UMD CreateResource and
+Flush entry with the KMD callback completion sequence using the low
+32 bits of the guest performance counter. Temporary instrumentation
+used the [driver private escape](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmddi/nc-d3dkmddi-dxgkddi_escape)
+to read the adapter trace. No changes to capability or mode selection.
+The parent probe first failed to link memset, then used static storage.
+
+- First flip at 800x600 60 Hz: create 81, allocation success, path
+  update, pointer off, source off, two releases, Flush. The later
+  desktop restoration has standard shadow then shared primary requests.
+- Tagged repeat (kt116bk/bl): create 23d905c3, allocation 23d90694
+  tag 316 (serial 3, XRGB). Path update 23d93319, pointer and source
+  off, releases 23d9340c and 23d934cc for 215 and 115 (old ARGB).
+  Flush 23d93c4c. Only later at 23e2bf4c does the shadow query
+  appear, yielding 415 then shared primary 515. Both are released
+  and replaced by 615 and 715. No release of 316 in these records.
+  Captured statuses are successful. Neither run shows a standard
+  allocation request between back buffer allocation and Flush.
+- Both probes faulted. At the 15 s sample the error dialog was
+  still open (wait 102, exit 103, query success, hexadecimal).
+  This does not time the fault or identify the owner of each old
+  surface. It rules out premature destruction of the new allocation
+  in the observed transition. An ordinary render target alone does
+  not establish an exclusive primary.
+
+Both hosts exited normally via X. Removed transient binaries, sources
+and staging images. O above 275 GiB. No installed disk, production
+code, release or performance change. Vista Glass remains open.
