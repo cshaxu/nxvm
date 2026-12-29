@@ -835,3 +835,35 @@ captures do not certify every off-window pixel. No direct scanout
 bypass: guest RAM remains visible. Do not widen queues on the basis
 of posting alone. Timing samples do not isolate shader execution
 from adjacent queued copies and submission gaps.
+
+### S12 stationary desktop
+
+Reused S11 Win7 at 5613.9188949 and S10 Vista at 4810.6663560.
+Each QPC window spans 60 seconds. VP counter endpoints span 59.984 s.
+No baseline rerun, code or binary change.
+
+| Observation | Win7 SP1 1024 by 768 | Vista SP2 664 by 521 |
+| --- | ---: | ---: |
+| Process CPU seconds | 4.297 | 4.797 |
+| Machine thread kernel plus user seconds | 0.531 + 3.188 | 0.984 + 3.422 |
+| VP wall / runtime / hypervisor subset seconds | 57.032 / 1.792 / 0.854 | 57.071 / 2.002 / 1.172 |
+| Cancelled calls / wall seconds ending in cancellation | 12511 / 56.063 | 12497 / 54.836 |
+| HLT intercepts / PM reads | 7168 / 25 | 7322 / 67774 |
+| GPU groups issued / collected / flips | 12 / 12 / 2 | 182 / 182 / 45 |
+| Unchanged scans / aggregate wall seconds | 3596 / 0.721 | 3555 / 0.337 |
+| Unchanged scan p50/95/99 ms | 0.191/0.256/0.373 | 0.087/0.134/0.258 |
+| Changed scans / host paints | 2 / 0 | 45 / 45 |
+
+VP call time includes waits. Cancellation counts mix device deadlines,
+GPU wakes and other yields. They do not identify the wake source.
+Process CPU outside the Machine thread was approximately 0.58 and
+0.39 seconds. These counters overlap with VP and scan time. No active
+GPU completion loop is needed between draws. Even eliminating all
+unchanged scans would save at most 1.21 and 0.57 percent of one core
+in scan wall time. Keeping those checks protects direct CPU and DMA
+writes, including writes without any display command. A narrower
+dirty-page proof must cover both producers. Do not extend hardware
+deadlines or suppress Vista sidebar paints. The old 40.016 CPU seconds
+did not recur here. Different startup activity and viewport prevent
+attributing the full difference to a code change. Retain final idle
+and wake-source checks for the published version.
