@@ -3687,3 +3687,33 @@ request at swap chain construction from a later loss during takeover.
 
 Removed the extracted subset and archive. O above 275 GiB.
 No VM run, product change, performance credit or Glass claim. S3 open.
+
+### S3 P119 Vista exclusive back buffer residency
+
+P100 could query only a texture through the application. P116
+established allocation lifetime. Check the actual ordinary target
+through the WDK [residency callback](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/nc-d3dumddi-pfnd3dddi_queryresidencycb)
+by runtime resource and by its single allocation, after allocation
+and on entry to Flush. Temporary UMD instrumentation on the published
+host, isolated Vista SP2 x86 Overlay, glass /flip at 800x600 XRGB
+60 Hz. No additional ownership request, primary flag or format change.
+
+| Observation | LUID low | After allocation, resource / allocation | Flush, resource / allocation | Result |
+| --- | --- | --- | --- | --- |
+| Observe ordinary target | 4b915 | 3 / 3 | 3 / 3 | Fault |
+| Initialize target through GPU ColorFill | 46fd1 | 1 / 1 | 1 / 1 | Fault |
+
+Both calls to allocate returned a kernel resource. All eight queries
+returned S_OK. Status 3 means nonresident and 1 means resident in GPU
+memory. In the second session the existing fill path returned S_OK
+before the first pair of queries. Both sessions recorded one create
+81 then Flush, no primary creation or observed destruction of the
+tracked target in between. See vista-sdk-res119j and -res119s.
+Early residency is insufficient. Do not retain the speculative fill.
+No inference about the contents of the runtime's primary pointer
+from the status of an ordinary resource.
+
+Strict scratch UMD compile, link and staging 1.084 and 0.931 s.
+Both hosts exited normally via X. Removed the scratch packages, source,
+objects and raw frame. O above 275 GiB. No product, installed disk,
+test suite, performance or release change. Vista Glass still open.
