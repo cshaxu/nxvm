@@ -158,7 +158,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Non-goals | No synthetic frames, policy changes, frozen edits, guest clock changes or software fallback. |
 | Reference Baseline | S7 preview 598b0e05b7, Win7 25.72 and Vista SP2 27.95 changes/s. |
 | Candidate Proposal | [Glass qualification](../proposals/m2-glass.md). |
-| Files And ABI Surface | RunOS renderer, display and tests. Preserve installed protocol and timing. |
+| Files And ABI Surface | RunOS renderer, display, WDDM pair and tests. Preserve board protocol and timing. P2 admits negotiated UMD/KMD rectangle batching after S8 traces showed nine blits per typical Win7 frame. Keep ABI 33 fallback, scope trials to Overlay until verified. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
 | Verification | Correlate motion and retrace, pixels, input, resize, CPU and idle. RunOS Large after implementation. |
 | Expected Markers | Composition on, correct updates, hardware execution, second host evidence for closure. |

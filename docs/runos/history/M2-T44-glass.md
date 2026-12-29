@@ -475,3 +475,23 @@ S7 withdrawal is complete. T44 stays open for 60 distinct updates/s,
 input and resize budgets, attribution of idle CPU and missed tails,
 broader residency and visibility evidence, actual device recovery,
 Vista RTM and a second physical GPU. No RTM inference from SP2.
+
+## S8 refresh attribution
+
+P1 f9aed6add8. On AMD Radeon 890M, installed Win7 SP1 Overlay,
+QPC [117548,117571) recorded 1380 scans and 616 produced frames.
+607 flip intervals with six submitted GPU groups averaged 36.9 ms.
+Flip request to first scan 8.5, scan to first primary submit 9.0,
+submit to last collection 18.8 and collection to next flip 0.6 ms.
+The first submit may itself be a 2D copy. This is an event partition,
+not GPU utilization. Another 10 s of instrumented motion ending at
+117731.742 recorded 1960 GPU submissions. Flush1 accounted for
+1.308 s including driver overhead. A disposable immediate-context
+Signal and SetEventOnCompletion candidate used 0.958 s across
+1502 notifications in 10 s ending 117919.398. Retain no alternate
+implementation. Compare per-call 667 vs 638 us, with only 250 flips
+in the latter window. Both runs showed repeated 1:1 rectangle copies,
+often one plus two groups of four per frame. Batch only adjacent
+eligible copies with the same source and destination in one context.
+Preserve the normal ordered board packets and legacy single command.
+Only one display adapter is present. Keep qualification open.
