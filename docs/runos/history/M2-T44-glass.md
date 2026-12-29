@@ -790,3 +790,48 @@ timing and CPU gaps open. Diagnostic samples only, not release results.
 Sidebar enabled at 4810.666356. Over 60 s the 45 flips gave 45
 changed scans and 45 completed paints after log flush. CPU 4.797 s,
 VP runtime 2.002 s, 182 GPU groups. This is not static idle. Normal X exit.
+
+### S11 native desktop transfers
+
+Vista SP2, S10 candidate with timestamps, 5150.4133658. Guest
+EnumDisplaySettings verified 1920 by 1080 by 32, DWM on. All 3599
+scan observations at 1920 by 1080. Host client 996 by 781 shows only
+part of the desktop. 3230 changes, 3238 flips. Host sample 53.77
+changes/s, p50/95/99 16.738/33.330/48.826 ms. CPU 54.813 s.
+9729 submissions and collections with five second issues before
+collection. Estimated 10.455 MB input by pitch and 0.541 MB target
+seed from 572 sampled groups per average changed frame. Colour staging
+0.635 MB per change from issued rectangles. Among 193 ten-draw lists,
+189 sampled one 7513284-byte source upload. Normal exit. These figures
+are logical transfer sizes, not physical memory bandwidth.
+
+S11 restricted uploads trim identical leading and trailing rows after
+checking actual guest memory. Full transfer on first use or padded
+layouts, preserve mip generation. GPU regression passed including
+a second-row mutation. Win7 SP1 1.12 Overlay, DWM on, 5511.3807857.
+All 3600 scans native 1920 by 1080 by 32. 3298 changed, 3297 paints,
+paint p50/95/99 16.745/33.135/35.174 ms. External visible region
+47.35 changes/s, intervals 17.004/34.111/50.181 ms. Of the screenshot
+start intervals 579 contained two paints. CPU 48.672 s. 9912 groups,
+depth one despite 5340 posted events, estimated 3.328 MB upload,
+1.667 MB seed, 1.665 MB logical readback per scan change. No claim
+of physical panel FPS. Reverted to 1024 by 768 in Overlay. At
+5613.9188949 the stationary desktop had 12 GPU submissions, two changed
+scans and damage signals but no observed client paints or visible changes
+in 60 s. The visible region was smaller than the guest. CPU 4.297 s,
+1.792 s VP runtime. Normal exit.
+
+Vista SP2 row updates at 5898.952336, DWM on. All 3600 scans at
+1920 by 1080, 3346 changed scans, 3345 paints, 10098 groups and
+collections, max two outstanding. 594 sampled groups imply 4.542 MB
+source and 0.537 MB seed per change, 0.635 MB staging. Ten-draw group
+mean input fell from 7.670 to 1.838 MB. External 55.73 changes/s,
+16.696/32.855/34.704 ms, CPU 48.547 s. Of 254 unchanged intervals,
+221 lacked new work, 17 had a draw issued without flip, one had
+submission before issue and 15 flipped unchanged. First primary to
+flip p95 9.505 ms. Normal exit. Keep row restriction (+15 net RunOS
+lines). Both guests used the existing 996 by 781 client, so host
+captures do not certify every off-window pixel. No direct scanout
+bypass: guest RAM remains visible. Do not widen queues on the basis
+of posting alone. Timing samples do not isolate shader execution
+from adjacent queued copies and submission gaps.

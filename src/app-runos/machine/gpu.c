@@ -768,7 +768,7 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
  * Its lifetime fixes size and format. Compare the pixels themselves:
  * guest stores and DMA do not have to pass through this renderer. */
 static lib_bool app_runos_machine_same_source(app_runos_machine_gpu *gpu,
-    const app_runos_board_texture *tex, const lib_u8 *base)
+    const app_runos_board_texture *tex, const lib_u8 *base, D3D11_BOX *rows)
 {
     if (!app_runos_machine_retain_view(tex->width, tex->height, tex->xrgb)) return LIB_FALSE;
     const UINT pitch = app_runos_board_level_pitch(tex->width, tex->xrgb);
@@ -779,17 +779,30 @@ static lib_bool app_runos_machine_same_source(app_runos_machine_gpu *gpu,
         gpu->input[0].pixels = LIB_NULL;
         return LIB_FALSE;
     }
-    if (!gpu->input[0].pixels) {
-        gpu->input[0].pixels = lib_allocate(bytes);
-        if (!gpu->input[0].pixels) return LIB_FALSE;
-    } else if (!lib_memory_compare(gpu->input[0].pixels, pixels, bytes)) return LIB_TRUE;
-    lib_memory_copy(gpu->input[0].pixels, pixels, bytes);
+    lib_u8 *copy = gpu->input[0].pixels;
+    if (!copy) {
+        copy = lib_allocate(bytes);
+        if (!copy) return LIB_FALSE;
+        gpu->input[0].pixels = copy;
+        lib_memory_copy(copy, pixels, bytes);
+        return LIB_FALSE;
+    }
+    /* Direct CPU and DMA stores can touch any row. Trim only proven
+     * identical edges, keeping a single transfer for disjoint changes. */
+    UINT top = 0, bottom = tex->height;
+    while (top < bottom && !lib_memory_compare(copy + top * pitch, pixels + top * pitch, pitch)) ++top;
+    if (top == bottom) return LIB_TRUE;
+    while (bottom > top + 1 && !lib_memory_compare(copy + (bottom - 1) * pitch,
+        pixels + (bottom - 1) * pitch, pitch)) --bottom;
+    lib_memory_copy(copy + top * pitch, pixels + top * pitch, (bottom - top) * pitch);
+    *rows = (D3D11_BOX){0, top, 0, tex->width, bottom, 1};
     return LIB_FALSE;
 }
 
-/* Upload every guest level on each use. Only the top level has a guest-selected pitch. */
+/* Only a single-level 2D view can supply a restricted row range. */
 static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *source,
-    ID3D11ShaderResourceView *view, const app_runos_board_texture *tex, const lib_u8 *base)
+    ID3D11ShaderResourceView *view, const app_runos_board_texture *tex, const lib_u8 *base,
+    const D3D11_BOX *rows)
 {
     const UINT format = app_runos_board_sample_format(tex->xrgb);
     const UINT levels = app_runos_board_sample_levels(tex->xrgb);
@@ -803,7 +816,7 @@ static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *s
         const UINT slice = pitch * app_runos_board_level_rows(height, format);
         for (UINT face = 0; face < faces; ++face)
             ID3D11DeviceContext_UpdateSubresource(ctx, source, face * host_levels + level,
-                LIB_NULL, data + face * stride, pitch, slice);
+                rows, data + face * stride + (rows ? rows->top * pitch : 0), pitch, slice);
         if (level + 1 == levels) break;
         data += slice * (depth ? depth : 1);
         if (depth > 1) depth >>= 1;
@@ -836,9 +849,11 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
             if (resident->width && !lib_memory_compare(resident, &tex, sizeof(tex))) continue;
             *resident = tex;
         }
-        if (!i && app_runos_machine_same_source(gpu, &tex, base)) continue;
+        D3D11_BOX rows = {0};
+        if (!i && app_runos_machine_same_source(gpu, &tex, base, &rows)) continue;
         ID3D11ShaderResourceView_GetResource(gpu->input[i].view, &source);
-        app_runos_machine_upload(gpu->context, source, gpu->input[i].view, &tex, base);
+        app_runos_machine_upload(gpu->context, source, gpu->input[i].view, &tex, base,
+            rows.bottom ? &rows : LIB_NULL);
         ID3D11Resource_Release(source);
     }
     ID3D11DeviceContext_PSSetShaderResources(gpu->context, 0, 3 * APP_RUNOS_BOARD_SAMPLERS, views);
