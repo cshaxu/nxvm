@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S11 Native 1080p
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S10 P2 98eafb84e2. Joint qualification through S14. |
+| Admission And Approval | Owner requested native 1080p coverage on both NT6 guests. |
+| Original Owner Request | 60 FPS hardware Glass with visibility-safe residency and ordered fences. |
+| Objective | Verify guest dimensions and isolate transfer and presentation costs per distinct frame. |
+| Non-goals | No host scaling as native evidence, fake frames or early completion. |
+| Reference Baseline | [S10 Vista](../history/M2-T44-glass.md#s10-vista-composition). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS board, Machine, WDDM, shader and matching tests. Retain older protocols. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | Native guest mode query and actual scan geometry, transfer and queue trace, real pixels and resource lifetime. |
+| Expected Markers | Real 1920 by 1080, DWM on, GPU work and distinct updates with interval tails. |
+| Asset Needs | Serial Overlay on Vista SP2 and Win7 SP1, S8 staging within temp.ini. |
+| Reporting Requirements | Report sampled visibility limits, upload, readback, in-flight work and CPU. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Exit Criteria | Account for native motion cost and apply demonstrated fixes. Joint review in S14. |
+| Similar-Issue Sweep | Retain small modes, alias and CPU writes, DMA, lock, depth, reset and error semantics. |
+
 ### M2 T44 S10 Vista composition
 
 | Field | Required record |
