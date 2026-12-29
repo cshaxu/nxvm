@@ -3717,3 +3717,34 @@ Strict scratch UMD compile, link and staging 1.084 and 0.931 s.
 Both hosts exited normally via X. Removed the scratch packages, source,
 objects and raw frame. O above 275 GiB. No product, installed disk,
 test suite, performance or release change. Vista Glass still open.
+
+### S3 P120 Vista pointer plane and fullscreen reset
+
+The P105 reference offers a color pointer. RunOS normally relies on
+Windows. Microsoft distinguishes [cursor emulation](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9-setcursorproperties)
+and [hardware color support](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dcursorcaps).
+Check whether providing a separate plane suffices for exclusive
+creation. No change to swap parameters, formats or residency.
+
+Disposable paired prototype only. Two scratch translation units
+replaced the BAR3 control and capture objects in a private host link.
+A single-adapter plane accepted staged color pixels, size, signed
+position and hide, compositing only into the leased output after
+scanout. The matching miniport handled up to 32x32 color pointers
+and the UMD reported color cursor support. No guest pixel writes.
+No independent proof of shape traffic, cursor fidelity or the final
+application CursorCaps field. Do not infer those from a screenshot.
+
+Isolated Vista SP2 x86 Overlay, FC /b matched both SYS and DLL.
+See vista-sdk-ptr120h, -ptr120j and -ptr120l. At 800x600 60 Hz
+/resetflip reported a windowed 9Ex HAL and device caps success.
+Exclusive type and mode entry succeeded. CreateResource 81 at
+2127b356 then Flush at 2127f2a2, no primary creation. Application
+error before ResetEx returned. This paired implementation did not
+repair the transition. Do not ship the prototype or advertise a
+hardware pointer in the existing driver.
+
+Host compile and link 9.982 s, KMD 0.574 s, UMD and media 0.942 s.
+X exit zero. Removed private executable, link inputs, guest package,
+diagnostic code and raw frame. O above 275 GiB. No installed media,
+production, test suite, release or performance change. S3 open.
