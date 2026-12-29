@@ -3957,3 +3957,43 @@ production flags or runtime behavior.
 
 Host X exit zero. Removed source archive, staging and temporary outputs.
 No installed disk update, timing credit or Glass claim. S3 open.
+
+### S3 P127 Locate the first missing fullscreen call
+
+Vista SP2 x86. P125 driver and P126 tests on the RunOS Overlay.
+Separate immutable VirtualBox 7.0.20 differencing guest, network off,
+same parent and glass /flip with only the reference PCI check changed.
+PnP staging alone failed to bind. Selected the listed WDDM device in
+Device Manager, rebooted and verified 800x600 XRGB 60 Hz, HAL success,
+two PresentEx successes, event completion, zero refs and exit zero
+outside the debugger. See vista-oracle127-installed and -flip.
+
+Owner accepted the separate Debugging Tools license. Used the x86
+[WDK](https://download.microsoft.com/download/4/a/2/4a25c7d5-efbe-4182-b6a9-ae6850409a78/GRMWDK_EN_7600_1.ISO)
+package 6.12.2.633, SHA256
+9f181cf77fe113a5186a8789e3256cbc7c369d6c031049100baa3787597eb3ee,
+[Microsoft symbols](https://msdl.microsoft.com/download/symbols/d3d9.pdb/F2F2C4AF28264AE38E0F6B59235D37F22/d3d9.pdb)
+and [wt](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/wt--trace-and-watch-data-)
+on our client in temporary guests only. No dumps or system library
+changes. Diagnostic stops end before mode activation.
+
+- CreateFullscreen direct calls show HasAlphaChannel (EAX 0) and
+  IsLHDriverModel (1) on both. Reference next calls MapMultiSampleType
+  then DdCreateSurfaceFilter (0) before allocating the first wrapper.
+  RunOS proceeds directly to operator new[] and CDriverSurface.
+  Both later show IsDX9LBackBufferBehavior (1). RunOS submits a
+  surface request inside the second constructor. See vista-sdk-127y,
+  -127ab, -127z and vista-oracle127-calls.
+- Reset shows successful SetSwapChainDisplayMode and CreateFullscreen,
+  two pixel stride calculations (4), cursor creation and successful
+  EnumDisplaySettingsA on both. See vista-sdk-127ap and -127ak,
+  vista-oracle127-reset and -reset2. This does not prove activation.
+  The missing pair request precedes its DDI. The first visible
+  divergence does not prove a multisampling defect or identify the
+  cached input controlling the decision.
+
+RunOS exited zero. Reference ACPI shutdown, detached, unregistered,
+child deleted. Guard held through parent SHA256 verification matching
+P124. Removed temporary discs, MSI, symbols and raw frame. Preserved
+diagnostic captures and working notes. No production delta, no timing
+or Glass credit. S3 remains open.
