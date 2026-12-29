@@ -372,3 +372,15 @@ P2 59751b3d3d. Both WDK checks, host pixel and BAR tests passed.
 Corrected C11 const array fixtures and fresh test callbacks and shader
 state on second device after negative tests. Hold release, interaction,
 recovery and cleanup for the S4-S6 joint candidate.
+
+## S5 visibility checkpoint
+
+P1 48f1889a06, P2 242c186a03. Vista S4 traces included a 26x27
+clip followed by 336x208 and shifted identical rectangles. Extend
+resident colour only when the exact union is rectangular. Seed up
+to four missing bands. Never overwrite earlier draws or publish gaps.
+Real GPU list test checks the two channel masks, expansion, gap sentinel
+and an outside write while collection is pending. The neutral test
+machine needs provider freeze and reset before writing DMA memory.
+Targeted pixels passed. Keep separate depth and alias visibility.
+Measure remaining readbacks with the S4-S6 joint candidate.

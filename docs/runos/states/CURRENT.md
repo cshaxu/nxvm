@@ -147,7 +147,28 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
-### M2 T44 S5 Visibility-driven readback
+### M2 T44 S6 Asynchronous GPU fences
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S5 P2 at 242c186a03. |
+| Admission And Approval | Owner requires cross-Draw content reuse, visibility-driven readback and asynchronous fences before closure. |
+| Original Owner Request | Smooth hardware Glass on Vista and Windows 7. |
+| Objective | Issue multiple independent GPU jobs before completion, enforce ordered fence visibility and recovery. |
+| Non-goals | No frozen changes, software substitution or change to guest policy. |
+| Reference Baseline | S3 installed 7.14.1.7, 23.98 and 25.00 changes/s. |
+| Candidate Proposal | [Glass qualification](../proposals/m2-glass.md). |
+| Files And ABI Surface | RunOS renderer, scanout, board, WDDM and corresponding tests. Keep protocol compatibility. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), WDDM, performance, execution, coding and source policy. |
+| Verification | Diagnostic motion trace, targeted pixels, both installed systems, RunOS Large after implementation. |
+| Expected Markers | DWM on, distinct motion, measured stall distribution and correct pixels. |
+| Asset Needs | Vista SP2 and Win7 SP1 x86 serial Overlay, isolated Ethernet. |
+| Reporting Requirements | Separate measured output from driver counters and disclose misses. |
+| Stop Conditions | Ownership conflict, O below 275 GiB, temp.ini limit, failed guest or no progress within five minutes per probe. RunOS owns joint current/t44s4 and removes scratch after exit. |
+| Exit Criteria | Demonstrate depth above one and measure remaining waits. Joint S4-S6 release once code complete. |
+| Similar-Issue Sweep | Check CPU, DMA, locks, aliases, recreation, scanout and error paths. |
+
+### M2 T44 S5 Visibility-driven readback (joint acceptance pending)
 
 | Field | Required record |
 | --- | --- |
