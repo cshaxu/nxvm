@@ -164,7 +164,7 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
             APP_RUNOS_ADDON_WDDM_GAMMA_ABI, APP_RUNOS_ADDON_WDDM_MIP_ABI, APP_RUNOS_ADDON_WDDM_CUBE_ABI,
             APP_RUNOS_ADDON_WDDM_VOLUME_ABI, APP_RUNOS_ADDON_WDDM_FORMAT_ABI, APP_RUNOS_ADDON_WDDM_OUTPUT_ABI,
             APP_RUNOS_ADDON_WDDM_RG16_ABI, APP_RUNOS_ADDON_WDDM_BLEND_ABI, APP_RUNOS_ADDON_WDDM_FACTOR_ABI,
-            APP_RUNOS_ADDON_WDDM_RGB565_ABI
+            APP_RUNOS_ADDON_WDDM_RGB565_ABI, APP_RUNOS_ADDON_WDDM_BATCH_ABI
         };
         C_ASSERT(ARRAYSIZE(versions) == APP_RUNOS_BOARD_DRAW_REVISION - APP_RUNOS_BOARD_DEPTH_REVISION + 1);
         ULONG revision = min(adapter->draw_revision, APP_RUNOS_BOARD_DRAW_REVISION);
@@ -393,7 +393,8 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     extra = args->CommandLength - sizeof(command);
     if (command.operation == APP_RUNOS_ADDON_WDDM_DRAW) {
         if (extra != APP_RUNOS_ADDON_WDDM_DRAW_BYTES && extra != APP_RUNOS_BOARD_EXTENDED_BYTES &&
-            extra != APP_RUNOS_BOARD_WIDE_BYTES && extra != sizeof(app_runos_board_strip))
+            extra != APP_RUNOS_BOARD_WIDE_BYTES && extra != sizeof(app_runos_board_strip) &&
+            (device->adapter->draw_revision < APP_RUNOS_BOARD_BATCH_REVISION || !app_runos_board_batch_count(extra)))
             return STATUS_INVALID_PARAMETER;
     } else if (extra) return STATUS_INVALID_PARAMETER;
     if (args->DmaSize < sizeof(app_runos_board_packet) + extra)

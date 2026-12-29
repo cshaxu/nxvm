@@ -156,7 +156,7 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     };
     const UINT shape = (UINT)type - D3DPT_POINTLIST;
     app_runos_addon_wddm_vertices packet;
-    UINT n = 0, span;
+    UINT n = 0, span, bytes, limit = 1;
     if (shape >= ARRAYSIZE(topology) || !count || count > 65535 || !device->target)
         return D3DERR_INVALIDCALL;
     span = topology[shape].size + (count - 1) * topology[shape].advance;
@@ -175,28 +175,44 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
         return D3DERR_INVALIDCALL;
     if (!app_runos_addon_wddm_bind_sources(device, &command, &packet)) return D3DERR_INVALIDCALL;
 
+    bytes = packet.bytes;
+    if (device->abi >= APP_RUNOS_ADDON_WDDM_BATCH_ABI && !packet.depth &&
+        bytes != sizeof(app_runos_board_strip) && !(device->vertex->input_mask & ~7u) &&
+        !app_runos_addon_wddm_extended(device) && !device->vertex->loops && !device->vertex->calls &&
+        (!packet.sources || !device->texture[0]->volume_depth))
+        limit = APP_RUNOS_BOARD_BATCH_LIMIT;
+
     /* Advance strips in pairs so each new packet retains the original winding. */
     while (n < count) {
         HRESULT hr;
-        UINT i;
-        packet.count = type == D3DPT_TRIANGLESTRIP && n + 1 < count ? 4 : topology[shape].size;
-        for (i = 0; i < packet.count; ++i) {
-            UINT relative = topology[shape].advance * n + i;
-            if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
-            if (!app_runos_addon_wddm_vertex_index(device, indexed, start + relative, base,
-                    packet.last_vertex, &packet.vertex[i]))
-                return D3DERR_INVALIDCALL;
-        }
-        if (indexed && type == D3DPT_TRIANGLELIST && n + 1 < count) {
-            UINT next[3];
-            for (i = 0; i < 3; ++i)
-                if (!app_runos_addon_wddm_vertex_index(device, indexed, start + 3 * (n + 1) + i,
-                        base, packet.last_vertex, &next[i])) return D3DERR_INVALIDCALL;
-            if (app_runos_addon_wddm_pair(packet.vertex, next)) packet.count = 4;
-        }
+        packet.groups = 0;
+        do {
+            UINT *vertex = packet.vertex + packet.groups * 4;
+            UINT i, points;
+            points = type == D3DPT_TRIANGLESTRIP && n + 1 < count ? 4 : topology[shape].size;
+            for (i = 0; i < points; ++i) {
+                UINT relative = topology[shape].advance * n + i;
+                if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
+                if (!app_runos_addon_wddm_vertex_index(device, indexed, start + relative, base,
+                        packet.last_vertex, &vertex[i]))
+                    return D3DERR_INVALIDCALL;
+            }
+            if (indexed && type == D3DPT_TRIANGLELIST && n + 1 < count) {
+                UINT next[3];
+                for (i = 0; i < 3; ++i)
+                    if (!app_runos_addon_wddm_vertex_index(device, indexed, start + 3 * (n + 1) + i,
+                            base, packet.last_vertex, &next[i])) return D3DERR_INVALIDCALL;
+                if (app_runos_addon_wddm_pair(vertex, next)) points = 4;
+            }
+            if (points != 4 && packet.groups) break;
+            packet.count = points;
+            ++packet.groups;
+            n += points == 4 ? 2 : 1;
+        } while (packet.count == 4 && packet.groups < limit && n < count);
+        packet.bytes = packet.groups == 1 ? bytes :
+            APP_RUNOS_BOARD_COMPACT_BYTES + APP_RUNOS_BOARD_BATCH_STRIDE * packet.groups;
         hr = app_runos_addon_wddm_send(device, device->target, NULL, &command, &packet);
         if (FAILED(hr)) return hr;
-        n += packet.count == 4 ? 2 : 1;
     }
     return S_OK;
 }

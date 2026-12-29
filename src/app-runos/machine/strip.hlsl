@@ -11,7 +11,8 @@ cbuffer Params {
     float2 adjust;
     uint flags, fog;
     float2 zBias;
-    uint volumes;
+    uint volumes, batched;
+    float4 batch[384];
 };
 Texture2D image[16] : register(t0);
 TextureCube cubeTex[16] : register(t16);
@@ -110,6 +111,8 @@ V run(bool px, uint id, V input, out float dz) {
             float4 v;
             if (k < 12)
                 v = r[k];
+            else if (!px && batched && (k == 12 || k == 13 || k == 272))
+                v = batch[id * 3 + (k == 272 ? 2 : k - 12)];
             else if (k >= 272)
                 v = px ? ch[k - 271] : extra[id * 14 + k - 272];
             else if (k < 16)
@@ -209,9 +212,9 @@ V run(bool px, uint id, V input, out float dz) {
     [unroll] for (uint m = 0; m < 10; m++) result.link[m] = ch[m];
     return result;
 }
-V vs(uint id : SV_VertexID) {
+V vs(uint id : SV_VertexID, uint instance : SV_InstanceID) {
     float d;
-    V v = run(false, id, (V)0, d);
+    V v = run(false, id + instance * 4, (V)0, d);
     /* FOGANDSPECULARALPHA with programmable vertices exposes zero in
      * PS v1.w even when the vertex shader writes oD1.w. */
     v.link[8] = saturate(v.link[8]);

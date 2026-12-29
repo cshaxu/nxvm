@@ -728,6 +728,16 @@ static void app_runos_test_addon_wddm_pairs(HANDLE device, const D3DDDI_DEVICEFU
     draw.StartIndex = 12;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 3 && app_runos_test_addon_wddm_submitted == before + 5);
+    {
+        D3DDDIARG_DRAWPRIMITIVE group = {D3DPT_TRIANGLESTRIP, 0, 4};
+        const UINT *second = (const UINT *)((const BYTE *)strip +
+            APP_RUNOS_BOARD_COMPACT_BYTES + APP_RUNOS_BOARD_BATCH_STRIDE);
+        app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_COMPACT_BYTES + 2 * APP_RUNOS_BOARD_BATCH_STRIDE;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &group, NULL) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 6);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 4 && second[0] == 0x40400000u && second[36] == 0x40c00000u);
+        app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
+    }
 }
 
 static void app_runos_test_addon_wddm_stream_offset(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)

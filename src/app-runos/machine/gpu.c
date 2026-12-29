@@ -178,7 +178,8 @@ typedef struct app_runos_machine_parameters {
     float adjust[2];
     lib_u32 sample_flags, fog;
     float depth_bias, slope_bias;
-    lib_u32 volumes, padding[3];
+    lib_u32 volumes, batched, padding[2];
+    lib_u32 batch[APP_RUNOS_BOARD_BATCH_LIMIT][4][3][4];
 } app_runos_machine_parameters;
 
 static lib_bool app_runos_machine_sample(const app_runos_board_instruction *op)
@@ -542,7 +543,7 @@ static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, unsigned un
 }
 
 static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
-    const app_runos_board_control *control, lib_bool extended, lib_u32 *sampled)
+    const app_runos_board_control *control, lib_bool extended, lib_u32 groups, lib_u32 *sampled)
 {
     const app_runos_board_strip *strip = &control->strip;
     const lib_u32 packets = control->packets;
@@ -551,7 +552,7 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     if (!strip->state.width || strip->state.width > gpu->width || strip->state.x > gpu->width - strip->state.width ||
         !strip->state.height || strip->state.height > gpu->height || strip->state.y > gpu->height - strip->state.height ||
         !(strip->state.near_z >= 0 && strip->state.near_z <= strip->state.far_z && strip->state.far_z <= 1)) return APP_RUNOS_MACHINE_BAD_DRAW;
-    if (!app_runos_machine_program_valid(strip, LIB_FALSE, sampled, extended, wide ? 285u : 0u) ||
+    if (!app_runos_machine_program_valid(strip, LIB_FALSE, sampled, extended, wide ? 285u : groups ? 272u : 0u) ||
         !app_runos_machine_program_valid(strip, LIB_TRUE, sampled, extended, 280u) ||
         (!full && *sampled > 1)) return APP_RUNOS_MACHINE_BAD_DRAW;
     HRESULT state = app_runos_machine_blend(gpu, strip, extended);
@@ -603,6 +604,10 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     data->adjust[1] = -1.f / (float)strip->state.height;
     data->sample_flags = sample_flags;
     data->volumes = volumes;
+    data->batched = groups;
+    for (lib_u32 i = 0; i < groups; ++i)
+        lib_memory_copy(data->batch[i], (const lib_u8 *)strip + APP_RUNOS_BOARD_COMPACT_BYTES +
+            i * APP_RUNOS_BOARD_BATCH_STRIDE, sizeof(data->batch[i]));
     data->fog = strip->state.fog;
     const lib_bool biased = extended && strip->count >= 3 && strip->state.depth_func;
     data->depth_bias = biased ? strip->depth_bias : 0;
@@ -865,7 +870,7 @@ static void app_runos_machine_coverage(const app_runos_board_strip *strip,
 
 /* Only the clipped viewport can change. Keep guest writes elsewhere intact
  * while the command is running, including other pixels on the same row. */
-static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, D3D11_BOX *box)
+static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, lib_u32 groups, D3D11_BOX *box)
 {
     lib_i32 left = (lib_i32)strip->state.x, top = (lib_i32)strip->state.y;
     lib_i32 right = left + (lib_i32)strip->state.width, bottom = top + (lib_i32)strip->state.height;
@@ -875,7 +880,7 @@ static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, D
         if (strip->state.scissor[2] < right) right = strip->state.scissor[2];
         if (strip->state.scissor[3] < bottom) bottom = strip->state.scissor[3];
     }
-    if (strip->count >= 3) app_runos_machine_coverage(strip, &left, &top, &right, &bottom);
+    if (!groups && strip->count >= 3) app_runos_machine_coverage(strip, &left, &top, &right, &bottom);
     if (left >= right || top >= bottom) return LIB_FALSE;
     *box = (D3D11_BOX){(UINT)left, (UINT)top, 0, (UINT)right, (UINT)bottom, 1};
     return LIB_TRUE;
@@ -907,11 +912,13 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     ID3D11DepthStencilView *depth = LIB_NULL;
     lib_u32 sampled = 0;
     UINT count = strip->count;
+    const lib_u32 groups = count ? app_runos_board_batch_count(
+        (control->packets - 1u) * (lib_u32)sizeof(app_runos_board_packet)) : 0;
     if (count) {
         const lib_bool extended = app_runos_machine_extended(control);
-        HRESULT hr = app_runos_machine_strip_bind(gpu, control, extended, &sampled);
+        HRESULT hr = app_runos_machine_strip_bind(gpu, control, extended, groups, &sampled);
         if (FAILED(hr)) return hr;
-        if (!app_runos_machine_draw_box(strip, box)) return S_FALSE;
+        if (!app_runos_machine_draw_box(strip, groups, box)) return S_FALSE;
         if (strip->state.depth_func) {
             static const app_runos_board_stencil plain = {0};
             hr = app_runos_machine_depth_bind(gpu, &strip->state, extended ? &strip->stencil : &plain, base);
@@ -959,7 +966,8 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
         count == 2 ? D3D11_PRIMITIVE_TOPOLOGY_LINELIST : D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
     ID3D11DeviceContext_VSSetShader(ctx, vertex, LIB_NULL, 0);
     ID3D11DeviceContext_PSSetShader(ctx, pixel, LIB_NULL, 0);
-    ID3D11DeviceContext_Draw(ctx, count, 0);
+    if (groups) ID3D11DeviceContext_DrawInstanced(ctx, count, groups, 0, 0);
+    else ID3D11DeviceContext_Draw(ctx, count, 0);
     ID3D11DeviceContext_OMSetRenderTargets(ctx, 0, LIB_NULL, LIB_NULL);
     if (gpu->read_depth)
         ID3D11DeviceContext_CopyResource(ctx, (ID3D11Resource *)gpu->depth_staging,

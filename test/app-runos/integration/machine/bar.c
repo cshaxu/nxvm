@@ -386,6 +386,22 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
         app_runos_board_display_finish(display, LIB_TRUE);
         app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     }
+    /* The batch length selects the alternate vertex tail only for quads. */
+    app_runos_test_integration_machine_gpu_write(core, 24, 1 +
+        (APP_RUNOS_BOARD_COMPACT_BYTES + 2 * APP_RUNOS_BOARD_BATCH_STRIDE) / sizeof(solid));
+    for (strip.count = 3; strip.count <= 4; ++strip.count) {
+        lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
+            sizeof(strip)) == LIB_STATUS_OK);
+        app_runos_test_integration_machine_gpu_submit(core, display, &solid);
+        if (strip.count == 3) {
+            lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.queued);
+            app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+        } else {
+            lib_test_assert(display->control.queued && !display->control.pending);
+            app_runos_board_display_finish(display, LIB_TRUE);
+            app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+        }
+    }
     /* Cross page boundaries in the same DMA submission. A partial
      * extension cannot be treated as a compact draw. */
     strip.count = 4;
@@ -642,7 +658,7 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_solid_draw(core, display);
     app_runos_test_integration_machine_clipped_stretch(core, display);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
-    lib_test_assert(display->control.completed == 13); /* upload, five compact, extended, wide, multi, L8, RG, BC1 and stretch */
+    lib_test_assert(display->control.completed == 14); /* upload, five compact, batch, extended, wide, multi, L8, RG, BC1 and stretch */
     const app_runos_test_integration_machine_gpu_record z = {1, 36, 13, 0xff123456u, 80, 4, 2, 8, 0};
     const app_runos_test_integration_machine_gpu_record mask = {1, 36, 14, 0x78ffffffu, 80, 4, 1, 8, 0};
     display->chip.pixels[20] = display->chip.pixels[21] = display->chip.pixels[22] = 0xab000000u;

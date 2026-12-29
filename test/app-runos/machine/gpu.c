@@ -1216,6 +1216,37 @@ static void app_runos_test_machine_gpu_refresh(app_runos_machine_engine *engine,
     }
 }
 
+static void app_runos_test_machine_gpu_batch(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const lib_u32 before = control->completed;
+    const lib_u32 bytes = APP_RUNOS_BOARD_COMPACT_BYTES + 2 * APP_RUNOS_BOARD_BATCH_STRIDE;
+    lib_test_assert(app_runos_board_batch_count(bytes) == 2);
+    lib_test_assert(!app_runos_board_batch_count(bytes - 36));
+    lib_test_assert(!app_runos_board_batch_count(bytes - APP_RUNOS_BOARD_BATCH_STRIDE));
+    app_runos_test_machine_gpu_strip(strip);
+    control->render = (app_runos_board_render){.pitch = 16, .rows = 4};
+    control->packets = 1 + bytes / sizeof(app_runos_board_packet);
+    strip->vertex.count = 2;
+    strip->vertex.code[1] = (app_runos_board_instruction){1,49,15,0,{{16,0xe4,0,1}}};
+    strip->pixel = (app_runos_board_program){.count = 1, .code = {{1,48,15,0,{{12,0xe4}}}}};
+    for (unsigned i = 0; i < 2; ++i) {
+        float data[4][3][4] = {0};
+        for (unsigned j = 0; j < 4; ++j) {
+            lib_memory_copy(data[j][0], strip->inputs[j][0], sizeof(data[j][0]));
+            data[j][2][i] = data[j][2][3] = 1.f;
+        }
+        lib_memory_copy((lib_u8 *)strip + APP_RUNOS_BOARD_COMPACT_BYTES +
+            i * APP_RUNOS_BOARD_BATCH_STRIDE, data, sizeof(data));
+    }
+    for (unsigned i = 0; i < 16; ++i) pixels[i] = i;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 1);
+    for (unsigned i = 0; i < 16; ++i)
+        lib_test_assert(pixels[i] == (i == 5 || i == 6 || i == 9 || i == 10 ? 0xff00ff00u : i));
+}
+
 static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine, lib_u32 *pixels)
 {
     app_runos_board_control *control = &engine->display.control;
@@ -1446,6 +1477,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_refresh(&engine, pixels);
     app_runos_test_machine_gpu_image(&engine, pixels);
     app_runos_test_machine_gpu_coverage(&engine, pixels);
+    app_runos_test_machine_gpu_batch(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

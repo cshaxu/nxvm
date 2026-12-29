@@ -26,7 +26,8 @@ enum {
     APP_RUNOS_BOARD_BLEND_REVISION = 23,
     APP_RUNOS_BOARD_FACTOR_REVISION = 24,
     APP_RUNOS_BOARD_RGB565_REVISION = 25,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_RGB565_REVISION,
+    APP_RUNOS_BOARD_BATCH_REVISION = 26,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_BATCH_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -96,6 +97,8 @@ enum {
     APP_RUNOS_BOARD_VERTEX_BUDGET = 65535,
     APP_RUNOS_BOARD_PIXEL_OPS = 96,
     APP_RUNOS_BOARD_COMPACT_BYTES = 3276,
+    APP_RUNOS_BOARD_BATCH_LIMIT = 32,
+    APP_RUNOS_BOARD_BATCH_STRIDE = 216, /* six packets, four vertices of three float4 inputs */
     APP_RUNOS_BOARD_EXTENDED_BYTES = 10476,
     APP_RUNOS_BOARD_WIDE_BYTES = 11376,
     APP_RUNOS_BOARD_SAMPLERS = 16,
@@ -138,6 +141,14 @@ enum {
     APP_RUNOS_BOARD_V16U16 = 14, /* reserved V8U8 cube code, flat RG16 only */
     APP_RUNOS_BOARD_CUBE = 8, APP_RUNOS_BOARD_CUBE_FACES = 6, APP_RUNOS_BOARD_VOLUME_LIMIT = 256
 };
+
+/* A batch replaces the extended shader tail after the compact prefix. */
+static __inline unsigned int app_runos_board_batch_count(unsigned int bytes)
+{
+    unsigned int tail = bytes - APP_RUNOS_BOARD_COMPACT_BYTES;
+    unsigned int n = tail / APP_RUNOS_BOARD_BATCH_STRIDE;
+    return n >= 2 && n <= APP_RUNOS_BOARD_BATCH_LIMIT && !(tail % APP_RUNOS_BOARD_BATCH_STRIDE) ? n : 0;
+}
 
 static __inline int app_runos_board_block_format(unsigned int format)
 {

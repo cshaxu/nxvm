@@ -142,7 +142,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_ps_const(HANDLE handle,
 }
 
 typedef struct app_runos_addon_wddm_vertices {
-    UINT vertex[4], count;
+    UINT vertex[APP_RUNOS_BOARD_BATCH_LIMIT * 4], count, groups;
     UINT bytes, last_vertex, fields;
     UINT sources;
     BOOL depth;
@@ -225,12 +225,16 @@ static BOOL app_runos_addon_wddm_uses_factor(const app_runos_addon_wddm_client *
         (device->alpha_source >= D3DBLEND_BLENDFACTOR || device->alpha_destination >= D3DBLEND_BLENDFACTOR);
 }
 
+static BOOL app_runos_addon_wddm_extended(const app_runos_addon_wddm_client *device)
+{
+    return app_runos_addon_wddm_uses_factor(device) || device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
+        (device->pixel && device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS) || device->vertex->used > 32;
+}
+
 static UINT app_runos_addon_wddm_strip_bytes(const app_runos_addon_wddm_client *device)
 {
     if (device->vertex->input_mask & ~3u) return APP_RUNOS_BOARD_WIDE_BYTES;
-    if (app_runos_addon_wddm_uses_factor(device) || device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
-        (device->pixel && device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS) || device->vertex->used > 32)
-        return APP_RUNOS_BOARD_EXTENDED_BYTES;
+    if (app_runos_addon_wddm_extended(device)) return APP_RUNOS_BOARD_EXTENDED_BYTES;
     return APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
 }
 
@@ -496,9 +500,12 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     }
     for (j = 0; j < vertices->fields; ++j) {
         UINT slot = vertices->input[j].slot;
-        for (i = 0; i < strip->count; ++i) {
+        for (i = 0; i < strip->count * vertices->groups; ++i) {
             const BYTE *data = vertices->input[j].data + vertices->vertex[i] * vertices->input[j].stride;
-            UINT *out = slot < 2 ? strip->inputs[i][slot] : strip->extra_inputs[i][slot - 2];
+            UINT *out = vertices->groups > 1 ?
+                (UINT *)((BYTE *)strip + APP_RUNOS_BOARD_COMPACT_BYTES +
+                    (i / 4) * APP_RUNOS_BOARD_BATCH_STRIDE) + ((i % 4) * 3 + slot) * 4 :
+                slot < 2 ? strip->inputs[i][slot] : strip->extra_inputs[i][slot - 2];
             if (vertices->input[j].type > D3DDECLTYPE_FLOAT4)
                 app_runos_addon_wddm_unpack(out, vertices->input[j].type, data, vertices->input[j].bytes);
             else {

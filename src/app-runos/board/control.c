@@ -263,14 +263,16 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
         !app_runos_board_rectangle(size, job.offset, job.bytes, job.pitch, job.rows)) return LIB_FALSE;
     if (p->operation == APP_RUNOS_BOARD_DRAW) {
         const lib_u32 bytes = (control->packets - 1u) * (lib_u32)sizeof(*p);
-        if ((bytes != APP_RUNOS_BOARD_COMPACT_BYTES && bytes != APP_RUNOS_BOARD_EXTENDED_BYTES &&
+        const lib_u32 groups = app_runos_board_batch_count(bytes);
+        if ((!groups && bytes != APP_RUNOS_BOARD_COMPACT_BYTES && bytes != APP_RUNOS_BOARD_EXTENDED_BYTES &&
             bytes != APP_RUNOS_BOARD_WIDE_BYTES && bytes != sizeof(control->strip)) ||
             app_runos_board_pci_transfer(control->bus, &control->display->pci,
                 control->descriptor + sizeof(*p), &control->strip, bytes,
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
+            (groups && (control->strip.count != 4 || control->strip.state.depth_func)) ||
             !control->strip.count || control->strip.count > 4 ||
             !app_runos_board_depth(&control->strip, bytes, &job, size)) return LIB_FALSE;
-        if (bytes == APP_RUNOS_BOARD_COMPACT_BYTES) control->strip.volume_depth = 0;
+        if (bytes < APP_RUNOS_BOARD_EXTENDED_BYTES) control->strip.volume_depth = 0;
         if (control->strip.volume_depth > APP_RUNOS_BOARD_VOLUME_LIMIT) return LIB_FALSE;
         if (!job.source_width && !job.source_height) {
             if (job.operand || job.source_pitch) return LIB_FALSE;
