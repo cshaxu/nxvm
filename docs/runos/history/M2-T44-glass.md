@@ -384,3 +384,26 @@ and an outside write while collection is pending. The neutral test
 machine needs provider freeze and reset before writing DMA memory.
 Targeted pixels passed. Keep separate depth and alias visibility.
 Measure remaining readbacks with the S4-S6 joint candidate.
+
+## S6 ordered completion checkpoint
+
+P1 7e5d336285, P2 d5847ab5e6. The first Win7 Overlay encountered
+0x119 during login. ACK can advance the next serial before a later
+read. The BAR test exercises 19 to 20 across ACK. Sample the completed
+serial first. The corrected candidate logged in and shut down. This
+is a demonstrated race, not a crash dump attribution. The first motion
+run gave 26.03 changes/s and zero overlap in 3423 checks. The previous
+list index blocked follow-up work. Reset the index and check the first
+draw even for a longer list. Disjoint targets alone did not cover the
+common same-target sequence. Preserve previous staging and copy the
+intersection in GPU order before the next draw. Tests cover independent
+and masked overlapping results, preemption, ACK and both driver builds.
+
+Win7 Overlay diagnostic motion, 60 s at 60 samples/s, 1572 changes,
+26.20/s, p50/95/99 33.674/66.641/83.945 ms, process 45.125 CPU s.
+A 50 s trace window at motion end recorded 12120 draws, 8114 submissions,
+110 second submissions before first collection, 5822338448 texture upload
+bytes, 2910655352 target seed bytes, 2951555352 colour readback bytes.
+Submission to collection p50/95/99 0.398/1.471/1.980 ms includes host
+scheduling. No texture identity skips in that window. Depth two is real,
+but the 60 Hz motion goal remains open. Joint qualification pending.

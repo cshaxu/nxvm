@@ -178,7 +178,7 @@ T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 qualit
 
 ## Next M2 candidates
 
-T44 open after [S2 batch delivery](../history/M2-T44-glass.md#s2-batch-delivery). [S3 closed](../history/M2-T44-glass.md#s3-release-evidence). S4 and S5 implemented, S6 active. Require S4 GPU residency, S5 visibility-driven readback and S6 concurrent work with ordered fences before S7 USB serial withdrawal and S8 cross-host qualification. See [S1 frame attribution](../history/M2-T44-glass.md#s1-disposition). [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
+T44 open after [S2 batch delivery](../history/M2-T44-glass.md#s2-batch-delivery). [S3 closed](../history/M2-T44-glass.md#s3-release-evidence). S4-S6 implemented, S7 active with joint acceptance pending. Require S4 GPU residency, S5 visibility-driven readback and S6 concurrent work with ordered fences alongside S7 USB serial withdrawal before S8 cross-host qualification. See [S1 frame attribution](../history/M2-T44-glass.md#s1-disposition). [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 

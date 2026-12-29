@@ -147,7 +147,28 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
-### M2 T44 S6 Asynchronous GPU fences
+### M2 T44 S7 USB serial exposure
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S6 implementation d5847ab5e6. Joint acceptance pending. |
+| Admission And Approval | Owner requested withdrawal until real host communication works. |
+| Original Owner Request | Do not expose the placeholder USB serial function. |
+| Objective | Stop automatic enumeration at host port selection. |
+| Non-goals | No RunCOM installation, PnP changes, host device changes or board removal. |
+| Reference Baseline | T38 port snapshot and S6 diagnostic candidate. |
+| Candidate Proposal | [Glass qualification](../proposals/m2-glass.md) with owner hardware correction. |
+| Files And ABI Surface | Private RunOS product selection, tests and docs. Preserve board ABI. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, architecture, coding, performance and source policy. |
+| Verification | Test USB exclusion and ISA retention. RunOS Large with S4-S6. Verify present devices on both NT6 desktops. |
+| Expected Markers | Zero present USB 5255:0007, no related wizard. Separate non-present history. |
+| Asset Needs | Same serial Overlay disks and workspace as S6. |
+| Reporting Requirements | Record host ports, guest presence, optical coverage and restoration conditions. |
+| Stop Conditions | Shared ownership conflict, O below 275 GiB, temp.ini limit or probe stall over five minutes. Remove owned scratch after exit. |
+| Exit Criteria | No automatic serial connection. Re-enable only after verified bidirectional host data. |
+| Similar-Issue Sweep | Keep OHCI, optical attach/detach, ISA COM1 and LPT1. |
+
+### M2 T44 S6 Asynchronous GPU fences (joint acceptance pending)
 
 | Field | Required record |
 | --- | --- |
