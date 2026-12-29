@@ -3777,3 +3777,45 @@ the missing primary to the first constructor. X exit zero, read-only
 media released, temporary tools, symbols, staging and raw frame
 removed. O above 275 GiB. No performance credit, release change
 or Vista Glass claim. S3 remains open.
+
+### S3 P122 Vista reference exclusive creation order
+
+Owner approved recurring isolated reference checks. Same read-only
+Vista SP2 parent and private disposable VirtualBox 7.0.20 child,
+single CPU, 3D VBoxSVGA, Oracle WDDM, no network. Default paravirtual
+provider stalled during graphics startup in headless and GUI runs.
+Stopped only the stalled child. Review declined a second CPU.
+Keeping one CPU and selecting no paravirtual provider reached the
+desktop. No conclusion about RunOS scheduling follows.
+
+- Same glass /flip client with only the adapter predicate changed to
+  80ee:beef. Without tracing, both Clear/PresentEx pairs and event
+  completion passed, final references zero, exit zero. The 76 caps
+  words agreed with P105. See vista-oracle122-plain and -driver.
+- Same licensed guest tools and matching symbols as P121 on the
+  test client only. Both traced runs stalled after takeover and were
+  ended in the child. Use only the recorded prefix, never count them
+  as successful presentations. See -marks, -first, -second, -bfirst
+  and -order. CreateFullscreen+339 called DdCreateSurfaceFilter,
+  DdCreateSurfaceLH and CreateSurfaceLH (return site +106) before
+  either constructor. The two constructor sites and intervening
+  IsDX9LBackBufferBehavior match P121. No observed surface creation
+  within either constructor before D3D9SetDisplayModeLH. Neither
+  OpenResourceLH nor GetSharedPrimaryHandle appeared in that prefix.
+- RunOS P121 lacks this early call. Its first observed creation is
+  inside the second constructor (+174 return site), before mode set.
+  The difference predates the observed behavior query. The records
+  do not establish allocation count, flags or which condition selects
+  the early path.
+- P117 DirectDraw client here reported hardware 848007c1, emulation
+  f4c08241, primary caps 1000c200, fill success and Blt 88760037.
+  RunOS reported NOHARDWARE but Blt succeeded. See -dd and -dx2.
+  A distinct capability path exists. No interface 7 call was seen
+  during P117 exclusive creation, so this alone cannot assign cause.
+
+Normal ACPI shutdown, detached media, unregistered child, removed
+difference disk and scratch tree. Parent SHA-256 before and after
+654808ddcd4cc30f8ee1fca6ba9e1747f22f077fe5de728575ff18661bb57768
+under continuous write exclusion. No shipped code or release change.
+Next isolate the prerequisites of early surface creation. Vista
+hardware composition remains open.
