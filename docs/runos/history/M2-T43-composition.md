@@ -3175,3 +3175,47 @@ debug strings for its own process only.
 X exit zero, released optical handle and removed local staging.
 No permanent guest write, capability change, production modification,
 release or speed claim. Vista Glass still blocked. S3 open.
+
+### S3 P104 Device return audit and mode change order
+
+Current P83 host, Vista SP2 x86 disposable Overlay. Strict scratch
+builds only. Instrumented the registered adapter callbacks and the
+47 distinct device implementations at their call boundary in the
+P90 UMD for the two test executables only. Same DDI declarations,
+no capability change. Look for an intervening failed return after
+target creation and for mode change messages during presentation.
+
+- Windowed reached ordinary resource creation and destruction.
+  Exclusive 9Ex at 800x600 on DISPLAY3, LUID low 468f9: device flags
+  1, successful creation, last caps queries 0d/03/06/22/04/07.
+  Lines 99-102 are create 81, S_OK, flush, S_OK. No other registered
+  device function intervened. No primary request or mode call.
+  Guest Task Manager closed the failed probe. See vista-sdk-calls104f,
+  -calls104g, -calls104m, -calls104n and -calls104o.
+- A temporary classic Direct3DCreate9 HAL FLIP probe used current mode
+  and a visible popup. Pumped messages around Present. Before creation,
+  after creation, after Present, after Reset and after the next Present,
+  source zero was nonexclusive at 1280x649x32 60 Hz. Cooperative level,
+  Clear and Reset succeeded. Both presents returned 08760877 without
+  calling UMD Present. No WM_DISPLAYCHANGE or WM_DEVICECHANGE at the
+  probe window between activation and the second result. WM_DISPLAYCHANGE
+  at line 1865 followed both results (964 and 1852), with 800x600 at
+  release. This does not exclude internal or unrelated notifications.
+  See -calls104t, -calls104u and -calls104x. The status alone cannot
+  establish an adaptive resize caused failure. The two APIs still
+  have distinct ownership paths.
+- Filtered recorded returns across the three probes with FINDSTR
+  /r /c after correcting a space-delimited pattern. No nonzero
+  callback returns found (-calls104w). The minimized host invalidated
+  one capture size. Verified the PID and restored the same window.
+  Split one overlong staging command. No extra VM restart.
+
+Read-only [Oracle display source mirror](https://github.com/mirror/vbox/blob/master/src/VBox/Additions/WINNT/Graphics/Video/disp/wddm/gallium/GaDdi.cpp)
+review, no code imported. Primary is explicit on allocation and mode
+selection. The [WDK source-address contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmddi/nc-d3dkmddi-dxgkddi_setvidpnsourceaddress)
+allows ARGB/XRGB pairing. Neither proves a successful Vista reference
+trace. No changes to mode order or shared semantics.
+
+X exited zero. Released read-only probe mount, removed temporary
+files, seven disks retained, O above 275 GiB. No production, test
+suite or release change, timing credit or Glass claim. S3 open.
