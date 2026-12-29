@@ -3010,3 +3010,47 @@ lifetimes, strict build plus allocation/mode/runtime tests Vista
 7.253 s and Win7 7.294 s, existing scanout case only, test-local
 types and no protocol or platform leakage. Production unchanged,
 test +31/-14. S3 open.
+
+### S3 P99 Order the target, exclusive ownership and flush
+
+The [fullscreen contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/full-screen-mode-behavior)
+separates classic shared opening from 9Ex creation. Check actual order,
+without changing formats, caps, or swap effects. WDK 7.1 x86 Vista
+interface 0x0c, 99 device function slots. The P91 queries enforce
+exact output lengths. No observed slot or length mismatch.
+
+Vista SP2 Overlay, temporary UMD sampled D3DKMTCheckExclusiveOwnership
+at callback entry in the same session. This observes whether *any*
+source is exclusive, not which process owns it.
+
+- Classic PID 0eb4. Device, 0x81 XRGB 800x600 pool 3, two vertex
+  buffers (format 100), one index buffer (101). All observed with
+  exclusive false. No Primary or OpenResource. Shared primary still
+  present after creation, clear and first Present (08760877), and
+  release. QueryInterface for Ex returned 80004002 as expected.
+  See vista-sdk-roles99c and -roles99d.
+- Extended PID 064c. Device and same ordinary target before exclusive,
+  Flush with exclusive true. No further allocation, open, mode or
+  present before the error dialog. Closed the failed glass probe
+  in guest Task Manager. See vista-sdk-roles99e through -roles99g.
+  X exit zero. The response to Flush is unconditional S_OK.
+- P98 directly flushed before taking ownership. Correct the fixture
+  to flush inside the ownership interval and route failure through
+  normal source release. Retain the separate ordinary target, both
+  primary pages, flips, cleanup and desktop checks.
+
+Separate Vista SP2 Overlay with uninstrumented driver. At 800x600
+the corrected /scanout completed two presents, release and both
+destroys with status zero. Reopened the shared desktop primary,
+exit zero. Optional driver model query still C000000D. See
+vista-sdk-order99bb and -order99c. X exit zero. Both sessions
+isolated. First command exceeded the CMD length limit, split source
+generation and strict compile before launch. Scratch inputs removed.
+
+Eight checks: one flush, fixture owns sequence, reuse existing
+failure reporter, one additional status branch, no time heuristic,
+strict addon build and tests Vista 9.257 s and Win7 9.395 s,
+existing paired scanout coverage, no new shared types. Production
+unchanged. The direct driver path does not explain why the 9Ex
+runtime never issues the next primary request. No Glass credit,
+installed disk update or performance claim. S3 open.

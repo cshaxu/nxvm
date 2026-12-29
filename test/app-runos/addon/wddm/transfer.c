@@ -505,7 +505,9 @@ static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary, HANDLE *back)
 {
     D3DDDIARG_SETDISPLAYMODE select = {0};
     HANDLE device = app_runos_test_addon_wddm_client.hDevice;
-    HRESULT hr = app_runos_test_addon_wddm_output_page(APP_RUNOS_TEST_ADDON_WDDM_FRONT, primary);
+    HRESULT hr = app_runos_test_addon_wddm_ops.pfnFlush(device);
+    if (hr) return app_runos_test_addon_wddm_failed("Flush", hr);
+    hr = app_runos_test_addon_wddm_output_page(APP_RUNOS_TEST_ADDON_WDDM_FRONT, primary);
     if (hr) return app_runos_test_addon_wddm_failed("Primary", hr);
     select.hResource = *primary;
     hr = app_runos_test_addon_wddm_ops.pfnSetDisplayMode(device, &select);
@@ -808,11 +810,10 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_client.pDeviceFuncs = &app_runos_test_addon_wddm_ops;
     APP_RUNOS_TEST_ADDON_WDDM_STEP(api.pfnCreateDevice(open.hAdapter, &app_runos_test_addon_wddm_client));
     if (length >= 9 && !lstrcmpW(line + length - 9, L" /scanout")) {
-        /* Match the 9Ex allocation and flush before ownership. Keep this
+        /* 9Ex allocates before ownership and flushes after it. Keep this
          * ordinary target alive but never select it for scanout. */
         APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_output_page(
             APP_RUNOS_TEST_ADDON_WDDM_OFFSCREEN, &second.hResource));
-        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnFlush(app_runos_test_addon_wddm_client.hDevice));
         APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_desktop_flip());
         goto done;
     }
