@@ -3124,3 +3124,24 @@ its delimiters, read the two records separately. X exit zero.
 Removed diagnostic files and symbols. No production or fixture
 change, installed disk write, release, benchmark or Glass claim.
 S3 open.
+
+### S3 P102 Vista SDK diagnostic limit
+
+P98 had Maximum Validation, but not the debug verbosity control.
+Rechecked the [Microsoft June 2010 SDK](https://www.microsoft.com/en-us/download/details.aspx?id=6812)
+under the existing license, SHA256 as P92. Selected x86 dxcpl.exe
+(222040 bytes) and the same Vista debug runtime (2650456 bytes).
+No redistribution or host SDK install. A temporary launcher argument
+edit tripped strict indentation, corrected before packing.
+
+Vista SP2 isolated Overlay only. Two launch attempts from the guest
+floppy returned 1. Copied the panel into the guest profile and used
+the standard UAC confirmation to launch an administrator console.
+Direct3D 9 Debug Output Level and runtime selection stayed disabled
+both from the profile and alongside d3d9d.dll in guest temp.
+See vista-sdk-panel102m, -panel102o, -panel102s and -panel102t.
+Elevation alone does not enable verbose SDK messages. No registry
+workaround, system library change, driver installation or repeat of
+the same failing fullscreen call. No new DWM or timing result.
+X returned zero. Removed this round's SDK, media and scratch tools.
+Existing seven disks retained, O above 275 GiB. S3 open.
