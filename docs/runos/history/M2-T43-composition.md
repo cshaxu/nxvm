@@ -3748,3 +3748,32 @@ Host compile and link 9.982 s, KMD 0.574 s, UMD and media 0.942 s.
 X exit zero. Removed private executable, link inputs, guest package,
 diagnostic code and raw frame. O above 275 GiB. No installed media,
 production, test suite, release or performance change. S3 open.
+### S3 P121 Vista exclusive surface construction order
+
+Published host, isolated Vista SP2 x86 Overlay, P90 package and
+our glass /flip only. Owner accepted the standalone debugging tools
+license. Installed Microsoft x86 tools 6.12.2.633 in the guest only.
+An initial installer cancellation (1602) and rejected initial-break
+processor breakpoints yielded no evidence. Set four execution points
+at RunUMD load instead, before device creation, using the matching
+Microsoft D3D9 symbols. No system file edits, dumps or driver changes.
+Stop at the first fault. See [processor breakpoints](https://learn.microsoft.com/en-us/windows-hardware/drivers/debuggercmds/ba--break-on-access-).
+
+- vista-sdk-dbg121aq and -dbg121as show two CDriverSurface constructor
+  entries under CSwapChain::CreateFullscreen, return sites +49a and
+  +7fd, separated by IsDX9LBackBufferBehavior (+798). DdCreateSurfaceLH
+  occurs once under the second constructor. D3D9SetDisplayModeLH
+  follows under CBaseDevice::EnableFullscreen, then the fault.
+- vista-sdk-dbg121bd confirms DdCreateSurfaceFilter and CreateSurfaceLH
+  once each, both under +7fd. No hit on the observed D3D9
+  D3DKMTGetSharedPrimaryHandle or OpenResourceLH symbols. This does
+  not exclude inlined paths, other modules or earlier operations.
+
+Two constructor calls do not prove two backing allocations. P101's
+single ordinary target is consistent with the second site. No result
+of the behavior predicate or role of the first object inferred.
+Compare the same sites on a successful Vista path before attributing
+the missing primary to the first constructor. X exit zero, read-only
+media released, temporary tools, symbols, staging and raw frame
+removed. O above 275 GiB. No performance credit, release change
+or Vista Glass claim. S3 remains open.
