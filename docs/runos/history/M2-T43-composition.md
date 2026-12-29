@@ -3372,3 +3372,36 @@ reissued both comparisons without a malformed redirection. X exit
 zero. Deleted scratch tools, media, raw output and intermediate
 captures. O above 275 GiB. No installed update, product or test
 delta, performance claim or Glass acceptance. S3 open.
+
+### S3 P110 Vista transition at the driver boundary
+
+Vista SP2 x86, one isolated Overlay and a scratch RunUMD. For
+glass.exe alone, bracket CreateResource, OpenResource, SetDisplayMode
+and Flush with read-only KMT queries. Open and close a display adapter
+reference per sample. Preserve the original arguments and return code.
+Both /flip and /resetflip used adapter 5255:0004, LUID low 00053136,
+source 0. Each current mode, queue and shared handle query returned
+zero status. Both runs kept 800x600 format 21 and hardware/software
+queue lengths 0/30 at all four samples below. API requested XRGB 60.
+
+| Boundary | Exclusive | Shared handle /flip | Shared handle /resetflip |
+| --- | --- | --- | --- |
+| CreateResource 81 entry and successful return | 0 | 4000ffc0 | c000ffc0 |
+| Flush entry and successful return | 1 | 0 | 0 |
+
+ResetEx followed a successful windowed HAL device. Both processes
+failed without an intervening primary, open or mode callback. The
+handle change occurred between return from the ordinary allocation
+and entry to Flush. Neither a lost queue at Flush nor a missing
+current mode at that call explains P103. No claim about unsampled
+intermediate states, internal runtime decisions or DWM directly.
+
+Corrected WDK event header search order and scratch zeroing before
+/W3 /WX compile and link (0.732 s). Dismissed unrelated USB prompts.
+A host-expanded guest temp path failed. Used guest profile output
+instead. Ended only the two failed glass invocations. See vista-sdk-
+q110n, -q110ac, -q110ag, -q110r and -q110ad. X exit zero. Removed
+temporary client package, code, objects and raw frame. Archive
+retains all 33 captures (3390036 bytes) after cleanup review declined
+pruning. O above 275 GiB. No product, fixture, installed media or
+Win7 change, release, performance or Glass credit. S3 remains open.
