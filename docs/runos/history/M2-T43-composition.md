@@ -3819,3 +3819,38 @@ difference disk and scratch tree. Parent SHA-256 before and after
 under continuous write exclusion. No shipped code or release change.
 Next isolate the prerequisites of early surface creation. Vista
 hardware composition remains open.
+
+### S3 P123 Bound the early Vista fullscreen interval
+
+P122 located the missing early surface request. Test whether display
+enumeration or conversion checks intervene between CreateFullscreen
+entry and the first CDriverSurface constructor. Published RunOS,
+isolated Vista SP2 x86 Overlay, glass /flip and the P121 licensed
+tools with matching Microsoft symbols. Four groups of four named
+execution points on our client, stopping at the first constructor.
+Both installed binaries matched the staged 7.14.1.4 package with
+FC /B. See vista-sdk-e123s and -e123ac.
+
+| Additional entry points observed | Before CreateFullscreen | Inside interval | Capture suffix |
+| --- | --- | --- | --- |
+| MirrorDriverExists, IsRemoteDevice | Neither observed | Neither observed | e123y |
+| D3DKMTGetDisplayModeList, D3DKMTGetMultisampleMethodList | Repeated mode list only | Neither observed | e123z |
+| FindBestRefresh, SetSwapChainDisplayMode | SetSwapChainDisplayMode from Reset+640 | Neither observed | e123aa |
+| CanHardwareBlt, CEnum::CheckDeviceFormatConversion | Neither observed | Neither observed | e123an, e123ao |
+
+Each first constructor returned to CreateFullscreen+49a. The last
+probe ran after window maximization at 1280x649 XRGB 60 Hz. This
+is call ordering only. No conclusion about cached decisions, inlined
+checks, other modules or successful display. The P105 multisample
+status difference is not evidence of a fresh failed query here.
+Earlier Win7 legacy testing obtained P122's DirectDraw hardware
+flags but failed exclusive creation. Do not add a second adapter
+interface solely on that basis.
+
+Corrected missing host media vendor GUID, replaced the initial
+driver-only test disk with a six-file byte-checked diagnostic image
+after normal guest exit. Recovered focus from USB setup and fixed
+guest command typing before collecting results. Both X exits zero.
+Released the temporary optical handle and removed staging, symbols,
+tools and raw frame. No production change, timing credit, installed
+disk update or release. Vista Glass remains open.
