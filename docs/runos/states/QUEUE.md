@@ -178,7 +178,7 @@ T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 qualit
 
 ## Next M2 candidates
 
-T44 open after [S2 batch delivery](../history/M2-T44-glass.md#s2-batch-delivery). [S3 closed](../history/M2-T44-glass.md#s3-release-evidence). [S4-S7 joint preview](../history/M2-T44-glass.md#s4-s7-joint-release) delivered. S7 closed. S8 active. Keep idle CPU, resize, tails, 60 Hz and recovery open. Require S4 GPU residency, S5 visibility-driven readback and S6 concurrent work with ordered fences alongside S7 USB serial withdrawal before S8 cross-host qualification. See [S1 frame attribution](../history/M2-T44-glass.md#s1-disposition). [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
+T44 open after [S2 batch delivery](../history/M2-T44-glass.md#s2-batch-delivery). [S3 closed](../history/M2-T44-glass.md#s3-release-evidence). [S4-S7 joint preview](../history/M2-T44-glass.md#s4-s7-joint-release) delivered. S7 closed. S8 host qualification remains open. S9 refresh attribution, S10 Vista, S11 native 1080p transfers, S12 idle CPU, S13 interaction and S14 joint qualification follow the [execution sequence](../proposals/m2-glass.md#execution-sequence). Keep idle CPU, resize, tails, 60 Hz and recovery open. Require S4 GPU residency, S5 visibility-driven readback and S6 concurrent work with ordered fences alongside S7 USB serial withdrawal before S8 cross-host qualification. See [S1 frame attribution](../history/M2-T44-glass.md#s1-disposition). [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 

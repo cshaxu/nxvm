@@ -35,6 +35,26 @@ Do not extrapolate across drivers, service packs or editions.
    Reuse verified results at [combined acceptance](m2-acceptance.md).
    Repeat only invalidated checks. Missing hardware composition on
    either guest or missing second GPU evidence blocks closure.
+9. S9 correlate missed refreshes with application moves, DWM, DMA,
+   GPU completion, Machine collection, IRQ and ACK, flip, retrace,
+   scanout and KVM presentation. Distinguish host sampling loss and
+   the first missed deadline. Retain one queued flip until deeper
+   ownership, ordering, latency and recovery are proven.
+10. S10 isolate Vista filter, queue, wake and compositor costs. Keep
+    RTM and SP2 separate. Preserve the Windows 7 hardware path.
+11. S11 measure native 1920 by 1080 on both guests. Report uploads,
+    target seeds, colour and depth readback per visible change, GPU
+    duration and concurrent work. Revisit S4-S6 across groups with
+    CPU, DMA, alias, lock and reset tests. Evaluate direct presentation
+    and shader translation against measured cost.
+12. S12 separate idle guest VP runtime and waits from host threads,
+    GPU polling, unchanged comparisons, interrupts and device timers.
+    Retain real sidebar changes, wakeups and input responsiveness.
+13. S13 measure and reduce key and settled resize p95 to 30 and 200 ms
+    respectively. Require full repaint, restore and error recovery.
+14. S14 integrate the S8 host matrix and all gates below on the release.
+    Use one final qualification per combination. Keep absent hardware
+    and missing guest evidence open. Do not count repeats as motion.
 
 ## Desktop and timing gates
 

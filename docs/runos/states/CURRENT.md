@@ -147,7 +147,30 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S9 Refresh attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S8 P8 49d53d43f7. Joint qualification planned through S14. |
+| Admission And Approval | Owner requested additional T44 work before closure. |
+| Original Owner Request | Real 60 FPS hardware Glass on both guests. |
+| Objective | Identify the first late stage per interval and reduce avoidable waits. |
+| Non-goals | No synthetic motion, clock changes, inflated queue claims or frozen edits. |
+| Reference Baseline | [S8 packed lists](../history/M2-T44-glass.md#s8-packed-list-validation). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS Machine, board, WDDM, probes and corresponding tests. Preserve negotiated ABI and one queued flip. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | Align guest moves, submissions, host GPU, fence, retrace, scan and visible changes. Reuse unchanged S8 evidence. |
+| Expected Markers | Composition on, actual pixels, accounted intervals and explicit unobservable boundaries. |
+| Asset Needs | Serial NT6 x86 Overlay on installed disks, isolated network. Retain S8 scratch for the shared trial. |
+| Reporting Requirements | Separate guest and host counters, tails and CPU from sampled visibility. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without probe progress. |
+| Exit Criteria | Attribute missed frames and verify fixes. Carry unresolved gates to S14. |
+| Similar-Issue Sweep | Check idle and active wakeups, scheduler delays, repeated frames and sampling aliasing. |
+
 ### M2 T44 S8 Glass pacing and host qualification
+
+Implementation through P8. Host qualification remains open through S14.
 
 | Field | Required record |
 | --- | --- |
