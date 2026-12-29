@@ -3901,3 +3901,28 @@ only its child. Parent SHA256 unchanged under write exclusion:
 654808ddcd4cc30f8ee1fca6ba9e1747f22f077fe5de728575ff18661bb57768.
 Removed staging and reference source. No shipped change, timing
 credit or Glass claim. S3 open.
+
+### S3 P125 Independent primary pages
+
+A nonshared primary render target can now own same-size pages.
+Allocate independently, unwind completed pages on allocation failure,
+select by index for mode, target, fill, blit, lock and present, and
+retire all handles together. Priority and residency span the group.
+Ordinary mip and face indexing stays local to its packed allocation.
+No new kernel ABI, mode policy, caps or host execution path.
+
+Both x86 WDK targets built with warnings as errors. Allocation,
+mode and runtime passed on both including invalid geometry, partial
+failure, second-page selection, invalid index and release. Transfer
+and glass clients built. On Vista SP2 Overlay, initial OpenAdapter
+80004002 before installing the matching package. After installation
+transfer /pair at 664x521 60 Hz acquired exclusive ownership, selected
+page zero, filled and presented page one then zero, released ownership,
+destroyed the group and recovered a shared desktop primary. Two
+presents, status zero. No separate back resource is expected. Local
+screens vista-sdk-125q and vista-sdk-e123125r.
+
+Same session stock glass /flip still stopped working. Direct DDI
+success proves downstream support only. It cannot select the earlier
+runtime path. S3 remains open, no Glass or speed credit. No persistent
+guest update. No change to the Win7 release.

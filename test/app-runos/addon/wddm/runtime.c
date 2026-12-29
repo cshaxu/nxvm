@@ -90,8 +90,17 @@ static UINT app_runos_test_addon_wddm_view_id;
 static HRESULT app_runos_test_addon_wddm_allocation_result;
 static D3DDDI_RATIONAL app_runos_test_addon_wddm_refresh;
 
+static UINT app_runos_test_addon_wddm_pages, app_runos_test_addon_wddm_pages_limit;
+
 static HRESULT APIENTRY app_runos_test_addon_wddm_release_view(HANDLE handle, const D3DDDICB_DEALLOCATE *args)
 {
+    if (app_runos_test_addon_wddm_pages_limit) {
+        UINT i;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(!args->hResource && args->NumAllocations == app_runos_test_addon_wddm_pages);
+        for (i = 0; i < app_runos_test_addon_wddm_pages; ++i) APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->HandleList[i] == 17 + i);
+        app_runos_test_addon_wddm_pages = 0;
+        return S_OK;
+    }
     if (!args->hResource) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->NumAllocations == 1 && args->HandleList[0] == 17);
         return S_OK;
@@ -113,6 +122,13 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE device, D3DDDI
     if (surface->format == D3DDDIFMT_L8 && surface->width == 4)
         APP_RUNOS_TEST_ADDON_WDDM_CHECK((surface->cube ? !surface->volume_depth : surface->volume_depth == 4) &&
             surface->extra_levels == 2 && !surface->shared);
+    if (app_runos_test_addon_wddm_pages_limit) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(!args->hResource && info->Flags.Primary && !info->VidPnSourceId &&
+            !surface->extra_levels && surface->refresh.Numerator == 60);
+        if (app_runos_test_addon_wddm_pages == app_runos_test_addon_wddm_pages_limit) return E_OUTOFMEMORY;
+        args->pAllocationInfo->hAllocation = 17 + app_runos_test_addon_wddm_pages++;
+        return S_OK;
+    }
     app_runos_test_addon_wddm_refresh = surface->refresh;
     args->pAllocationInfo->hAllocation = args->hResource ? 21 : 17;
     return app_runos_test_addon_wddm_allocation_result;
@@ -125,13 +141,13 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_present(HANDLE device, const D
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(!args->hDstAllocation || args->hDstAllocation == 17);
         return args->hDstAllocation ? E_OUTOFMEMORY : S_OK;
     }
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->hSrcAllocation == 17 && !args->hDstAllocation);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->hSrcAllocation == (app_runos_test_addon_wddm_pages ? 18 : 17) && !args->hDstAllocation);
     return D3DERR_DEVICELOST;
 }
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_display_mode(HANDLE device, D3DDDICB_SETDISPLAYMODE *mode)
 {
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && mode->hPrimaryAllocation == 17);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && mode->hPrimaryAllocation == (app_runos_test_addon_wddm_pages ? 18 : 17));
     return D3DERR_DEVICELOST;
 }
 
@@ -238,6 +254,32 @@ static void app_runos_test_addon_wddm_primary(HANDLE device, const D3DDDI_DEVICE
     mode.SubResourceIndex = 0;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDisplayMode(device, &mode) == D3DERR_DEVICELOST);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, create.hResource) == S_OK);
+    {
+        D3DDDI_SURFACEINFO pair[2] = {surface, surface};
+        D3DDDIARG_PRESENT flip = {0};
+        D3DDDIARG_SETRENDERTARGET target = {0};
+        create.hResource = &app_runos_test_addon_wddm_view_id;
+        create.SurfCount = 2;
+        create.pSurfList = pair;
+        app_runos_test_addon_wddm_pages_limit = 1;
+        pair[1].Width /= 2;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == D3DERR_INVALIDCALL);
+        pair[1] = surface;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == E_OUTOFMEMORY);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_test_addon_wddm_pages && create.hResource == &app_runos_test_addon_wddm_view_id);
+        app_runos_test_addon_wddm_pages_limit = 2;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK && app_runos_test_addon_wddm_pages == 2);
+        mode.hResource = target.hRenderTarget = flip.hSrcResource = create.hResource;
+        mode.SubResourceIndex = target.SubResourceIndex = flip.SrcSubResourceIndex = 1;
+        flip.Flags.Flip = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderTarget(device, &target) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDisplayMode(device, &mode) == D3DERR_DEVICELOST);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &flip) == D3DERR_DEVICELOST);
+        flip.SrcSubResourceIndex = 2;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &flip) == D3DERR_INVALIDCALL);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, create.hResource) == S_OK && !app_runos_test_addon_wddm_pages);
+        app_runos_test_addon_wddm_pages_limit = 0;
+    }
 }
 
 static UINT app_runos_test_addon_wddm_pixels[8][16];

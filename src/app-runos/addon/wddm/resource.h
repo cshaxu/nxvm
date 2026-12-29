@@ -3,12 +3,32 @@
 typedef struct app_runos_addon_wddm_resource {
     HANDLE runtime;
     D3DKMT_HANDLE allocation;
-    UINT width, height, levels, faces, volume_depth;
+    UINT width, height, levels, faces, volume_depth, pages;
     const D3DDDI_SURFACEINFO *system;
     D3DDDIFORMAT format;
     BYTE *data;
     BOOL dynamic_texture, primary, autogen;
 } app_runos_addon_wddm_resource;
+
+/* A fullscreen chain has one equal-sized allocation per page. A texture
+ * instead packs every face and level into its single allocation. */
+enum { APP_RUNOS_ADDON_WDDM_PAGES = 1 + D3DPRESENT_BACK_BUFFERS_MAX_EX };
+
+static app_runos_addon_wddm_resource *app_runos_addon_wddm_page(HANDLE handle, UINT index)
+{
+    app_runos_addon_wddm_resource *resource = handle;
+    if (!index) return resource;
+    return resource && index < resource->pages ? resource + index : NULL;
+}
+
+static app_runos_addon_wddm_resource *app_runos_addon_wddm_subresource(HANDLE handle, UINT *index)
+{
+    app_runos_addon_wddm_resource *resource = handle;
+    UINT page = *index;
+    if (resource->pages <= 1) return resource;
+    *index = 0;
+    return app_runos_addon_wddm_page(handle, page);
+}
 
 typedef struct app_runos_addon_wddm_stream {
     const BYTE *data;
@@ -42,13 +62,14 @@ typedef struct app_runos_addon_wddm_client {
 } app_runos_addon_wddm_client;
 
 static app_runos_addon_wddm_resource *app_runos_addon_wddm_view(HANDLE runtime,
-    const app_runos_addon_wddm_surface *data, const D3DDDI_SURFACEINFO *system)
+    const app_runos_addon_wddm_surface *data, const D3DDDI_SURFACEINFO *system, UINT pages)
 {
     UINT levels = data->extra_levels + 1u, faces = data->cube ? APP_RUNOS_BOARD_CUBE_FACES : 1;
     UINT bytes = system ? faces * levels * sizeof(*system) : 0;
-    app_runos_addon_wddm_resource *resource = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*resource) + bytes);
+    app_runos_addon_wddm_resource *resource = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*resource) * pages + bytes);
     if (!resource) return NULL;
     resource->runtime = runtime;
+    resource->pages = pages;
     resource->width = data->width;
     resource->height = data->height;
     resource->format = data->format;
@@ -74,7 +95,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_open_resource(HANDLE handle, D3DDDI
     data = info->pPrivateDriverData;
     if (!app_runos_addon_wddm_surface_format(data->format) || data->extra_levels || data->cube || data->volume_depth)
         return D3DERR_NOTAVAILABLE;
-    resource = app_runos_addon_wddm_view(args->hResource, data, NULL);
+    resource = app_runos_addon_wddm_view(args->hResource, data, NULL, 1);
     if (!resource) return E_OUTOFMEMORY;
     /* The runtime identifies a fullscreen shared primary on this open.
      * Neither flag changes the backing allocation or selects scanout. */
@@ -168,11 +189,63 @@ static BOOL app_runos_addon_wddm_surface_supported(const D3DDDIARG_CREATERESOURC
     if (args->Format == D3DDDIFMT_L8 && abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI) return FALSE;
     if (args->Pool == D3DDDIPOOL_SYSTEMMEM && (flags.SharedResource || flags.Primary || flags.RenderTarget))
         return FALSE;
-    if (args->SurfCount > 1 || flags.Volume ||
+    if ((args->SurfCount > 1 && !flags.Primary) || flags.Volume ||
         compressed || vector || args->Format == D3DDDIFMT_L8)
         return (flags.Texture || flags.CubeMap || flags.Volume) && !flags.SharedResource && !flags.Primary && !flags.RenderTarget &&
             app_runos_addon_wddm_texture_format(args->Format);
     return app_runos_addon_wddm_surface_format(args->Format);
+}
+
+static void app_runos_addon_wddm_handles(const app_runos_addon_wddm_resource *resource,
+    UINT count, D3DKMT_HANDLE *handles)
+{
+    UINT i;
+    for (i = 0; i < count; ++i) handles[i] = resource[i].allocation;
+}
+
+static HRESULT app_runos_addon_wddm_release_pages(app_runos_addon_wddm_client *device,
+    const app_runos_addon_wddm_resource *resource, UINT count)
+{
+    D3DKMT_HANDLE handles[APP_RUNOS_ADDON_WDDM_PAGES];
+    D3DDDICB_DEALLOCATE request = {resource->runtime};
+    if (!resource->runtime) {
+        app_runos_addon_wddm_handles(resource, count, handles);
+        request.NumAllocations = count;
+        request.HandleList = handles;
+    }
+    return device->callbacks.pfnDeallocateCb(device->runtime, &request);
+}
+
+static HRESULT app_runos_addon_wddm_allocate_pages(app_runos_addon_wddm_client *device,
+    app_runos_addon_wddm_resource *resource, const D3DDDIARG_CREATERESOURCE *args,
+    app_runos_addon_wddm_surface *data)
+{
+    UINT i;
+    resource->primary = args->Flags.Primary;
+    if (resource->primary && !args->Flags.MatchGdiPrimary) data->refresh = args->RefreshRate;
+    for (i = 0; i < resource->pages; ++i) {
+        D3DDDI_ALLOCATIONINFO info = {0};
+        D3DDDICB_ALLOCATE request = {0};
+        HRESULT hr;
+        info.pPrivateDriverData = data;
+        info.PrivateDriverDataSize = sizeof(*data);
+        info.Flags.Primary = args->Flags.Primary;
+        if (resource->primary) info.VidPnSourceId = args->VidPnSourceId;
+        request.hResource = resource->runtime;
+        request.NumAllocations = 1;
+        request.pAllocationInfo = &info;
+        hr = device->callbacks.pfnAllocateCb(device->runtime, &request);
+        if (FAILED(hr)) {
+            if (i) app_runos_addon_wddm_release_pages(device, resource, i);
+            return hr;
+        }
+        if (i) {
+            resource[i] = *resource;
+            resource[i].pages = 1;
+        }
+        resource[i].allocation = info.hAllocation;
+    }
+    return S_OK;
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DDDIARG_CREATERESOURCE *args)
@@ -180,21 +253,23 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *resource;
     app_runos_addon_wddm_surface data = {0};
-    D3DDDI_ALLOCATIONINFO info = {0};
-    D3DDDICB_ALLOCATE request = {0};
+    UINT pages = args->Flags.Primary ? args->SurfCount : 1;
     UINT faces = args->Flags.CubeMap ? APP_RUNOS_BOARD_CUBE_FACES : 1;
-    UINT levels = args->SurfCount / faces;
+    UINT levels = pages > 1 ? 1 : args->SurfCount / faces;
     BOOL texture = args->Flags.Texture || args->Flags.CubeMap || args->Flags.Volume;
     HRESULT hr;
     if (args->Flags.SharedResource && !args->hResource) return D3DERR_INVALIDCALL;
     /* CreateResource reserves mip counts, sample type and refresh
      * outside their respective resource classes. */
-    if (!levels || args->SurfCount != faces * levels || (!args->Flags.Volume && args->pSurfList->Depth > 1) ||
+    if (pages > 1 && (pages > APP_RUNOS_ADDON_WDDM_PAGES || texture || args->Flags.SharedResource ||
+        !args->Flags.RenderTarget || args->Flags.VertexBuffer || args->Flags.IndexBuffer))
+        return D3DERR_NOTAVAILABLE;
+    if (!levels || args->SurfCount != faces * levels * pages || (!args->Flags.Volume && args->pSurfList->Depth > 1) ||
         (args->Flags.AutogenMipmap && levels != 1) || (texture && args->MipLevels > levels) ||
         ((args->Flags.RenderTarget || args->Flags.DecodeRenderTarget || args->Flags.VideoProcessRenderTarget) &&
             args->MultisampleType != D3DDDIMULTISAMPLE_NONE))
         return D3DERR_NOTAVAILABLE;
-    if (args->SurfCount > 1 && (!texture || args->MipLevels != levels)) return D3DERR_NOTAVAILABLE;
+    if (args->SurfCount > pages && (!texture || args->MipLevels != levels)) return D3DERR_NOTAVAILABLE;
     if (args->Flags.VertexBuffer || args->Flags.IndexBuffer)
         return texture ? D3DERR_NOTAVAILABLE : app_runos_addon_wddm_create_buffer(args);
     if (!app_runos_addon_wddm_surface_supported(args, device->abi)) return D3DERR_NOTAVAILABLE;
@@ -207,8 +282,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     data.cube = args->Flags.CubeMap;
     if (args->Flags.Volume) data.volume_depth = (USHORT)args->pSurfList->Depth;
     data.extra_levels = (USHORT)(levels - 1);
-    resource = app_runos_addon_wddm_view(args->hResource, &data,
-        args->Pool == D3DDDIPOOL_SYSTEMMEM ? args->pSurfList : NULL);
+    resource = app_runos_addon_wddm_view(pages > 1 ? NULL : args->hResource, &data,
+        args->Pool == D3DDDIPOOL_SYSTEMMEM ? args->pSurfList : NULL, pages);
     if (!resource) return E_OUTOFMEMORY;
     if (resource->system) {
         args->hResource = resource;
@@ -216,23 +291,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     }
     resource->dynamic_texture = args->Flags.Dynamic && texture;
     resource->autogen = args->Flags.AutogenMipmap;
-    info.pPrivateDriverData = &data;
-    info.PrivateDriverDataSize = sizeof(data);
-    resource->primary = args->Flags.Primary;
-    info.Flags.Primary = args->Flags.Primary;
-    if (args->Flags.Primary) {
-        if (!args->Flags.MatchGdiPrimary) data.refresh = args->RefreshRate;
-        info.VidPnSourceId = args->VidPnSourceId;
-    }
-    request.hResource = args->hResource;
-    request.NumAllocations = 1;
-    request.pAllocationInfo = &info;
-    hr = device->callbacks.pfnAllocateCb(device->runtime, &request);
+    hr = app_runos_addon_wddm_allocate_pages(device, resource, args, &data);
     if (FAILED(hr)) {
         HeapFree(GetProcessHeap(), 0, resource);
         return hr;
     }
-    resource->allocation = info.hAllocation;
     args->hResource = resource;
     return S_OK;
 }
@@ -253,8 +316,12 @@ static HRESULT APIENTRY app_runos_addon_wddm_priority(HANDLE handle,
 {
     app_runos_addon_wddm_client *device = handle;
     const app_runos_addon_wddm_resource *resource = args->hResource;
-    D3DDDICB_SETPRIORITY request = {NULL, 1, &resource->allocation, &args->Priority};
+    D3DKMT_HANDLE handles[APP_RUNOS_ADDON_WDDM_PAGES];
+    UINT priorities[APP_RUNOS_ADDON_WDDM_PAGES], i;
+    D3DDDICB_SETPRIORITY request = {NULL, resource->pages, handles, priorities};
     if (resource->data) return E_INVALIDARG;
+    app_runos_addon_wddm_handles(resource, resource->pages, handles);
+    for (i = 0; i < resource->pages; ++i) priorities[i] = args->Priority;
     return device->callbacks.pfnSetPriorityCb(device->runtime, &request);
 }
 
@@ -266,20 +333,25 @@ static HRESULT APIENTRY app_runos_addon_wddm_residency(HANDLE handle,
     UINT i;
     for (i = 0; i < args->NumResources; ++i) {
         const app_runos_addon_wddm_resource *resource = args->pHandleList[i];
-        D3DDDI_RESIDENCYSTATUS status;
-        D3DDDICB_QUERYRESIDENCY request = {resource->runtime, 0, NULL, &status};
+        D3DKMT_HANDLE handles[APP_RUNOS_ADDON_WDDM_PAGES];
+        D3DDDI_RESIDENCYSTATUS status[APP_RUNOS_ADDON_WDDM_PAGES];
+        D3DDDICB_QUERYRESIDENCY request = {resource->runtime, 0, NULL, status};
+        UINT j;
         HRESULT hr;
         /* CPU vertex/index data has no VidMm allocation. */
         if (resource->data) return E_INVALIDARG;
         if (!resource->runtime) {
-            request.NumAllocations = 1;
-            request.HandleList = &resource->allocation;
+            app_runos_addon_wddm_handles(resource, resource->pages, handles);
+            request.NumAllocations = resource->pages;
+            request.HandleList = handles;
         }
         hr = device->callbacks.pfnQueryResidencyCb(device->runtime, &request);
         if (FAILED(hr)) return hr;
-        if (status == D3DDDI_RESIDENCYSTATUS_NOTRESIDENT) return S_NOT_RESIDENT;
-        if (status == D3DDDI_RESIDENCYSTATUS_RESIDENTINSHAREDMEMORY)
-            result = S_RESIDENT_IN_SHARED_MEMORY;
+        for (j = 0; j < resource->pages; ++j) {
+            if (status[j] == D3DDDI_RESIDENCYSTATUS_NOTRESIDENT) return S_NOT_RESIDENT;
+            if (status[j] == D3DDDI_RESIDENCYSTATUS_RESIDENTINSHAREDMEMORY)
+                result = S_RESIDENT_IN_SHARED_MEMORY;
+        }
     }
     return result;
 }
@@ -288,7 +360,6 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
 {
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *resource = value;
-    D3DDDICB_DEALLOCATE request = {0};
     UINT i;
     HRESULT hr;
     if (resource->data) {
@@ -302,14 +373,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
         HeapFree(GetProcessHeap(), 0, resource);
         return S_OK;
     }
-    request.hResource = resource->runtime;
-    if (!resource->runtime) {
-        request.NumAllocations = 1;
-        request.HandleList = &resource->allocation;
-    }
-    hr = device->callbacks.pfnDeallocateCb(device->runtime, &request);
+    hr = app_runos_addon_wddm_release_pages(device, resource, resource->pages);
     if (FAILED(hr)) return hr;
-    if (device->target == resource) device->target = NULL;
+    for (i = 0; i < resource->pages; ++i)
+        if (device->target == resource + i) device->target = NULL;
     if (device->depth == resource) device->depth = NULL;
     for (i = 0; i < ARRAYSIZE(device->texture); ++i)
         if (device->texture[i] == resource) device->texture[i] = NULL;
@@ -342,11 +409,11 @@ static BOOL app_runos_addon_wddm_box_valid(const app_runos_addon_wddm_resource *
 static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK *args)
 {
     app_runos_addon_wddm_client *device = handle;
-    app_runos_addon_wddm_resource *resource = args->hResource;
     D3DDDICB_LOCK request = {0};
     HRESULT hr;
     UINT index = args->SubResourceIndex, level;
-    if (index >= resource->faces * resource->levels || app_runos_addon_wddm_depth_format(resource->format) ||
+    app_runos_addon_wddm_resource *resource = app_runos_addon_wddm_subresource(args->hResource, &index);
+    if (!resource || index >= resource->faces * resource->levels || app_runos_addon_wddm_depth_format(resource->format) ||
         (args->Flags.BoxValid && !app_runos_addon_wddm_box_valid(resource, index, &args->Box)) ||
         (resource->volume_depth && args->Flags.AreaValid))
         return D3DERR_INVALIDCALL;
@@ -405,9 +472,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
 static HRESULT APIENTRY app_runos_addon_wddm_unlock(HANDLE handle, const D3DDDIARG_UNLOCK *args)
 {
     app_runos_addon_wddm_client *device = handle;
-    app_runos_addon_wddm_resource *resource = args->hResource;
-    D3DDDICB_UNLOCK request = {1, &resource->allocation};
-    if (args->SubResourceIndex >= resource->faces * resource->levels) return D3DERR_INVALIDCALL;
+    UINT index = args->SubResourceIndex;
+    app_runos_addon_wddm_resource *resource = app_runos_addon_wddm_subresource(args->hResource, &index);
+    D3DDDICB_UNLOCK request = {1, NULL};
+    if (!resource || index >= resource->faces * resource->levels) return D3DERR_INVALIDCALL;
+    request.phAllocations = &resource->allocation;
     if (resource->data) return S_OK;
     if (args->Flags.Value) return D3DERR_INVALIDCALL;
     return device->callbacks.pfnUnlockCb(device->runtime, &request);

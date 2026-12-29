@@ -459,14 +459,17 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_flip(HANDLE handle, const D3DD
     return HRESULT_FROM_WIN32(ERROR_TIMEOUT);
 }
 
-static HRESULT app_runos_test_addon_wddm_page(HANDLE device, HANDLE back, D3DCOLOR color)
+static BOOL app_runos_test_addon_wddm_paired;
+
+static HRESULT app_runos_test_addon_wddm_page(HANDLE device, HANDLE back, UINT index, D3DCOLOR color)
 {
-    D3DDDIARG_COLORFILL fill = {back, 0, {0, 0, app_runos_test_addon_wddm_current.Width,
+    D3DDDIARG_COLORFILL fill = {back, index, {0, 0, app_runos_test_addon_wddm_current.Width,
         app_runos_test_addon_wddm_current.Height}, color};
     D3DDDIARG_PRESENT present = {0};
     HRESULT hr = app_runos_test_addon_wddm_ops.pfnColorFill(device, &fill);
     if (hr) return app_runos_test_addon_wddm_failed("Fill", hr);
     present.hSrcResource = back;
+    present.SrcSubResourceIndex = index;
     present.Flags.Flip = 1;
     present.FlipInterval = app_runos_test_addon_wddm_interval;
     return app_runos_test_addon_wddm_ops.pfnPresent(device, &present);
@@ -481,7 +484,7 @@ typedef enum app_runos_test_addon_wddm_page_role {
 static HRESULT app_runos_test_addon_wddm_output_page(app_runos_test_addon_wddm_page_role role, HANDLE *page)
 {
     const D3DKMT_DISPLAYMODE *mode = &app_runos_test_addon_wddm_current;
-    D3DDDI_SURFACEINFO surface = {mode->Width, mode->Height, 1};
+    D3DDDI_SURFACEINFO surface[2] = {{mode->Width, mode->Height, 1}, {mode->Width, mode->Height, 1}};
     D3DDDIARG_CREATERESOURCE args = {0};
     HRESULT hr;
     args.Format = D3DDDIFMT_X8R8G8B8;
@@ -493,8 +496,8 @@ static HRESULT app_runos_test_addon_wddm_output_page(app_runos_test_addon_wddm_p
         args.VidPnSourceId = app_runos_test_addon_wddm_adapter.VidPnSourceId;
         args.RefreshRate = mode->RefreshRate;
     }
-    args.pSurfList = &surface;
-    args.SurfCount = 1;
+    args.pSurfList = surface;
+    args.SurfCount = app_runos_test_addon_wddm_paired && role == APP_RUNOS_TEST_ADDON_WDDM_FRONT ? 2 : 1;
     args.hResource = app_runos_test_addon_wddm_surfaces + role;
     hr = app_runos_test_addon_wddm_ops.pfnCreateResource(app_runos_test_addon_wddm_client.hDevice, &args);
     if (SUCCEEDED(hr)) *page = args.hResource;
@@ -512,13 +515,13 @@ static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary, HANDLE *back)
     select.hResource = *primary;
     hr = app_runos_test_addon_wddm_ops.pfnSetDisplayMode(device, &select);
     if (hr) return app_runos_test_addon_wddm_failed("Mode", hr);
-    hr = app_runos_test_addon_wddm_output_page(APP_RUNOS_TEST_ADDON_WDDM_BACK, back);
+    if (!app_runos_test_addon_wddm_paired) hr = app_runos_test_addon_wddm_output_page(APP_RUNOS_TEST_ADDON_WDDM_BACK, back);
     if (hr) return app_runos_test_addon_wddm_failed("Back", hr);
     app_runos_test_addon_wddm_interval = D3DDDI_FLIPINTERVAL_ONE;
-    hr = app_runos_test_addon_wddm_page(device, *back, 0xff226688);
+    hr = app_runos_test_addon_wddm_page(device, *back ? *back : *primary, app_runos_test_addon_wddm_paired ? 1 : 0, 0xff226688);
     if (hr) return hr;
     app_runos_test_addon_wddm_interval = D3DDDI_FLIPINTERVAL_IMMEDIATE;
-    hr = app_runos_test_addon_wddm_page(device, *primary, 0xff884422);
+    hr = app_runos_test_addon_wddm_page(device, *primary, 0, 0xff884422);
     if (hr) return hr;
     return app_runos_test_addon_wddm_count == 2 ? S_OK : E_FAIL;
 }
@@ -809,7 +812,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_client.pCallbacks = &calls;
     app_runos_test_addon_wddm_client.pDeviceFuncs = &app_runos_test_addon_wddm_ops;
     APP_RUNOS_TEST_ADDON_WDDM_STEP(api.pfnCreateDevice(open.hAdapter, &app_runos_test_addon_wddm_client));
-    if (length >= 9 && !lstrcmpW(line + length - 9, L" /scanout")) {
+    app_runos_test_addon_wddm_paired = length >= 6 && !lstrcmpW(line + length - 6, L" /pair");
+    if (app_runos_test_addon_wddm_paired || (length >= 9 && !lstrcmpW(line + length - 9, L" /scanout"))) {
         /* 9Ex allocates before ownership and flushes after it. Keep this
          * ordinary target alive but never select it for scanout. */
         APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_output_page(
