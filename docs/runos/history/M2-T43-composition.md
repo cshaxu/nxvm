@@ -3089,3 +3089,38 @@ compiler error and failed pack. Strict x86 builds passed before
 guest use. Closed the failed check in guest Task Manager. X exit
 zero. Removed scratch files. No production or installed disk change,
 new benchmark, release or Glass credit. S3 remains open.
+
+### S3 P101 Attribute the ordinary allocation and exclusive flush
+
+Used CaptureStackBackTrace in the disposable UMD only for the project's
+glass.exe. Retained only d3d9 frame positions in guest console output.
+Local DbgHelp with the matching Microsoft public d3d9.pdb from step 57
+(F2F2C4AF28264AE38E0F6B59235D37F22, Microsoft symbol server, local
+debugging only, no adaptation or redistribution). Checked the earlier
+3cc60 attribution before resolving the new observations. No memory
+dump or system binary change. Same Vista SP2 x86 Overlay, 800x600
+on the published host.
+
+| DDI entry | Caller chain from outer to inner, hexadecimal module offsets |
+| --- | --- |
+| Windowed 1001 XRGB | CSwapChain::Reset 22153, CreateWindowed 4ae19, CDriverSurface constructor 2ecbe, DdCreateSurfaceFilter 854c, DdCreateSurfaceLH 8781 |
+| Windowed Flush and Present | CBaseDevice::PresentEx c749e, PresentMain 5594d, CSwapChain::PresentMain 4b941 |
+| Exclusive 81 XRGB | CSwapChain::Reset 3d544, CreateFullscreen 3d942, same constructor and both surface functions |
+| Exclusive Flush | CBaseDevice::Init 3d2a9, EnableFullscreen 3c9db, D3D9SetDisplayMode 3cc09 |
+
+Both creation paths had CEnum::CreateDeviceEx, CreateDeviceImpl,
+CBaseDevice::Init and CSwapChain::Init. The exclusive allocation was
+made inside fullscreen chain construction, not a windowed fallback.
+The last flush was already in mode activation. There was no observed
+Primary entry between them. This refines P99 without inferring a
+missing flag or blaming scanout. The earlier DWM result is separate,
+not a call-stack sample from Dwm.exe.
+
+Windowed HAL matched all four RGB values and released to zero.
+DWM 0, opaque 1, visible 0, exit 1. Closed the failed exclusive
+probe in guest Task Manager. See vista-sdk-sym101e, -sym101f,
+-sym101g, -sym101h and -sym101j. One combined console filter missed
+its delimiters, read the two records separately. X exit zero.
+Removed diagnostic files and symbols. No production or fixture
+change, installed disk write, release, benchmark or Glass claim.
+S3 open.
