@@ -3342,3 +3342,33 @@ Vista parent SHA-256 before releasing the read guard
 Removed the child and scratch tools. Retained vista-oracle108-
 installed, -config, -flip and -names screenshots. No product, guest
 installation, performance or Glass change. S3 remains open.
+
+### S3 P109 Vista desktop queue provenance
+
+Vista SP2 x86, isolated network, one Overlay. A temporary x86 WDK
+client opened the display HDC, queried segment sizes and
+[flip queues](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/ns-d3dkmthk-_d3dkmt_flipqueueinfo)
+and closed the adapter. Every status zero, source zero, dedicated
+video 256 MiB, dedicated system and shared system zero, interval
+flag zero. Same client before and after the normal driver update.
+
+| Desktop | LUID low | Hardware queue | Software queue |
+| --- | --- | --- | --- |
+| Installed disk | 00006eb5 | 0 | 0 |
+| After RunWDM update | 00064b83 | 0 | 30 |
+
+Do not use the installed desktop as evidence for the candidate.
+After the update, both SYS and DLL matched the Vista package with
+separate binary comparisons. The software queue agrees with the
+earlier Vista and Win7 MMIO observations. Hardware queue length is
+not the miniport's pending VSync slot count. This query describes
+desktop capabilities only. Neither the exclusive transition nor
+a successful runtime primary follows from it. See vista-sdk-
+queue109d, -queue109t, -queue109v and -queue109x.
+
+Renamed a scratch macro conflicting with WDK OUT. Strict /W3 /WX
+compile and link 0.450 s. Dismissed an unrelated USB serial prompt,
+reissued both comparisons without a malformed redirection. X exit
+zero. Deleted scratch tools, media, raw output and intermediate
+captures. O above 275 GiB. No installed update, product or test
+delta, performance claim or Glass acceptance. S3 open.
