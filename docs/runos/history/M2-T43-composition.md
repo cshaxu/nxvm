@@ -4056,3 +4056,36 @@ before testing whether the former alone enables exclusive creation.
   conclusion. Both hosts exited zero, media released, P129 staging
   removed. No production, release, original disk or performance change.
   Vista Glass remains open.
+
+### S3 P130 Cold capability enumeration and first surface request
+
+Checked the retained P127 reference client against glass.c. Only
+the adapter identity predicate differs. Strict Vista addon build
+and allocation, mode and runtime checks passed. Diagnostic client
+build 3.094 s. P129 tools and matching Microsoft symbols, isolated
+Vista SP2 Overlay and published host. FC /B matched the installed
+UMD. Processor breakpoints on the client stop at the first wrapper
+or DdCreateSurfaceFilter, before activation.
+
+- In the call stacks, IsSupportedOp under FetchDirectDrawData shows
+  first argument 4a hex. Under CheckDeviceType and CheckDeviceFormat
+  the first argument is 16 hex. Both sets show d hex in the third
+  position, consistent with 13 formats. The undecorated symbol gives
+  no operation signature. The earlier zero return cannot establish
+  that XRGB failed. The first wrapper has CreateFullscreen on its
+  stack with 800, 600 and 22. See vista-sdk-130i, -130k, -130m and
+  -130n. Do not infer a required depth format from 4a.
+- ReadCapsFromCache returned 1. After renaming only the current
+  guest user's d3d9caps.dat in the same Overlay it returned 0.
+  Both times the first stop was CDriverSurface, with the same
+  CreateFullscreen caller and dimensions. On the miss,
+  FetchDirectDrawData returned 0, IsD3DHALSupported returned 1,
+  RegisterD3DCaps executed and WriteCapsToCache returned 1.
+  See -130l, -130p, -130q and -130r. A stale per-user capability
+  file is unnecessary to reproduce the missing early pair. Do not
+  clear installed caches or change advertised capabilities on this
+  evidence. The first directory query expanded wildcard text in
+  the host key helper and failed in the guest. Reissued using
+  explicit key codes.
+- X exit zero, optical handle released and staging removed. No
+  production, release, installed disk or performance delta. S3 open.
