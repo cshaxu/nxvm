@@ -130,7 +130,7 @@ Fully initialized every field and ran the explicit gpu test entry.
   22 RunOS integrations. No repeated build or changed thresholds.
   Preview 955650 bytes (+2130), SHA-256
   f9faff558fbca7ff7b4978d72f2baccbc4f86f1a0f5859d0acb6fd6c6b15fdd6.
-  Production +89, tests +59 lines. Only RunOS preview tracked here.
+  Production +89, tests +59 lines. RunOS preview committed in P2. See P4 through P6 below.
 
 ### S2 motion checkpoint
 
@@ -152,7 +152,13 @@ and verify pixel parity and Vista tails before accepting the change.
 
 Both processes exited zero. Probes and screenshots retained locally
 under t44-s2 for RunOS review through T44. Reviewed 1645 graph entries,
-removed 1770 temporary files. Automatic review blocked restoration of
-17 unrelated previously modified receivers after broad publication.
-Keep original hashes and originals in pending-originals for owner
-resolution. Do not stage these receivers with RunOS.
+removed 1770 temporary files. The owner directed retention of the latest
+verified publication across all receivers. No rollback took place.
+
+### S2 publication reconciliation
+
+P4 NXVM 43efedb6c6 (13), P5 MyNES 7dd9032960 (2) and P6 MyRaidenII
+de2b2a5434 (2) deliver the remaining receivers from the same publication.
+All 18 working files and committed blobs matched the publication digests
+and the successful resume inventory. Removed 17 temporary rollback copies.
+Keep the hash journal. This does not claim non-RunOS integration coverage.
