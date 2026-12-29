@@ -4119,7 +4119,7 @@ SP2 x86. Strict scratch client build 3.949 s. See vista-oracle131.
   and unregistered the guest. Parent still 654808ddcd4cc30f8ee1fca6ba9e1747f22f077fe5de728575ff18661bb57768.
   No release or Glass credit for a reference result.
 
-### S3 P132 Vista exclusive surface dependency
+### S3 Step 132 Vista exclusive surface dependency
 
 - P131 and P124 suggested the missing 0x17 (R5G6B5) display entry.
   P130 client, 3.522 s build. Corrected local header search order
@@ -4178,8 +4178,7 @@ The local build target name is runos.exe, not runos.
 ### S3 joint Windows delivery
 
 - P131 f8ee48277e contains reference step 131 and diagnostic step 132.
-  The P132 caption on the latter refers to the investigation, not
-  a second Git commit. Shared P132 63ec00aaee applies the two
+  Step 132 is an experiment, not a second Git commit. Shared P132 63ec00aaee applies the two
   WDK mock bindings, generated shader and wire contract checks.
   No generic addon dependency on Board. Negative probes deny another
   Board interface and shader use outside the host GPU owner.
@@ -4238,3 +4237,111 @@ after test additions. File versions 7.14.1.5.
   No renderer override. Both cold checks exited normally via X.
   S3 meets the rendering and recovery gate. S4 joins existing
   technical evidence, without additional implementation.
+
+### S4 disposition
+
+Continuation after P133. P1 143a90b75c joins S3 proof. P2 closes
+the rendering scope using that same qualification and both installed
+guests. No second Large run. Reuse S1 and S2 for shared allocations,
+scaled clipping and fences, P85 for earlier review and S3 for the
+completed runtime. Both guests actually compose translucent desktop
+content on the accelerated path. T44 still owns the broader Glass gate,
+including sustained motion, idle submissions, resize tails and loss
+under load. Do not infer those metrics from WinSAT or Probe throughput.
+Use serviced Vista SP2 for T43, not an RTM result. No product beyond
+RunOS received integration credit.
+
+#### Eight review gates
+
+1. Integrated performance. Vista DWM assessment 7.85 FPS on release,
+   8.27 on candidate. These single observations do not demonstrate a
+   speedup or a desktop refresh rate. New work enables a previously
+   failing path. No claim about faster boot, motion or input. Keep
+   the low assessment rate and reset failures visible for T44 and T45.
+2. Complexity. Recount changed bodies against 6f43cd4ecd including
+   additions and removals below. Decisions 1658 to 4102 across the
+   affected bodies, not one executable path. Largest test is transfer
+   run 130 to 153. Largest production body is strip shader run at 92,
+   an instruction dispatch. Largest C production score is fixed_raster
+   103 to 80. Added branches cover DDI operations, capability checks,
+   formats, clipping, residency and corresponding test assertions.
+   Complexity remains concentrated in dispatch and fixture sequences.
+   Header audit adds two conjunctions and two file-specific decisions
+   overall, with no general permission for addon to include Board.
+3. Protocol and scanout remain Board-owned, GPU execution and frame
+   conversion Machine-owned. WDDM resource flags belong to the runtime,
+   address validation and hardware pitch to the miniport. No new device.
+4. Production +2897/-623, tests +4649/-221 under app-runos. RunOS
+   tools +86/-9, repository tests +10/-0. Reuse packet copy, two-byte
+   fill, stride and page arithmetic. Validate external inputs where
+   received. No second renderer or trial capability switch.
+5. Dependencies. Addon consumes only the Board transfer contract.
+   Generated shader bytes are private to the host. WDK fixtures use
+   register substitutes and do not import the host implementation.
+6. Matched test ownership. WDK fixtures prove RGB565 pitch, copy,
+   fill, bounds, format gates and scanout. Host BAR and Machine
+   tests cover flip and gamma. Actual guests verify the distinct
+   runtime and compositor contracts. Keep recovery evidence separate.
+7. Build and test cost. Use S3 joint delivery for the failed gate,
+   correction, publication, interrupted runs and final result.
+   No benchmark control or extra warm-up. One integration scope.
+8. Compare like obligations. Fresh x86 Vista and Win7 library
+   selections remain independent. Both support 32-bit desktop and
+   exclusive 9Ex. No claim for unsupported rendering formats or a
+   general game compatibility result. No frozen component edits.
+
+#### Delivery hygiene
+
+All guest processes exited. T43 scratch retired (189 entries).
+Workspace finish archived 19 receipts and removed 1772 files.
+Temporary current empty, build retains .ccache and .ninja only.
+Archive 3444692658 bytes including 17 independently hash-verified
+non-RunOS candidates held for receiver reconciliation. The shared
+checker expanded local publication. No non-RunOS EXE is included
+in the Git delivery. Automatic review declined local restoration.
+Keep these outputs separate from future work pending disposition.
+
+#### Final changed functions
+
+C and HLSL lexical scores. One plus if, loops, cases, ternary and
+short-circuit operators, one per prefixed CHECK, STEP, REQUIRE and
+RELEASE, two per CLEAN. Exclude comments and quoted literals.
+Owner prefixes omitted. Dash means absent. This final recount uses
+the same scanner for both trees. The Shared JS checks add one if
+and one conjunction each to verify and check.
+
+| Path | Function before/after |
+| --- | --- |
+| src/app-runos/addon/wddm/adapter.c | start 18/18, query 10/12, power 9/8, render 11/14, inventory -/2 |
+| src/app-runos/addon/wddm/allocation.h | standard 7/7, allocate 8/39 |
+| src/app-runos/addon/wddm/contract.h | depth_format -/2, signed_format -/3, encoding -/11, compressed -/1, aligned -/2, units -/1, texture_format -/4, block_bytes -/3, byte_offset -/1, pitch -/1, extent -/2, level_count -/1, level_offset -/1, volume_offset -/1, subresource_offset -/2 |
+| src/app-runos/addon/wddm/draw.h | send 10/14, bind_sources 7/14, geometry 17/35, fill 4/4, blt 6/26, present_surface 6/18, target 5/6, clear 6/18, pair -/5, clear_plane -/5, display_surface -/7, upload -/13, tex_blt -/18, vol_blt -/18, blt_flags -/4, download -/7, set_display_mode -/3 |
+| src/app-runos/addon/wddm/mode.h | offer 4/4, snapshot 8/9, supported 8/8, source_set 10/10, pinned_source 4/4, update 5/7, enum 12/12, commit 9/8, address 7/11, visibility 5/6, scanline -/9, check_gamma -/8, gamma -/4, row_pixels -/2, program -/4, set_mode -/2, commit_path -/7, scanout_mode -/1, position -/4 |
+| src/app-runos/addon/wddm/output.h | position 3/-, scanline 1/- |
+| src/app-runos/addon/wddm/present.h | location 10/3, present 22/44, textures 8/9, operation 9/14, source_location 4/18, translate 25/56, relocate -/3, region -/10, stretch -/22, sample_view -/4, draw_locations -/29 |
+| src/app-runos/addon/wddm/primitive.h | set_texture 5/6, layout 12/12, combine 7/8, stage 7/8, strip_bytes 8/7, inputs 15/17, color 1/-, pack_strip 21/31, pixel -/1, uses_factor -/5, unpack -/10, pack_blend -/3 |
+| src/app-runos/addon/wddm/resource.h | view 2/5, open_resource 5/9, create_buffer 11/11, create_resource 15/42, destroy_resource 10/11, lock 26/41, unlock 4/5, page -/4, subresource -/2, levels -/30, surface_supported -/65, handles -/2, release_pages -/2, allocate_pages -/8, generate_mips -/3, priority -/3, residency -/8, region_valid -/9, box_valid -/8 |
+| src/app-runos/addon/wddm/runtime.c | hardware 2/13, caps 7/26, device 4/7, OpenAdapter 5/6, srgb_read -/2 |
+| src/app-runos/addon/wddm/shader.h | declaration 10/14, decode 23/28, program 5/9, vertex 1/1, pixel 1/-, vs11_length -/12, tex11 -/3, color11 -/11, ps11 -/16 |
+| src/app-runos/addon/wddm/state.h | fixed_raster 103/80, render_state 19/50, viewport 3/7, depth 2/3, fixed_stage 32/26, sampler 24/40, stencil_face -/6, blend -/16 |
+| src/app-runos/board/control.c | display_retrace 4/-, control_read 12/17, control_write 17/24, present 11/14, textures 6/4, render_packet 22/30, transfer_pixels 21/27, display_gamma -/2, gamma -/4, sample_area -/13, face_valid -/8, depth -/16, stretch_region -/7 |
+| src/app-runos/board/display.c | scanout_write 10/10, display_raster 4/4, display_retrace -/5 |
+| src/app-runos/board/transfer_interface.h | block_format -/2, sample_bytes -/5, sample_format -/2, sample_cube -/2, sample_levels -/1, sample_depth -/1, level_rows -/2, level_pitch -/1, level_count -/2, volume_bytes -/5, chain_bytes -/1, texture_bytes -/17, stencil_writes -/2 |
+| src/app-runos/machine/console.c | capture 28/28 |
+| src/app-runos/machine/driver.c | on_deadline 1/-, wake_destroy 4/5, wake_create 5/6, drain_deadline 1/-, wait_halted 3/5, run 45/49, yield_slice -/1, drain_wait -/1 |
+| src/app-runos/machine/gpu.c | release_target 4/5, release_input 2/3, gpu_destroy 10/15, gpu_create 2/4, gpu_target 6/7, compile 4/-, blend 9/10, raster 7/7, texture 2/6, sampler 11/23, strip_bind 29/35, stretch_program 1/6, stretch_input 5/-, inputs 6/11, stretch 9/24, gpu_submit 8/11, gpu_collect 6/9, gpu_service 9/10, release_depth -/5, depth_target -/8, stencil_face -/1, depth_bind -/7, blend_field -/4, factor -/5, factors -/3, rgba -/1, extended -/1, texture_levels -/2, texture_view -/13, same_source -/6, upload -/11, image_program -/6, collect_rows -/2 |
+| src/app-runos/machine/scanout.c | same_row 6/9, scanout 15/17, gamma_color -/2 |
+| src/app-runos/machine/stretch.hlsl | vs -/1, ps -/1, psLinear -/1 |
+| src/app-runos/machine/strip.hlsl | fetch -/1, readArg -/2, run -/92, vs -/1, shade -/2, ps -/1, psImage -/2, psDepth -/1 |
+| test/app-runos/addon/wddm/allocation.c | check_present 16/16, check_render 32/36, check_textures 12/19, entry 21/70, scaled_present -/26, check_depth -/22, check_luma -/28 |
+| test/app-runos/addon/wddm/glass.c | sample 7/8, glass 8/10, draw 8/3, render 20/32, check_adapter 4/8, reset 9/10, hardware 14/26, desktop 8/8, enumerate 2/5, start 13/28, midpoint -/4, linear -/13, convert -/17, paint -/2, preview -/6, strip -/4, pixel -/4, readback -/1, bias -/8, stencil -/20, blocks -/10, texels -/8, sample_texture -/16, formats -/13, solid -/3, mip -/17, sample_xyz -/3, cube -/6, volume -/6, output -/14, factor -/7, depth_planes -/10, color_stages -/9, matches_adapter -/4, fence -/9, front -/8, visible -/8, flip_chain -/12, exercise -/24, fullscreen -/8, composition -/5, changed -/2, transition -/9, recover -/7, identity -/4, ramp -/6, gamma -/13, runtime_caps -/3, dxgi_frame -/3, dxgi_confirm -/8, dxgi_pages -/5, dxgi_mode -/3, dxgi -/6, swap_chain -/5, level9 -/6, select_probe -/3, active -/5, handoff -/11, window -/2 |
+| test/app-runos/addon/wddm/mode.c | check_monitor 5/7, run 21/44, scanline -/12, acquire_path -/3, release_path -/2, topology -/1, gamma -/19, rgb565 -/17 |
+| test/app-runos/addon/wddm/runtime.c | query 3/3, submit 19/48, release_view 8/13, allocate 6/24, lock 14/24, unlock 3/3, dynamic 13/14, pending_event 8/-, shared_view 12/17, solid 31/31, invalid_semantics 11/11, streams 29/32, fixed_stage 14/14, sparse 30/53, implicit 26/26, triangles 26/28, shader_caps 16/27, adapter_formats 38/59, sampler_defaults 6/6, render_defaults 7/10, run 26/24, present -/9, display_mode -/4, priority -/6, residency -/9, primary -/42, upload -/27, rgb565 -/25, ps11 -/5, vs11 -/5, event_completion -/14, shared_retry -/9, pairs -/16, depth -/30, stencil -/35, packed -/9, chain -/20, block_lock -/7, sample -/29, mips -/33, cube -/20, volume -/20, autogen -/23, blend -/27, compatibility -/36 |
+| test/app-runos/addon/wddm/shared_process.h | shared_pixel -/5, wait_peer -/9, child -/2, peer -/3, shared_open -/6, exchange -/15 |
+| test/app-runos/addon/wddm/shared_view.h | allocate_shared 5/8, lock_shared 3/4, share 20/22 |
+| test/app-runos/addon/wddm/transfer.c | allocate 3/3, deallocate 2/2, map 5/2, display 3/3, run 130/153, report_mode -/1, list_modes -/9, primary -/17, share_allocation -/4, select -/1, failed -/1, flip -/6, blend_page -/29, page -/5, output_page -/5, scanout -/12, owner -/16, desktop_flip -/8 |
+| test/app-runos/integration/machine/bar.c | app_runos_test_integration_machine_solid_draw 16/25, app_runos_test_integration_machine_gpu 17/29, app_runos_test_integration_machine_clipped_stretch -/8, app_runos_test_integration_machine_gamma -/4, app_runos_test_integration_machine_rgb565 -/5 |
+| test/app-runos/machine/draw.c | verify_row 4/4, formats 1/1, packed_colors 6/6, sparse_rows 7/7, main 1/1, gamma -/1 |
+| test/app-runos/machine/gpu.c | gpu_reject 3/5, gpu_samplers 3/3, gpu 21/24, gpu_depth -/13, gpu_clipped_stretch -/6, gpu_linear -/10, gpu_bias -/1, gpu_stencil -/11, gpu_sample -/1, gpu_luma -/1, gpu_blocks -/1, gpu_mips -/5, gpu_cube -/4, gpu_volume -/2, gpu_signed -/1, gpu_srgb -/9, gpu_srgb_write -/1, gpu_autogen -/1, gpu_blend -/1, gpu_refresh -/3, gpu_image -/2 |
+| test/app-runos/machine/scanout.c | capture 3/3 |
+| tools/runos/shaders.c | emit -/3, compile -/4, wmain -/7 |

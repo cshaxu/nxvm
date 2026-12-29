@@ -136,33 +136,15 @@ check, diff and actual remote verification.
 Reviewed the network delivery, performance evidence, links and unchanged
 queue. Closed with this documentation delivery.
 
-## Active packet
+## Current status
 
-### M2 T43 S4 Joint rendering review
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S3 P133 at 91f51e186e. |
-| Admission And Approval | Owner authorized T43 through closure, including installed updates. |
-| Original Owner Request | OQH��DWMwkc�u(bN�v�GPU��e�P[��E:Y1v���R�0 |
-| Objective | Join the two installed guest results and the RunOS delivery. |
-| Non-goals | No further implementation or T44 qualification. |
-| Reference Baseline | T42 at 6f43cd4ecd, P83 host and P133 release. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). |
-| Files And ABI Surface | RunOS history, queue and status only. No ABI change. |
-| Applicable Rules | [Reading set](../README.md#task-reading-set), WDDM, architecture, source policy, performance, coding, documentation, execution. |
-| Verification | Reuse S3 receipts, both cold starts and recovery. Check four documentation gates, diff and remote. |
-| Expected Markers | Both real HAL probes, composition and confirmed dispatch. |
-| Asset Needs | Existing records only. No new guest disk access. |
-| Reporting Requirements | Eight gates, failure records, cost and exclusions. |
-| Stop Conditions | Missing proof, unrelated changes, O below 275 GiB. |
-| Exit Criteria | Join results and identify T44 and T45 follow-up. |
-| Similar-Issue Sweep | Cross-check both APIs, native fullscreen, shared surfaces and reset. |
+No active T. [T43 closed](../history/M2-T43-composition.md#s4-disposition). See the [queue](QUEUE.md#next-m2-candidates).
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T43 S4 | [Joint rendering review](../history/M2-T43-composition.md#s4-disposition) after 143a90b75c. |
 | T43 S3 | [Rendering and recovery](../history/M2-T43-composition.md#s3-disposition) after 91f51e186e. |
 | T43 S2 | [S2 disposition](../history/M2-T43-composition.md#s2-disposition) after c0a1900744. |
 | T42 S6 | [Joint qualification](../history/M2-T42-9ex.md#s6-disposition) after 8d8f70a85c. |

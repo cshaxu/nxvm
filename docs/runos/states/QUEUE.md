@@ -172,11 +172,11 @@ S7 and S8 verified disk classification and learning. Retain the [startup gap](TO
 
 T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 quality audit](../history/M2-T41-wddm.md#s15-disposition) after [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition). Keep the Vista timing spread and both resize tails in T45.
 
-[T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) closed with [S6 acceptance](../history/M2-T42-9ex.md#s6-disposition). Hardware rendering verified. DWM remains pending.
+[T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) closed with [S6 acceptance](../history/M2-T42-9ex.md#s6-disposition). Hardware rendering verified. DWM was pending at T42 closure.
+
+[T43 desktop rendering](../proposals/m2-composition.md) closed with [dual-system rendering](../history/M2-T43-composition.md#s4-disposition).
 
 ## Next M2 candidates
-
-[T43 desktop rendering](../proposals/m2-composition.md) is active at [S4](../states/CURRENT.md#active-packet).
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
