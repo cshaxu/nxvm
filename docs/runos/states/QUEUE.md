@@ -178,7 +178,7 @@ T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 qualit
 
 ## Next M2 candidates
 
-T44 open after [S1 frame attribution](../history/M2-T44-glass.md#s1-disposition). [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
+T44 S2 active after [S1 frame attribution](../history/M2-T44-glass.md#s1-disposition). [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
