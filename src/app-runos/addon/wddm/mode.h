@@ -28,8 +28,12 @@ static void app_runos_addon_wddm_signal(D3DKMDT_VIDEO_SIGNAL_INFO *signal,
  * active size available while Windows validates the next one. */
 typedef struct app_runos_addon_wddm_modes {
     app_runos_addon_wddm_timing items[RTL_NUMBER_OF(app_runos_addon_wddm_timings) + 2];
-    ULONG count, preferred, viewport;
+    ULONG count, preferred, viewport, format_count;
 } app_runos_addon_wddm_modes;
+
+static const D3DDDIFORMAT app_runos_addon_wddm_scanout_formats[] = {
+    D3DDDIFMT_A8R8G8B8, D3DDDIFMT_X8R8G8B8, D3DDDIFMT_R5G6B5
+};
 
 enum { APP_RUNOS_ADDON_WDDM_BLANK_ROWS = 45 };
 
@@ -80,6 +84,8 @@ static void app_runos_addon_wddm_snapshot(app_runos_addon_wddm_adapter *adapter,
     ULONG current = adapter->mode, i;
     list->viewport = (hint & 0x80000000u) ? hint & 0x3fffffffu : 0;
     list->count = RTL_NUMBER_OF(app_runos_addon_wddm_timings);
+    list->format_count = RTL_NUMBER_OF(app_runos_addon_wddm_scanout_formats);
+    if (adapter->draw_revision < APP_RUNOS_BOARD_RGB565_REVISION) --list->format_count;
     list->preferred = 0;
     RtlCopyMemory(list->items, app_runos_addon_wddm_timings, sizeof(app_runos_addon_wddm_timings));
     if (current) app_runos_addon_wddm_offer(list, current & 4095, (current >> 12) & 4095);
@@ -157,12 +163,12 @@ static NTSTATUS app_runos_addon_wddm_source_set(const DXGK_VIDPN_INTERFACE *api,
 {
     D3DKMDT_HVIDPNSOURCEMODESET set;
     const DXGK_VIDPNSOURCEMODESET_INTERFACE *ops;
-    static const D3DDDIFORMAT formats[] = {D3DDDIFMT_A8R8G8B8, D3DDDIFMT_X8R8G8B8};
     ULONG i;
     NTSTATUS status = api->pfnCreateNewSourceModeSet(plan, 0, &set, &ops);
     if (!NT_SUCCESS(status)) return status;
-    for (i = 0; i < list->count * RTL_NUMBER_OF(formats); ++i) {
-        const app_runos_addon_wddm_timing *mode = &list->items[i / RTL_NUMBER_OF(formats)];
+    for (i = 0; i < list->count * list->format_count; ++i) {
+        const app_runos_addon_wddm_timing *mode = &list->items[i / list->format_count];
+        D3DDDIFORMAT format = app_runos_addon_wddm_scanout_formats[i % list->format_count];
         D3DKMDT_VIDPN_SOURCE_MODE *item;
         if (limit && (limit->cx != mode->width || limit->cy != mode->height)) continue;
         status = ops->pfnCreateNewModeInfo(set, &item);
@@ -171,8 +177,8 @@ static NTSTATUS app_runos_addon_wddm_source_set(const DXGK_VIDPN_INTERFACE *api,
         item->Format.Graphics.PrimSurfSize.cx = mode->width;
         item->Format.Graphics.PrimSurfSize.cy = mode->height;
         item->Format.Graphics.VisibleRegionSize = item->Format.Graphics.PrimSurfSize;
-        item->Format.Graphics.Stride = mode->width * 4;
-        item->Format.Graphics.PixelFormat = formats[i % RTL_NUMBER_OF(formats)];
+        item->Format.Graphics.Stride = app_runos_addon_wddm_pitch(mode->width, format);
+        item->Format.Graphics.PixelFormat = format;
         item->Format.Graphics.ColorBasis = D3DKMDT_CB_SRGB;
         item->Format.Graphics.PixelValueAccessMode = D3DKMDT_PVAM_DIRECT;
         status = ops->pfnAddMode(set, item);
@@ -187,7 +193,7 @@ static NTSTATUS app_runos_addon_wddm_source_set(const DXGK_VIDPN_INTERFACE *api,
 }
 
 static NTSTATUS app_runos_addon_wddm_pinned_source(const DXGK_VIDPN_INTERFACE *api,
-    D3DKMDT_HVIDPN plan, D3DKMDT_2DREGION *size)
+    D3DKMDT_HVIDPN plan, D3DKMDT_GRAPHICS_RENDERING_FORMAT *source)
 {
     D3DKMDT_HVIDPNSOURCEMODESET set;
     const DXGK_VIDPNSOURCEMODESET_INTERFACE *ops;
@@ -196,7 +202,7 @@ static NTSTATUS app_runos_addon_wddm_pinned_source(const DXGK_VIDPN_INTERFACE *a
     if (!NT_SUCCESS(status)) return status;
     status = ops->pfnAcquirePinnedModeInfo(set, &item);
     if (NT_SUCCESS(status) && item) {
-        *size = item->Format.Graphics.VisibleRegionSize;
+        *source = item->Format.Graphics;
         ops->pfnReleaseModeInfo(set, item);
     }
     api->pfnReleaseSourceModeSet(plan, set);
@@ -351,7 +357,8 @@ static NTSTATUS app_runos_addon_wddm_enum(HANDLE context, const DXGKARG_ENUMVIDP
     D3DKMDT_HVIDPN plan = args->hConstrainingVidPn;
     app_runos_addon_wddm_modes table;
     const DXGK_VIDPN_INTERFACE *api;
-    D3DKMDT_2DREGION source = {0}, target = {0};
+    D3DKMDT_GRAPHICS_RENDERING_FORMAT source = {0};
+    D3DKMDT_2DREGION target = {0};
     NTSTATUS status = adapter->kernel.DxgkCbQueryVidPnInterface(plan, DXGK_VIDPN_INTERFACE_VERSION_V1, &api);
     if (!NT_SUCCESS(status)) return status;
     status = app_runos_addon_wddm_pinned_source(api, plan, &source);
@@ -359,20 +366,37 @@ static NTSTATUS app_runos_addon_wddm_enum(HANDLE context, const DXGKARG_ENUMVIDP
     status = app_runos_addon_wddm_pinned_target(api, plan, &target);
     if (!NT_SUCCESS(status)) return status;
     app_runos_addon_wddm_snapshot(adapter, &table);
-    if (!source.cx && args->EnumPivotType != D3DKMDT_EPT_VIDPNSOURCE) {
+    if (!source.VisibleRegionSize.cx && args->EnumPivotType != D3DKMDT_EPT_VIDPNSOURCE) {
         status = app_runos_addon_wddm_source_set(api, plan, target.cx ? &target : NULL, &table);
         if (!NT_SUCCESS(status)) return status;
     }
     if (!target.cx && args->EnumPivotType != D3DKMDT_EPT_VIDPNTARGET) {
-        status = app_runos_addon_wddm_target_set(api, plan, source.cx ? &source : NULL, &table);
+        status = app_runos_addon_wddm_target_set(api, plan,
+            source.VisibleRegionSize.cx ? &source.VisibleRegionSize : NULL, &table);
         if (!NT_SUCCESS(status)) return status;
     }
     return app_runos_addon_wddm_path(api, plan, args->EnumPivotType);
 }
 
+/* Port pitch and origin are in pixels. VidPN stride and queued flips use bytes. */
+static ULONG app_runos_addon_wddm_row_pixels(ULONG mode)
+{
+    ULONG width = mode & 4095;
+    if ((mode >> 24) == 16) return app_runos_addon_wddm_pitch(width, D3DDDIFMT_R5G6B5) / 2;
+    return width;
+}
+
+static void app_runos_addon_wddm_program(app_runos_addon_wddm_adapter *adapter, ULONG mode, ULONG origin)
+{
+    ULONG pitch = app_runos_addon_wddm_row_pixels(mode);
+    WRITE_PORT_ULONG(adapter->ports, mode);
+    if (pitch != (mode & 4095)) WRITE_PORT_ULONG(adapter->ports + 1, pitch);
+    if (mode && origin) WRITE_PORT_ULONG(adapter->ports + 2, origin);
+}
+
 static NTSTATUS app_runos_addon_wddm_set_mode(app_runos_addon_wddm_adapter *adapter, ULONG mode)
 {
-    WRITE_PORT_ULONG(adapter->ports, mode);
+    app_runos_addon_wddm_program(adapter, mode, 0);
     if (READ_PORT_ULONG(adapter->ports) != mode) return STATUS_GRAPHICS_INVALID_VIDPN;
     adapter->mode = mode;
     adapter->origin = 0;
@@ -399,11 +423,18 @@ static NTSTATUS app_runos_addon_wddm_commit_path(app_runos_addon_wddm_adapter *a
     return NT_SUCCESS(status) ? released : status;
 }
 
+static ULONG app_runos_addon_wddm_scanout_mode(const D3DKMDT_GRAPHICS_RENDERING_FORMAT *source)
+{
+    ULONG depth = 8u * app_runos_addon_wddm_block_bytes(source->PixelFormat);
+    return (depth << 24) | (source->VisibleRegionSize.cy << 12) | source->VisibleRegionSize.cx;
+}
+
 static NTSTATUS app_runos_addon_wddm_commit(HANDLE context, const DXGKARG_COMMITVIDPN *args)
 {
     app_runos_addon_wddm_adapter *adapter = context;
     const DXGK_VIDPN_INTERFACE *api;
-    D3DKMDT_2DREGION source = {0}, target = {0};
+    D3DKMDT_GRAPHICS_RENDERING_FORMAT source = {0};
+    D3DKMDT_2DREGION target = {0};
     NTSTATUS status;
     ULONG mode;
     if (args->Flags.PathPoweredOff) {
@@ -414,26 +445,30 @@ static NTSTATUS app_runos_addon_wddm_commit(HANDLE context, const DXGKARG_COMMIT
     if (!NT_SUCCESS(status)) return status;
     status = app_runos_addon_wddm_pinned_source(api, args->hFunctionalVidPn, &source);
     if (!NT_SUCCESS(status)) return status;
-    if (!source.cx) {
+    if (!source.VisibleRegionSize.cx) {
         adapter->mode = 0;
         WRITE_PORT_ULONG(adapter->ports, 0);
         return STATUS_SUCCESS;
     }
     status = app_runos_addon_wddm_pinned_target(api, args->hFunctionalVidPn, &target);
     if (!NT_SUCCESS(status)) return status;
-    if (source.cx != target.cx || source.cy != target.cy) return STATUS_GRAPHICS_INVALID_VIDPN;
-    mode = (32u << 24) | (source.cy << 12) | source.cx;
+    if (source.VisibleRegionSize.cx != target.cx || source.VisibleRegionSize.cy != target.cy)
+        return STATUS_GRAPHICS_INVALID_VIDPN;
+    mode = app_runos_addon_wddm_scanout_mode(&source);
     return app_runos_addon_wddm_commit_path(adapter, api, args->hFunctionalVidPn, mode);
 }
 
 static NTSTATUS app_runos_addon_wddm_address(HANDLE context, const DXGKARG_SETVIDPNSOURCEADDRESS *args)
 {
     app_runos_addon_wddm_adapter *adapter = context;
-    ULONG origin, pixels = (adapter->mode & 0xfffu) * ((adapter->mode >> 12) & 0xfffu);
+    ULONG mode = adapter->mode;
+    ULONG shift = (mode >> 24) == 16 ? 1u : 2u;
+    ULONG origin, capacity = adapter->capacity >> shift;
+    ULONG pixels = app_runos_addon_wddm_row_pixels(mode) * ((mode >> 12) & 4095);
     if (args->VidPnSourceId || args->PrimarySegment != 1 ||
         args->PrimaryAddress.HighPart || (args->PrimaryAddress.LowPart & 3)) return STATUS_INVALID_PARAMETER;
-    origin = args->PrimaryAddress.LowPart / 4;
-    if (origin >= adapter->capacity / 4 || pixels > adapter->capacity / 4 - origin)
+    origin = args->PrimaryAddress.LowPart >> shift;
+    if (origin >= capacity || pixels > capacity - origin)
         return STATUS_INVALID_PARAMETER;
     /* A hidden source has no hardware mode. Publish its new page
      * together with the mode when visibility returns. */
@@ -456,8 +491,7 @@ static NTSTATUS app_runos_addon_wddm_visibility(HANDLE context, const DXGKARG_SE
     /* Reprogramming an already visible mode cancels the pending vblank
      * flip. The saved origin can already name that future page. */
     if (args->Visible && READ_PORT_ULONG(adapter->ports) == adapter->mode) return STATUS_SUCCESS;
-    WRITE_PORT_ULONG(adapter->ports, args->Visible ? adapter->mode : 0);
-    if (args->Visible) WRITE_PORT_ULONG(adapter->ports + 2, adapter->origin);
+    app_runos_addon_wddm_program(adapter, args->Visible ? adapter->mode : 0, adapter->origin);
     return STATUS_SUCCESS;
 }
 

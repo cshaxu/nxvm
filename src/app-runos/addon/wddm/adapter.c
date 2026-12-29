@@ -163,7 +163,8 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
             APP_RUNOS_ADDON_WDDM_STENCIL_ABI, APP_RUNOS_ADDON_WDDM_LUMA_ABI, APP_RUNOS_ADDON_WDDM_BC_ABI,
             APP_RUNOS_ADDON_WDDM_GAMMA_ABI, APP_RUNOS_ADDON_WDDM_MIP_ABI, APP_RUNOS_ADDON_WDDM_CUBE_ABI,
             APP_RUNOS_ADDON_WDDM_VOLUME_ABI, APP_RUNOS_ADDON_WDDM_FORMAT_ABI, APP_RUNOS_ADDON_WDDM_OUTPUT_ABI,
-            APP_RUNOS_ADDON_WDDM_RG16_ABI, APP_RUNOS_ADDON_WDDM_BLEND_ABI, APP_RUNOS_ADDON_WDDM_FACTOR_ABI
+            APP_RUNOS_ADDON_WDDM_RG16_ABI, APP_RUNOS_ADDON_WDDM_BLEND_ABI, APP_RUNOS_ADDON_WDDM_FACTOR_ABI,
+            APP_RUNOS_ADDON_WDDM_RGB565_ABI
         };
         C_ASSERT(ARRAYSIZE(versions) == APP_RUNOS_BOARD_DRAW_REVISION - APP_RUNOS_BOARD_DEPTH_REVISION + 1);
         ULONG revision = min(adapter->draw_revision, APP_RUNOS_BOARD_DRAW_REVISION);
@@ -289,6 +290,8 @@ static NTSTATUS app_runos_addon_wddm_restart(HANDLE context)
     return STATUS_SUCCESS;
 }
 
+#include "mode.h"
+
 static NTSTATUS app_runos_addon_wddm_power(PVOID context, ULONG uid, DEVICE_POWER_STATE state, POWER_ACTION action)
 {
     app_runos_addon_wddm_adapter *adapter = context;
@@ -303,8 +306,7 @@ static NTSTATUS app_runos_addon_wddm_power(PVOID context, ULONG uid, DEVICE_POWE
             WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_MASK, 0);
         }
     }
-    WRITE_PORT_ULONG(adapter->ports, state == PowerDeviceD0 ? adapter->mode : 0);
-    if (state == PowerDeviceD0) WRITE_PORT_ULONG(adapter->ports + 2, adapter->origin);
+    app_runos_addon_wddm_program(adapter, state == PowerDeviceD0 ? adapter->mode : 0, adapter->origin);
     return STATUS_SUCCESS;
 }
 
@@ -372,7 +374,6 @@ static NTSTATUS app_runos_addon_wddm_acpi(PVOID context, DXGK_EVENT_TYPE type,
 #include "allocation.h"
 #include "device.h"
 #include "present.h"
-#include "mode.h"
 #include "output.h"
 
 static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args)

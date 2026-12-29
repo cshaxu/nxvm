@@ -28,6 +28,9 @@ static void app_runos_test_machine_formats(kvm_base_frame_exchange *frames)
     const lib_u32 rgb16[] = {0x07e0f800u, 0xffff001fu};
     view = (nxvm_hardware_chips_svga_raster){rgb16, LIB_NULL, 4u, 1u, 4u, 16u};
     app_runos_test_machine_verify_row(frames, &view, LIB_NULL, (lib_u32[]){0xff0000u, 0x00ff00u, 0xffu, 0xffffffu});
+    const lib_u32 ramp[APP_RUNOS_BOARD_GAMMA_ENTRIES] = {0x304050u, [255] = 0x778899u};
+    app_runos_test_machine_verify_row(frames, &view, ramp,
+        (lib_u32[]){0x774050u, 0x308850u, 0x304099u, 0x778899u});
 }
 
 static void app_runos_test_machine_gamma(kvm_base_frame_exchange *frames)

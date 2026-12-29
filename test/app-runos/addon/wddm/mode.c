@@ -165,13 +165,49 @@ static void app_runos_test_addon_wddm_gamma(app_runos_addon_wddm_adapter *adapte
         !*enabled && table[0] == 0xff0037 && app_runos_test_addon_wddm_paths_released == 2);
 }
 
+static void app_runos_test_addon_wddm_rgb565(app_runos_addon_wddm_adapter *adapter)
+{
+    app_runos_addon_wddm_modes list;
+    static D3DKMDT_GRAPHICS_RENDERING_FORMAT source;
+    static DXGKARG_SETVIDPNSOURCEADDRESS address;
+    static DXGKARG_SETVIDPNSOURCEVISIBILITY visibility;
+    ULONG mode, end = adapter->capacity - 642u * 2 * 480;
+    adapter->draw_revision = APP_RUNOS_BOARD_RGB565_REVISION - 1;
+    app_runos_addon_wddm_snapshot(adapter, &list);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.format_count == 2);
+    ++adapter->draw_revision;
+    app_runos_addon_wddm_snapshot(adapter, &list);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.format_count == 3);
+    source.PixelFormat = app_runos_addon_wddm_scanout_formats[2];
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(source.PixelFormat == D3DDDIFMT_R5G6B5);
+    source.VisibleRegionSize.cx = 641;
+    source.VisibleRegionSize.cy = 480;
+    mode = app_runos_addon_wddm_scanout_mode(&source);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(mode == ((16u << 24) | (480u << 12) | 641));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_set_mode(adapter, mode) && adapter->ports[1] == 642);
+    address.PrimarySegment = 1;
+    address.PrimaryAddress.LowPart = end;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_address(adapter, &address) && adapter->ports[2] == end / 2);
+    address.PrimaryAddress.LowPart += 4;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(adapter, &address) == STATUS_INVALID_PARAMETER);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_visibility(adapter, &visibility));
+    adapter->ports[1] = adapter->ports[2] = 0;
+    visibility.Visible = TRUE;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_visibility(adapter, &visibility));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(adapter->ports[1] == 642 && adapter->ports[2] == end / 2);
+    address.Flags.FlipOnNextVSync = 1;
+    address.PrimaryAddress.LowPart = 4096;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_address(adapter, &address));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(adapter->control[APP_RUNOS_BOARD_NEXT_SCANOUT] == 4096 && adapter->origin == 2048);
+}
+
 VOID __stdcall app_runos_test_addon_wddm_run(VOID)
 {
     static app_runos_addon_wddm_adapter adapter;
     static ULONG ports[4], control[APP_RUNOS_BOARD_GAMMA_TABLE + APP_RUNOS_BOARD_GAMMA_ENTRIES];
     app_runos_addon_wddm_modes list;
     static DXGKARG_SETVIDPNSOURCEADDRESS address;
-    DXGKARG_SETVIDPNSOURCEVISIBILITY visibility = {0};
+    static DXGKARG_SETVIDPNSOURCEVISIBILITY visibility;
     DXGKARG_SETPOINTERPOSITION pointer = {0};
     pointer.Flags.Visible = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_position(&adapter, &pointer) == STATUS_SUCCESS);
@@ -234,5 +270,6 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     address.PrimaryAddress.LowPart = adapter.capacity - 4;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_INVALID_PARAMETER);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(control[APP_RUNOS_BOARD_NEXT_SCANOUT] == 16384);
+    app_runos_test_addon_wddm_rgb565(&adapter);
     ExitProcess(0);
 }

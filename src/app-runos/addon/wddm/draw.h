@@ -241,17 +241,17 @@ static HRESULT app_runos_addon_wddm_clear_plane(app_runos_addon_wddm_client *dev
 }
 
 /* Display and render-target commands do not select a face or mip level. */
-static BOOL app_runos_addon_wddm_color_target(const app_runos_addon_wddm_resource *surface)
+static BOOL app_runos_addon_wddm_display_surface(const app_runos_addon_wddm_resource *surface)
 {
     return surface && !surface->data && !surface->volume_depth && surface->faces == 1 && surface->levels == 1 &&
-        app_runos_addon_wddm_surface_format(surface->format);
+        (app_runos_addon_wddm_surface_format(surface->format) || surface->format == D3DDDIFMT_R5G6B5);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG_COLORFILL *args)
 {
     app_runos_addon_wddm_resource *page = app_runos_addon_wddm_page(args->hResource, args->SubResourceIndex);
-    if (args->Flags.Value ||
-        !app_runos_addon_wddm_color_target(page)) return D3DERR_INVALIDCALL;
+    if (args->Flags.Value || !app_runos_addon_wddm_display_surface(page) ||
+        !app_runos_addon_wddm_region_valid(page, 0, &args->DstRect)) return D3DERR_INVALIDCALL;
     return app_runos_addon_wddm_clear_plane(handle, page, APP_RUNOS_ADDON_WDDM_CLEAR,
         args->Color, 1, &args->DstRect);
 }
@@ -451,8 +451,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_present_surface(HANDLE handle,
     /* Screen fills can omit both surfaces. Only supplied handles
      * have a subresource index. The miniport receives the color. */
     if (!src && (!args->Flags.ColorFill || args->Flags.Blt || args->Flags.Flip)) return D3DERR_INVALIDCALL;
-    if ((args->hSrcResource && !app_runos_addon_wddm_color_target(src)) ||
-        (args->hDstResource && !app_runos_addon_wddm_color_target(dst)) ||
+    if ((args->hSrcResource && !app_runos_addon_wddm_display_surface(src)) ||
+        (args->hDstResource && !app_runos_addon_wddm_display_surface(dst)) ||
+        (src && dst && src->format != dst->format &&
+            (src->format == D3DDDIFMT_R5G6B5 || dst->format == D3DDDIFMT_R5G6B5)) ||
         (args->Flags.Flip && args->FlipInterval > D3DDDI_FLIPINTERVAL_ONE))
         return D3DERR_INVALIDCALL;
     SecureZeroMemory(&request, sizeof(request));
@@ -466,7 +468,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_target(HANDLE handle, const D3DDDIA
 {
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *target = app_runos_addon_wddm_page(args->hRenderTarget, args->SubResourceIndex);
-    if (args->RenderTargetIndex || ((args->hRenderTarget || args->SubResourceIndex) && !app_runos_addon_wddm_color_target(target)))
+    if (args->RenderTargetIndex || ((args->hRenderTarget || args->SubResourceIndex) &&
+        (!app_runos_addon_wddm_display_surface(target) || target->format == D3DDDIFMT_R5G6B5)))
         return D3DERR_INVALIDCALL;
     device->target = target;
     return S_OK;

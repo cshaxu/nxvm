@@ -151,7 +151,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
         {D3DDDIFMT_DXT4, FORMATOP_TEXTURE},
         {D3DDDIFMT_V8U8, FORMATOP_TEXTURE},
         {D3DDDIFMT_Q8W8V8U8, FORMATOP_TEXTURE},
-        {D3DDDIFMT_V16U16, FORMATOP_TEXTURE}
+        {D3DDDIFMT_V16U16, FORMATOP_TEXTURE},
+        /* Vista 9Ex needs the 16-bit display entry even for XRGB flips. */
+        {D3DDDIFMT_R5G6B5, FORMATOP_DISPLAYMODE | FORMATOP_OFFSCREENPLAIN}
     };
     static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
     static const UINT query_count = ARRAYSIZE(queries);
@@ -162,7 +164,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     const DDRAW_MODE_SPECIFIC_CAPS output = {0,
         abi >= APP_RUNOS_ADDON_WDDM_RASTER_ABI ? MODE_CAPS_READSCANLINE : 0};
     const DDIGAMMACAPS gamma = {abi >= APP_RUNOS_ADDON_WDDM_GAMMA_ABI ? GAMMA_CAP_RGB256x3x16 : 0};
-    const UINT format_count = ARRAYSIZE(formats) - (abi < APP_RUNOS_ADDON_WDDM_RG16_ABI)
+    const UINT format_count = ARRAYSIZE(formats) - (abi < APP_RUNOS_ADDON_WDDM_RGB565_ABI)
+        - (abi < APP_RUNOS_ADDON_WDDM_RG16_ABI)
         - 4u * (abi < APP_RUNOS_ADDON_WDDM_FORMAT_ABI)
         - 3u * (abi < APP_RUNOS_ADDON_WDDM_BC_ABI)
         - (abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI)

@@ -24,7 +24,7 @@ static NTSTATUS app_runos_addon_wddm_standard(HANDLE context,
         surface.width = shadow->Width;
         surface.height = shadow->Height;
         surface.format = shadow->Format;
-        shadow->Pitch = surface.width * 4u;
+        shadow->Pitch = app_runos_addon_wddm_pitch(surface.width, surface.format);
         break;
     }
     case D3DKMDT_STANDARDALLOCATION_STAGINGSURFACE: {
@@ -51,7 +51,10 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
     if (args->NumAllocations != 1 || info->PrivateDriverDataSize != sizeof(data))
         return STATUS_NOT_SUPPORTED;
     RtlCopyMemory(&data, info->pPrivateDriverData, sizeof(data));
-    if (!app_runos_addon_wddm_texture_format(data.format) &&
+    if (data.format == D3DDDIFMT_R5G6B5) {
+        if (adapter->draw_revision < APP_RUNOS_BOARD_RGB565_REVISION || data.shared)
+            return STATUS_NOT_SUPPORTED;
+    } else if (!app_runos_addon_wddm_texture_format(data.format) &&
         (!app_runos_addon_wddm_depth_format(data.format) || data.shared)) return STATUS_NOT_SUPPORTED;
     if (app_runos_addon_wddm_compressed(data.format) && (data.shared ||
         adapter->draw_revision < APP_RUNOS_BOARD_BC_REVISION ||

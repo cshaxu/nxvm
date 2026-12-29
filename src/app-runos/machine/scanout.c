@@ -110,8 +110,11 @@ static lib_bool app_runos_machine_packed_row(const nxvm_hardware_chips_svga_rast
 
 /* Compare the displayed colors, so changing only the ramp invalidates
  * affected rows without modifying VRAM or tracking a second generation. */
-static lib_u32 app_runos_machine_gamma_color(const lib_u32 *ramp, lib_u32 pixel)
+static lib_u32 app_runos_machine_gamma_color(const lib_u32 *ramp,
+    const nxvm_hardware_chips_svga_raster *view, lib_size index)
 {
+    const lib_u32 pixel = view->format == 16u ? app_runos_machine_rgb565(view, index)
+        : ((const lib_u32 *)view->pixels)[index];
     return (ramp[(pixel >> 16) & 255u] & 0xff0000u) |
         (ramp[(pixel >> 8) & 255u] & 0xff00u) | (ramp[pixel & 255u] & 0xffu);
 }
@@ -126,13 +129,13 @@ static lib_bool app_runos_machine_same_row(const nxvm_hardware_chips_svga_raster
             if (row[x] != view->palette[indices[x]]) return LIB_FALSE;
         return LIB_TRUE;
     }
-    if (view->format == 16u) return app_runos_machine_packed_row(view, start, row, LIB_NULL);
-    const lib_u32 *source = (const lib_u32 *)view->pixels + start;
     if (ramp) {
         for (lib_size x = 0; x < view->width; ++x)
-            if (row[x] != app_runos_machine_gamma_color(ramp, source[x])) return LIB_FALSE;
+            if (row[x] != app_runos_machine_gamma_color(ramp, view, start + x)) return LIB_FALSE;
         return LIB_TRUE;
     }
+    if (view->format == 16u) return app_runos_machine_packed_row(view, start, row, LIB_NULL);
+    const lib_u32 *source = (const lib_u32 *)view->pixels + start;
     lib_u32 difference = 0;
     for (lib_size x = 0; x < view->width; ++x)
         difference |= source[x] ^ row[x];
@@ -162,17 +165,15 @@ lib_status app_runos_machine_scanout(kvm_types_window_frame_storage *previous, k
         if (view->palette) {
             const lib_u8 *indices = (const lib_u8 *)view->pixels + y * view->stride;
             for (lib_size x = 0; x < view->width; ++x) row[x] = view->palette[indices[x]];
+        } else if (ramp) {
+            for (lib_size x = 0; x < view->width; ++x)
+                row[x] = app_runos_machine_gamma_color(ramp, view, y * view->stride + x);
         } else if (view->format == 16u) {
             const lib_size start = y * view->stride;
             (void)app_runos_machine_packed_row(view, start, LIB_NULL, row);
         } else {
             const lib_u32 *source = (const lib_u32 *)view->pixels + y * view->stride;
-            if (ramp) {
-                for (lib_size x = 0; x < view->width; ++x)
-                    row[x] = app_runos_machine_gamma_color(ramp, source[x]);
-            } else {
-                for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
-            }
+            for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
         }
     }
     /* Only changed rows need conversion. The leased writer can rotate,

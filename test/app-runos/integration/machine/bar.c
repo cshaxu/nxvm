@@ -516,6 +516,30 @@ static void app_runos_test_integration_machine_gamma(x86_core_base_machine_conte
     lib_test_assert(!app_runos_board_display_gamma(display));
 }
 
+static void app_runos_test_integration_machine_rgb565(x86_core_base_machine_context *core,
+    app_runos_board_display *display)
+{
+    app_runos_board_pci_bar *port = &display->pci.bars[1];
+    const lib_u32 mode = (16u << 24) | (480u << 12) | 641u;
+    const lib_u32 last = display->chip.bytes - 480u * 642u * 2u;
+    const lib_u32 next = APP_RUNOS_BOARD_NEXT_SCANOUT * 4u;
+    nxvm_hardware_chips_svga_raster view;
+    lib_test_assert(port->ports.write(port->owner, 0, 4, mode) == LIB_STATUS_OK);
+    lib_test_assert(port->ports.write(port->owner, 4, 4, 642u) == LIB_STATUS_OK);
+    lib_test_assert(port->ports.write(port->owner, 8, 4, 2048u) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_display_raster(display, &view));
+    lib_test_assert(view.format == 16u && view.stride == 642u && view.width == 641u);
+    lib_test_assert(view.pixels == display->chip.pixels + 1024u);
+    app_runos_test_integration_machine_gpu_write(core, next, last);
+    lib_test_assert(app_runos_board_display_origin(display) == 2048u);
+    lib_test_assert(app_runos_board_display_retrace(display));
+    lib_test_assert(display->control.scanout == last && app_runos_board_display_origin(display) == last / 2u);
+    lib_test_assert(app_runos_board_display_raster(display, &view));
+    lib_test_assert(view.pixels == (const lib_u8 *)display->chip.pixels + last);
+    app_runos_test_integration_machine_gpu_write(core, next, last + 4u);
+    lib_test_assert(app_runos_board_display_retrace(display) && display->control.scanout == last);
+}
+
 static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus, app_runos_board_display *display)
 {
     x86_core_base_machine_context *core = bus->core;
@@ -584,6 +608,7 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     display->until_retrace_ns = 0;
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     lib_test_assert(display->control.scanout == result);
+    app_runos_test_integration_machine_rgb565(core, display);
     lib_test_assert(port->ports.write(port->owner, 0, 4, visible) == LIB_STATUS_OK);
     lib_test_assert(port->ports.read(port->owner, 8, 0, &result) == LIB_STATUS_OK && !result);
     app_runos_test_integration_machine_gpu_write(core, 4, 7);

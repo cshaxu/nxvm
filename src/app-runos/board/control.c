@@ -114,11 +114,13 @@ static lib_status app_runos_board_control_write(void *owner, lib_u32 address, li
     case APP_RUNOS_BOARD_PENDING:
         control->pending &= ~value;
         break;
-    case APP_RUNOS_BOARD_NEXT_SCANOUT:
-        if (!(value & 3u) && value < control->display->chip.bytes &&
-            (control->display->chip.mode >> 24) == 32u)
-            control->next_surface = value / 4u + 1u;
+    case APP_RUNOS_BOARD_NEXT_SCANOUT: {
+        /* BAR3 posts a byte address. BAR1 latches a pixel origin. */
+        const lib_u32 pixel = (control->display->chip.mode >> 24) / 8u;
+        if (!(value & 3u) && value < control->display->chip.bytes && pixel >= 2u)
+            control->next_surface = value / pixel + 1u;
         break;
+    }
     case APP_RUNOS_BOARD_PACKET_COUNT:
         if (!control->queued) control->packets = value;
         break;

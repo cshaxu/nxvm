@@ -122,10 +122,11 @@ static void app_runos_board_scanout_write(app_runos_board_display *display, lib_
     nxvm_hardware_chips_svga_device *chip = &display->chip;
     const lib_u32 pitch = chip->pitch;
     const lib_u32 reg = port & 15u;
-    if (reg == 8u && bytes == 4u && display->control.active && (chip->mode >> 24) == 32u) {
+    const lib_u32 pixel = (chip->mode >> 24) / 8u;
+    if (reg == 8u && bytes == 4u && display->control.active && pixel >= 2u) {
         nxvm_hardware_chips_svga_raster view;
         (void)nxvm_hardware_chips_svga_view(chip, display->palette, &view);
-        if ((lib_u64)value + (view.height - 1u) * view.stride + view.width > chip->bytes / 4u) return;
+        if ((lib_u64)value + (view.height - 1u) * view.stride + view.width > chip->bytes / pixel) return;
         display->control.next_surface = 0;
         display->control.surface = value;
         value = 0;
@@ -151,7 +152,8 @@ lib_bool app_runos_board_display_retrace(app_runos_board_display *display)
     if (!(control->mask & APP_RUNOS_BOARD_VSYNC)) return LIB_FALSE;
     /* Hiding the WDDM source stops fetches, not the vertical clock.
      * Keep the last latched address until a surface is visible again. */
-    if (display->chip.mode) control->scanout = app_runos_board_display_origin(display) * 4u;
+    if (display->chip.mode)
+        control->scanout = app_runos_board_display_origin(display) * ((display->chip.mode >> 24) / 8u);
     control->pending |= APP_RUNOS_BOARD_VSYNC;
     app_runos_board_display_interrupt(display);
     return LIB_TRUE;
@@ -238,6 +240,7 @@ lib_bool app_runos_board_display_raster(const app_runos_board_display *display, 
 {
     if (!display->pci.bars[0].enabled || !nxvm_hardware_chips_svga_view(&display->chip, display->palette, view))
         return LIB_FALSE;
-    if (display->control.surface) view->pixels = display->chip.pixels + display->control.surface;
+    if (display->control.surface)
+        view->pixels = (const lib_u8 *)display->chip.pixels + display->control.surface * (view->format / 8u);
     return LIB_TRUE;
 }

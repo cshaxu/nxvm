@@ -16,7 +16,8 @@
 #define APP_RUNOS_ADDON_WDDM_RG16_ABI 27u
 #define APP_RUNOS_ADDON_WDDM_BLEND_ABI 28u
 #define APP_RUNOS_ADDON_WDDM_FACTOR_ABI 29u
-#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_FACTOR_ABI
+#define APP_RUNOS_ADDON_WDDM_RGB565_ABI 30u
+#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_RGB565_ABI
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -86,7 +87,7 @@ static __inline int app_runos_addon_wddm_texture_format(D3DDDIFORMAT format)
 
 static __inline UINT app_runos_addon_wddm_block_bytes(D3DDDIFORMAT format)
 {
-    if (format == D3DDDIFMT_D16) return 2;
+    if (format == D3DDDIFMT_D16 || format == D3DDDIFMT_R5G6B5) return 2;
     return app_runos_board_sample_bytes(app_runos_addon_wddm_encoding(format));
 }
 

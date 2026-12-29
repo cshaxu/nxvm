@@ -30,6 +30,10 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB
     if (cmd->operation == APP_RUNOS_ADDON_WDDM_MARKER) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->NumAllocations == 1 && list[0].hAllocation == 17);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd));
+    } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_COPY) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd) && args->NumAllocations == 2);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(list[0].hAllocation == 21 && list[1].hAllocation == 17 && !list[1].Value);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->source_x == 1 && !cmd->x && cmd->source_width == 64 && cmd->width == 64);
     } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR || cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_DEPTH ||
         cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_STENCIL) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd) && args->NumAllocations == 1);
@@ -379,6 +383,72 @@ static void app_runos_test_addon_wddm_upload(HANDLE device, const D3DDDI_DEVICEF
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &read) == D3DERR_NOTAVAILABLE);
     }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, texture.hResource) == S_OK);
+}
+
+static void app_runos_test_addon_wddm_rgb565(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    D3DDDI_SURFACEINFO surface = {65, 32, 1};
+    D3DDDIARG_CREATERESOURCE create = {0};
+    D3DDDIARG_SETRENDERTARGET target = {0};
+    D3DDDIARG_LOCK lock = {0};
+    D3DDDIARG_UNLOCK unlock = {0};
+    D3DDDIARG_COLORFILL fill = {0};
+    D3DDDIARG_BLT copy = {0};
+    D3DDDIARG_PRESENT present = {0};
+    const app_runos_addon_wddm_command *cmd = (const app_runos_addon_wddm_command *)app_runos_test_addon_wddm_buffer;
+    UINT before = app_runos_test_addon_wddm_submitted;
+    create.Format = D3DDDIFMT_R5G6B5;
+    create.Pool = D3DDDIPOOL_VIDEOMEMORY;
+    create.SurfCount = 1;
+    create.pSurfList = &surface;
+    create.Flags.Texture = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == D3DERR_NOTAVAILABLE);
+    create.Flags.Texture = 0;
+    create.Flags.RenderTarget = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == D3DERR_NOTAVAILABLE);
+    create.Flags.RenderTarget = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+    target.hRenderTarget = copy.hSrcResource = fill.hResource = present.hSrcResource = create.hResource;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderTarget(device, &target) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 0, create.hResource) == D3DERR_INVALIDCALL);
+    lock.hResource = unlock.hResource = create.hResource;
+    lock.Flags.AreaValid = lock.Flags.WriteOnly = 1;
+    lock.Area.left = lock.Area.top = 1;
+    lock.Area.right = 66;
+    lock.Area.bottom = 2;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
+    lock.Area.right = 65;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(lock.Pitch == 132 && lock.SlicePitch == 132 * 32 &&
+        lock.pSurfData == (BYTE *)app_runos_test_addon_wddm_pixels + 134);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnUnlock(device, &unlock) == S_OK);
+    fill.Color = 0xff123456;
+    fill.DstRect.left = 1;
+    fill.DstRect.right = 65;
+    fill.DstRect.bottom = 32;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnColorFill(device, &fill) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR && cmd->color == fill.Color);
+    create.hResource = &app_runos_test_addon_wddm_view_id;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+    copy.hDstResource = create.hResource;
+    copy.SrcRect = fill.DstRect;
+    copy.DstRect.bottom = 32;
+    copy.DstRect.right = 64;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &copy) == S_OK);
+    --copy.DstRect.right;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &copy) == D3DERR_NOTAVAILABLE);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, copy.hDstResource) == S_OK);
+    create.hResource = &app_runos_test_addon_wddm_view_id;
+    create.Format = D3DDDIFMT_X8R8G8B8;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+    copy.hDstResource = create.hResource;
+    ++copy.DstRect.right;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &copy) == D3DERR_NOTAVAILABLE);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 2);
+    present.Flags.Blt = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &present) == D3DERR_DEVICELOST);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, copy.hDstResource) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, copy.hSrcResource) == S_OK);
 }
 
 static void app_runos_test_addon_wddm_ps11(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
@@ -2486,7 +2556,8 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         {D3DDDIFMT_DXT4, compressed},
         {D3DDDIFMT_V8U8, FORMATOP_TEXTURE},
         {D3DDDIFMT_Q8W8V8U8, cube},
-        {D3DDDIFMT_V16U16, FORMATOP_TEXTURE}
+        {D3DDDIFMT_V16U16, FORMATOP_TEXTURE},
+        {D3DDDIFMT_R5G6B5, FORMATOP_DISPLAYMODE | FORMATOP_OFFSCREENPLAIN}
     };
     FORMATOP formats[ARRAYSIZE(expected)];
     D3DDDIQUERYTYPE event = D3DDDIQUERYTYPE_OCCLUSION;
@@ -2770,6 +2841,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_vs11(client.hDevice, &ops);
     app_runos_test_addon_wddm_ps11(client.hDevice, &ops);
     app_runos_test_addon_wddm_dynamic(client.hDevice, &ops);
+    app_runos_test_addon_wddm_rgb565(client.hDevice, &ops);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(open.hAdapter) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(FreeLibrary(module));
