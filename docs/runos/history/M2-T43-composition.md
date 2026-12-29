@@ -3926,3 +3926,34 @@ Same session stock glass /flip still stopped working. Direct DDI
 success proves downstream support only. It cannot select the earlier
 runtime path. S3 remains open, no Glass or speed credit. No persistent
 guest update. No change to the Win7 release.
+
+### S3 P126 Separate primary allocation from ownership
+
+The paired transfer probe now creates both scanout pages before
+requesting exclusive ownership and flushes after acquisition. A denied
+owner releases the pair. The standalone scanout probe keeps its
+ordinary target and separate post-acquisition allocations. No new
+production flags or runtime behavior.
+
+- Strict Vista and Win7 x86 packages built, allocation, mode and
+  runtime passed on each. P125 driver, Vista SP2 isolated Overlay.
+  Dismissed USB setup and the compatibility assistant. Corrected
+  guest command focus. FC /b matched the package UMD. At 1280x649
+  on LUID 00000000:0004e2d8 the pair was accepted before ownership.
+  Two presents, release, destroy and shared desktop recovery succeeded.
+  Same LUID glass /front created the windowed 9Ex HAL, completed an
+  event and read 052949 at 192,152 as expected. Exit zero, refs zero.
+  See vista-sdk-126m and -126t. This excludes an unconditional
+  ownership prerequisite in this KMT path. P124 did not time the
+  reference owner call. No inference of stock exclusive success.
+- Reviewed the same verified Oracle 7.0.20 source as P115. GaWddm.cpp
+  886-902 has zero FlipMsTypes, BltMsTypes and PrivateFormatBitCount
+  for both 32-bit entries as here. GaDdi.cpp 4904-4906 leaves async
+  lock, unlock and rename unregistered. [Rename](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/nc-d3dumddi-pfnd3dddi_rename)
+  follows asynchronous discard. [GetInfo](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/nc-d3dumddi-pfnd3dddi_getinfo)
+  concerns earlier runtimes. The legacy FLOATTLVERTEX requirement
+  in [D3DDeviceDesc V1](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dhal/ns-d3dhal-_d3ddevicedesc_v1)
+  does not establish a 9Ex selector. No unsupported caps added.
+
+Host X exit zero. Removed source archive, staging and temporary outputs.
+No installed disk update, timing credit or Glass claim. S3 open.

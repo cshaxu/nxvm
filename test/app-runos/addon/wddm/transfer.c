@@ -510,8 +510,10 @@ static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary, HANDLE *back)
     HANDLE device = app_runos_test_addon_wddm_client.hDevice;
     HRESULT hr = app_runos_test_addon_wddm_ops.pfnFlush(device);
     if (hr) return app_runos_test_addon_wddm_failed("Flush", hr);
-    hr = app_runos_test_addon_wddm_output_page(APP_RUNOS_TEST_ADDON_WDDM_FRONT, primary);
-    if (hr) return app_runos_test_addon_wddm_failed("Primary", hr);
+    if (!*primary) {
+        hr = app_runos_test_addon_wddm_output_page(APP_RUNOS_TEST_ADDON_WDDM_FRONT, primary);
+        if (hr) return app_runos_test_addon_wddm_failed("Primary", hr);
+    }
     select.hResource = *primary;
     hr = app_runos_test_addon_wddm_ops.pfnSetDisplayMode(device, &select);
     if (hr) return app_runos_test_addon_wddm_failed("Mode", hr);
@@ -532,13 +534,22 @@ static HRESULT app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_TYPE type
 {
     D3DKMT_SETVIDPNSOURCEOWNER owner = {app_runos_test_addon_wddm_device.hDevice,
         &type, &app_runos_test_addon_wddm_adapter.VidPnSourceId, 1};
-    NTSTATUS status = D3DKMTSetVidPnSourceOwner(&owner);
+    NTSTATUS status;
     DWORD written;
     char text[96];
     NTSTATUS release;
     HANDLE primary = NULL, back = NULL;
     HRESULT selected, destroyed = S_OK, retired = S_OK;
-    if (status) return status;
+    if (app_runos_test_addon_wddm_paired) {
+        selected = app_runos_test_addon_wddm_output_page(APP_RUNOS_TEST_ADDON_WDDM_FRONT, &primary);
+        if (selected) return app_runos_test_addon_wddm_failed("Pre-owner pair", selected);
+    }
+    status = D3DKMTSetVidPnSourceOwner(&owner);
+    if (status) {
+        if (primary) app_runos_test_addon_wddm_ops.pfnDestroyResource(
+            app_runos_test_addon_wddm_client.hDevice, primary);
+        return app_runos_test_addon_wddm_failed("Owner", status);
+    }
     selected = scanout ? app_runos_test_addon_wddm_scanout(&primary, &back) : S_OK;
     owner.VidPnSourceCount = 0;
     owner.pType = NULL;
@@ -814,9 +825,9 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_STEP(api.pfnCreateDevice(open.hAdapter, &app_runos_test_addon_wddm_client));
     app_runos_test_addon_wddm_paired = length >= 6 && !lstrcmpW(line + length - 6, L" /pair");
     if (app_runos_test_addon_wddm_paired || (length >= 9 && !lstrcmpW(line + length - 9, L" /scanout"))) {
-        /* 9Ex allocates before ownership and flushes after it. Keep this
-         * ordinary target alive but never select it for scanout. */
-        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_output_page(
+        /* Exercise both pre-ownership contracts. /pair supplies the
+         * scanout pages directly. /scanout keeps an ordinary target. */
+        if (!app_runos_test_addon_wddm_paired) APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_output_page(
             APP_RUNOS_TEST_ADDON_WDDM_OFFSCREEN, &second.hResource));
         APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_desktop_flip());
         goto done;
