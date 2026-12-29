@@ -293,6 +293,47 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
     return LIB_TRUE;
 }
 
+/* The descriptor lengths are consumed once. Each draw uses the same
+ * validation as a stand-alone submission. A visibility boundary leaves
+ * the next descriptor for service after GPU collection. */
+static lib_bool app_runos_board_list_start(app_runos_board_control *control,
+    const app_runos_board_packet *header)
+{
+    app_runos_board_list list;
+    _Static_assert(sizeof(list) == sizeof(*header), "draw list header");
+    lib_memory_copy(&list, header, sizeof(list));
+    lib_u32 left = control->packets - 1u;
+    lib_u32 count = 0;
+    while (count < APP_RUNOS_BOARD_LIST_LIMIT && list.length[count]) {
+        if (list.length[count] > left) return LIB_FALSE;
+        left -= list.length[count++];
+    }
+    if (left || !count) return LIB_FALSE;
+    lib_memory_copy(control->lengths, list.length, sizeof(list.length));
+    control->cursor = control->descriptor + (lib_u32)sizeof(list);
+    control->offered = count;
+    return app_runos_board_display_follow(control);
+}
+
+lib_bool app_runos_board_display_follow(app_runos_board_control *control)
+{
+    if (control->accepted >= control->offered) return LIB_FALSE;
+    control->descriptor = control->cursor;
+    control->packets = control->lengths[control->accepted];
+    app_runos_board_packet packet;
+    if (app_runos_board_pci_transfer(control->bus, &control->display->pci, control->descriptor,
+            &packet, sizeof(packet), X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
+        packet.operation != APP_RUNOS_BOARD_DRAW || packet.version != APP_RUNOS_BOARD_PROTOCOL ||
+        packet.size != sizeof(packet)) return LIB_FALSE;
+    return app_runos_board_render_packet(control, &packet);
+}
+
+void app_runos_board_display_accept(app_runos_board_control *control)
+{
+    control->cursor += control->packets * (lib_u32)sizeof(app_runos_board_packet);
+    ++control->accepted;
+}
+
 static lib_bool app_runos_board_transfer_pixels(app_runos_board_control *control, lib_u32 index)
 {
     app_runos_board_display *display = control->display;
@@ -301,6 +342,8 @@ static lib_bool app_runos_board_transfer_pixels(app_runos_board_control *control
             &packet, sizeof(packet), X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK)
         return LIB_FALSE;
     if (packet.version != APP_RUNOS_BOARD_PROTOCOL || packet.size != sizeof(packet)) return LIB_FALSE;
+    if (packet.operation == APP_RUNOS_BOARD_DRAW_LIST)
+        return !index && app_runos_board_list_start(control, &packet);
     if (packet.operation == APP_RUNOS_BOARD_DRAW || packet.operation == APP_RUNOS_BOARD_STRETCH ||
         packet.operation == APP_RUNOS_BOARD_STRETCH_XRGB || packet.operation == APP_RUNOS_BOARD_RENDER_CLEAR ||
         packet.operation == APP_RUNOS_BOARD_LINEAR || packet.operation == APP_RUNOS_BOARD_LINEAR_XRGB)
@@ -340,13 +383,21 @@ void app_runos_board_display_service(app_runos_board_display *display)
     app_runos_board_control *control = &display->control;
     /* One contiguous kernel buffer per submission. An empty buffer
      * orders a fence after earlier transfers without fetching guest RAM. */
+    if (control->offered) {
+        if (app_runos_board_display_follow(control)) app_runos_board_display_accept(control);
+        else app_runos_board_display_finish(display, LIB_FALSE);
+        return;
+    }
     const lib_u32 count = control->packets;
     const lib_u32 stride = sizeof(app_runos_board_packet);
     lib_bool done = count <= APP_RUNOS_BOARD_DMA_BYTES / stride &&
         (!count || control->descriptor <= LIB_UINT32_MAX - (count * stride - 1u));
     for (lib_u32 i = 0; done && i < count; ++i) {
         done = app_runos_board_transfer_pixels(control, i);
-        if (control->render.bytes) return;
+        if (control->render.bytes) {
+            if (control->offered) app_runos_board_display_accept(control);
+            return;
+        }
         control->descriptor += stride;
     }
     app_runos_board_display_finish(display, done);
@@ -355,8 +406,10 @@ void app_runos_board_display_service(app_runos_board_display *display)
 void app_runos_board_display_finish(app_runos_board_display *display, lib_bool done)
 {
     app_runos_board_control *control = &display->control;
-    control->queued = LIB_FALSE;
     control->render.bytes = 0;
+    if (done && control->accepted < control->offered) return;
+    control->offered = control->accepted = 0;
+    control->queued = LIB_FALSE;
     if (done) ++control->completed;
     control->pending |= done ? APP_RUNOS_BOARD_COMPLETE : APP_RUNOS_BOARD_FAULT;
     app_runos_board_display_interrupt(display);

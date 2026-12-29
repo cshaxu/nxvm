@@ -166,7 +166,7 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
             APP_RUNOS_ADDON_WDDM_VOLUME_ABI, APP_RUNOS_ADDON_WDDM_FORMAT_ABI, APP_RUNOS_ADDON_WDDM_OUTPUT_ABI,
             APP_RUNOS_ADDON_WDDM_RG16_ABI, APP_RUNOS_ADDON_WDDM_BLEND_ABI, APP_RUNOS_ADDON_WDDM_FACTOR_ABI,
             APP_RUNOS_ADDON_WDDM_RGB565_ABI, APP_RUNOS_ADDON_WDDM_BATCH_ABI,
-            APP_RUNOS_ADDON_WDDM_MESH_ABI
+            APP_RUNOS_ADDON_WDDM_MESH_ABI, APP_RUNOS_ADDON_WDDM_LIST_ABI
         };
         C_ASSERT(ARRAYSIZE(versions) == APP_RUNOS_BOARD_DRAW_REVISION - APP_RUNOS_BOARD_DEPTH_REVISION + 1);
         ULONG revision = min(adapter->draw_revision, APP_RUNOS_BOARD_DRAW_REVISION);
@@ -378,21 +378,13 @@ static NTSTATUS app_runos_addon_wddm_acpi(PVOID context, DXGK_EVENT_TYPE type,
 #include "present.h"
 #include "output.h"
 
-static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args)
+static NTSTATUS app_runos_addon_wddm_one(const app_runos_addon_wddm_device *device,
+    DXGKARG_RENDER *args, app_runos_addon_wddm_command command)
 {
-    app_runos_addon_wddm_command command;
-    const app_runos_addon_wddm_device *device = context;
     NTSTATUS status;
-    UINT extra;
-    if (args->CommandLength < sizeof(command)) return STATUS_INVALID_PARAMETER;
-    __try {
-        RtlCopyMemory(&command, args->pCommand, sizeof(command));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        return GetExceptionCode();
-    }
+    const UINT extra = args->CommandLength - sizeof(command);
     if ((command.operation == APP_RUNOS_ADDON_WDDM_LINEAR || command.operation == APP_RUNOS_ADDON_WDDM_LINEAR_XRGB) &&
         device->adapter->draw_revision < APP_RUNOS_BOARD_LINEAR_REVISION) return STATUS_NOT_SUPPORTED;
-    extra = args->CommandLength - sizeof(command);
     if (command.operation == APP_RUNOS_ADDON_WDDM_DRAW) {
         if (extra != APP_RUNOS_ADDON_WDDM_DRAW_BYTES && extra != APP_RUNOS_BOARD_EXTENDED_BYTES &&
             extra != APP_RUNOS_BOARD_WIDE_BYTES && extra != sizeof(app_runos_board_strip) &&
@@ -405,7 +397,7 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     if (!extra) return app_runos_addon_wddm_translate(args, &command);
     __try {
         RtlCopyMemory((PUCHAR)args->pDmaBuffer + sizeof(app_runos_board_packet),
-            (PUCHAR)args->pCommand + sizeof(command), extra);
+            (const BYTE *)args->pCommand + sizeof(command), extra);
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return GetExceptionCode();
     }
@@ -416,6 +408,68 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     status = app_runos_addon_wddm_translate(args, &command);
     if (!NT_SUCCESS(status)) return status;
     args->pDmaBuffer = (PUCHAR)args->pDmaBuffer + extra;
+    return STATUS_SUCCESS;
+}
+
+/* A list shares destination slot zero. Translate each immutable header
+ * with its own source pair, then rebase patch locations to the DMA list. */
+static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args)
+{
+    const app_runos_addon_wddm_device *device = context;
+    app_runos_board_list list = {APP_RUNOS_BOARD_PROTOCOL, sizeof(list), APP_RUNOS_BOARD_DRAW_LIST};
+    PUCHAR base = args->pDmaBuffer;
+    UINT offset = 0, i = 0, used = sizeof(list);
+    C_ASSERT(sizeof(list) == sizeof(app_runos_board_packet));
+    while (offset < args->CommandLength) {
+        app_runos_addon_wddm_command cmd;
+        DXGK_ALLOCATIONLIST pair[2];
+        D3DDDI_PATCHLOCATIONLIST *fix;
+        UINT source, bytes;
+        NTSTATUS status;
+        if (args->CommandLength - offset < sizeof(cmd)) return STATUS_INVALID_PARAMETER;
+        __try {
+            RtlCopyMemory(&cmd, (PUCHAR)args->pCommand + offset, sizeof(cmd));
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            return GetExceptionCode();
+        }
+        if (!offset && cmd.operation != APP_RUNOS_ADDON_WDDM_LIST)
+            return app_runos_addon_wddm_one(device, args, cmd);
+        source = cmd.color >> 16;
+        bytes = cmd.color & 0xffffu;
+        if (device->adapter->draw_revision < APP_RUNOS_BOARD_LIST_REVISION ||
+            cmd.operation != APP_RUNOS_ADDON_WDDM_LIST || i >= ARRAYSIZE(list.length) ||
+            source >= args->AllocationListSize || (source != 0) != (cmd.source_width != 0) ||
+            !bytes || bytes > args->CommandLength - offset - sizeof(cmd))
+            return STATUS_INVALID_PARAMETER;
+        if (used > args->DmaSize) return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
+        pair[0] = args->pAllocationList[0];
+        if (source) pair[1] = args->pAllocationList[source];
+        {
+            DXGKARG_RENDER single = {(PUCHAR)args->pCommand + offset, sizeof(cmd) + bytes};
+            single.pPatchLocationListOut = args->pPatchLocationListOut;
+            single.PatchLocationListOutSize = args->PatchLocationListOutSize;
+            single.pAllocationList = pair;
+            single.AllocationListSize = source ? 2 : 1;
+            single.pDmaBuffer = base + used;
+            single.DmaSize = args->DmaSize - used;
+            cmd.operation = APP_RUNOS_ADDON_WDDM_DRAW;
+            cmd.color = 0;
+            status = app_runos_addon_wddm_one(device, &single, cmd);
+            if (!NT_SUCCESS(status)) return status;
+            for (fix = args->pPatchLocationListOut; fix != single.pPatchLocationListOut; ++fix) {
+                if (fix->AllocationIndex) fix->AllocationIndex = source;
+                fix->PatchOffset += used;
+            }
+            args->PatchLocationListOutSize -= (UINT)(fix - args->pPatchLocationListOut);
+            args->pPatchLocationListOut = fix;
+        }
+        list.length[i++] = 1u + bytes / sizeof(app_runos_board_packet);
+        used += sizeof(app_runos_board_packet) + bytes;
+        offset += sizeof(cmd) + bytes;
+    }
+    if (!i) return STATUS_INVALID_PARAMETER;
+    RtlCopyMemory(base, &list, sizeof(list));
+    args->pDmaBuffer = base + used;
     return STATUS_SUCCESS;
 }
 

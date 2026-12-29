@@ -1,33 +1,15 @@
-static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
-    const app_runos_addon_wddm_resource *dst, const app_runos_addon_wddm_resource *src,
-    const app_runos_addon_wddm_command *command, const app_runos_addon_wddm_vertices *strip)
+static HRESULT APIENTRY app_runos_addon_wddm_flush(HANDLE handle)
 {
+    app_runos_addon_wddm_client *device = handle;
     D3DDDICB_CREATECONTEXT *context = &device->context;
     D3DDDICB_RENDER request;
-    app_runos_board_strip *packed;
-    UINT i, inputs = 1 + (strip ? strip->sources : (src != NULL));
     HRESULT hr;
+    if (!device->used) return S_OK;
     SecureZeroMemory(&request, sizeof(request));
     request.hContext = context->hContext;
-    request.CommandLength = sizeof(*command) + (strip ? strip->bytes : 0);
-    request.NumAllocations = inputs + (strip && strip->depth);
-    if (context->CommandBufferSize < request.CommandLength || context->AllocationListSize < request.NumAllocations)
-        return D3DERR_OUTOFVIDEOMEMORY;
-    packed = (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command));
-    if (strip && !app_runos_addon_wddm_pack_strip(device, packed, strip)) return D3DERR_INVALIDCALL;
-    CopyMemory(context->pCommandBuffer, command, sizeof(*command));
-    context->pAllocationList[0].hAllocation = dst->allocation;
-    context->pAllocationList[0].Value = 1;
-    for (i = 1; i < inputs; ++i) {
-        if (strip) src = device->texture[strip->slot[i - 1]];
-        context->pAllocationList[i].hAllocation = src->allocation;
-        context->pAllocationList[i].Value = 0;
-    }
-    if (inputs < request.NumAllocations) {
-        context->pAllocationList[inputs].hAllocation = device->depth->allocation;
-        context->pAllocationList[inputs].Value = packed->state.depth_write ||
-            (strip->bytes >= APP_RUNOS_BOARD_EXTENDED_BYTES && app_runos_board_stencil_writes(&packed->stencil));
-    }
+    request.CommandLength = device->used;
+    request.NumAllocations = device->allocations;
+    device->used = device->draws = device->allocations = 0;
     hr = device->callbacks.pfnRenderCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
     context->pCommandBuffer = request.pNewCommandBuffer;
@@ -37,6 +19,62 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     context->pPatchLocationList = request.pNewPatchLocationList;
     context->PatchLocationListSize = request.NewPatchLocationListSize;
     return S_OK;
+}
+
+static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
+    const app_runos_addon_wddm_resource *dst, const app_runos_addon_wddm_resource *src,
+    const app_runos_addon_wddm_command *command, const app_runos_addon_wddm_vertices *strip)
+{
+    D3DDDICB_CREATECONTEXT *context = &device->context;
+    app_runos_board_strip *packed;
+    UINT i, inputs = 1 + (strip ? strip->sources : (src != NULL));
+    HRESULT hr;
+    const BOOL defer = device->abi >= APP_RUNOS_ADDON_WDDM_LIST_ABI && strip &&
+        strip->sources <= 1 && !strip->depth && strip->bytes != sizeof(app_runos_board_strip) &&
+        sizeof(*command) + strip->bytes + sizeof(app_runos_board_list) <= context->CommandBufferSize;
+    UINT length = sizeof(*command) + (strip ? strip->bytes : 0);
+    UINT slots = inputs + (strip && strip->depth);
+    app_runos_addon_wddm_command record = *command;
+    if (device->used && (!defer || device->draws == APP_RUNOS_BOARD_LIST_LIMIT ||
+        context->pAllocationList[0].hAllocation != dst->allocation ||
+        device->used + length + sizeof(app_runos_board_list) > context->CommandBufferSize ||
+        device->allocations + slots - 1u > context->AllocationListSize)) {
+        hr = app_runos_addon_wddm_flush(device);
+        if (FAILED(hr)) return hr;
+    }
+    if (context->CommandBufferSize < length || context->AllocationListSize < slots)
+        return D3DERR_OUTOFVIDEOMEMORY;
+    packed = (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + device->used + sizeof(*command));
+    if (strip && !app_runos_addon_wddm_pack_strip(device, packed, strip)) return D3DERR_INVALIDCALL;
+    context->pAllocationList[0].hAllocation = dst->allocation;
+    context->pAllocationList[0].Value = 1;
+    if (!device->used) device->allocations = 1;
+    if (defer) {
+        record.operation = APP_RUNOS_ADDON_WDDM_LIST;
+        record.color = strip->bytes;
+    }
+    for (i = 1; i < inputs; ++i) {
+        UINT slot = device->allocations;
+        if (strip) src = device->texture[strip->slot[i - 1]];
+        if (defer) {
+            for (slot = 1; slot < device->allocations; ++slot)
+                if (context->pAllocationList[slot].hAllocation == src->allocation) break;
+            record.color |= slot << 16;
+        }
+        context->pAllocationList[slot].hAllocation = src->allocation;
+        context->pAllocationList[slot].Value = 0;
+        if (slot == device->allocations) ++device->allocations;
+    }
+    if (inputs < slots) {
+        context->pAllocationList[inputs].hAllocation = device->depth->allocation;
+        context->pAllocationList[inputs].Value = packed->state.depth_write ||
+            (strip->bytes >= APP_RUNOS_BOARD_EXTENDED_BYTES && app_runos_board_stencil_writes(&packed->stencil));
+        ++device->allocations;
+    }
+    CopyMemory((BYTE *)context->pCommandBuffer + device->used, &record, sizeof(record));
+    device->used += length;
+    ++device->draws;
+    return defer ? S_OK : app_runos_addon_wddm_flush(device);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_indices(HANDLE handle, UINT size, const VOID *data)
@@ -463,12 +501,6 @@ static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_
     return app_runos_addon_wddm_send(handle, to, from, &cmd, NULL);
 }
 
-static HRESULT APIENTRY app_runos_addon_wddm_flush(HANDLE handle)
-{
-    /* Every draw is already submitted through RenderCb. */
-    UNREFERENCED_PARAMETER(handle);
-    return S_OK;
-}
 
 /* Allocation alone must not change scanout. The runtime selects a
  * primary explicitly after it has acquired the display source. */
@@ -480,6 +512,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_display_mode(HANDLE handle,
     D3DDDICB_SETDISPLAYMODE mode = {0};
     if (!surface || !surface->primary) return D3DERR_INVALIDCALL;
     mode.hPrimaryAllocation = surface->allocation;
+    { HRESULT hr = app_runos_addon_wddm_flush(device); if (FAILED(hr)) return hr; }
     return device->callbacks.pfnSetDisplayModeCb(device->runtime, &mode);
 }
 
@@ -503,6 +536,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_present_surface(HANDLE handle,
     request.hContext = device->context.hContext;
     request.hSrcAllocation = src ? src->allocation : 0;
     request.hDstAllocation = dst ? dst->allocation : 0;
+    { HRESULT hr = app_runos_addon_wddm_flush(device); if (FAILED(hr)) return hr; }
     return device->callbacks.pfnPresentCb(device->runtime, &request);
 }
 

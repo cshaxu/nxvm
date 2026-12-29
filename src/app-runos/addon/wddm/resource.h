@@ -40,6 +40,7 @@ typedef struct app_runos_addon_wddm_client {
     HANDLE runtime;
     D3DDDI_DEVICECALLBACKS callbacks;
     D3DDDICB_CREATECONTEXT context;
+    UINT draws, used, allocations;
     app_runos_addon_wddm_resource *target, *depth, *texture[APP_RUNOS_BOARD_SAMPLERS];
     FLOAT depth_bias, slope_bias;
     BOOL depth_enabled;
@@ -60,6 +61,8 @@ typedef struct app_runos_addon_wddm_client {
     UINT fog_rgb, blend_factor;
     app_runos_board_draw_state state;
 } app_runos_addon_wddm_client;
+
+static HRESULT APIENTRY app_runos_addon_wddm_flush(HANDLE handle);
 
 static app_runos_addon_wddm_resource *app_runos_addon_wddm_view(HANDLE runtime,
     const app_runos_addon_wddm_surface *data, const D3DDDI_SURFACEINFO *system, UINT pages)
@@ -365,7 +368,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *resource = value;
     UINT i;
-    HRESULT hr;
+    HRESULT hr = app_runos_addon_wddm_flush(device);
+    if (FAILED(hr)) return hr;
     if (resource->data) {
         for (i = 0; i < ARRAYSIZE(device->stream); ++i)
             if (device->stream[i].buffer == resource)
@@ -453,6 +457,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     request.Flags.ReadOnly = args->Flags.ReadOnly;
     request.Flags.WriteOnly = args->Flags.WriteOnly;
     request.Flags.DonotWait = args->Flags.DoNotWait;
+    hr = app_runos_addon_wddm_flush(device);
+    if (FAILED(hr)) return hr;
     hr = device->callbacks.pfnLockCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
     resource->allocation = request.hAllocation;
@@ -483,5 +489,6 @@ static HRESULT APIENTRY app_runos_addon_wddm_unlock(HANDLE handle, const D3DDDIA
     request.phAllocations = &resource->allocation;
     if (resource->data) return S_OK;
     if (args->Flags.Value) return D3DERR_INVALIDCALL;
+    { HRESULT hr = app_runos_addon_wddm_flush(device); if (FAILED(hr)) return hr; }
     return device->callbacks.pfnUnlockCb(device->runtime, &request);
 }

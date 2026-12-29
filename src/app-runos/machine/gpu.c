@@ -5,7 +5,7 @@
 #include <d3d11_3.h>
 #include "runos_shaders.h"
 
-/* A single outstanding render owns the target and readback surface.
+/* One ordered prefix of draws owns the target and readback surface.
  * No guest memory is referenced by Direct3D. */
 static void app_runos_machine_release_depth(app_runos_machine_gpu *gpu)
 {
@@ -800,7 +800,7 @@ static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *s
 }
 
 static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_runos_board_control *control,
-    const lib_u8 *base, lib_u32 sampled)
+    const lib_u8 *base, lib_u32 sampled, app_runos_board_texture *resident)
 {
     /* A sampler can change dimension across draws. Clear unused banks too. */
     ID3D11ShaderResourceView *views[3 * APP_RUNOS_BOARD_SAMPLERS] = {0};
@@ -815,7 +815,12 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
         ID3D11Resource *source;
         const unsigned bank = app_runos_board_sample_depth(tex.xrgb) ? 2 : (app_runos_board_sample_cube(tex.xrgb) ? 1 : 0);
         views[i + bank * APP_RUNOS_BOARD_SAMPLERS] = gpu->input[i].view;
-        /* Seed retained views on upload, so the next draw can reuse them. */
+        /* Slot zero survives intervening untextured draws. This proof is
+         * local to one VP-stopped submission with no intervening DMA. */
+        if (!i) {
+            if (resident->width && !lib_memory_compare(resident, &tex, sizeof(tex))) continue;
+            *resident = tex;
+        }
         if (!i && app_runos_machine_same_source(gpu, &tex, base)) continue;
         ID3D11ShaderResourceView_GetResource(gpu->input[i].view, &source);
         app_runos_machine_upload(gpu->context, source, gpu->input[i].view, &tex, base);
@@ -1007,7 +1012,8 @@ static HRESULT app_runos_machine_native_pixel(app_runos_machine_gpu *gpu,
 }
 
 static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
-    const app_runos_board_control *control, const lib_u8 *base, D3D11_BOX *box)
+    const app_runos_board_control *control, const lib_u8 *base, D3D11_BOX *box,
+    app_runos_board_texture *resident, const D3D11_BOX *valid)
 {
     const app_runos_board_render *job = &control->render;
     const app_runos_board_strip *strip = &control->strip;
@@ -1038,8 +1044,13 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
             }
             depth = gpu->depth_view;
         }
-        ID3D11DeviceContext_UpdateSubresource(ctx, (ID3D11Resource *)gpu->target.surface, 0,
-            box, base + job->offset + box->top * job->pitch + box->left * 4u, job->pitch, 0);
+        if (valid) {
+            if (box->left < valid->left || box->top < valid->top ||
+                box->right > valid->right || box->bottom > valid->bottom) return S_FALSE;
+        } else {
+            ID3D11DeviceContext_UpdateSubresource(ctx, (ID3D11Resource *)gpu->target.surface, 0,
+                box, base + job->offset + box->top * job->pitch + box->left * 4u, job->pitch, 0);
+        }
         viewport = (D3D11_VIEWPORT){(float)strip->state.x, (float)strip->state.y,
             (float)strip->state.width, (float)strip->state.height, strip->state.near_z, strip->state.far_z};
         vertex = gpu->strip_vertex;
@@ -1059,7 +1070,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
         count = 3;
         sampled = 1;
     }
-    HRESULT inputs = app_runos_machine_inputs(gpu, control, base, sampled);
+    HRESULT inputs = app_runos_machine_inputs(gpu, control, base, sampled, resident);
     if (FAILED(inputs)) return inputs;
     ID3D11DeviceContext_RSSetViewports(ctx, 1, &viewport);
     ID3D11RenderTargetView *view = strip->count && (strip->state.write_mask & APP_RUNOS_BOARD_SRGB_WRITE)
@@ -1078,7 +1089,26 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     return S_OK;
 }
 
-static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const app_runos_board_display *display)
+/* Restrict the resident path to a single uncompressed input that
+ * cannot sample the pending render target. Other formats, multiple
+ * samplers and depth keep their own visibility boundaries. */
+static lib_bool app_runos_machine_independent(const app_runos_board_control *control,
+    const app_runos_board_render *first)
+{
+    const app_runos_board_render *next = &control->render;
+    if (next->offset != first->offset || next->pitch != first->pitch ||
+        next->bytes != first->bytes || next->rows != first->rows ||
+        control->strip.state.depth_func ||
+        control->packets == 1 + sizeof(control->strip) / sizeof(app_runos_board_packet))
+        return LIB_FALSE;
+    if (!next->source_width) return LIB_TRUE;
+    const app_runos_board_texture tex = app_runos_machine_texture(control, 0);
+    if (tex.xrgb > APP_RUNOS_BOARD_XRGB) return LIB_FALSE;
+    return tex.offset >= first->offset + (first->rows - 1u) * first->pitch + first->bytes ||
+        first->offset >= tex.offset + (tex.height - 1u) * tex.pitch + tex.width * 4u;
+}
+
+static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runos_board_display *display)
 {
     const app_runos_board_render *job = &display->control.render;
     if (!gpu->device) {
@@ -1094,9 +1124,26 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
     D3D11_BOX box = {clip->x, clip->y, 0, clip->x + width, clip->y + job->rows, 1};
     gpu->read_depth = LIB_FALSE;
     if (job->source_width || display->control.strip.count) {
-        hr = app_runos_machine_stretch(gpu, &display->control, (const lib_u8 *)display->chip.pixels, &box);
+        app_runos_board_control *control = &display->control;
+        app_runos_board_texture resident = {0};
+        const lib_u8 *base = (const lib_u8 *)display->chip.pixels;
+        hr = app_runos_machine_stretch(gpu, control, base, &box, &resident, LIB_NULL);
         if (hr == S_FALSE) return S_OK; /* Empty clip, nothing to collect. */
         if (FAILED(hr)) return hr;
+        if (control->offered && control->strip.count && !control->strip.state.depth_func) {
+            const app_runos_board_render first = *job;
+            const UINT vertices = control->strip.count;
+            while (app_runos_board_display_follow(control) && app_runos_machine_independent(control, &first)) {
+                D3D11_BOX next;
+                /* No draw issued on rejection. Retry that DMA at the head
+                 * after the previous fence so faults keep their owner. */
+                hr = app_runos_machine_stretch(gpu, control, base, &next, &resident, &box);
+                if (hr != S_OK) break;
+                app_runos_board_display_accept(control);
+            }
+            control->render = first;
+            control->strip.count = vertices;
+        }
     } else {
         float rgba[4];
         app_runos_machine_rgba(job->operand, rgba);

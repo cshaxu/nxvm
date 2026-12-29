@@ -222,7 +222,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_client(HANDLE handle)
 {
     app_runos_addon_wddm_client *device = handle;
     D3DDDICB_DESTROYCONTEXT args = {device->context.hContext};
-    HRESULT hr = device->callbacks.pfnDestroyContextCb(device->runtime, &args);
+    HRESULT hr = app_runos_addon_wddm_flush(device);
+    if (FAILED(hr)) return hr;
+    hr = device->callbacks.pfnDestroyContextCb(device->runtime, &args);
     if (SUCCEEDED(hr)) HeapFree(GetProcessHeap(), 0, device);
     return hr;
 }

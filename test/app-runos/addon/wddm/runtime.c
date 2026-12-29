@@ -27,7 +27,15 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB
     const app_runos_board_strip *strip = (const app_runos_board_strip *)(cmd + 1);
     const D3DDDI_ALLOCATIONLIST *list = app_runos_test_addon_wddm_allocations;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && list[0].Value == 1);
-    if (cmd->operation == APP_RUNOS_ADDON_WDDM_MARKER) {
+    if (cmd->operation == APP_RUNOS_ADDON_WDDM_LIST) {
+        UINT stride = sizeof(*cmd) + (cmd->color & 0xffffu);
+        const app_runos_addon_wddm_command *next;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->NumAllocations == 2 && args->CommandLength == 2 * stride);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(list[0].hAllocation == 18 && list[1].hAllocation == 19);
+        next = (const app_runos_addon_wddm_command *)(app_runos_test_addon_wddm_buffer + stride);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(next->operation == cmd->operation && next->color == cmd->color &&
+            (cmd->color >> 16) == 1);
+    } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_MARKER) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->NumAllocations == 1 && list[0].hAllocation == 17);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd));
     } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_COPY) {
@@ -2337,7 +2345,7 @@ static void app_runos_test_addon_wddm_implicit(HANDLE device, const D3DDDI_DEVIC
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
 }
 
-static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVICEFUNCS *ops, BOOL deferred)
 {
     static const WORD indices[] = {1, 2, 3, 4, 5};
     static const D3DDDIVERTEXELEMENT fields[] = {
@@ -2379,6 +2387,18 @@ static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVI
     factor.State = D3DDDIRS_DESTBLEND;
     factor.Value = D3DBLEND_INVDESTALPHA;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &factor) == S_OK);
+    if (deferred) {
+        UINT before = app_runos_test_addon_wddm_submitted;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &list, NULL) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &list, NULL) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnFlush(device) == S_OK && ops->pfnFlush(device) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 1);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, args.hResource) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, target.hRenderTarget) == S_OK);
+        return;
+    }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == S_OK && app_runos_test_addon_wddm_submitted == 2);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.source_xrgb && strip->state.source == D3DBLEND_ONE &&
         strip->state.destination == D3DBLEND_ZERO);
@@ -2501,17 +2521,19 @@ static void app_runos_test_addon_wddm_matrix_limit(HANDLE device, const D3DDDI_D
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
 }
 
-static void app_runos_test_addon_wddm_shaders(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+static void app_runos_test_addon_wddm_shaders(HANDLE device, const D3DDDI_DEVICEFUNCS *ops, BOOL deferred)
 {
+    const UINT original = app_runos_test_addon_wddm_ps[13];
     D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(app_runos_test_addon_wddm_vs)};
     D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(app_runos_test_addon_wddm_ps)};
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, app_runos_test_addon_wddm_vs) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, app_runos_test_addon_wddm_ps) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPixelShader(device, pixel.ShaderHandle) == S_OK);
-    app_runos_test_addon_wddm_triangles(device, ops);
+    app_runos_test_addon_wddm_triangles(device, ops, deferred);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, pixel.ShaderHandle) == S_OK);
+    if (deferred) return;
     pixel.ShaderHandle = NULL;
     for (pixel.CodeSize = 0; pixel.CodeSize < sizeof(app_runos_test_addon_wddm_ps); ++pixel.CodeSize)
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, app_runos_test_addon_wddm_ps) == D3DERR_INVALIDCALL);
@@ -2520,6 +2542,7 @@ static void app_runos_test_addon_wddm_shaders(HANDLE device, const D3DDDI_DEVICE
     app_runos_test_addon_wddm_ps[16] &= ~32u;
     app_runos_test_addon_wddm_ps[13] = 0x03000000u | D3DSIO_CALL;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, app_runos_test_addon_wddm_ps) == D3DERR_INVALIDCALL);
+    app_runos_test_addon_wddm_ps[13] = original;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!pixel.ShaderHandle);
 }
 
@@ -2777,9 +2800,9 @@ static void app_runos_test_addon_wddm_compatibility(PFND3DDDI_OPENADAPTER start,
 
 void WINAPI app_runos_test_addon_wddm_run(void)
 {
-    BYTE current = APP_RUNOS_ADDON_WDDM_ABI;
+    BYTE current = APP_RUNOS_ADDON_WDDM_MESH_ABI;
     static D3DDDI_ADAPTERCALLBACKS adapter;
-    static D3DDDI_DEVICECALLBACKS callbacks;
+    static D3DDDI_DEVICECALLBACKS callbacks, second;
     static D3DDDI_ADAPTERFUNCS api;
     static D3DDDI_DEVICEFUNCS ops;
     static D3DDDIARG_OPENADAPTER open;
@@ -2820,6 +2843,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCreateDevice(open.hAdapter, &client) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!ops.pfnSetPalette && !ops.pfnGetInfo && !ops.pfnRename);
     /* No later DDI may depend on the caller retaining its input table. */
+    CopyMemory(&second, &callbacks, sizeof(second));
     SecureZeroMemory(&callbacks, sizeof(callbacks));
     {
         D3DDDIARG_RENDERSTATE state = {D3DDDIRS_SRCBLEND, D3DBLEND_SRCALPHA};
@@ -2855,12 +2879,21 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_matrices(client.hDevice, &ops);
     app_runos_test_addon_wddm_matrix_limit(client.hDevice, &ops);
     app_runos_test_addon_wddm_invalid_semantics(client.hDevice, &ops);
-    app_runos_test_addon_wddm_shaders(client.hDevice, &ops);
+    app_runos_test_addon_wddm_shaders(client.hDevice, &ops, FALSE);
     app_runos_test_addon_wddm_event_completion(client.hDevice, &ops);
     app_runos_test_addon_wddm_vs11(client.hDevice, &ops);
     app_runos_test_addon_wddm_ps11(client.hDevice, &ops);
     app_runos_test_addon_wddm_dynamic(client.hDevice, &ops);
     app_runos_test_addon_wddm_rgb565(client.hDevice, &ops);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(open.hAdapter) == S_OK);
+    current = APP_RUNOS_ADDON_WDDM_LIST_ABI;
+    client.pCallbacks = &second;
+    open.hAdapter = &current;
+    client.hDevice = &client;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCreateDevice(open.hAdapter, &client) == S_OK);
+    app_runos_test_addon_wddm_shaders(client.hDevice, &ops, TRUE);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(open.hAdapter) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(FreeLibrary(module));

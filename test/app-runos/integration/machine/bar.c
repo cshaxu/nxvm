@@ -386,6 +386,32 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
         app_runos_board_display_finish(display, LIB_TRUE);
         app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     }
+    {
+        const lib_u32 packets = 1u + APP_RUNOS_BOARD_COMPACT_BYTES / sizeof(solid);
+        const app_runos_test_integration_machine_gpu_record invalid_list = {1, 36, 15, packets, packets + 1};
+        const app_runos_test_integration_machine_gpu_record list = {1, 36, 15, packets, packets};
+        const lib_u32 before = display->control.completed;
+        strip.count = 3;
+        for (unsigned i = 0; i < 2; ++i) {
+            const lib_u32 at = 0x20000 + (1u + i * packets) * (lib_u32)sizeof(solid);
+            lib_test_assert(x86_core_base_machine_memory_write(core, at, &solid, sizeof(solid)) == LIB_STATUS_OK);
+            lib_test_assert(x86_core_base_machine_memory_write(core, at + sizeof(solid), &strip,
+                APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
+        }
+        app_runos_test_integration_machine_gpu_write(core, 24, 1 + 2 * packets);
+        app_runos_test_integration_machine_gpu_submit(core, display, &invalid_list);
+        lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT);
+        app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+        app_runos_test_integration_machine_gpu_submit(core, display, &list);
+        lib_test_assert(display->control.accepted == 1 && display->control.offered == 2);
+        app_runos_board_display_finish(display, LIB_TRUE);
+        lib_test_assert(display->control.queued && !display->control.pending && display->control.completed == before);
+        app_runos_board_display_service(display);
+        lib_test_assert(display->control.accepted == 2 && display->control.render.bytes == 4);
+        app_runos_board_display_finish(display, LIB_TRUE);
+        lib_test_assert(!display->control.queued && display->control.completed == before + 1);
+        app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    }
     /* The original batch requires quads. The dense payload spans the
      * old stencil fields and requires an exact vector count instead. */
     for (unsigned format = 0; format < 2; ++format) {
@@ -667,7 +693,7 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_solid_draw(core, display);
     app_runos_test_integration_machine_clipped_stretch(core, display);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
-    lib_test_assert(display->control.completed == 15); /* upload, five compact, batch, mesh, extended, wide, multi, L8, RG, BC1 and stretch */
+    lib_test_assert(display->control.completed == 16); /* upload, list, five compact, batch, mesh, extended, wide, multi, L8, RG, BC1 and stretch */
     const app_runos_test_integration_machine_gpu_record z = {1, 36, 13, 0xff123456u, 80, 4, 2, 8, 0};
     const app_runos_test_integration_machine_gpu_record mask = {1, 36, 14, 0x78ffffffu, 80, 4, 1, 8, 0};
     display->chip.pixels[20] = display->chip.pixels[21] = display->chip.pixels[22] = 0xab000000u;

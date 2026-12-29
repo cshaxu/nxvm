@@ -28,7 +28,8 @@ enum {
     APP_RUNOS_BOARD_RGB565_REVISION = 25,
     APP_RUNOS_BOARD_BATCH_REVISION = 26,
     APP_RUNOS_BOARD_MESH_REVISION = 27,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_MESH_REVISION,
+    APP_RUNOS_BOARD_LIST_REVISION = 28,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_LIST_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -66,8 +67,16 @@ enum {
     APP_RUNOS_BOARD_LINEAR = 11,
     APP_RUNOS_BOARD_LINEAR_XRGB = 12,
     APP_RUNOS_BOARD_CLEAR_DEPTH = 13,
-    APP_RUNOS_BOARD_CLEAR_STENCIL = 14
+    APP_RUNOS_BOARD_CLEAR_STENCIL = 14,
+    APP_RUNOS_BOARD_DRAW_LIST = 15
 };
+
+/* One packet of per-draw lengths, in packets including the draw header.
+ * Zero terminates a short list. All draws complete under one DMA fence. */
+enum { APP_RUNOS_BOARD_LIST_LIMIT = 6 };
+typedef struct app_runos_board_list {
+    unsigned int version, size, operation, length[APP_RUNOS_BOARD_LIST_LIMIT];
+} app_runos_board_list;
 
 typedef struct app_runos_board_packet {
     unsigned int version, size, operation;
