@@ -7,19 +7,6 @@
 #include "lib/types/win32/file_interface.h"
 #include <cfgmgr32.h>
 
-/* Only canonical COM names fit the board's one-byte device identity. */
-static lib_u8 app_runos_product_com_number(const WCHAR *name)
-{
-    lib_u32 number = 0;
-    if (CompareStringOrdinal(name, 3, L"COM", 3, TRUE) != CSTR_EQUAL || name[3] == L'0') return 0;
-    for (const WCHAR *digit = name + 3; *digit; ++digit) {
-        if (*digit < L'0' || *digit > L'9') return 0;
-        number = number * 10 + (*digit - L'0');
-        if (number > LIB_UINT8_MAX) return 0;
-    }
-    return (lib_u8)number;
-}
-
 static lib_bool app_runos_product_port_name(DEVINST device, WCHAR *name, DWORD bytes)
 {
     HKEY key;
@@ -30,7 +17,7 @@ static lib_bool app_runos_product_port_name(DEVINST device, WCHAR *name, DWORD b
     return status == ERROR_SUCCESS;
 }
 
-static void app_runos_product_port_device(WCHAR *id, app_runos_board_port_config *config, lib_bool *usb)
+static void app_runos_product_port_device(WCHAR *id, app_runos_board_port_config *config)
 {
     DEVINST device;
     ULONG state, problem, type;
@@ -48,39 +35,20 @@ static void app_runos_product_port_device(WCHAR *id, app_runos_board_port_config
         lib_c_fprintf(lib_c_stderr, "runos: skipping host port with unavailable PnP metadata\n");
         return;
     }
-    app_runos_product_port_collect(config, usb, id, name, service);
+    app_runos_product_port_collect(config, id, name, service);
 }
 
-void app_runos_product_port_collect(app_runos_board_port_config *config, lib_bool *usb,
+void app_runos_product_port_collect(app_runos_board_port_config *config,
     const wchar_t *id, const wchar_t *name, const wchar_t *service)
 {
-    lib_u8 number = app_runos_product_com_number(name);
-    if (CompareStringOrdinal(id, 4, L"USB\\", 4, TRUE) == CSTR_EQUAL) {
-        if (number && !lstrcmpiW(service, L"usbser") && !usb[number]) {
-            usb[number] = LIB_TRUE;
-            return;
-        }
-    } else if (number == 1 && !lstrcmpiW(service, L"Serial")) {
+    /* USB serial stays disconnected until the host data path is available. */
+    if (CompareStringOrdinal(id, 4, L"USB\\", 4, TRUE) == CSTR_EQUAL) return;
+    if (!lstrcmpiW(name, L"COM1") && !lstrcmpiW(service, L"Serial")) {
         config->com1 = LIB_TRUE;
-        return;
     } else if (!lstrcmpiW(name, L"LPT1") && !lstrcmpiW(service, L"Parport")) {
         config->lpt1 = LIB_TRUE;
-        return;
-    }
-    lib_c_fprintf(lib_c_stderr, "runos: skipping unsupported or duplicate host port %ls (%ls)\n", name, service);
-}
-
-void app_runos_product_port_resolve(app_runos_board_port_config *config, const lib_bool *usb)
-{
-    /* PnP enumeration order is not a stable USB port assignment. */
-    for (lib_u32 number = 1; number <= LIB_UINT8_MAX; ++number) {
-        if (!usb[number]) continue;
-        if (number == 1 && config->com1) {
-            config->com1 = LIB_FALSE;
-            lib_c_fprintf(lib_c_stderr, "runos: skipping conflicting ISA and USB COM1\n");
-        } else if (config->count == sizeof(config->usb)) {
-            lib_c_fprintf(lib_c_stderr, "runos: skipping USB COM%u (port limit)\n", number);
-        } else config->usb[config->count++] = (lib_u8)number;
+    } else {
+        lib_c_fprintf(lib_c_stderr, "runos: skipping unsupported host port %ls (%ls)\n", name, service);
     }
 }
 
@@ -88,7 +56,6 @@ lib_status app_runos_product_host_ports(app_runos_board_port_config *config)
 {
     static const WCHAR ports[] = L"{4d36e978-e325-11ce-bfc1-08002be10318}";
     const ULONG flags = CM_GETIDLIST_FILTER_CLASS | CM_GETIDLIST_FILTER_PRESENT;
-    lib_bool usb[LIB_UINT8_MAX + 1] = {0};
     WCHAR *ids;
     CONFIGRET result;
     /* Allow one hot-plug growth between sizing and reading the list. */
@@ -106,9 +73,8 @@ lib_status app_runos_product_host_ports(app_runos_board_port_config *config)
 
     *config = (app_runos_board_port_config){0};
     for (WCHAR *id = ids; *id; id += lstrlenW(id) + 1)
-        app_runos_product_port_device(id, config, usb);
+        app_runos_product_port_device(id, config);
     lib_release(ids);
 
-    app_runos_product_port_resolve(config, usb);
     return LIB_STATUS_OK;
 }
