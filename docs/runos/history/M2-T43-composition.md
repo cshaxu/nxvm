@@ -3440,3 +3440,33 @@ the corrected command started the fixture. Ended the failed guest
 fixture and closed the host with X, exit zero. Removed scratch code,
 package, raw frame and temporary preview. O above 275 GiB. Product
 and tests unchanged. No Direct write, release, speed or Glass credit.
+
+### S3 P112 Win7 primary creation order
+
+Instrument the same five P110 UMD boundaries in a disposable Win7
+SP1 Overlay. Same adapter low LUID d3f9f, source zero, format 21,
+queue 0/30. Capture only our glass process. Separate API requests
+and desktop sizes preclude attributing causality to a single input.
+
+- DXGI at 1280x649 requests CreateResource 9001 (Primary, discard
+  render target, render target) before exclusive ownership, then
+  calls SetDisplayMode under exclusive ownership. Both return zero.
+  Further 9001 requests, Present 4 and two confirmed refreshes follow.
+  The shared primary handle is zero even on this successful path.
+- 9Ex /flip at 1024x768 requests only 81 (non-lockable render
+  target) before exclusive ownership, then Flush under exclusive
+  ownership. No primary creation, open or mode call. Application
+  failed as on Vista P110. Ended the failed fixture only.
+- Failure precedes processing a primary request. Neither a zero
+  shared handle nor a successful ordinary allocation distinguishes
+  the paths. DXGI order does not prescribe the 9Ex runtime order.
+
+Scratch UMD compile/link 0.840 s. Same-version install kept the old
+35840-byte DLL even after reboot. Exclude that run. Temporary INF
+revision 112 and reboot in a fresh Overlay gave binary equality with
+the 37376-byte diagnostic package. Corrected input focus after Start
+search received a reboot command. See win7-sdk-pair112c/e/f/j/m.
+Both X exits zero. Restored scratch Vista INI, removed temporary
+package, objects, source, preview and raw frame. O above 275 GiB.
+No product, test or installed disk change. No speed, release or Vista
+Glass credit. S3 remains open.
