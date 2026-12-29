@@ -407,3 +407,71 @@ bytes, 2910655352 target seed bytes, 2951555352 colour readback bytes.
 Submission to collection p50/95/99 0.398/1.471/1.980 ms includes host
 scheduling. No texture identity skips in that window. Depth two is real,
 but the 60 Hz motion goal remains open. Joint qualification pending.
+
+## S4-S7 joint release
+
+S7 P1 fa2a4ef873, P2 bdb9be859f, P3 598b0e05b7.
+Large run-808d43d5-d7e4-489f-806b-7f547c0f2ce5 from d7f4c3990d.
+RunOS only. One check, nine units, 22 integrations with no exclusion.
+114.401 s including 32.861 build, 0.034 release and 58.361 tests.
+Publication run-1c7f3df0-e557-45a4-869e-69df001f574c, executable
+2ec3ce35f741cec49ef152dd63dca30085c3a5a9231bb978f0d3691ff9b6f305.
+Both x86 WDK variants and interface tests passed separately.
+Production +495/-142, tests +201/-46 since S3.
+
+Vista SP2 Overlay diagnostic motion 27.98 changes/s, interval
+33.392/51.093/68.399 ms and process 51.047 CPU s. A 50 s window
+ending near motion end included 24911 draws, 17063 submissions,
+3897 completions with a second GPU result already submitted.
+Submission through collection p50/95/99 0.696/2.664/3.220 ms.
+11807508584 texture upload bytes, 2827 resident skips accounting
+for 3779733348 bytes, 2039855296 colour seed bytes, 2956335128
+colour readback bytes. Byte counters use source stride and box
+extent, not bus counters. Every submitted group still stages
+its visible colour at the ownership boundary. A list can require
+several groups. No claim of zero readback across DMA fences.
+
+Both Direct updates followed successful Overlay trials. Cold Overlay
+with the published binary reported RunWDM and RunUMD 7.14.1.9,
+DWM enabled and no serial wizard. Host Ports included usbser COM3
+and CP210x COM4. SetupAPI enumerated USB 5255:0007 zero present
+and one including history on **each** system. S7 filters USB at
+startup selection. Leave the board model and the optional INF
+disconnected until real bidirectional communication has been proven.
+No RunCOM installation, device policy or host port change.
+
+| Published preview, 60 s | Changes/s | Interval p50/p95/p99 ms | CPU s | Key p95 ms | Resize p95 ms |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Windows 7 SP1 | 25.72 | 33.814/66.952/99.469 | 44.813 | 30.574 | 754.811 |
+| Vista SP2 | 27.95 | 33.405/51.088/67.787 | 51.766 | 47.967 | 1017.671 |
+
+Same S3 method. 1543 and 1677 changed samples beyond the first.
+Each guest completed 20 inputs and 20 maximize/restore transitions.
+The four marks test repaint extent. As in S3, neither composition counts nor captures establish exact FPS.
+Win7 motion CPU, p99 and resize p95 worsened relative to S3. Vista
+interval tails, key and resize improved. No causal claim from one run.
+
+Idle capture for 60 seconds after closing motion gave one visible
+change and 40.016 process CPU seconds on Win7 and 87 changes and
+6.219 CPU seconds on Vista with sidebar. The Vista motion end
+also showed an update notification. These figures cannot identify
+redundant submissions. Both machines exited normally through X.
+After exit, removed joint scratch and finished both receipts with
+reviewed graph digest. Empty current workspace, archive 3535691679
+bytes. Keep compressed S4-S7 logs and selected screenshots under
+RunOS ownership for T44 follow-up, review at closure.
+
+Eight-point self-review. Keep one driver negotiation and command
+stream, reject malformed lengths in the existing parser, keep host
+D3D objects out of protocol definitions, leave product topology out
+of OHCI, reuse the clip seeding routine and isolate overlap from
+collection. A second result costs one additional query and staging
+allocation. There is no worker, timer or polling loop added. Tests
+separate KMD queue/preemption, BAR acknowledgement, GPU pixels,
+product selection and guest lifecycle. Loss of decode cancels board
+state. Windows device removal and physical adapter recovery remain open.
+Historical S3 release and the failed S6 login are retained as evidence.
+S7 withdrawal is complete. T44 stays open for 60 distinct updates/s,
+input and resize budgets, attribution of idle CPU and missed tails,
+broader residency and visibility evidence, actual device recovery,
+Vista RTM and a second physical GPU. No RTM inference from SP2.

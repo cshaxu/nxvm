@@ -149,9 +149,11 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ### M2 T44 S7 USB serial exposure
 
+Closed. [Joint preview](../history/M2-T44-glass.md#s4-s7-joint-release) published at 598b0e05b7. T44 performance and recovery remain open.
+
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S6 implementation d5847ab5e6. Joint acceptance pending. |
+| Identifier Mode | Continuation after S6 implementation d5847ab5e6. Joint release with S4-S6. |
 | Admission And Approval | Owner requested withdrawal until real host communication works. |
 | Original Owner Request | Do not expose the placeholder USB serial function. |
 | Objective | Stop automatic enumeration at host port selection. |
@@ -168,7 +170,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Exit Criteria | No automatic serial connection. Re-enable only after verified bidirectional host data. |
 | Similar-Issue Sweep | Keep OHCI, optical attach/detach, ISA COM1 and LPT1. |
 
-### M2 T44 S6 Asynchronous GPU fences (joint acceptance pending)
+### M2 T44 S6 Asynchronous GPU fences (joint preview delivered)
 
 | Field | Required record |
 | --- | --- |
@@ -189,7 +191,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Exit Criteria | Demonstrate depth above one and measure remaining waits. Joint S4-S6 release once code complete. |
 | Similar-Issue Sweep | Check CPU, DMA, locks, aliases, recreation, scanout and error paths. |
 
-### M2 T44 S5 Visibility-driven readback (joint acceptance pending)
+### M2 T44 S5 Visibility-driven readback (joint preview delivered)
 
 | Field | Required record |
 | --- | --- |
@@ -210,7 +212,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Exit Criteria | Measure readback causes, bytes and pixel correctness. Joint S4-S6 release once code complete. |
 | Similar-Issue Sweep | Check CPU, DMA, locks, aliases, recreation, scanout and error paths. |
 
-### M2 T44 S4 Resident GPU contents (joint acceptance pending)
+### M2 T44 S4 Resident GPU contents (joint preview delivered)
 
 | Field | Required record |
 | --- | --- |
