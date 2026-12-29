@@ -3145,3 +3145,33 @@ workaround, system library change, driver installation or repeat of
 the same failing fullscreen call. No new DWM or timing result.
 X returned zero. Removed this round's SDK, media and scratch tools.
 Existing seven disks retained, O above 275 GiB. S3 open.
+### S3 P103 Vista system debug runtime
+
+Owner approved the official SDK installer in a disposable Vista SP2
+Overlay. Verified the P92 SHA256, supplied the package on a temporary
+read-only optical volume, declined CEIP and installed SDK defaults
+in the guest only. Resolved a missing import for the scratch ISO
+mount utility's vendor GUID before use. Unlike P102, the installed
+x86 panel enabled Debug and maximum output. See vista-sdk-sdk103s,
+-sdk103v and -sdk103ac for SDK completion, selection and RunWDM.
+No hand replacement of libraries. The temporary glass fixture read
+debug strings for its own process only.
+
+- Windowed: debug runtime selected, HAL HWVP style b, DoneExclusiveMode,
+  S_OK, all four pixels matched. Composition off, test exit 1 as
+  expected for a Basic desktop. The stale console title did not
+  establish a hang. See -sdk103ag and -sdk103ax.
+- Fullscreen: 800x600 XRGB 60 Hz, same HAL selection, window subclass,
+  StartExclusiveMode then lhddi.c:4058, 0 != pPrimarySurf. Guest Task
+  Manager ended only the failed probe. See -sdk103aw and -sdk103at.
+  The DirectDraw blit warning occurs on both paths before successful
+  Direct3DCreate9Ex. It does not identify the first divergence.
+- [Full-screen behavior](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/full-screen-mode-behavior)
+  assigns 9L swap-chain buffer creation to the runtime. P101's
+  ordinary target is not evidence of a Primary request. No earlier
+  failed resource call identified even at maximum output. Do not
+  repeat SDK installation for this trace.
+
+X exit zero, released optical handle and removed local staging.
+No permanent guest write, capability change, production modification,
+release or speed claim. Vista Glass still blocked. S3 open.
