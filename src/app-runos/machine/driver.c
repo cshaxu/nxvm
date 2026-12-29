@@ -162,6 +162,8 @@ static void app_runos_machine_set_heartbeat(void *context, lib_bool enabled)
 {
     app_runos_machine_engine *engine = context;
     app_runos_machine_heartbeat_set(&engine->clock, enabled);
+    const lib_status status = x86_core_base_machine_set_session_active(engine->core, enabled);
+    if (engine->clock.status == LIB_STATUS_OK) engine->clock.status = status;
 }
 
 static void app_runos_machine_set_callback(void *context, emulator_machine_executor_callback callback,
