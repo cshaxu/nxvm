@@ -3997,3 +3997,33 @@ child deleted. Guard held through parent SHA256 verification matching
 P124. Removed temporary discs, MSI, symbols and raw frame. Preserved
 diagnostic captures and working notes. No production delta, no timing
 or Glass credit. S3 remains open.
+
+### S3 P128 Verify destination blending on both exclusive pages
+
+P114 and P124 differ in Caps3. Of the two extra reference bits,
+[0x20](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dcaps3)
+concerns destination blending on fullscreen FLIP or DISCARD. 0x80
+concerns windowed linear presentation. Check actual page behavior
+before testing whether the former alone enables exclusive creation.
+
+- Extended transfer /pair only. After setting the mode, fill XRGB
+  with zero high byte, bind the actual back page, draw white with
+  inverse destination color and zero, check RGB dd9977 at (8,8)
+  before the synchronized flip. Draw with destination alpha and its
+  inverse on page zero and require white before the immediate flip.
+  Read through the selected subresource pitch. Preserve the separate
+  /scanout and regular transfer paths. Existing cleanup and error
+  propagation cover short circuits. These samples do not establish
+  every blend combination or DISCARD.
+- Strict Vista and Win7 addon builds, allocation, mode and runtime
+  passed. Corrected a host command length failure before compiling
+  the changed source. Vista SP2 isolated Overlay with the published
+  host and stock P125 driver. FC /B matched the UMD. 800x600, two
+  checked draws, two presents, release, destroy and shared desktop
+  recovery succeeded. See vista-sdk-128q and -128s.
+- Second disposable Vista Overlay. Scratch UMD declaring only that
+  additional bit, FC /B matched. The standard /flip still stopped
+  working. See vista-sdk-128aa and -128ac. No new exception offset
+  or callback trace inferred. Removed the candidate. Both hosts
+  exited zero through X. P128 staging removed. No original disk,
+  production, release, performance or Glass change. S3 open.

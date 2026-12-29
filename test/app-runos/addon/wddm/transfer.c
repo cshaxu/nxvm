@@ -459,15 +459,80 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_flip(HANDLE handle, const D3DD
     return HRESULT_FROM_WIN32(ERROR_TIMEOUT);
 }
 
+#define APP_RUNOS_TEST_ADDON_WDDM_STEP(call) do { stage = #call; result = (call); if (result != 0) goto done; } while (0)
+
+#define APP_RUNOS_TEST_ADDON_WDDM_CLEAN(call) do { HRESULT status = (call); if (!result && status) { stage = #call; result = status; } } while (0)
+
+/* A flip page is a real render target. XRGB must behave as opaque
+ * even if the unused high byte in the fill was zero. */
+static HRESULT app_runos_test_addon_wddm_blend_page(HANDLE device, HANDLE page, UINT index, UINT color)
+{
+    static const D3DDDIVERTEXELEMENT fields[] = {
+        {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_POSITION, 0},
+        {0, 8, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0}
+    };
+    static const FLOAT points[][4] = {{-1, 1}, {1, 1}, {-1, -1}, {1, -1}};
+    static const FLOAT white[] = {1, 1, 1, 1};
+    static const UINT solid[] = {D3DPS_VERSION(2, 0), 0x02000001, 0x800f0800, 0xa0e40000, D3DSIO_END};
+    D3DDDI_DEVICEFUNCS *ops = &app_runos_test_addon_wddm_ops;
+    D3DDDIARG_CREATEVERTEXSHADERDECL layout = {2};
+    D3DDDIARG_CREATEVERTEXSHADERFUNC vs = {sizeof(app_runos_test_addon_wddm_vs)};
+    D3DDDIARG_CREATEPIXELSHADER ps = {sizeof(solid)};
+    D3DDDIARG_SETPIXELSHADERCONST constants = {0, 1};
+    D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(points[0])};
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLESTRIP, 0, 2};
+    D3DDDIARG_SETRENDERTARGET target = {0};
+    D3DDDIARG_RENDERSTATE states[] = {
+        {D3DDDIRS_CULLMODE, D3DCULL_NONE}, {D3DDDIRS_ALPHABLENDENABLE, TRUE},
+        {D3DDDIRS_SRCBLEND, index ? D3DBLEND_INVDESTCOLOR : D3DBLEND_DESTALPHA},
+        {D3DDDIRS_DESTBLEND, index ? D3DBLEND_ZERO : D3DBLEND_INVDESTALPHA}
+    };
+    D3DDDIARG_LOCK lock = {page, index};
+    D3DDDIARG_UNLOCK unlock = {page, index};
+    HRESULT result;
+    const char *stage = "Pixel";
+    UINT i, actual, expected = (index ? ~color : 0xffffff) & 0xffffff;
+    target.hRenderTarget = page;
+    target.SubResourceIndex = index;
+    lock.Flags.ReadOnly = TRUE;
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetRenderTarget(device, &target));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnCreateVertexShaderDecl(device, &layout, fields));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnCreateVertexShaderFunc(device, &vs, app_runos_test_addon_wddm_vs));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnCreatePixelShader(device, &ps, solid));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetVertexShaderDecl(device, layout.ShaderHandle));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetVertexShaderFunc(device, vs.ShaderHandle));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetPixelShader(device, ps.ShaderHandle));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetPixelShaderConst(device, &constants, white));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetStreamSourceUm(device, &stream, points));
+    for (i = 0; i < ARRAYSIZE(states); ++i) APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetRenderState(device, states + i));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnDrawPrimitive(device, &draw, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnLock(device, &lock));
+    actual = ((const UINT *)((const BYTE *)lock.pSurfData + lock.Pitch * 8))[8] & 0xffffff;
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnUnlock(device, &unlock));
+    if (actual != expected) {
+        stage = "Blend pixel";
+        result = E_FAIL;
+    }
+done:
+    if (ps.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(ops->pfnDeletePixelShader(device, ps.ShaderHandle));
+    if (vs.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(ops->pfnDeleteVertexShaderFunc(device, vs.ShaderHandle));
+    if (layout.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(ops->pfnDeleteVertexShaderDecl(device, layout.ShaderHandle));
+    return result ? app_runos_test_addon_wddm_failed(stage, result) : S_OK;
+}
+
 static BOOL app_runos_test_addon_wddm_paired;
 
 static HRESULT app_runos_test_addon_wddm_page(HANDLE device, HANDLE back, UINT index, D3DCOLOR color)
 {
     D3DDDIARG_COLORFILL fill = {back, index, {0, 0, app_runos_test_addon_wddm_current.Width,
-        app_runos_test_addon_wddm_current.Height}, color};
+        app_runos_test_addon_wddm_current.Height}, app_runos_test_addon_wddm_paired ? color & 0xffffff : color};
     D3DDDIARG_PRESENT present = {0};
     HRESULT hr = app_runos_test_addon_wddm_ops.pfnColorFill(device, &fill);
     if (hr) return app_runos_test_addon_wddm_failed("Fill", hr);
+    if (app_runos_test_addon_wddm_paired) {
+        hr = app_runos_test_addon_wddm_blend_page(device, back, index, color);
+        if (hr) return hr;
+    }
     present.hSrcResource = back;
     present.SrcSubResourceIndex = index;
     present.Flags.Flip = 1;
@@ -677,10 +742,6 @@ static void app_runos_test_addon_wddm_times(const app_runos_test_addon_wddm_cade
         WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
     }
 }
-
-#define APP_RUNOS_TEST_ADDON_WDDM_STEP(call) do { stage = #call; result = (call); if (result != 0) goto done; } while (0)
-
-#define APP_RUNOS_TEST_ADDON_WDDM_CLEAN(call) do { HRESULT status = (call); if (!result && status) { stage = #call; result = status; } } while (0)
 
 void WINAPI app_runos_test_addon_wddm_run(void)
 {
