@@ -527,3 +527,28 @@ next board request at 13.48 ms, 437 crossed retrace. Other 497
 averaged 1.32 ms with request at 0.45 ms. Inspect guest execution
 and waiting before submission. The host GPU was not processing the
 sixth group during that gap. No claim that all waiting is removable.
+
+### S8 processor attribution
+
+P3 ce0c22c5f4. Win7 Overlay with the candidate and DWM on. In
+[119075,119105) 716 six-group flip intervals with a primary submission
+after scan averaged 38.422 ms including 31.738 ms in Machine run and
+zero in the separate halted wait. A second diagnostic counted WHP
+calls around the same boundaries in [119353,119383). Of 801 such
+intervals, 335 with more than 5 ms from fifth collection to next board
+submission averaged 46.681 ms versus 27.461 for the other 466.
+
+| Nested time per interval (ms) | Longer | Shorter |
+| --- | ---: | ---: |
+| Outside Machine run | 7.690 | 7.544 |
+| In Machine run | 38.992 | 19.917 |
+| Of run, inside WHP VP calls | 30.245 | 13.904 |
+| Of VP calls, ending in cancellation | 25.123 | 9.041 |
+
+The long fifth-to-next gap averaged 13.167 ms with 44.958 VP returns
+including 12.504 cancellations spanning 9.151 ms. The short gap
+averaged 0.600 ms. This measures elapsed intervals including execution,
+not cancellation overhead. Zero HLT exits in either group. No basis
+to shorten display deadlines or suppress timer interrupts. Separate
+VP runtime, scheduler delay and guest work before changing policy.
+Both diagnostic guests exited normally. No persistent driver change.
