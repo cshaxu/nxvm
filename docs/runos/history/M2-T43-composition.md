@@ -3502,3 +3502,42 @@ Strict scratch guest compile/link 3.286 s. Closed only failed guest
 fixture PID 3176. X exit zero. Removed scratch source, package and
 raw capture. O above 275 GiB. No installed media, production, test
 suite or release change. No speed or Vista Glass credit. S3 open.
+
+### S3 P114 Labeled Vista 9Ex and WDK capability queries
+
+Use one application with the 9Ex factory and inherited IDirect3D9
+GetDeviceCaps, then separately query the HDC adapter's UMD name,
+OpenAdapter and GetCaps through WDK interfaces. No diagnostic driver
+registration. Corrected a scratch ABI error before comparison: the
+local WDK 7.1 C Ex declaration lacks the RegisterSoftwareDevice slot
+present in the base declaration. The first invalid probe reported
+0000:0000 and failed. The production fixture's header includes it.
+
+Scratch /W3 /WX build 0.439 s. RunOS Vista SP2 Overlay initially
+returned E_NOINTERFACE on the installed version. After setup and
+binary comparison, the P90 candidate opened at driver version c.
+API / raw DDI (hex) Caps3 300 / 0 and PresentationIntervals 8000000f /
+80000001 differ even on this same adapter. Cursor 0, DevCaps 9a200,
+DevCaps2 11 on both. DDraw 0 18 0 0, mode 20 0 0, 13 formats,
+ARGB 58e10f and XRGB 58ec1f. Close succeeded. Both RunOS X exits
+zero. See vista-sdk-q114b/e. Do not infer raw driver capabilities
+from an application table alone.
+
+One owner-approved offline VirtualBox 7.0.20 differential guest.
+Staged the bundled WDDM INF as oem6 and selected the matching
+VirtualBox Graphics Adapter (WDDM). See vista-oracle114-installed.
+The driver logged Vista 6.0.6002 and 3D support. After StartDevice
+the display remained black at "Enabling different vbva mode".
+A reset and a cold start of the same child both stalled there.
+Cold SCSI counters stayed at 133738496 read and 1506816 written
+through the ACPI request. Powered off the unresponsive child.
+This reproduces a stall without P108's recorder. No Oracle raw
+caps obtained. No inference that a particular capability prevents
+exclusive creation. Preserve P105 application success separately.
+
+Detached media, deleted only the child and unregistered the VM.
+Protected parent SHA256 unchanged before releasing the read guard:
+654808ddcd4cc30f8ee1fca6ba9e1747f22f077fe5de728575ff18661bb57768.
+Removed reference workspace and scratch outputs. O above 275 GiB.
+No changes to host drivers, system libraries, installed disks or
+product. No release, performance or Vista Glass credit. S3 open.
