@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S8 Glass pacing and host qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S7 P4 a44d9f4855. |
+| Admission And Approval | Owner directs continuous hardware Glass work toward 60 FPS. |
+| Original Owner Request | Reach 60 FPS and retain the real desktop and hardware path. |
+| Objective | Locate missed refreshes, reduce measured rendering work and qualify hosts. |
+| Non-goals | No synthetic frames, policy changes, frozen edits, guest clock changes or software fallback. |
+| Reference Baseline | S7 preview 598b0e05b7, Win7 25.72 and Vista SP2 27.95 changes/s. |
+| Candidate Proposal | [Glass qualification](../proposals/m2-glass.md). |
+| Files And ABI Surface | RunOS renderer, display and tests. Preserve installed protocol and timing. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | Correlate motion and retrace, pixels, input, resize, CPU and idle. RunOS Large after implementation. |
+| Expected Markers | Composition on, correct updates, hardware execution, second host evidence for closure. |
+| Asset Needs | Serial installed NT6 x86 Overlay, isolated network, current/t44s8. |
+| Reporting Requirements | Distinguish submission, visibility, sampling and hardware. Preserve missing RTM and hardware evidence. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without probe progress. Clean owned outputs after exit. |
+| Exit Criteria | Meet proposal gates including real 60 Hz evidence and recovery. |
+| Similar-Issue Sweep | Audit presentation cadence, dependencies, waits, USB absence and regressions. |
+
 ### M2 T44 S7 USB serial exposure
 
 Closed. [Joint preview](../history/M2-T44-glass.md#s4-s7-joint-release) published at 598b0e05b7. T44 performance and recovery remain open.
