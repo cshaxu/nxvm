@@ -1011,6 +1011,37 @@ static HRESULT app_runos_machine_native_pixel(app_runos_machine_gpu *gpu,
     return S_OK;
 }
 
+static void app_runos_machine_seed(app_runos_machine_gpu *gpu,
+    const app_runos_board_render *job, const lib_u8 *base, D3D11_BOX box)
+{
+    if (box.left >= box.right || box.top >= box.bottom) return;
+    ID3D11DeviceContext_UpdateSubresource(gpu->context, (ID3D11Resource *)gpu->target.surface, 0,
+        &box, base + job->offset + box.top * job->pitch + box.left * 4u, job->pitch, 0);
+}
+
+/* Extend a resident rectangle only if the union has no holes. Neither
+ * seed over earlier GPU writes nor collect unowned pixels in the gap. */
+static lib_bool app_runos_machine_extend(app_runos_machine_gpu *gpu,
+    const app_runos_board_render *job, const lib_u8 *base, const D3D11_BOX *old, D3D11_BOX *next)
+{
+    const UINT l = min(old->left, next->left), r = max(old->right, next->right);
+    const UINT t = min(old->top, next->top), b = max(old->bottom, next->bottom);
+    if (l == old->left && r == old->right && t == old->top && b == old->bottom) {
+        *next = *old;
+        return LIB_TRUE;
+    }
+    if ((l < old->left || r > old->right) && (next->top != t || next->bottom != b)) return LIB_FALSE;
+    if ((t < old->top || b > old->bottom) && (next->left != l || next->right != r)) return LIB_FALSE;
+    if (next->left > old->right || next->right < old->left ||
+        next->top > old->bottom || next->bottom < old->top) return LIB_FALSE;
+    app_runos_machine_seed(gpu, job, base, (D3D11_BOX){l, t, 0, r, old->top, 1});
+    app_runos_machine_seed(gpu, job, base, (D3D11_BOX){l, old->bottom, 0, r, b, 1});
+    app_runos_machine_seed(gpu, job, base, (D3D11_BOX){l, old->top, 0, old->left, old->bottom, 1});
+    app_runos_machine_seed(gpu, job, base, (D3D11_BOX){old->right, old->top, 0, r, old->bottom, 1});
+    *next = (D3D11_BOX){l, t, 0, r, b, 1};
+    return LIB_TRUE;
+}
+
 static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     const app_runos_board_control *control, const lib_u8 *base, D3D11_BOX *box,
     app_runos_board_texture *resident, const D3D11_BOX *valid)
@@ -1044,13 +1075,8 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
             }
             depth = gpu->depth_view;
         }
-        if (valid) {
-            if (box->left < valid->left || box->top < valid->top ||
-                box->right > valid->right || box->bottom > valid->bottom) return S_FALSE;
-        } else {
-            ID3D11DeviceContext_UpdateSubresource(ctx, (ID3D11Resource *)gpu->target.surface, 0,
-                box, base + job->offset + box->top * job->pitch + box->left * 4u, job->pitch, 0);
-        }
+        if (!valid) app_runos_machine_seed(gpu, job, base, *box);
+        else if (!app_runos_machine_extend(gpu, job, base, valid, box)) return S_FALSE;
         viewport = (D3D11_VIEWPORT){(float)strip->state.x, (float)strip->state.y,
             (float)strip->state.width, (float)strip->state.height, strip->state.near_z, strip->state.far_z};
         vertex = gpu->strip_vertex;
@@ -1139,6 +1165,7 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
                  * after the previous fence so faults keep their owner. */
                 hr = app_runos_machine_stretch(gpu, control, base, &next, &resident, &box);
                 if (hr != S_OK) break;
+                box = next;
                 app_runos_board_display_accept(control);
             }
             control->render = first;

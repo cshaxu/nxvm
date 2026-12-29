@@ -1,3 +1,5 @@
+#include "board/profile_interface.h"
+#include "x86-core-base/machine/memory_interface.h"
 #include "machine/driver_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/types/memory_interface.h"
@@ -1422,6 +1424,56 @@ static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, l
     lib_test_assert(pixels[6] == 0xff42003au);
 }
 
+/* Real DMA list with two write masks. Red from the first draw must
+ * survive green in the second, including after an expanding clip. */
+static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_pci_bus bus = {.memory_bytes = 0xa0000};
+    const lib_u32 length = 1 + APP_RUNOS_BOARD_COMPACT_BYTES / sizeof(app_runos_board_packet);
+    const app_runos_board_list list = {1, 36, APP_RUNOS_BOARD_DRAW_LIST, {length, length}};
+    const app_runos_board_packet draw = {1, 36, APP_RUNOS_BOARD_DRAW, 0, 0, 16, 4, 16, 0};
+    static app_runos_board_strip strip;
+    lib_test_assert(x86_core_base_machine_neutral_create(&app_runos_board_profile, &bus.core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_freeze_execution_providers(bus.core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(bus.core) == LIB_STATUS_OK);
+    control->bus = &bus;
+    control->display = &engine->display;
+    engine->display.pci.command = 4;
+    app_runos_test_machine_gpu_strip(&strip);
+    strip.state.x = 0;
+    strip.state.width = 4;
+    strip.pixel.count = 1;
+    strip.pixel.code[0] = (app_runos_board_instruction){1, 48, 15, 0, {{17, 0xe4, 0, 0}}};
+    for (unsigned gap = 0; gap < 2; ++gap) {
+        const lib_u32 before = control->completed;
+        control->descriptor = 0x20000;
+        control->packets = 1 + length * 2;
+        control->pending = 0;
+        control->queued = LIB_TRUE;
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x20000, &list, sizeof(list)) == LIB_STATUS_OK);
+        for (unsigned i = 0; i < 2; ++i) {
+            const lib_u32 at = 0x20000 + (1 + i * length) * (lib_u32)sizeof(draw);
+            strip.state.write_mask = 1u << i;
+            strip.state.scissor[0] = i ? (gap ? 3 : 0) : 1;
+            strip.state.scissor[2] = i ? 4 : 2;
+            lib_test_assert(x86_core_base_machine_memory_write(bus.core, at, &draw, sizeof(draw)) == LIB_STATUS_OK);
+            lib_test_assert(x86_core_base_machine_memory_write(bus.core, at + sizeof(draw), &strip,
+                APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
+        }
+        for (unsigned i = 0; i < 16; ++i) pixels[i] = 0xff000011u;
+        app_runos_machine_gpu_service(engine);
+        lib_test_assert(engine->gpu.submitted && control->accepted == 2 - gap);
+        pixels[0] = 42;
+        if (gap) pixels[6] = 43;
+        app_runos_test_machine_gpu_finish(engine, before + 1);
+        lib_test_assert(pixels[0] == 42 && pixels[5] == (gap ? 0xffff0011u : 0xffffff11u));
+        lib_test_assert(pixels[6] == (gap ? 43 : 0xff00ff11u) && pixels[7] == 0xff00ff11u);
+    }
+    lib_test_assert(x86_core_base_machine_destroy(bus.core) == LIB_STATUS_OK);
+    control->bus = LIB_NULL;
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -1562,6 +1614,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_coverage(&engine, pixels);
     app_runos_test_machine_gpu_batch(&engine, pixels);
     app_runos_test_machine_gpu_mesh(&engine, pixels);
+    app_runos_test_machine_gpu_list(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }
