@@ -3854,3 +3854,50 @@ guest command typing before collecting results. Both X exits zero.
 Released the temporary optical handle and removed staging, symbols,
 tools and raw frame. No production change, timing credit, installed
 disk update or release. Vista Glass remains open.
+
+### S3 P124 Vista exclusive allocation multiplicity
+
+Follow P122's early CreateSurfaceLH in the same Vista SP2 x86
+reference configuration. Owner authorized recurring disposable
+reference checks. One CPU, no network or paravirtual provider.
+PnPUtil did not bind the driver automatically. Staged oem6, selected
+the matching Oracle WDDM adapter, rebooted and used the same
+adapter-only test variation. See vista-oracle124-installed.
+
+- Guest Microsoft tools on glass /flip only. Stop on entry to
+  D3D9SetDisplayModeLH. One CreateSurfaceLH, two GDI32
+  D3DKMTCreateAllocation calls, two CDriverSurface constructors,
+  then mode entry. Both allocations have the same VBoxDispD3D
+  caller and CreateSurfaceLH+850, DdCreateSurfaceLH+106,
+  DdCreateSurfaceFilter+87 parents. See -mark, -stack and -chain.
+  The displayed OpenAdapter+offset is export-relative, not evidence
+  that OpenAdapter ran twice. No presentation claim from this stop.
+- Same [Oracle 7.0.20 archive](https://download.virtualbox.org/virtualbox/7.0.20/)
+  and SHA256 as P115. Read the GPL-3.0-only graphics sources only.
+  GaWddm.cpp:501-548 creates individual render targets. GaDdi.cpp:
+  1845-1857, 1897-1913 and 1962-2014 allocate nonshared 3D targets
+  one surface per callback without a kernel resource handle. Shared
+  allocation follows a different branch. Mode setting at 3419-3441
+  and present at 585-598 use subresource indices. No code imported.
+- The observed pair is consistent with a front and back buffer in
+  one early request. This does not directly measure SurfCount or
+  Flags. RunOS needs independent same-size primary pages on that
+  path. Its rejection of multiple nontexture surfaces cannot cause
+  the missing earlier callback because it runs after DDI entry.
+
+Completed the P114 live reference measurement. The x86 client used
+the base D3D9 query slots and separate KMT and DDI multisample
+arrays (the KMT structure has an additional reserved word). Corrected
+a command length issue and a strict type mismatch. /W3 /WX build
+0.357 s. See -caps. VBoxDispD3D 80ee:beef, Mesa 21.3.8, OpenAdapter
+and CloseAdapter succeeded. Interface version c as on RunOS. Raw
+DDraw and mode responses zero, 45 formats. ARGB 98e11f and XRGB
+98ec1f match P118. Additional display formats 23 and 41. API vs
+DDI intervals 80000001 vs 8000000f, DevCaps 1baef0 vs 1bbef1.
+Do not infer the selector from capability differences alone.
+
+Normal ACPI exit. Detached disks, unregistered reference, deleted
+only its child. Parent SHA256 unchanged under write exclusion:
+654808ddcd4cc30f8ee1fca6ba9e1747f22f077fe5de728575ff18661bb57768.
+Removed staging and reference source. No shipped change, timing
+credit or Glass claim. S3 open.
