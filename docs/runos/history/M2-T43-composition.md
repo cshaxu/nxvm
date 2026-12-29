@@ -3286,3 +3286,31 @@ before the recorded invocation. See vista-sdk-mode106c, -mode106f,
 exit zero. No mode, capability, installed disk or product change.
 Removed temporary media, observer and raw capture. O above 275 GiB.
 No timing or Glass credit. S3 open.
+
+### S3 P107 Reference capability provenance
+
+Reconcile P105 before attributing any mismatch to RunUMD. The 76
+DWORDs of vista-oracle105-caps.txt fit the 304-byte x86 D3DCAPS9
+layout. They lack a producing call label. Compare the named fields
+against the guest console in vista-oracle105-flip, -resetflip and
+-output and the respective glass.c call sites. Values in hex.
+
+| Field | Unlabelled words | Vista application | XOR |
+| --- | --- | --- | --- |
+| DevCaps, API GetDeviceCaps | 001bbef1 | 001baef0 | 1001 |
+| Caps2, device GetDeviceCaps | e00a0000 | e0000000 | a0000 |
+| PresentationIntervals, device | 8000000f | 80000001 | e |
+
+Streams 16 and VS/PS 3.0 agree. The device sample in /resetflip
+precedes ResetEx. In /flip it follows successful exclusive creation.
+Use the labelled application values for those calls only. Do not
+use the text as a guest driver response or infer missing interval
+support from it. Neither establishes what GetCaps returned inside
+the driver. Keep the independent /output failure.
+
+The scratch WDK x86 recorder passed strict compilation and local
+synthetic checks distinguishing 0x81 from 0x8081, full-screen open,
+mode and present failure codes. These are fixture checks only.
+Removed source, objects and test binary. No second VM, driver
+installation, product or disk change, performance or Glass credit.
+S3 remains open.
