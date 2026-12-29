@@ -732,3 +732,29 @@ output. QPC and DWM reported 80807 and 80811 ms for 76000 guest ms,
 1914365 Hz). This isolates a partition pause effect but does not
 establish clock agreement or 60 FPS. Normal X exit. Test real pauses
 independently and keep per-budget suspension for existing callers.
+
+Shared 6654549dd2 and RunOS 42904495c5. WHP Machine smoke passed
+isolated and continuous budgets, pause/resume at CLI/HLT and NMI.
+The RunOS driver gained two lines. Development link with timing probes,
+Win7 1.12 Overlay (3379.2948348), DWM on. Of 3600 retraces, 3421
+changed scans and 3421 completed paints. Excluding the first sample,
+60 Hz capture saw 57.00 changes/s, intervals 16.675/22.260/34.118 ms.
+Paint intervals were 16.687/21.256/33.801 ms. Process CPU 39.141 s.
+Of the other 179 retraces, 174 lacked a new submission, four had
+outstanding work before flip and one flipped unchanged. First primary
+to flip p95 8.224 ms. 10272 submissions and collections. QPC span
+80805 ms vs 76002 multimedia ms, frequency 1857792 Hz. This residual
+needs calibration analysis. After pause/resume the Start menu opened
+and X completed normally. No installed media writes or release claim.
+
+Vista SP2 1.12 Overlay (3722.5768425), same diagnostic, sidebar active,
+DWM on. Of 3599 full intervals, 2748 changed, 237 lacked a submission,
+579 had submitted without flip and 35 flipped unchanged. All 2748
+changes painted. First primary to flip p95 23.367 ms, scan to damage
+0.855 ms, damage to paint 0.430 ms and paint 0.462 ms. 8373 GPU
+submissions and collections. Host sample 45.80 changes/s, intervals
+17.052/34.307/66.286 ms, process CPU 49.734 s. Below S8, with extra
+instrumentation. 280601 PM timer exits vs 23 on Win7. QPC 3579545 Hz,
+77694 ms vs multimedia 76001 ms. No present USB serial on either guest.
+Normal X exit. Retain these traces for S10. Neither result qualifies
+60 FPS or resolves clock drift. Joint qualification remains pending.

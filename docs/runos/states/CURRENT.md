@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S10 Vista composition
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S9 P4 42904495c5 with joint verification through S14. |
+| Admission And Approval | Owner requested separate Vista optimization. |
+| Original Owner Request | Hardware Glass at 60 FPS on Vista and Win7. |
+| Objective | Separate submission preparation, GPU completion and guest delays on Vista and remove measured costs. |
+| Non-goals | No synthetic frames, clock rate changes, guest policy edits or frozen changes. |
+| Reference Baseline | [S9 traces](../history/M2-T44-glass.md#s9-refresh-attribution). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS Machine, shader, WDDM, board and matching tests. Keep negotiated protocol and fallback. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | Reuse S9 traces. Test changed workloads on NT6 Overlay. Separate Vista SP2 from RTM. |
+| Expected Markers | Actual GPU work, correct Glass pixels, stable ordered completion and lower missed refresh cost. |
+| Asset Needs | Reuse S8 staging within temp.ini, installed disks by serial Overlay only. |
+| Reporting Requirements | CPU, visible changes and tails, latency by stage, code size and residual risks. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without probe progress. |
+| Exit Criteria | Attribute late stages and qualify changes. Carry remaining performance gates to S14. |
+| Similar-Issue Sweep | Preserve Win7 rendering, alias, reset, error and readback semantics. |
+
 ### M2 T44 S9 Refresh attribution
 
 | Field | Required record |
