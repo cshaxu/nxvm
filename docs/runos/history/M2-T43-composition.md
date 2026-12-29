@@ -4027,3 +4027,32 @@ before testing whether the former alone enables exclusive creation.
   or callback trace inferred. Removed the candidate. Both hosts
   exited zero through X. P128 staging removed. No original disk,
   production, release, performance or Glass change. S3 open.
+
+### S3 P129 Delimit Vista capability registration before fullscreen
+
+- Vista SP2 disposable Overlay, published host, stock addon. Strict Vista
+  build and allocation, mode and runtime checks passed. Binary comparison
+  matched the installed UMD. With licensed x86 Debugging Tools in the
+  guest, the interval from UMD load to CreateFullscreen included
+  RegisterD3DCaps via GetDX8HALCaps. The ProfileAdapter stop missed,
+  so the fallback trace cannot characterize that function. Discard
+  early attempts lacking a confirmed end stop. One input sequence
+  closed the host normally before its intended log could be read.
+- Second Overlay. Inserted a debugger-only stop in the scratch glass
+  client immediately before Direct3DCreate9Ex. Confirmed the second
+  breakpoint, matching Microsoft symbols and CreateFullscreen entry.
+  RegisterD3DCaps fired under GetDX8HALCaps, CEnum and
+  Direct3DCreate9Impl. Neither RegisterDDrawCaps nor CanHardwareBlt
+  entry fired in that interval. This does not cover inlined decisions
+  or operations inside CreateFullscreen. See vista-sdk-129bf6 and -129bg.
+- Separate /flip call tree stopped at GetDX8HALCaps. ReadCapsFromCache
+  returned 1. D3D8GetMode, UpdateDriverCaps and FetchDirectDrawData
+  returned zero, IsD3DHALSupported returned 1 and WriteCapsToCache
+  returned 1. IsSupportedOp returned zero without an identified
+  operation. See -129bh through -129bn. A cache read did not prevent
+  the subsequent refresh. No evidence that stale data or a general
+  HAL rejection explains the missing primary. Compare the refreshed
+  format operations and presentation contract before drawing a causal
+  conclusion. Both hosts exited zero, media released, P129 staging
+  removed. No production, release, original disk or performance change.
+  Vista Glass remains open.
