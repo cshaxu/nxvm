@@ -147,7 +147,7 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
-### M2 T44 S3 Glass pacing and interaction
+### M2 T44 S3 Glass pacing and interaction (closed)
 
 | Field | Required record |
 | --- | --- |
@@ -167,6 +167,8 @@ Closed on this planning delivery. T44 remains a candidate.
 | Stop Conditions | Ownership conflict, O below 275 GiB, temp.ini limit, failed guest or no progress within five minutes per probe. RunOS owns current/t44s3 and removes scratch after exit. |
 | Exit Criteria | Verify measured gains and lifecycle, retain unmet gates in T44. |
 | Similar-Issue Sweep | Review long frames across both systems, submission and display boundaries. |
+
+[S3 release evidence](../history/M2-T44-glass.md#s3-release-evidence) after P2 712abe4a9e. P3 closes S3.
 
 ### M2 T44 S2 Batched rendering (closed)
 

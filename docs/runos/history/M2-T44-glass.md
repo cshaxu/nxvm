@@ -226,3 +226,104 @@ batch count new 4, bind 35 to 37, box 9 to 10, stretch 24 to 26.
 Test pairs 7 to 9, solid draw 25 to 29, batch new 9. Geometry now
 checks eligibility and handles incomplete groups. Separate topology
 from eligibility in the next change to this path.
+
+## S3 motion investigation
+
+P1 4f27f4e6a9. Keep S4 content residency, S5 readback boundaries,
+S6 asynchronous fences and S7 qualification open. Do not infer host
+frame rate from the guest DWM frame counter.
+
+Win7 SP1 diagnostic Overlay, same S1 window and sampling method.
+The first dense draw implementation wrote indices in groups of four
+and read them at primitive width. A triangle could consume an unwritten
+index. DWM fell back to Basic after eight successful draws at reboot.
+Fixed the stride and checked the second triangle and the wire metadata
+in the UMD test. On the next boot dense draws reached hardware and
+composition stayed enabled. No guest fault address was captured.
+
+| Development change | Changes in 60 s excluding first | Per second | Median / p95 / p99 ms | Process CPU s |
+| --- | ---: | ---: | --- | ---: |
+| Dense inputs and triangles | 1204 | 20.07 | 49.58 / 67.50 / 94.75 | 47.38 |
+| Filter, spare target and retained views | 1250 | 20.83 | 49.82 / 66.87 / 83.59 | 47.97 |
+| Wider same-draw groups and replacement order | 1338 | 22.30 | 49.29 / 51.88 / 99.01 | 37.48 |
+
+The first filter trial was minimized with a zero client area and
+produced no usable host sample. Recovered the visible window before
+measurement. These are diagnostic builds with timing output and
+distinct changes at the client DC. The p99 increase remains open.
+The 15-job signature fell to nine with larger groups. In separate
+600-cycle slices the median span from first submission through last
+completion was 24.85 then 17.44 ms. The gap until the next cycle
+was 24.74 then 27.77 ms. These are CPU timestamps, not GPU durations.
+Colour readback and a fence still occur for each submitted draw.
+
+Vista SP2 Overlay, larger groups and luminance view retention,
+before the additional diffuse shader path. Composition enabled,
+1410 changes in 60 s (23.50/s), median 45.41 ms, p95 62.99 ms,
+p99 101.10 ms and 55.11 process CPU seconds. The motion program
+reported 2424 DWM frames and 4560 moves over 76 guest seconds.
+In one 8 s slice 3662 jobs included 848 single-packet transfers.
+Host submission 2629 ms, in-flight interval 1788, collection 156
+and intervening gaps 3433. About 615 MiB colour readback.
+The 1199 by 774 texture alone accounted for 751 MiB uploads.
+Retain these diagnostic traces under t44-s3 through T44 review.
+
+## S3 release evidence
+
+RunOS P2 712abe4a9e. Large run-17aa939a-28a8-4d69-9240-a0b8f060c3d6
+from 36fc1e8aef, RunOS only. Preview 0.1.0018 publication
+run-b119671d-edf9-4460-a487-f6a32018e4d0 SHA-256
+af22340441e78625696a090a0f761af21c89df328bb5edce63d1b6da44b16746.
+75.898 s including 5.942 build, 0.032 publication and 52.413 tests.
+One check, nine units and 22 integrations. Both WDK 7.1 x86 builds
+and interface checks passed separately. Production +362/-149,
+tests +128/-26, shader compiler entry +1.
+
+Run-7d090a40-aeae-4155-8c9a-e92f95afa950 failed at compact volume
+reset and DOS reset 1403.57 ms. Restore compact clearing without
+overwriting mesh inputs. At two slots the unchanged DOS reset passed.
+No attribution to graphics. Run-83416dd5-3caf-48d1-913f-11bb21a397f8
+then reached the old 14-completion assertion. Count the 15th successful
+mesh alongside the invalid one that must not retire. Resume
+run-b6561c9b-ed62-46dc-8c8b-71736827539a required rebuild on test
+source change. No timeout changes or old EXE restoration.
+
+Serial Direct installed 7.14.1.7 after each Overlay test. Cold Overlay
+reads the two installed PE versions and checks composition. Same S1
+motion. Input from host key post to colour response. Resize from host
+maximize or restore request to four app marks at the new corners.
+Markers sample repaint extent without guaranteeing every desktop pixel.
+20 per measure, nearest-rank p95. No guest policy changes.
+
+| 60 s motion | Changes/s | Interval p50/p95/p99 ms | CPU s | Key p95 ms | Resize p95 ms |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Win7 SP1 | 25.00 | 34.084/66.606/83.832 | 37.516 | 31.067 | 689.824 |
+| Vista SP2 | 23.98 | 34.176/66.275/84.451 | 55.453 | 78.557 | 1451.656 |
+
+At 60 Hz, 1500 and 1439 changed captures excluding initial image.
+S2 measured 11.97 and 5.42/s. Guest motion runs extend beyond the
+sample. DWM enabled, displayed counter zero on both. Changes may
+include unrelated desktop activity, including Vista sidebar. No exact
+present rate inferred. 60 FPS, input and resize budgets remain open.
+
+
+Review of P2 against the eight quality rules. Protocol metadata lives in
+the existing transfer interface. Hardware decisions stay in the renderer,
+topology in the UMD and immutable length validation in the miniport.
+No new waits, policy, backend or dependency. Extracted primitive selection
+and group eligibility from geometry. Exact instruction matching keeps
+unsupported modifiers on the existing interpreter. Capacity is 128
+groups and 1728 vectors within eight DMA pages. Four packets modulo a
+six-packet stride separate mesh payloads from previous layouts. A spare
+target and eight spare views retain allocations. Pixels still pass
+through a full comparison and readback, so S4 and S5 remain necessary.
+The group length and compatibility branches add complexity. Test once
+at each boundary (runtime order, wire rejection, host pixels and BAR
+reset with GPU work pending). Retain the latency misses and cross-host
+requirements. Driver loading, Overlay cold activation, repeated mode
+changes and exit provide lifecycle coverage here. Physical host device
+removal and recovery on another GPU remain separate S7 obligations.
+
+RunOS removed S3 scratch after S5 shutdown and retained only receipts,
+measurements, selected captures and reusable probes in archive for T44.
+After fixture cleanup, total retained 3528485604 bytes.

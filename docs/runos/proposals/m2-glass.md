@@ -14,7 +14,20 @@ Do not extrapolate across drivers, service packs or editions.
    pixel correctness and the single negotiated WDDM protocol.
 3. S3 address resize, input and lifecycle stalls, including the
    [T41 timing debt](#t41-follow-up). Test device loss and recovery.
-4. S4 qualify both guests across host GPUs. Use one measurement set
+4. S4 retain GPU contents across draws. Track allocation lifetimes,
+   aliases, guest CPU writes and locks, DMA and resource recreation.
+   Measure avoided uploads separately from comparisons and view reuse.
+5. S5 remove unconditional task readbacks. Synchronize dirty colour
+   and depth on actual visibility boundaries. Preserve blending, scanout,
+   queries and recovery. Count every remaining readback by cause and size.
+6. S6 submit multiple jobs before earlier completion. Require measured
+   in-flight depth above one and ordered asynchronous fences. Exercise
+   dependencies, preemption, reset, destruction and faults. Never signal
+   completion before the relevant work and visibility obligations finish.
+   S4 through S6 each require actual Vista SP2 and Windows 7 SP1 Glass
+   evidence for residency, transfers, queue depth, waits, distinct visible
+   changes, interval tails, interaction, pixel correctness and recovery.
+7. S7 qualify both guests across host GPUs. Use one measurement set
    per guest, host and final driver combination for all gates below.
    Reuse verified results at [combined acceptance](m2-acceptance.md).
    Repeat only invalidated checks. Missing hardware composition on
