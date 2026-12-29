@@ -3314,3 +3314,31 @@ mode and present failure codes. These are fixture checks only.
 Removed source, objects and test binary. No second VM, driver
 installation, product or disk change, performance or Glass credit.
 S3 remains open.
+### S3 P108 Vista reference driver boundary
+
+Owner allowed one more disposable VirtualBox 7.0.20 child to observe
+public WDK calls from our own glass.exe. No networking, host driver
+change, Oracle binary edit or OS library replacement. The temporary
+x86 diagnostic driver built with /W3 /WX. It delegated OpenAdapter
+and restricted reporting to the test application.
+
+- On the Oracle desktop /flip again completed creation, clear and
+  PresentEx twice. This run emitted no adapter record. It establishes
+  application success only, not execution through the recorder.
+- With diagnostic registration the guest stalled before a usable
+  WDDM desktop. Warm and cold starts, low resolution and two virtual
+  CPUs yielded no trace. Aligning InstalledDisplayDrivers with
+  UserModeDriverName did not recover the desktop.
+- Disabling that adapter in safe mode restored basic desktop access.
+  Enabling it there required restart. The guest could no longer
+  invoke shutdown by name. SCSI read/write counters stayed at
+  1879429120/83423744 bytes through the ACPI request. Ended the
+  unresponsive child. No inference about the cause of the stall
+  or Oracle primary allocation order.
+
+Detached all media, unregistered the VM, confirmed the immutable
+Vista parent SHA-256 before releasing the read guard
+(654808ddcd4cc30f8ee1fca6ba9e1747f22f077fe5de728575ff18661bb57768).
+Removed the child and scratch tools. Retained vista-oracle108-
+installed, -config, -flip and -names screenshots. No product, guest
+installation, performance or Glass change. S3 remains open.
