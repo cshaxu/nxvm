@@ -386,17 +386,26 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
         app_runos_board_display_finish(display, LIB_TRUE);
         app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     }
-    {
-        const lib_u32 packets = 1u + APP_RUNOS_BOARD_COMPACT_BYTES / sizeof(solid);
+    /* The pair of meshes crosses the original single-draw DMA limit.
+     * Only the final draw may publish completion in either format. */
+    for (unsigned mesh = 0; mesh < 2; ++mesh) {
+        const lib_u32 bytes = mesh ? app_runos_board_mesh_bytes(APP_RUNOS_BOARD_MESH_LIMIT * 3 * 4)
+                                   : APP_RUNOS_BOARD_COMPACT_BYTES;
+        const lib_u32 packets = 1u + bytes / sizeof(solid);
         const app_runos_test_integration_machine_gpu_record invalid_list = {1, 36, 15, packets, packets + 1};
         const app_runos_test_integration_machine_gpu_record list = {1, 36, 15, packets, packets};
         const lib_u32 before = display->control.completed;
         strip.count = 3;
+        if (mesh) {
+            lib_test_assert((1 + 2 * packets) * sizeof(solid) > APP_RUNOS_BOARD_DRAW_BYTES);
+            strip.inputs[0][0][0] = APP_RUNOS_BOARD_MESH_LIMIT;
+            strip.inputs[0][0][1] = 4;
+        }
         for (unsigned i = 0; i < 2; ++i) {
             const lib_u32 at = 0x20000 + (1u + i * packets) * (lib_u32)sizeof(solid);
             lib_test_assert(x86_core_base_machine_memory_write(core, at, &solid, sizeof(solid)) == LIB_STATUS_OK);
             lib_test_assert(x86_core_base_machine_memory_write(core, at + sizeof(solid), &strip,
-                APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
+                mesh ? sizeof(strip) : APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
         }
         app_runos_test_integration_machine_gpu_write(core, 24, 1 + 2 * packets);
         app_runos_test_integration_machine_gpu_submit(core, display, &invalid_list);
@@ -693,7 +702,7 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_solid_draw(core, display);
     app_runos_test_integration_machine_clipped_stretch(core, display);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
-    lib_test_assert(display->control.completed == 16); /* upload, list, five compact, batch, mesh, extended, wide, multi, L8, RG, BC1 and stretch */
+    lib_test_assert(display->control.completed == 17); /* upload, two lists, five compact, batch, mesh, extended, wide, multi, L8, RG, BC1 and stretch */
     const app_runos_test_integration_machine_gpu_record z = {1, 36, 13, 0xff123456u, 80, 4, 2, 8, 0};
     const app_runos_test_integration_machine_gpu_record mask = {1, 36, 14, 0x78ffffffu, 80, 4, 1, 8, 0};
     display->chip.pixels[20] = display->chip.pixels[21] = display->chip.pixels[22] = 0xab000000u;
@@ -709,10 +718,10 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_gpu_submit(core, display, &mask);
     app_runos_test_integration_machine_gpu_write(core, APP_RUNOS_BOARD_NEXT_COUNT * 4, 1);
     app_runos_test_integration_machine_gpu_write(core, APP_RUNOS_BOARD_NEXT_SUBMIT * 4, 0x20000);
-    lib_test_assert(display->control.posted && display->control.completed == 19);
+    lib_test_assert(display->control.posted && display->control.completed == 20);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     app_runos_board_display_service(display);
-    lib_test_assert(!display->control.posted && display->control.completed == 20);
+    lib_test_assert(!display->control.posted && display->control.completed == 21);
     lib_test_assert(display->control.pending & APP_RUNOS_BOARD_COMPLETE);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     const lib_u32 before_clear = display->control.completed;

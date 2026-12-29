@@ -6,7 +6,7 @@ void __cdecl __movsb(unsigned char *, const unsigned char *, SIZE_T);
 C_ASSERT(FIELD_OFFSET(app_runos_board_strip, vertex_tail) == APP_RUNOS_BOARD_COMPACT_BYTES);
 C_ASSERT(FIELD_OFFSET(app_runos_board_strip, extra_inputs) == APP_RUNOS_BOARD_EXTENDED_BYTES);
 C_ASSERT(FIELD_OFFSET(app_runos_board_strip, textures) == APP_RUNOS_BOARD_WIDE_BYTES);
-C_ASSERT(sizeof(app_runos_board_strip) + sizeof(app_runos_addon_wddm_command) <= APP_RUNOS_BOARD_DMA_BYTES);
+C_ASSERT(sizeof(app_runos_board_strip) + sizeof(app_runos_addon_wddm_command) <= APP_RUNOS_BOARD_DRAW_BYTES);
 
 static HRESULT APIENTRY app_runos_addon_wddm_bind_vertex(HANDLE handle, HANDLE shader)
 {

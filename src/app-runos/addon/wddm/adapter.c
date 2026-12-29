@@ -104,6 +104,7 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
     }
     adapter->dma_bytes = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DMA_LIMIT);
     if (adapter->dma_bytes >= APP_RUNOS_BOARD_DMA_BYTES) adapter->dma_bytes = APP_RUNOS_BOARD_DMA_BYTES;
+    else if (adapter->dma_bytes >= APP_RUNOS_BOARD_DRAW_BYTES) adapter->dma_bytes = APP_RUNOS_BOARD_DRAW_BYTES;
     else adapter->dma_bytes = adapter->dma_bytes >= 3 * PAGE_SIZE ? 3 * PAGE_SIZE : PAGE_SIZE;
     adapter->draw_revision = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_VERSION);
     adapter->queue_depth = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_QUEUE_DEPTH) == 2 ? 2 : 1;

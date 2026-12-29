@@ -90,7 +90,7 @@ void app_runos_board_display_ack(app_runos_board_control *control, lib_u32 value
         control->posted = LIB_FALSE;
         if (control->prepared.bytes) {
             control->render = control->prepared;
-            control->accepted = 1;
+            control->accepted = control->prepared_accepted;
             control->offered = control->prepared_count;
             control->prepared.bytes = 0;
         }
@@ -296,7 +296,8 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
         const lib_u32 bytes = (control->packets - 1u) * (lib_u32)sizeof(*p);
         const lib_u32 groups = app_runos_board_batch_count(bytes);
         const int mesh = app_runos_board_mesh_length(bytes);
-        if ((!mesh && !groups && bytes != APP_RUNOS_BOARD_COMPACT_BYTES && bytes != APP_RUNOS_BOARD_EXTENDED_BYTES &&
+        if (bytes > sizeof(control->draw_data) ||
+            (!mesh && !groups && bytes != APP_RUNOS_BOARD_COMPACT_BYTES && bytes != APP_RUNOS_BOARD_EXTENDED_BYTES &&
             bytes != APP_RUNOS_BOARD_WIDE_BYTES && bytes != sizeof(control->strip)) ||
             app_runos_board_pci_transfer(control->bus, &control->display->pci,
                 control->descriptor + sizeof(*p), control->draw_data, bytes,

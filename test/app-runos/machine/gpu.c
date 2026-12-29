@@ -1496,7 +1496,14 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
     app_runos_test_machine_gpu_finish(engine, before + 2);
     lib_test_assert(!control->posted && pixels[23] == 0xff00u);
 
-    /* Same destination, two fences. Green must inherit the pending red. */
+    /* Both contained draws inherit red before either result is visible. */
+    const app_runos_board_list pair = {1, 36, APP_RUNOS_BOARD_DRAW_LIST, {length, length}};
+    const lib_u32 tail = 0x30000 + sizeof(pair) + length * sizeof(draw);
+    lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000, &pair, sizeof(pair)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(bus.core, tail, &draw, sizeof(draw)) == LIB_STATUS_OK);
+    strip.state.write_mask = 4;
+    lib_test_assert(x86_core_base_machine_memory_write(bus.core, tail + sizeof(draw), &strip,
+        APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000 + sizeof(second), &draw, sizeof(draw)) == LIB_STATUS_OK);
     strip.state.write_mask = 1;
     control->render = (app_runos_board_render){.pitch = 16, .rows = 4};
@@ -1504,13 +1511,13 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
     control->strip = strip;
     pixels[7] = 0;
     app_runos_test_machine_gpu_submit(engine);
-    control->next_packets = 1 + length;
+    control->next_packets = 1 + 2 * length;
     control->posted = LIB_TRUE;
     app_runos_test_machine_gpu_finish(engine, before + 3);
-    lib_test_assert(control->prepared.bytes && pixels[7] == 0xff0000u);
+    lib_test_assert(control->prepared.bytes && control->prepared_accepted == 2 && pixels[7] == 0xff0000u);
     app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
     app_runos_test_machine_gpu_finish(engine, before + 4);
-    lib_test_assert(pixels[7] == 0xffff00u);
+    lib_test_assert(pixels[7] == 0xffffffu);
     lib_test_assert(x86_core_base_machine_destroy(bus.core) == LIB_STATUS_OK);
     control->bus = LIB_NULL;
 }

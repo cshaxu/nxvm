@@ -17,10 +17,10 @@ typedef struct app_runos_board_render {
 typedef struct app_runos_board_control {
     union {
         app_runos_board_strip strip;
-        lib_u8 draw_data[APP_RUNOS_BOARD_DMA_BYTES];
+        lib_u8 draw_data[APP_RUNOS_BOARD_DRAW_BYTES];
     };
     app_runos_board_render render, prepared;
-    lib_u32 prepared_count;
+    lib_u16 prepared_count, prepared_accepted;
     app_runos_board_pci_bus *bus;
     struct app_runos_board_display *display;
     lib_u32 pending, mask, surface, scanout, next_surface, descriptor, completed, packets;

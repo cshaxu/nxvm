@@ -552,3 +552,46 @@ not cancellation overhead. Zero HLT exits in either group. No basis
 to shorten display deadlines or suppress timer interrupts. Separate
 VP runtime, scheduler delay and guest work before changing policy.
 Both diagnostic guests exited normally. No persistent driver change.
+
+### S8 virtual processor runtime
+
+Third diagnostic, Win7 SP1 Overlay, same selection and candidate.
+QPC [119702,119732), WHP runtime and intercept deltas at flip, scan,
+collection and board submission. Of 762 intervals, 372 longer gaps
+averaged 13.007 ms with 10.075 ms in VP calls, 2.780 ms total VP
+runtime including 1.088 ms hypervisor time, 10.441 internal HLT
+intercepts. The 390 shorter gaps averaged 0.484 ms, 0.277 ms in VP
+calls, 0.217 ms runtime and no HLT. The dominant canceled instruction
+position in this gap recurred 3865 times. The elapsed less runtime
+includes scheduling and waiting. Internal halts are visible even when
+the application receives none. Do not charge that difference to CPU
+execution, or assume all halted time is recoverable.
+
+Observed successive draw lists of 703, 739, 635 and 767 packets at
+119720.002 to 119720.008. Each adjacent pair exceeds the current
+910-packet DMA capacity. Test negotiated two-list capacity without
+changing individual draw storage, list length, order or packet format.
+
+### S8 larger lists and posted draws
+
+Win7 SP1 Overlay. Negotiated 64 KiB DMA, retaining the 32 KiB
+individual draw budget and existing packet layout. Both WDK checks
+passed. At 120029.590 the previous eight seconds contained 221 each
+of 151, 205, 1758 and 1084 packet lists. 1171 GPU submissions, 222
+flips. Motion 60 s at 60 samples/s, 27.45 changes/s, p50/95/99
+33.342/67.052/99.792 ms. Process CPU 32.609 s.
+
+A posted DMA formerly issued only its head before the previous ACK.
+Continue into contained draws on identical targets when the same
+source exclusion proves both destinations safe. Keep the exact
+accepted count across ACK. Reject expansions until ownership changes.
+At 120494.254 the previous eight seconds recorded 253 flips, 1265
+GPU submissions and 124 inherited four-draw groups entirely issued
+before ACK. 253 three-draw groups still split after draw two.
+Motion 28.88 changes/s over 60 s, p50/95/99 33.264/66.637/99.949 ms,
+39.219 CPU s. Diagnostic runs differ in tracing and host load.
+Both exited normally. No release, 60 FPS or CPU improvement claim.
+
+The BAR test now covers two large meshes and ordered completion.
+First run failed at the old total of 16 after adding a second list.
+Updated the three downstream expected serials by one. BAR rerun passed.

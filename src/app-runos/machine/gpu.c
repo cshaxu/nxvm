@@ -1100,7 +1100,11 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
             }
             depth = gpu->depth_view;
         }
-        if (inherit) app_runos_machine_inherit(gpu, job, base, *box);
+        /* Extending an inherited clip from guest RAM could miss earlier
+         * GPU writes that are still awaiting their first collection. */
+        if (inherit && valid && (box->left < valid->left || box->top < valid->top ||
+            box->right > valid->right || box->bottom > valid->bottom)) return S_FALSE;
+        if (inherit && !valid) app_runos_machine_inherit(gpu, job, base, *box);
         else if (!valid) app_runos_machine_seed(gpu, job, base, *box);
         else if (!app_runos_machine_extend(gpu, job, base, valid, box)) return S_FALSE;
         viewport = (D3D11_VIEWPORT){(float)strip->state.x, (float)strip->state.y,
@@ -1189,7 +1193,7 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
                 D3D11_BOX next;
                 /* No draw issued on rejection. Retry that DMA at the head
                  * after the previous fence so faults keep their owner. */
-                hr = app_runos_machine_stretch(gpu, control, base, &next, &resident, &box, LIB_FALSE);
+                hr = app_runos_machine_stretch(gpu, control, base, &next, &resident, &box, inherit);
                 if (hr != S_OK) break;
                 box = next;
                 app_runos_board_display_accept(control);
@@ -1291,12 +1295,16 @@ static void app_runos_machine_issue_second(app_runos_machine_gpu *gpu, app_runos
             first.offset >= next->offset + (next->rows - 1u) * next->pitch + next->bytes) &&
             app_runos_machine_source_clear(control, &first)) {
             app_runos_machine_exchange(gpu);
-            /* Only this draw has passed the inter-DMA alias check. */
+            /* With identical targets each following source check also
+             * covers the pending target. Otherwise only issue the head. */
             app_runos_board_display_accept(control);
-            control->prepared_count = control->offered;
-            control->offered = 0;
+            control->prepared_count = (lib_u16)control->offered;
+            if (!same) control->offered = 1;
             HRESULT hr = app_runos_machine_gpu_submit(gpu, display, same);
-            if (hr == S_FALSE) control->prepared = *next;
+            if (hr == S_FALSE) {
+                control->prepared = *next;
+                control->prepared_accepted = (lib_u16)control->accepted;
+            }
             app_runos_machine_exchange(gpu);
         }
     }
