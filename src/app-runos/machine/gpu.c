@@ -54,7 +54,8 @@ void app_runos_machine_gpu_destroy(app_runos_machine_gpu *gpu)
     if (gpu->vertex) ID3D11VertexShader_Release(gpu->vertex);
     if (gpu->pixel) ID3D11PixelShader_Release(gpu->pixel);
     if (gpu->linear_pixel) ID3D11PixelShader_Release(gpu->linear_pixel);
-    if (gpu->event) ID3D11Query_Release(gpu->event);
+    if (gpu->front.event) ID3D11Query_Release(gpu->front.event);
+    if (gpu->back.event) ID3D11Query_Release(gpu->back.event);
     if (gpu->notifier) ID3D11DeviceContext3_Release(gpu->notifier);
     if (gpu->context) ID3D11DeviceContext_Release(gpu->context);
     if (gpu->device) ID3D11Device_Release(gpu->device);
@@ -76,7 +77,9 @@ static HRESULT app_runos_machine_gpu_create(app_runos_machine_gpu *gpu)
         gpu->ready = lib_win32_create_event_a(LIB_NULL, FALSE, FALSE, LIB_NULL);
         if (!gpu->ready) return HRESULT_FROM_WIN32(GetLastError());
     }
-    return ID3D11Device_CreateQuery(gpu->device, &desc, &gpu->event);
+    hr = ID3D11Device_CreateQuery(gpu->device, &desc, &gpu->front.event);
+    if (FAILED(hr)) return hr;
+    return ID3D11Device_CreateQuery(gpu->device, &desc, &gpu->back.event);
 }
 
 static HRESULT app_runos_machine_gpu_target(app_runos_machine_gpu *gpu, UINT width, UINT height)
@@ -85,9 +88,11 @@ static HRESULT app_runos_machine_gpu_target(app_runos_machine_gpu *gpu, UINT wid
     app_runos_machine_release_depth(gpu);
     /* Alternate between the composition surface and the smaller filter pass.
      * Only the allocation survives. Draws still load the current rectangle. */
-    app_runos_machine_target last = gpu->target;
-    gpu->target = gpu->spare;
-    gpu->spare = last;
+    if (!gpu->submitted) {
+        app_runos_machine_target last = gpu->target;
+        gpu->target = gpu->spare;
+        gpu->spare = last;
+    }
     if (gpu->target.width == width && gpu->target.height == height) return S_OK;
     app_runos_machine_release_target(&gpu->target);
     D3D11_TEXTURE2D_DESC desc = {width, height, 1, 1, DXGI_FORMAT_B8G8R8A8_TYPELESS,
@@ -1042,9 +1047,29 @@ static lib_bool app_runos_machine_extend(app_runos_machine_gpu *gpu,
     return LIB_TRUE;
 }
 
+/* A posted draw can inherit an identical target. The previous staging
+ * copy is already ordered before this copy on the immediate context.
+ * Read only the uncovered bands from guest memory. */
+static void app_runos_machine_inherit(app_runos_machine_gpu *gpu,
+    const app_runos_board_render *job, const lib_u8 *base, D3D11_BOX box)
+{
+    const app_runos_machine_completion *prev = &gpu->back;
+    const UINT l = max(box.left, prev->read_x), t = max(box.top, prev->read_y);
+    const UINT r = min(box.right, prev->read_x + prev->read_width);
+    const UINT b = min(box.bottom, prev->read_y + prev->read_rows);
+    if (l >= r || t >= b) {
+        app_runos_machine_seed(gpu, job, base, box);
+        return;
+    }
+    const D3D11_BOX overlap = {l, t, 0, r, b, 1};
+    ID3D11DeviceContext_CopySubresourceRegion(gpu->context, (ID3D11Resource *)gpu->target.surface,
+        0, l, t, 0, (ID3D11Resource *)gpu->spare.surface, 0, &overlap);
+    app_runos_machine_extend(gpu, job, base, &overlap, &box);
+}
+
 static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     const app_runos_board_control *control, const lib_u8 *base, D3D11_BOX *box,
-    app_runos_board_texture *resident, const D3D11_BOX *valid)
+    app_runos_board_texture *resident, const D3D11_BOX *valid, lib_bool inherit)
 {
     const app_runos_board_render *job = &control->render;
     const app_runos_board_strip *strip = &control->strip;
@@ -1075,7 +1100,8 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
             }
             depth = gpu->depth_view;
         }
-        if (!valid) app_runos_machine_seed(gpu, job, base, *box);
+        if (inherit) app_runos_machine_inherit(gpu, job, base, *box);
+        else if (!valid) app_runos_machine_seed(gpu, job, base, *box);
         else if (!app_runos_machine_extend(gpu, job, base, valid, box)) return S_FALSE;
         viewport = (D3D11_VIEWPORT){(float)strip->state.x, (float)strip->state.y,
             (float)strip->state.width, (float)strip->state.height, strip->state.near_z, strip->state.far_z};
@@ -1118,13 +1144,11 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
 /* Restrict the resident path to a single uncompressed input that
  * cannot sample the pending render target. Other formats, multiple
  * samplers and depth keep their own visibility boundaries. */
-static lib_bool app_runos_machine_independent(const app_runos_board_control *control,
+static lib_bool app_runos_machine_source_clear(const app_runos_board_control *control,
     const app_runos_board_render *first)
 {
     const app_runos_board_render *next = &control->render;
-    if (next->offset != first->offset || next->pitch != first->pitch ||
-        next->bytes != first->bytes || next->rows != first->rows ||
-        control->strip.state.depth_func ||
+    if (control->strip.state.depth_func ||
         control->packets == 1 + sizeof(control->strip) / sizeof(app_runos_board_packet))
         return LIB_FALSE;
     if (!next->source_width) return LIB_TRUE;
@@ -1134,7 +1158,7 @@ static lib_bool app_runos_machine_independent(const app_runos_board_control *con
         first->offset >= tex.offset + (tex.height - 1u) * tex.pitch + tex.width * 4u;
 }
 
-static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runos_board_display *display)
+static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runos_board_display *display, lib_bool inherit)
 {
     const app_runos_board_render *job = &display->control.render;
     if (!gpu->device) {
@@ -1153,17 +1177,19 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
         app_runos_board_control *control = &display->control;
         app_runos_board_texture resident = {0};
         const lib_u8 *base = (const lib_u8 *)display->chip.pixels;
-        hr = app_runos_machine_stretch(gpu, control, base, &box, &resident, LIB_NULL);
+        hr = app_runos_machine_stretch(gpu, control, base, &box, &resident, LIB_NULL, inherit);
         if (hr == S_FALSE) return S_OK; /* Empty clip, nothing to collect. */
         if (FAILED(hr)) return hr;
         if (control->offered && control->strip.count && !control->strip.state.depth_func) {
             const app_runos_board_render first = *job;
             const UINT vertices = control->strip.count;
-            while (app_runos_board_display_follow(control) && app_runos_machine_independent(control, &first)) {
+            while (app_runos_board_display_follow(control) && job->offset == first.offset &&
+                job->pitch == first.pitch && job->bytes == first.bytes && job->rows == first.rows &&
+                app_runos_machine_source_clear(control, &first)) {
                 D3D11_BOX next;
                 /* No draw issued on rejection. Retry that DMA at the head
                  * after the previous fence so faults keep their owner. */
-                hr = app_runos_machine_stretch(gpu, control, base, &next, &resident, &box);
+                hr = app_runos_machine_stretch(gpu, control, base, &next, &resident, &box, LIB_FALSE);
                 if (hr != S_OK) break;
                 box = next;
                 app_runos_board_display_accept(control);
@@ -1176,13 +1202,13 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
         app_runos_machine_rgba(job->operand, rgba);
         ID3D11DeviceContext_ClearRenderTargetView(gpu->context, gpu->target.view, rgba);
     }
-    gpu->read_x = box.left;
-    gpu->read_y = box.top;
-    gpu->read_width = box.right - box.left;
-    gpu->read_rows = box.bottom - box.top;
+    gpu->front.read_x = box.left;
+    gpu->front.read_y = box.top;
+    gpu->front.read_width = box.right - box.left;
+    gpu->front.read_rows = box.bottom - box.top;
     ID3D11DeviceContext_CopySubresourceRegion(gpu->context, (ID3D11Resource *)gpu->target.staging,
         0, 0, 0, 0, (ID3D11Resource *)gpu->target.surface, 0, &box);
-    ID3D11DeviceContext_End(gpu->context, (ID3D11Asynchronous *)gpu->event);
+    ID3D11DeviceContext_End(gpu->context, (ID3D11Asynchronous *)gpu->front.event);
     if (gpu->notifier)
         ID3D11DeviceContext3_Flush1(gpu->notifier, D3D11_CONTEXT_TYPE_ALL, gpu->ready);
     else ID3D11DeviceContext_Flush(gpu->context);
@@ -1194,14 +1220,14 @@ static void app_runos_machine_collect_rows(const app_runos_machine_gpu *gpu,
     const D3D11_MAPPED_SUBRESOURCE *map, lib_u8 *dest, UINT pitch, UINT pixel_bytes, UINT origin)
 {
     const lib_u8 *source = (const lib_u8 *)map->pData + origin;
-    for (lib_u32 row = 0; row < gpu->read_rows; ++row)
-        lib_memory_copy(dest + row * pitch, source + row * map->RowPitch, gpu->read_width * pixel_bytes);
+    for (lib_u32 row = 0; row < gpu->front.read_rows; ++row)
+        lib_memory_copy(dest + row * pitch, source + row * map->RowPitch, gpu->front.read_width * pixel_bytes);
 }
 
 static HRESULT app_runos_machine_gpu_collect(app_runos_machine_gpu *gpu, app_runos_board_display *display)
 {
     BOOL ready = FALSE;
-    HRESULT hr = ID3D11DeviceContext_GetData(gpu->context, (ID3D11Asynchronous *)gpu->event,
+    HRESULT hr = ID3D11DeviceContext_GetData(gpu->context, (ID3D11Asynchronous *)gpu->front.event,
         &ready, sizeof(ready), D3D11_ASYNC_GETDATA_DONOTFLUSH);
     if (hr != S_OK) return hr;
     if (!ready) return S_FALSE;
@@ -1223,17 +1249,60 @@ static HRESULT app_runos_machine_gpu_collect(app_runos_machine_gpu *gpu, app_run
             return hr == DXGI_ERROR_WAS_STILL_DRAWING ? S_FALSE : hr;
         }
         const UINT pitch = strip->state.depth_pitch;
-        const UINT left = gpu->read_x * gpu->depth_bytes;
+        const UINT left = gpu->front.read_x * gpu->depth_bytes;
         app_runos_machine_collect_rows(gpu, &depth,
-            base + strip->state.depth_offset + gpu->read_y * pitch + left,
-            pitch, gpu->depth_bytes, gpu->read_y * depth.RowPitch + left);
+            base + strip->state.depth_offset + gpu->front.read_y * pitch + left,
+            pitch, gpu->depth_bytes, gpu->front.read_y * depth.RowPitch + left);
         ID3D11DeviceContext_Unmap(gpu->context, (ID3D11Resource *)gpu->depth_staging, 0);
     }
-    UINT offset = strip->count ? gpu->read_y * job->pitch + gpu->read_x * 4u : 0;
+    UINT offset = strip->count ? gpu->front.read_y * job->pitch + gpu->front.read_x * 4u : 0;
     app_runos_machine_collect_rows(gpu, &map, base + job->offset + offset, job->pitch, 4u, 0);
     ID3D11DeviceContext_Unmap(gpu->context, (ID3D11Resource *)gpu->target.staging, 0);
     gpu->submitted = LIB_FALSE;
     return S_OK;
+}
+
+static void app_runos_machine_exchange(app_runos_machine_gpu *gpu)
+{
+    app_runos_machine_target target = gpu->target;
+    app_runos_machine_completion result = gpu->front;
+    gpu->target = gpu->spare;
+    gpu->spare = target;
+    gpu->front = gpu->back;
+    gpu->back = result;
+}
+
+/* Only an already issued, final colour pass can overlap another DMA.
+ * Both staging resources and queries remain live through ordered ACK.
+ * Neither a guest write nor a sampler may depend on uncollected colour. */
+static void app_runos_machine_issue_second(app_runos_machine_gpu *gpu, app_runos_board_display *display)
+{
+    app_runos_board_control *control = &display->control;
+    if (gpu->examined || !control->posted || control->accepted != control->offered ||
+        !control->strip.count || control->strip.state.depth_func) return;
+    gpu->examined = LIB_TRUE;
+    const app_runos_board_render first = control->render;
+    const UINT vertices = control->strip.count;
+    if (app_runos_board_display_second(control)) {
+        const app_runos_board_render *next = &control->render;
+        const lib_bool same = first.offset == next->offset && first.pitch == next->pitch &&
+            first.bytes == next->bytes && first.rows == next->rows;
+        if ((same || next->offset >= first.offset + (first.rows - 1u) * first.pitch + first.bytes ||
+            first.offset >= next->offset + (next->rows - 1u) * next->pitch + next->bytes) &&
+            app_runos_machine_source_clear(control, &first)) {
+            app_runos_machine_exchange(gpu);
+            /* Only this draw has passed the inter-DMA alias check. */
+            app_runos_board_display_accept(control);
+            control->prepared_count = control->offered;
+            control->offered = 0;
+            HRESULT hr = app_runos_machine_gpu_submit(gpu, display, same);
+            if (hr == S_FALSE) control->prepared = *next;
+            app_runos_machine_exchange(gpu);
+        }
+    }
+    control->accepted = control->offered = 0;
+    control->render = first;
+    if (!control->prepared.bytes) control->strip.count = vertices;
 }
 
 void app_runos_machine_gpu_service(app_runos_machine_engine *engine)
@@ -1241,15 +1310,21 @@ void app_runos_machine_gpu_service(app_runos_machine_engine *engine)
     app_runos_machine_gpu *gpu = &engine->gpu;
     app_runos_board_display *display = &engine->display;
     const app_runos_board_render *job = &display->control.render;
-    if (gpu->submitted && !job->bytes) app_runos_machine_gpu_destroy(gpu);
+    if (gpu->submitted && !job->bytes && !display->control.prepared.bytes) app_runos_machine_gpu_destroy(gpu);
     if (!display->control.queued) return;
     if (!job->bytes) app_runos_board_display_service(display);
     if (job->bytes) {
+        if (gpu->submitted) app_runos_machine_issue_second(gpu, display);
         HRESULT hr = gpu->submitted ? app_runos_machine_gpu_collect(gpu, display)
-                                    : app_runos_machine_gpu_submit(gpu, display);
+                                    : app_runos_machine_gpu_submit(gpu, display, LIB_FALSE);
         if (hr == S_FALSE) return;
         if (hr == APP_RUNOS_MACHINE_BAD_DRAW) ID3D11DeviceContext_ClearState(gpu->context);
         else if (FAILED(hr)) app_runos_machine_gpu_destroy(gpu);
+        gpu->examined = LIB_FALSE;
+        if (hr == S_OK && display->control.prepared.bytes) {
+            app_runos_machine_exchange(gpu);
+            gpu->submitted = LIB_TRUE;
+        }
         app_runos_board_display_finish(display, hr == S_OK);
     }
     engine->halted = LIB_FALSE;

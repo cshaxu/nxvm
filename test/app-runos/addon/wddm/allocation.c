@@ -482,6 +482,16 @@ static VOID app_runos_test_addon_wddm_check_queue(VOID)
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_enqueue(&queue, item));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_retire(&queue, 1));
     }
+    for (i = 0; i < 3; ++i) {
+        ++item.fence;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_enqueue(&queue, item));
+    }
+    queue.issued = 2;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_request_preempt(&queue, 7));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(queue.count == 2 && !app_runos_addon_wddm_retire(&queue, 3));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_retire(&queue, 2) && queue.issued == 1);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_retire(&queue, 3) && !queue.issued && !queue.count);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(queue.completed == item.fence - 1);
     app_runos_addon_wddm_release(&queue);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_reserve(&queue, 1) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_request_preempt(&queue, 9) && !queue.count);

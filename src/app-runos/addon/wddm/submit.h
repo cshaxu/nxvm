@@ -5,9 +5,15 @@ typedef struct app_runos_addon_wddm_submit_args {
 
 static VOID app_runos_addon_wddm_kick(app_runos_addon_wddm_adapter *adapter)
 {
-    const app_runos_addon_wddm_submission *head = &adapter->queue.entries[adapter->queue.head];
-    WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_PACKET_COUNT, head->packets);
-    WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_SUBMIT, head->physical);
+    app_runos_addon_wddm_queue *queue = &adapter->queue;
+    while (queue->issued < queue->count && queue->issued < adapter->queue_depth) {
+        const app_runos_addon_wddm_submission *item = &queue->entries[(queue->head + queue->issued) % queue->limit];
+        const ULONG count = queue->issued ? APP_RUNOS_BOARD_NEXT_COUNT : APP_RUNOS_BOARD_PACKET_COUNT;
+        const ULONG submit = queue->issued ? APP_RUNOS_BOARD_NEXT_SUBMIT : APP_RUNOS_BOARD_SUBMIT;
+        WRITE_REGISTER_ULONG(adapter->control + count, item->packets);
+        WRITE_REGISTER_ULONG(adapter->control + submit, item->physical);
+        ++queue->issued;
+    }
 }
 
 static BOOLEAN app_runos_addon_wddm_submit_locked(PVOID context)
@@ -15,8 +21,7 @@ static BOOLEAN app_runos_addon_wddm_submit_locked(PVOID context)
     app_runos_addon_wddm_submit_args *args = context;
     app_runos_addon_wddm_adapter *adapter = args->adapter;
     if (!app_runos_addon_wddm_enqueue(&adapter->queue, args->item)) return FALSE;
-    if (adapter->queue.count == 1)
-        app_runos_addon_wddm_kick(adapter);
+    app_runos_addon_wddm_kick(adapter);
     return TRUE;
 }
 

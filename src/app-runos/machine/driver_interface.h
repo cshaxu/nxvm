@@ -59,6 +59,11 @@ typedef struct app_runos_machine_input {
     lib_u32 width, height, format;
 } app_runos_machine_input;
 
+typedef struct app_runos_machine_completion {
+    struct ID3D11Query *event;
+    lib_u32 read_x, read_y, read_width, read_rows;
+} app_runos_machine_completion;
+
 typedef struct app_runos_machine_gpu {
     struct ID3D11Device *device;
     struct ID3D11DeviceContext *context;
@@ -66,7 +71,7 @@ typedef struct app_runos_machine_gpu {
     struct ID3D11Texture2D *depth, *depth_upload, *depth_staging;
     struct ID3D11DepthStencilView *depth_view;
     lib_u32 depth_bytes;
-    struct ID3D11Query *event;
+    app_runos_machine_completion front, back;
     struct ID3D11DeviceContext3 *notifier;
     lib_win32_handle ready;
     struct ID3D11VertexShader *strip_vertex;
@@ -76,8 +81,7 @@ typedef struct app_runos_machine_gpu {
     struct ID3D11PixelShader *pixel, *linear_pixel;
     app_runos_machine_input input[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_machine_input recent[APP_RUNOS_MACHINE_VIEWS];
-    lib_u32 read_x, read_y, read_width, read_rows;
-    lib_bool read_depth, submitted;
+    lib_bool read_depth, submitted, examined;
 } app_runos_machine_gpu;
 
 typedef struct app_runos_machine_engine {

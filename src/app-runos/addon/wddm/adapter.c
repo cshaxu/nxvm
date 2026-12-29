@@ -15,7 +15,7 @@ typedef struct app_runos_addon_wddm_adapter {
     ULONG mode, origin, interrupt_mask;
     volatile LONG viewport_pending;
     PHYSICAL_ADDRESS framebuffer;
-    ULONG aperture, capacity, dma_bytes, draw_revision;
+    ULONG aperture, capacity, dma_bytes, draw_revision, queue_depth;
     app_runos_addon_wddm_queue queue;
 } app_runos_addon_wddm_adapter;
 
@@ -106,6 +106,7 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
     if (adapter->dma_bytes >= APP_RUNOS_BOARD_DMA_BYTES) adapter->dma_bytes = APP_RUNOS_BOARD_DMA_BYTES;
     else adapter->dma_bytes = adapter->dma_bytes >= 3 * PAGE_SIZE ? 3 * PAGE_SIZE : PAGE_SIZE;
     adapter->draw_revision = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_VERSION);
+    adapter->queue_depth = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_QUEUE_DEPTH) == 2 ? 2 : 1;
     adapter->capacity = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_CAPACITY);
     if (!adapter->capacity || adapter->capacity > adapter->aperture) {
         app_runos_addon_wddm_stop(adapter);
@@ -222,7 +223,7 @@ static BOOLEAN app_runos_addon_wddm_interrupt(PVOID context, ULONG message)
 {
     app_runos_addon_wddm_adapter *adapter = context;
     DXGKARGCB_NOTIFY_INTERRUPT_DATA event = {0};
-    ULONG causes;
+    ULONG causes, fence = 0;
     UNREFERENCED_PARAMETER(message);
     if (!adapter->control) return FALSE;
     causes = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_PENDING) & READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_MASK);
@@ -234,18 +235,20 @@ static BOOLEAN app_runos_addon_wddm_interrupt(PVOID context, ULONG message)
         adapter->kernel.DxgkCbNotifyInterrupt(adapter->kernel.DeviceHandle, &event);
         RtlZeroMemory(&event, sizeof(event));
     }
+    /* Acknowledgement can promote and complete the posted DMA. */
+    if (causes & APP_RUNOS_BOARD_COMPLETE)
+        fence = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_FENCE);
     WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_PENDING, causes);
     if (causes & APP_RUNOS_BOARD_VIEWPORT) InterlockedExchange(&adapter->viewport_pending, 1);
     if (!(causes & APP_RUNOS_ADDON_WDDM_DMA) || !adapter->queue.count) {
         adapter->kernel.DxgkCbQueueDpc(adapter->kernel.DeviceHandle);
         return TRUE;
     }
-    if (!(causes & APP_RUNOS_BOARD_FAULT) && app_runos_addon_wddm_retire(&adapter->queue,
-            READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_FENCE))) {
+    if (!(causes & APP_RUNOS_BOARD_FAULT) && app_runos_addon_wddm_retire(&adapter->queue, fence)) {
         event.InterruptType = DXGK_INTERRUPT_DMA_COMPLETED;
         event.DmaCompleted.SubmissionFenceId = adapter->queue.completed;
         adapter->kernel.DxgkCbNotifyInterrupt(adapter->kernel.DeviceHandle, &event);
-        if (adapter->queue.preempting)
+        if (adapter->queue.preempting && !adapter->queue.count)
             app_runos_addon_wddm_notify_preempt(adapter);
         else if (adapter->queue.count)
             app_runos_addon_wddm_kick(adapter);

@@ -22,7 +22,7 @@ static void app_runos_test_machine_gpu_finish(app_runos_machine_engine *engine, 
         app_runos_machine_gpu_service(engine);
     }
     lib_test_assert(control->pending == APP_RUNOS_BOARD_COMPLETE && control->completed == completed);
-    lib_test_assert(!engine->gpu.submitted);
+    lib_test_assert(engine->gpu.submitted == (control->posted && control->prepared.bytes != 0));
 }
 
 static void app_runos_test_machine_gpu_reject(app_runos_machine_engine *engine)
@@ -1305,7 +1305,7 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     for (unsigned i = 0; i < 64; ++i) pixels[i] = i;
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 1);
-    lib_test_assert(engine->gpu.read_y == 5 && engine->gpu.read_rows == 5);
+    lib_test_assert(engine->gpu.front.read_y == 5 && engine->gpu.front.read_rows == 5);
     for (unsigned i = 0; i < 64; ++i)
         lib_test_assert(pixels[i] == (i >= 24 && i < 32 ? 0xffffffffu : i));
     /* A position override invalidates the projected bounds. */
@@ -1313,7 +1313,7 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     strip->vertex.code[4] = (app_runos_board_instruction){1,48,2,0,{{12,0xe4,0,0}}};
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 2);
-    lib_test_assert(engine->gpu.read_rows == 16);
+    lib_test_assert(engine->gpu.front.read_rows == 16);
     /* Homogeneous expansion, projection and half-pixel adjustment.
      * Independent UV work between them must not affect coverage. */
     const float screen[][4] = {
@@ -1335,7 +1335,7 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     pixels[24] = pixels[31] = 0;
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 3);
-    lib_test_assert(engine->gpu.read_rows == 5 && pixels[24] == 0xffffffffu && pixels[31] == pixels[24]);
+    lib_test_assert(engine->gpu.front.read_rows == 5 && pixels[24] == 0xffffffffu && pixels[31] == pixels[24]);
 }
 
 static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, lib_u32 *pixels)
@@ -1470,6 +1470,47 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         lib_test_assert(pixels[0] == 42 && pixels[5] == (gap ? 0xffff0011u : 0xffffff11u));
         lib_test_assert(pixels[6] == (gap ? 43 : 0xff00ff11u) && pixels[7] == 0xff00ff11u);
     }
+    /* The following DMA owns another surface. Both are submitted
+     * before the first Map. The second result waits for its own ACK. */
+    const lib_u32 before = control->completed;
+    const app_runos_board_list second = {1, 36, APP_RUNOS_BOARD_DRAW_LIST, {length}};
+    app_runos_board_packet other = draw;
+    other.offset = 64;
+    lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000, &second, sizeof(second)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000 + sizeof(second), &other, sizeof(other)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000 + sizeof(second) + sizeof(other),
+        &strip, APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
+    control->render = (app_runos_board_render){.pitch = 16, .rows = 4};
+    control->packets = length;
+    control->strip = strip;
+    pixels[7] = pixels[23] = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    /* The first DMA already consumed its list. The posted list starts at zero. */
+    control->accepted = control->offered = 1;
+    control->next_packets = 1 + length;
+    control->next_descriptor = 0x30000;
+    control->posted = LIB_TRUE;
+    app_runos_test_machine_gpu_finish(engine, before + 1);
+    lib_test_assert(control->prepared.bytes && pixels[7] == 0xff00u && !pixels[23]);
+    app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
+    app_runos_test_machine_gpu_finish(engine, before + 2);
+    lib_test_assert(!control->posted && pixels[23] == 0xff00u);
+
+    /* Same destination, two fences. Green must inherit the pending red. */
+    lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000 + sizeof(second), &draw, sizeof(draw)) == LIB_STATUS_OK);
+    strip.state.write_mask = 1;
+    control->render = (app_runos_board_render){.pitch = 16, .rows = 4};
+    control->packets = length;
+    control->strip = strip;
+    pixels[7] = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    control->next_packets = 1 + length;
+    control->posted = LIB_TRUE;
+    app_runos_test_machine_gpu_finish(engine, before + 3);
+    lib_test_assert(control->prepared.bytes && pixels[7] == 0xff0000u);
+    app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
+    app_runos_test_machine_gpu_finish(engine, before + 4);
+    lib_test_assert(pixels[7] == 0xffff00u);
     lib_test_assert(x86_core_base_machine_destroy(bus.core) == LIB_STATUS_OK);
     control->bus = LIB_NULL;
 }

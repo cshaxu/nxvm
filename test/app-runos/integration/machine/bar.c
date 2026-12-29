@@ -704,6 +704,17 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(display->chip.pixels[20] == 0x78123456u && display->chip.pixels[21] == 0xab000000u &&
         display->chip.pixels[22] == 0xab123456u);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    /* Acknowledge N only after sampling its fence. N+1 may finish
+     * before the ISR can access the board again. Reuse the mask. */
+    app_runos_test_integration_machine_gpu_submit(core, display, &mask);
+    app_runos_test_integration_machine_gpu_write(core, APP_RUNOS_BOARD_NEXT_COUNT * 4, 1);
+    app_runos_test_integration_machine_gpu_write(core, APP_RUNOS_BOARD_NEXT_SUBMIT * 4, 0x20000);
+    lib_test_assert(display->control.posted && display->control.completed == 19);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    app_runos_board_display_service(display);
+    lib_test_assert(!display->control.posted && display->control.completed == 20);
+    lib_test_assert(display->control.pending & APP_RUNOS_BOARD_COMPLETE);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     const lib_u32 before_clear = display->control.completed;
     /* A render submission cannot complete before readback. Revoking
      * decode drops the pending write as well as its interrupt. */

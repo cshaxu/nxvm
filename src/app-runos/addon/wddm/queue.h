@@ -1,14 +1,14 @@
 C_ASSERT(sizeof(app_runos_board_packet) == 36);
 
 /* Serialized with the adapter ISR. Each slot names a KMD-owned DMA
- * buffer. Hardware takes just the head until the matching completion. */
+ * buffer. Only issued slots are owned by hardware. */
 typedef struct app_runos_addon_wddm_submission {
     ULONG physical, fence, packets;
 } app_runos_addon_wddm_submission;
 
 typedef struct app_runos_addon_wddm_queue {
     app_runos_addon_wddm_submission *entries;
-    UINT limit, head, count, transfers;
+    UINT limit, head, count, transfers, issued;
     ULONG completed, preemption;
     BOOLEAN preempting;
 } app_runos_addon_wddm_queue;
@@ -18,7 +18,7 @@ typedef struct app_runos_addon_wddm_queue {
 static VOID app_runos_addon_wddm_cancel(app_runos_addon_wddm_queue *queue)
 {
     queue->preempting = FALSE;
-    queue->head = queue->count = queue->transfers = 0;
+    queue->head = queue->count = queue->issued = queue->transfers = 0;
 }
 
 static NTSTATUS app_runos_addon_wddm_reserve(app_runos_addon_wddm_queue *queue, UINT required)
@@ -57,16 +57,17 @@ static __inline BOOLEAN app_runos_addon_wddm_retire(app_runos_addon_wddm_queue *
     queue->transfers = serial;
     queue->completed = queue->entries[queue->head].fence;
     if (++queue->head == queue->limit) queue->head = 0;
+    if (queue->issued) --queue->issued;
     --queue->count;
     return TRUE;
 }
 
-/* Finish the single in-flight DMA buffer. Later entries never reach BAR3. */
+/* Drain posted buffers only. Cancel the unissued tail. */
 static BOOLEAN app_runos_addon_wddm_request_preempt(app_runos_addon_wddm_queue *queue, ULONG id)
 {
     if (queue->preempting) return FALSE;
     queue->preemption = id;
     queue->preempting = TRUE;
-    if (queue->count) queue->count = 1;
+    if (queue->count) queue->count = queue->issued ? queue->issued : 1;
     return TRUE;
 }
