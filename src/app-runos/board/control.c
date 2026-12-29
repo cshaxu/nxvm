@@ -337,7 +337,10 @@ static lib_bool app_runos_board_list_start(app_runos_board_control *control,
     lib_u32 left = control->packets - 1u;
     lib_u32 count = 0;
     while (count < APP_RUNOS_BOARD_LIST_LIMIT && list.length[count]) {
-        if (list.length[count] > left) return LIB_FALSE;
+        /* Filter records are single packets. Draws always carry vertex data.
+         * Do not mix the two completion paths in a list. */
+        if (list.length[count] > left || (list.length[count] == 1) != (list.length[0] == 1))
+            return LIB_FALSE;
         left -= list.length[count++];
     }
     if (left || !count) return LIB_FALSE;
@@ -356,7 +359,8 @@ lib_bool app_runos_board_display_follow(app_runos_board_control *control)
     app_runos_board_packet packet;
     if (app_runos_board_pci_transfer(control->bus, &control->display->pci, control->descriptor,
             &packet, sizeof(packet), X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
-        packet.operation != APP_RUNOS_BOARD_DRAW || packet.version != APP_RUNOS_BOARD_PROTOCOL ||
+        packet.operation != (control->packets == 1 ? APP_RUNOS_BOARD_LINEAR : APP_RUNOS_BOARD_DRAW) ||
+        packet.version != APP_RUNOS_BOARD_PROTOCOL ||
         packet.size != sizeof(packet)) return LIB_FALSE;
     return app_runos_board_render_packet(control, &packet);
 }
@@ -379,7 +383,7 @@ lib_bool app_runos_board_display_second(app_runos_board_control *control)
         app_runos_board_pci_transfer(control->bus, &control->display->pci, address,
             &list, sizeof(list), X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
         list.version != APP_RUNOS_BOARD_PROTOCOL || list.size != sizeof(list) ||
-        list.operation != APP_RUNOS_BOARD_DRAW_LIST)
+        list.operation != APP_RUNOS_BOARD_DRAW_LIST || list.length[0] == 1)
         return LIB_FALSE;
     control->descriptor = address;
     control->packets = packets;

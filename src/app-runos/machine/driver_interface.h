@@ -72,6 +72,8 @@ typedef struct app_runos_machine_gpu {
     struct ID3D11DepthStencilView *depth_view;
     lib_u32 depth_bytes;
     app_runos_machine_completion front, back;
+    app_runos_board_render filters[APP_RUNOS_BOARD_LIST_LIMIT];
+    lib_u32 filter_count;
     struct ID3D11DeviceContext3 *notifier;
     lib_win32_handle ready;
     struct ID3D11VertexShader *strip_vertex;

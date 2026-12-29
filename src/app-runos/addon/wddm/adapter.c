@@ -168,7 +168,8 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
             APP_RUNOS_ADDON_WDDM_VOLUME_ABI, APP_RUNOS_ADDON_WDDM_FORMAT_ABI, APP_RUNOS_ADDON_WDDM_OUTPUT_ABI,
             APP_RUNOS_ADDON_WDDM_RG16_ABI, APP_RUNOS_ADDON_WDDM_BLEND_ABI, APP_RUNOS_ADDON_WDDM_FACTOR_ABI,
             APP_RUNOS_ADDON_WDDM_RGB565_ABI, APP_RUNOS_ADDON_WDDM_BATCH_ABI,
-            APP_RUNOS_ADDON_WDDM_MESH_ABI, APP_RUNOS_ADDON_WDDM_COPY_ABI
+            APP_RUNOS_ADDON_WDDM_MESH_ABI, APP_RUNOS_ADDON_WDDM_COPY_ABI,
+            APP_RUNOS_ADDON_WDDM_FILTER_ABI
         };
         C_ASSERT(ARRAYSIZE(versions) == APP_RUNOS_BOARD_DRAW_REVISION - APP_RUNOS_BOARD_DEPTH_REVISION + 1);
         ULONG revision = min(adapter->draw_revision, APP_RUNOS_BOARD_DRAW_REVISION);
@@ -423,7 +424,7 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     app_runos_board_list list = {APP_RUNOS_BOARD_PROTOCOL, sizeof(list), APP_RUNOS_BOARD_DRAW_LIST};
     PUCHAR base = args->pDmaBuffer;
     UINT offset = 0, i = 0, used = sizeof(list);
-    BOOLEAN copies = FALSE;
+    UINT transfer = 0;
     C_ASSERT(sizeof(list) == sizeof(app_runos_board_packet));
     while (offset < args->CommandLength) {
         app_runos_addon_wddm_command cmd;
@@ -438,16 +439,23 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
             return GetExceptionCode();
         }
         if (!offset && cmd.operation != APP_RUNOS_ADDON_WDDM_LIST) {
-            if (cmd.operation != APP_RUNOS_ADDON_WDDM_COPY || args->CommandLength == sizeof(cmd))
+            if (args->CommandLength == sizeof(cmd) || (cmd.operation != APP_RUNOS_ADDON_WDDM_COPY &&
+                cmd.operation != APP_RUNOS_ADDON_WDDM_LINEAR))
                 return app_runos_addon_wddm_one(device, args, cmd);
             if (args->AllocationListSize != 2 || args->CommandLength % sizeof(cmd) ||
                 args->CommandLength / sizeof(cmd) > APP_RUNOS_BOARD_LIST_LIMIT) return STATUS_INVALID_PARAMETER;
-            copies = TRUE;
-            used = 0;
+            if (cmd.operation == APP_RUNOS_ADDON_WDDM_LINEAR) {
+                if (device->adapter->draw_revision < APP_RUNOS_BOARD_FILTER_LIST_REVISION)
+                    return STATUS_NOT_SUPPORTED;
+                transfer = APP_RUNOS_BOARD_LINEAR;
+            } else {
+                transfer = APP_RUNOS_BOARD_BLIT;
+                used = 0;
+            }
         }
         if (i >= ARRAYSIZE(list.length)) return STATUS_INVALID_PARAMETER;
-        if (copies) {
-            if (app_runos_addon_wddm_operation(&cmd) != APP_RUNOS_BOARD_BLIT)
+        if (transfer) {
+            if (app_runos_addon_wddm_operation(&cmd) != transfer)
                 return STATUS_INVALID_PARAMETER;
             source = 1;
             bytes = 0;
@@ -487,7 +495,7 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
         offset += sizeof(cmd) + bytes;
     }
     if (!i) return STATUS_INVALID_PARAMETER;
-    if (!copies) RtlCopyMemory(base, &list, sizeof(list));
+    if (transfer != APP_RUNOS_BOARD_BLIT) RtlCopyMemory(base, &list, sizeof(list));
     args->pDmaBuffer = base + used;
     return STATUS_SUCCESS;
 }

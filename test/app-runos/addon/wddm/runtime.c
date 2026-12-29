@@ -39,6 +39,11 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB
     } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_MARKER) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->NumAllocations == 1 && list[0].hAllocation == 17);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd));
+    } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_LINEAR) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == 2 * sizeof(*cmd) && args->NumAllocations == 2);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(list[0].hAllocation == 21 && list[1].hAllocation == 17);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd[1].operation == cmd->operation && cmd->source_width == 64 &&
+            cmd->width == 32 && cmd[1].x == 1 && cmd[1].width == 31);
     } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_COPY) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == app_runos_test_addon_wddm_copies * sizeof(*cmd) && args->NumAllocations == 2);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(list[0].hAllocation == 21 && list[1].hAllocation == 17 && !list[1].Value);
@@ -473,6 +478,23 @@ static void app_runos_test_addon_wddm_rgb565(HANDLE device, const D3DDDI_DEVICEF
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &present) == D3DERR_DEVICELOST);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, copy.hDstResource) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, copy.hSrcResource) == S_OK);
+    if (batch) {
+        create.hResource = NULL;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+        copy.hSrcResource = create.hResource;
+        create.hResource = &app_runos_test_addon_wddm_view_id;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+        copy.hDstResource = create.hResource;
+        copy.Flags.Linear = 1;
+        copy.DstRect.right = 32;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &copy) == S_OK);
+        ++copy.DstRect.left;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &copy) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnFlush(device) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 3);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, copy.hDstResource) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, copy.hSrcResource) == S_OK);
+    }
 }
 
 static void app_runos_test_addon_wddm_ps11(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
@@ -2901,7 +2923,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_rgb565(client.hDevice, &ops, FALSE);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(open.hAdapter) == S_OK);
-    current = APP_RUNOS_ADDON_WDDM_COPY_ABI;
+    current = APP_RUNOS_ADDON_WDDM_FILTER_ABI;
     client.pCallbacks = &second;
     open.hAdapter = &current;
     client.hDevice = &client;

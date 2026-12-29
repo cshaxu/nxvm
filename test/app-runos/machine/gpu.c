@@ -1539,6 +1539,32 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         lib_test_assert(engine->gpu.submitted && control->accepted == 2 - overlap);
         app_runos_test_machine_gpu_finish(engine, serial + 1);
     }
+    /* Two different output shapes share one staging map. Reading back
+     * the first result in the second filter forces a visibility boundary. */
+    for (unsigned dependent = 0; dependent < 2; ++dependent) {
+        const lib_u32 serial = control->completed;
+        const app_runos_board_list filters = {1, 36, APP_RUNOS_BOARD_DRAW_LIST, {1, 1}};
+        const app_runos_board_packet rects[] = {
+            {1, 36, APP_RUNOS_BOARD_LINEAR, 128, 0, (2u << 16) | 8, (1u << 16) | 1, 16, 8},
+            {1, 36, APP_RUNOS_BOARD_LINEAR, dependent ? 0 : 136, 12, (1u << 16) | 4, (1u << 16) | 2, 16, 4}
+        };
+        pixels[32] = pixels[33] = 0xff112233u;
+        pixels[34] = 0xff667788u;
+        pixels[0] = pixels[2] = pixels[6] = 42;
+        control->descriptor = 0x20000;
+        control->packets = 3;
+        control->pending = 0;
+        control->queued = LIB_TRUE;
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x20000, &filters, sizeof(filters)) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x20000 + sizeof(filters),
+            rects, sizeof(rects)) == LIB_STATUS_OK);
+        app_runos_machine_gpu_service(engine);
+        lib_test_assert(engine->gpu.submitted && control->accepted == 2 - dependent);
+        app_runos_test_machine_gpu_finish(engine, serial + 1);
+        lib_test_assert(pixels[0] == pixels[32] && pixels[1] == pixels[33]);
+        lib_test_assert(pixels[2] == 42 && pixels[6] == 42);
+        lib_test_assert(pixels[3] == pixels[7] && pixels[3] == pixels[dependent ? 32 : 34]);
+    }
     lib_test_assert(x86_core_base_machine_destroy(bus.core) == LIB_STATUS_OK);
     control->bus = LIB_NULL;
 }

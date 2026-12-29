@@ -624,3 +624,30 @@ rate gain over S7. Eight seconds ending at 121623.174 recorded
 filtered rectangles in motion share a destination pitch of 1716
 and a source pitch of 2656. Idle transitions instead interleave
 draws with stretches to the same destination. Preserve those barriers.
+
+### S8 filtered transfer lists
+
+P6 7032536ec1. Driver pair 1.11, ABI 35 under draw revision 29.
+Use single-packet homogeneous lists with the existing list envelope.
+Older hosts retain individual filters. Stack output in a private target,
+commit only the named rows in order, and split before source aliasing.
+Both WDK checks passed including the two-filter runtime callback.
+Hardware scanout passed gap preservation and read-after-write splitting.
+BAR passed. Vista SP2 Overlay reported DWM enabled, both modules 1.11,
+zero present USB serial functions, one historical entry, normal exit.
+
+Eight seconds ending at 122231.840 saw 239 flips, 239 four-filter
+lists and 1201 GPU submissions, about five per flip instead of eight.
+60 s host observation gave 27.62 changes/s, p50/95/99
+33.434/66.497/83.512 ms and 49.875 process CPU s. Tail and CPU were
+worse. This reduced synchronization count, not proven end-to-end cost.
+472 flip intervals with a scan and primary submission from 122225
+through 122241 averaged 33.84 ms. 10.55 to scan, 5.89 to primary
+submission and 17.40 to next flip. These are wall intervals.
+
+The last two GPU submissions shared a destination offset in 1318/1318
+five-submit Vista frames from 122226 over 45 s and 1435/1435 four-submit
+Win7 frames from 121141 over 45 s. Median/p95 separation 2.656/8.876
+and 1.851/17.666 ms respectively. This does not prove independence.
+Retain allocation and draw visibility checks. Test negotiated longer
+lists without changing the packet size, clock or legacy behavior.
