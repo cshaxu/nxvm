@@ -1145,9 +1145,8 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     return S_OK;
 }
 
-/* Restrict the resident path to a single uncompressed input that
- * cannot sample the pending render target. Other formats, multiple
- * samplers and depth keep their own visibility boundaries. */
+/* Allow one validated input disjoint from the pending target.
+ * Multiple samplers and depth keep their own visibility boundaries. */
 static lib_bool app_runos_machine_source_clear(const app_runos_board_control *control,
     const app_runos_board_render *first)
 {
@@ -1157,9 +1156,19 @@ static lib_bool app_runos_machine_source_clear(const app_runos_board_control *co
         return LIB_FALSE;
     if (!next->source_width) return LIB_TRUE;
     const app_runos_board_texture tex = app_runos_machine_texture(control, 0);
-    if (tex.xrgb > APP_RUNOS_BOARD_XRGB) return LIB_FALSE;
-    return tex.offset >= first->offset + (first->rows - 1u) * first->pitch + first->bytes ||
-        first->offset >= tex.offset + (tex.height - 1u) * tex.pitch + tex.width * 4u;
+    if (tex.offset >= first->offset + (first->rows - 1u) * first->pitch + first->bytes) return LIB_TRUE;
+    if (tex.offset >= first->offset) return LIB_FALSE;
+    /* Board ingress validated the full source. Chains are packed, but a
+     * single level can have row padding and no padding after its last row. */
+    const lib_u32 format = app_runos_board_sample_format(tex.xrgb);
+    const lib_u32 levels = app_runos_board_sample_levels(tex.xrgb);
+    const lib_u32 cube = app_runos_board_sample_cube(tex.xrgb);
+    const lib_u32 depth = app_runos_board_sample_depth(tex.xrgb);
+    const lib_u32 bytes = levels > 1 || cube || depth
+        ? app_runos_board_texture_bytes(tex.width, tex.height, depth, cube, format, levels)
+        : (app_runos_board_level_rows(tex.height, format) - 1u) * tex.pitch +
+            app_runos_board_level_rows(tex.width, format) * app_runos_board_sample_bytes(format);
+    return bytes <= first->offset - tex.offset;
 }
 
 static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runos_board_display *display, lib_bool inherit)

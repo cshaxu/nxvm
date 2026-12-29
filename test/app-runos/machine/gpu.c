@@ -1518,6 +1518,27 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
     app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
     app_runos_test_machine_gpu_finish(engine, before + 4);
     lib_test_assert(pixels[7] == 0xffffffu);
+
+    /* Two padded L8 rows end at byte 64 or cross the pending target.
+     * The latter must wait even though its first row is disjoint. */
+    for (unsigned overlap = 0; overlap < 2; ++overlap) {
+        const lib_u32 serial = control->completed;
+        const app_runos_board_packet sample = {1, 36, APP_RUNOS_BOARD_DRAW,
+            52 + 4 * overlap, 64, (4u << 16) | 16, (2u << 16) | 4, 16, 8};
+        control->pending = 0;
+        control->descriptor = 0x30000;
+        control->packets = 1 + 2 * length;
+        control->queued = LIB_TRUE;
+        strip.state.source_xrgb = APP_RUNOS_BOARD_L8;
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000 + sizeof(pair),
+            &other, sizeof(other)) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, tail, &sample, sizeof(sample)) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, tail + sizeof(sample),
+            &strip, APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
+        app_runos_machine_gpu_service(engine);
+        lib_test_assert(engine->gpu.submitted && control->accepted == 2 - overlap);
+        app_runos_test_machine_gpu_finish(engine, serial + 1);
+    }
     lib_test_assert(x86_core_base_machine_destroy(bus.core) == LIB_STATUS_OK);
     control->bus = LIB_NULL;
 }

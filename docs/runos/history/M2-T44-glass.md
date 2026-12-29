@@ -595,3 +595,32 @@ Both exited normally. No release, 60 FPS or CPU improvement claim.
 The BAR test now covers two large meshes and ordered completion.
 First run failed at the old total of 16 after adding a second list.
 Updated the three downstream expected serials by one. BAR rerun passed.
+
+### S8 source exclusion
+
+P5 de401c6db2. [120805,120850) Win7: all 1295 splits after item
+two of three had an L8 source. A 2048 by 32 atlas at byte 3100672
+was beyond the primary but excluded solely by format. Use the validated
+storage footprint including pitch and final row or packed subresources.
+Retain separate multi-sampler and depth visibility. GPU pixel regression
+passed, including two padded rows adjacent to or crossing the target.
+
+The first instrumented launch exited with code zero before measurement
+after about 35 seconds. Cause unconfirmed. Keep early-exit.log. The
+next Win7 Overlay reached DWM and completed motion. Eight seconds to
+121148.948 recorded 311 flips, 311 groups of three entirely accepted,
+1244 GPU submissions and 311 changes. Across 60 s the host saw 30.60
+changes/s, p50/95/99 33.083/66.318/68.092 ms, 39.563 process CPU s.
+For 1512 four-group intervals starting in [121141,121189), mean
+31.62 ms includes 9.84 ms to first scan, 9.32 ms from scan to first
+primary submission and 4.66 ms from third collection to fourth GPU
+submission. Keep attribution distinct from DWM timing counters.
+
+Vista SP2 Overlay with RunWDM and RunUMD 1.10, DWM enabled.
+60 s at 60 samples/s recorded 27.92 changes/s, p50/95/99
+33.449/51.004/68.709 ms, 45.078 process CPU s. No demonstrated
+rate gain over S7. Eight seconds ending at 121623.174 recorded
+238 flips, 1908 submissions and 952 linear stretches. Four adjacent
+filtered rectangles in motion share a destination pitch of 1716
+and a source pitch of 2656. Idle transitions instead interleave
+draws with stretches to the same destination. Preserve those barriers.
