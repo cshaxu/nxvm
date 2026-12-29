@@ -4141,3 +4141,100 @@ SP2 x86. Strict scratch client build 3.949 s. See vista-oracle131.
   This isolates the missing capability for the observed 32-bit path.
   Neither scratch DLL implements the full 16-bit contract. Discarded
   both without deployment. Production requires real scanout and copy.
+
+### S3 RGB565 production path and overlay evidence
+
+Steps 133 and 134 refer to local screenshots (vista-sdk-133 and
+vista-sdk-134 prefixes respectively), independent of P identifiers.
+RunWDM 7.14.1.5, protocol 1, Board revision 25 and addon ABI 30.
+Host scanout supports padded 16-bit rows, origin, flips and gamma.
+The miniport enumerates 565 after the 32-bit choices, with matching
+stride and residency bounds. The runtime offers display and plain
+offscreen only. No new texture, cross-format, shared or 3D capability.
+Older interfaces keep the earlier format list. No guest library patch,
+theme policy, cached score or artificial capability. The WDK mode test
+initially emitted an unresolved memset. Use static DDI test storage.
+The local build target name is runos.exe, not runos.
+
+- Vista SP2 x86 (-f through -k). Both binaries matched by fc /b.
+  XRGB 800x600 fullscreen HAL, two Clear and PresentEx pairs and event,
+  zero references. WinSAT DWM 8.27 FPS, 437.58 MB/s, 13.34 s. Visible
+  translucent menu and window. DWM 1 opaque 0 visible 1. Submissions
+  8277 to 8508, confirmations 8275 to 8508.
+- Win7 SP1 x86 (-x, -zb, -zd, -ze). Initial focus remained outside
+  the installer, including a stray browser launch on the isolated
+  guest. Confirmed the selected option, restarted in the same overlay,
+  compared both files and read runtime version. HAL 664x521 FLIP and
+  event passed. Composition recovery passed at 1024x768, DWM 1 opaque 0
+  visible 1, submitted 3822 to 3882 and confirmed 3815 to 3881.
+- Both returned HAL RGB 220000, 000088, 100040 and 052949, thumbnail
+  0000ff / ff0000 / 0000ff and Glass 6969ff / ff6969 / 6969ff.
+  Probe and X exited zero. Actual 32-bit composition, not a claim of
+  16-bit desktop qualification. Both x86 WDK builds passed allocation,
+  mode, runtime and transfer checks including final RGB565 copy,
+  0xfc01 fill and mixed-format rejection. No production input changed
+  between the overlay runs and adding those fixture assertions.
+
+### S3 joint Windows delivery
+
+- P131 f8ee48277e contains reference step 131 and diagnostic step 132.
+  The P132 caption on the latter refers to the investigation, not
+  a second Git commit. Shared P132 63ec00aaee applies the two
+  WDK mock bindings, generated shader and wire contract checks.
+  No generic addon dependency on Board. Negative probes deny another
+  Board interface and shader use outside the host GPU owner.
+- P133 91f51e186e updates the RunOS implementation, tests and preview.
+  First cumulative attempt run-d67cbb18-67f5-4860-9fd8-6e5a30c952e2 used T42 and failed
+  repository.component-headers after 146.481 s. The prior release
+  changed after T42, so pending-output isolation failed. Reverted
+  only the matching generated receivers before correcting the gate.
+  Fixed input changes require new qualification.
+- Baseline e86a5e39fc. Global checker inputs required all Windows
+  builds and units. 22 RunOS integrations only, 147 excluded.
+  run-e6a9ab3e-ad71-432e-ac75-ef804491a89b took 82.200 s, including 13.788 s build
+  and 0.629 s publication run-cd456bb9-6e28-4c38-88a5-3662540f62f7.
+  DOS and qualify failed on reset with execution 5 VP 7 at FFFFFFF0
+  before active BAR0. Same signature as T41 and T42. No cause claimed.
+  Without the original environment run-ad4b44de-eeb0-48fa-8ac6-b1f59fba1d51 refused
+  continuation after 22.820 s. Restored the same baseline variable.
+  run-45d4cd0c-90eb-438a-b6fb-b4d765b66565 passed in 119.978 s including 109.266 s
+  test phase. No rebuild, timeout or assertion change. DOS 10.705 s,
+  qualify 6.111 s. 111 batches, 1305 new checks, 95 retained results,
+  90 equivalent checks, 1490 covered. Keep the intermittent reset risk.
+- P132 review de584a57, initial quoted message rejected before commit,
+  verified push b734ff73. P133 review a9ef2e82, push 06bf8079.
+  Published preview 953520 bytes (+109), SHA-256
+  24eea6a8ba3a33863f51d96ffea021481bd4bd8065595354ad6252ed1121905f.
+
+### S3 disposition
+
+P133 published RunOS, isolated network and LSI. Owner-approved Direct
+updates only after Overlay testing, no backups. Archive vista-sdk-
+prefix for steps 135 through 139, including the Win7 screenshots.
+Both installed drivers byte-matched the corresponding local package
+after installation. Same sources as steps 133 and 134, relinked
+after test additions. File versions 7.14.1.5.
+
+| System | RunWDM.sys SHA-256 | RunUMD.dll SHA-256 |
+| --- | --- | --- |
+| Vista SP2 | 9462fd9e95085f5c0bd5f6324b3809f5cad85c4f94896933002f164fa8aa583f | f8bf12adb80bc69f4011809125aae5d446a0a1c1160af92961d1df1ea09f6de7 |
+| Win7 SP1 | c51c2365dba6df470785877ad9646d48139dae228f6a74f7381382d0b7a71082 | d5ca1da4626922174730f9248db0f26805d73487328adae6f45490f80a63f725 |
+
+- Vista 135e/f/h. Normal WinSAT DWM 7.85 FPS, 415.56 MB/s,
+  13.61 s. Recovery passed, submitted 8023 to 8259, confirmed
+  8021 to 8256. Scratch preparation syntax error left step 136
+  in Direct with the installation floppy. Normal shutdown, no credit
+  for this start. Required successful preparation and explicit mode
+  check before step 137. Cold Overlay without the floppy showed
+  driver 7.14.1.5 and translucent menu (137b/c). The independent USB
+  serial driver prompt remains.
+- Win7 138l/o/p. Normal restart and recovery, submitted 2812 to
+  2893 and confirmed 2796 to 2885. Fresh no-floppy Overlay showed
+  7.14.1.5 with translucent menu over the console (139a/b).
+- Both recoveries reported the same four HAL pixels, thumbnail
+  and Glass triplets as the overlay tests, DWM enabled, opaque
+  zero and visible one. The counters show activity over the
+  sampling interval, not complete drain at its last instant.
+  No renderer override. Both cold checks exited normally via X.
+  S3 meets the rendering and recovery gate. S4 joins existing
+  technical evidence, without additional implementation.

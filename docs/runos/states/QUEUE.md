@@ -176,7 +176,7 @@ T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 qualit
 
 ## Next M2 candidates
 
-[T43 desktop rendering](../proposals/m2-composition.md) is active at [S3](../states/CURRENT.md#active-packet).
+[T43 desktop rendering](../proposals/m2-composition.md) is active at [S4](../states/CURRENT.md#active-packet).
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
