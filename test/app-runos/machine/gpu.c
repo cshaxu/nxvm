@@ -1216,6 +1216,64 @@ static void app_runos_test_machine_gpu_refresh(app_runos_machine_engine *engine,
     }
 }
 
+static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const lib_u32 before = control->completed;
+    const float transform[][4] = {
+        {1,1,1,1}, {0.5f,0,0,-1.25f}, {0,-0.125f,0,1.0625f}, {0,0,1,0}, {0,0,0,1}
+    };
+    app_runos_test_machine_gpu_strip(strip);
+    control->render = (app_runos_board_render){.pitch = 16, .rows = 16};
+    strip->state.x = strip->state.clip = 0;
+    strip->state.width = 4;
+    strip->state.height = 16;
+    strip->vertex.count = 4;
+    for (unsigned i = 0; i < 4; ++i) {
+        const float v[] = {i & 1 ? 4 : 0, i & 2 ? 8 : 6, 0.5f, 1};
+        lib_memory_copy(strip->inputs[i][0], v, sizeof(v));
+        strip->vertex.code[i] = (app_runos_board_instruction){9,48,1u << i,0,{{12,0xe4,0,0},{17+i,0xe4,0,0}}};
+    }
+    lib_memory_copy(strip->constants[0], transform, sizeof(transform));
+    strip->pixel = (app_runos_board_program){.count = 1, .code = {{1,48,15,0,{{16,0xe4,0,0}}}}};
+    lib_memory_copy(strip->constants[1], transform, sizeof(transform[0]));
+    for (unsigned i = 0; i < 64; ++i) pixels[i] = i;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 1);
+    lib_test_assert(engine->gpu.read_y == 5 && engine->gpu.read_rows == 5);
+    for (unsigned i = 0; i < 64; ++i)
+        lib_test_assert(pixels[i] == (i >= 24 && i < 32 ? 0xffffffffu : i));
+    /* A position override invalidates the projected bounds. */
+    strip->vertex.count = 5;
+    strip->vertex.code[4] = (app_runos_board_instruction){1,48,2,0,{{12,0xe4,0,0}}};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 2);
+    lib_test_assert(engine->gpu.read_rows == 16);
+    /* Homogeneous expansion, projection and half-pixel adjustment.
+     * Independent UV work between them must not affect coverage. */
+    const float screen[][4] = {
+        {1,0,0,0}, {0,0,1,0}, {0}, {0}, {0.5f,0,0,-1}, {0,-0.125f,0,1},
+        {0,0,0,1}, {-0.25f,0.0625f,0,0}
+    };
+    lib_memory_copy(strip->constants[0], screen, sizeof(screen));
+    strip->vertex = (app_runos_board_program){.count = 13, .code = {
+        {4,0,15,0,{{12,0x24,0,0},{16,0x40,0,0},{16,0x15,0,0}}},
+        {9,48,4,0,{{0,0xe4,0,0},{17,0xe4,0,0}}},
+        [8] = {9,1,1,0,{{0,0xe4,0,0},{20,0xe4,0,0}}},
+        {9,1,2,0,{{0,0xe4,0,0},{21,0xe4,0,0}}},
+        {9,0,1,0,{{0,0xe4,0,0},{22,0xe4,0,0}}},
+        {4,48,3,0,{{0,0,0,0},{23,0xe4,0,0},{1,0xe4,0,0}}},
+        {1,48,8,0,{{0,0,0,0}}}
+    }};
+    for (unsigned i = 2; i < 8; ++i)
+        strip->vertex.code[i] = (app_runos_board_instruction){1,49,3,0,{{13,0xe4,0,0}}};
+    pixels[24] = pixels[31] = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 3);
+    lib_test_assert(engine->gpu.read_rows == 5 && pixels[24] == 0xffffffffu && pixels[31] == pixels[24]);
+}
+
 static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, lib_u32 *pixels)
 {
     app_runos_board_control *control = &engine->display.control;
@@ -1387,6 +1445,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_blend(&engine, pixels);
     app_runos_test_machine_gpu_refresh(&engine, pixels);
     app_runos_test_machine_gpu_image(&engine, pixels);
+    app_runos_test_machine_gpu_coverage(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

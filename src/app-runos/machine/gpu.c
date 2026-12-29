@@ -775,6 +775,94 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
     return S_OK;
 }
 
+/* Recognize only straight-line orthographic position calculations.
+ * Other outputs cannot affect coverage. Keep the ordinary viewport
+ * for control flow, unknown transforms and non-triangle primitives. */
+static unsigned app_runos_machine_projection(const app_runos_board_program *vs)
+{
+    static const app_runos_board_instruction direct[] = {
+        {9,48,1,0,{{12,0xe4,0,0},{17,0xe4,0,0}}}, {9,48,2,0,{{12,0xe4,0,0},{18,0xe4,0,0}}},
+        {9,48,4,0,{{12,0xe4,0,0},{19,0xe4,0,0}}}, {9,48,8,0,{{12,0xe4,0,0},{20,0xe4,0,0}}}
+    };
+    static const app_runos_board_instruction expand = {4,0,15,0,{{12,0x24,0,0},{16,0x40,0,0},{16,0x15,0,0}}};
+    static const app_runos_board_instruction project[] = {
+        {9,1,1,0,{{0,0xe4,0,0},{20,0xe4,0,0}}}, {9,1,2,0,{{0,0xe4,0,0},{21,0xe4,0,0}}},
+        {9,0,1,0,{{0,0xe4,0,0},{22,0xe4,0,0}}}, {4,48,3,0,{{0,0,0,0},{23,0xe4,0,0},{1,0xe4,0,0}}},
+        {1,48,8,0,{{0,0,0,0}}}
+    };
+    if (vs->count > APP_RUNOS_BOARD_INSTRUCTIONS) return 0;
+    if (vs->count >= 4 && !lib_memory_compare(vs->code, direct, sizeof(direct))) {
+        for (unsigned i = 4; i < vs->count; ++i)
+            if (vs->code[i].destination == 48 || (vs->code[i].opcode >= 25 && vs->code[i].opcode <= 29))
+                return 0;
+        return 1;
+    }
+    if (vs->count < 13 || lib_memory_compare(vs->code, &expand, sizeof(expand)) ||
+        lib_memory_compare(vs->code + 8, project, sizeof(project))) return 0;
+    /* The other instructions write Z, varyings or temporaries, never
+     * r0 or position XYW. r1.xy is fully overwritten by project. */
+    for (unsigned i = 1; i < vs->count; ++i) {
+        if (i >= 8 && i < 13) continue;
+        const app_runos_board_instruction *op = vs->code + i;
+        if (!op->destination || op->opcode > 9 ||
+            (op->destination == 48 && op->mask != 4)) return 0;
+    }
+    return 4;
+}
+
+/* Under these bounds the largest projected product is at most
+ * 32768 pixels. FP32 rounding, clip and subpixel snapping fit inside
+ * one pixel. Round outwards even when the triangle is off screen. */
+static lib_bool app_runos_machine_pixel_origin(const app_runos_board_strip *strip, double *ox, double *oy)
+{
+    unsigned first = app_runos_machine_projection(&strip->vertex);
+    if (!first) return LIB_FALSE;
+    float c[8][4];
+    lib_memory_copy(c, strip->constants[0], sizeof(c));
+    const float *x = c[first], *y = c[first + 1];
+    const float *w = c[first == 1 ? 4 : 6];
+    static const float unit_w[] = {0,0,0,1};
+    if (lib_memory_compare(w, unit_w, sizeof(unit_w))) return LIB_FALSE;
+    const float width = (float)strip->state.width, height = (float)strip->state.height;
+    const float axes[][3] = {{2.f / width,0,0},{0,-2.f / height,0}};
+    if (lib_memory_compare(x, axes[0], sizeof(axes[0])) ||
+        lib_memory_compare(y, axes[1], sizeof(axes[1]))) return LIB_FALSE;
+    double dx = x[3], dy = y[3];
+    if (first == 4) {
+        if (c[0][0] != 1 || c[0][1] != 0 || x[3] != -1 || y[3] != 1) return LIB_FALSE;
+        dx += c[7][0];
+        dy += c[7][1];
+    }
+    if (!(dx >= -2 && dx <= 2 && dy >= -2 && dy <= 2)) return LIB_FALSE;
+    *ox = strip->state.x + (dx + 1) * width / 2 + 0.5;
+    *oy = strip->state.y + (1 - dy) * height / 2 + 0.5;
+    return LIB_TRUE;
+}
+
+static void app_runos_machine_coverage(const app_runos_board_strip *strip,
+    lib_i32 *left, lib_i32 *top, lib_i32 *right, lib_i32 *bottom)
+{
+    double dx, dy;
+    if (!app_runos_machine_pixel_origin(strip, &dx, &dy)) return;
+    lib_i32 l = *right, t = *bottom, r = *left, b = *top;
+    for (unsigned i = 0; i < strip->count; ++i) {
+        float v[4];
+        lib_memory_copy(v, strip->inputs[i][0], sizeof(v));
+        for (unsigned j = 0; j < 3; ++j)
+            if (!(v[j] >= -16384 && v[j] <= 16384)) return;
+        if (v[3] != 1) return;
+        lib_i32 px = (lib_i32)(v[0] + dx), py = (lib_i32)(v[1] + dy);
+        if (px - 1 < l) l = px - 1;
+        if (py - 1 < t) t = py - 1;
+        if (px + 2 > r) r = px + 2;
+        if (py + 2 > b) b = py + 2;
+    }
+    if (l > *left) *left = l;
+    if (t > *top) *top = t;
+    if (r < *right) *right = r;
+    if (b < *bottom) *bottom = b;
+}
+
 /* Only the clipped viewport can change. Keep guest writes elsewhere intact
  * while the command is running, including other pixels on the same row. */
 static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, D3D11_BOX *box)
@@ -787,6 +875,7 @@ static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, D
         if (strip->state.scissor[2] < right) right = strip->state.scissor[2];
         if (strip->state.scissor[3] < bottom) bottom = strip->state.scissor[3];
     }
+    if (strip->count >= 3) app_runos_machine_coverage(strip, &left, &top, &right, &bottom);
     if (left >= right || top >= bottom) return LIB_FALSE;
     *box = (D3D11_BOX){(UINT)left, (UINT)top, 0, (UINT)right, (UINT)bottom, 1};
     return LIB_TRUE;
