@@ -694,3 +694,41 @@ submissions, 385 eleven-draw and 40 ten-draw groups. Host 60 s
 Guest reported 4706 frames across 4560 moves, not a host frame rate.
 Normal exit. No installation media changed. Both samples are development
 measurements on one GPU, not release acceptance.
+
+### S9 refresh attribution
+
+Win7 SP1 Overlay, both 1.12 modules, composition on, isolated network,
+664 by 521. Aligned host counter timestamps at scan, damage, paint,
+GPU submission and collection with 60 s BitBlt samples. Paint completion
+does not prove physical scanout. In the first capture (2051.044681)
+the moving probe also had a console. There were 3600 virtual retraces,
+3087 flips, 3074 changed scans, 3074 damaged and painted frames, 10097
+GPU submissions and 10097 collections. Guest slot accounting implied
+only about 60 s of performance counter progress in 76 s of motion.
+
+The GUI probe (2467.9635034) recorded 4560 moves, 76000 ms on both
+timeGetTime and GetTickCount, 61269 ms on QueryPerformanceCounter
+and 61265 ms on DWM qpcVBlank. No backwards step. The 4540 refresh
+increments and 4032 DWM frame increments are not distinct images.
+Of 3600 virtual retraces, 2746 flips produced 2732 scan changes and
+2732 completed paints. Host samples excluding initial content showed
+45.52 changes/s, p50/95/99 16.988/48.677/66.424 ms, 34.234 process CPU s.
+Of 3599 full intervals, 2732 changed, 14 flipped unchanged, 419 had
+no observed primary or posted work since the last flip and 434 had
+GPU submission without another flip. The latter includes guest and
+completion work, not just GPU time. VP runtime averaged 2.195 ms in
+the 419 vs 3.305 ms in changed intervals. Scan to damage, damage to
+paint and paint p95 were 0.741, 0.297 and 0.391 ms. Normal X exit.
+
+Diagnostic holding partition time across running budgets only (2874.945399)
+recorded 3442 changed scans in 60 s, intervals 16.675/17.483/33.614 ms.
+Of 3598 full intervals, 3441 changed, 3 flipped unchanged, 145 had
+no submission and 9 already had GPU work without a flip. First primary
+to flip p95 fell from 16.230 to 7.690 ms. External samples excluding
+initial content gave 51.62 changes/s, 16.773/33.626/49.075 ms and
+39.594 CPU s. Do not equate external sampling with retrace or panel
+output. QPC and DWM reported 80807 and 80811 ms for 76000 guest ms,
+4625 refresh increments. Boot calibration differed (1859921 vs
+1914365 Hz). This isolates a partition pause effect but does not
+establish clock agreement or 60 FPS. Normal X exit. Test real pauses
+independently and keep per-budget suspension for existing callers.

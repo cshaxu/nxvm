@@ -155,12 +155,12 @@ Closed on this planning delivery. T44 remains a candidate.
 | Admission And Approval | Owner requested additional T44 work before closure. |
 | Original Owner Request | Real 60 FPS hardware Glass on both guests. |
 | Objective | Identify the first late stage per interval and reduce avoidable waits. |
-| Non-goals | No synthetic motion, clock changes, inflated queue claims or frozen edits. |
+| Non-goals | No synthetic frames, clock rate changes, inflated queue claims or frozen edits. |
 | Reference Baseline | [S8 packed lists](../history/M2-T44-glass.md#s8-packed-list-validation). |
 | Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
-| Files And ABI Surface | RunOS Machine, board, WDDM, probes and corresponding tests. Preserve negotiated ABI and one queued flip. |
+| Files And ABI Surface | RunOS Machine, board, WDDM, probes and corresponding tests. Include shared Core Base and WHP for opt-in continuous partition time between budgets within the same running session. Preserve caller pauses, other consumers, negotiated display ABI and one queued flip. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
-| Verification | Align guest moves, submissions, host GPU, fence, retrace, scan and visible changes. Reuse unchanged S8 evidence. |
+| Verification | Align guest moves, submissions, host GPU, fence, retrace, scan and visible changes. Shared Core Base and WHP require affected Windows builds, unit coverage and publication through RunOS and the five NXVM PC Apps (My5160, My5170, MyPC110, MyOB300, NXVM). Only RunOS enables continuous sessions. Check default budgets and APIC pause/resume. RunOS-only App integration. Reuse unchanged S8 evidence. |
 | Expected Markers | Composition on, actual pixels, accounted intervals and explicit unobservable boundaries. |
 | Asset Needs | Serial NT6 x86 Overlay on installed disks, isolated network. Retain S8 scratch for the shared trial. |
 | Reporting Requirements | Separate guest and host counters, tails and CPU from sampled visibility. |
