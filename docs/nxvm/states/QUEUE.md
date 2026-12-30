@@ -122,6 +122,8 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T620 admitted for the unified NXVM product and backend layout.
+
 [T619](../history/M5-T619-independent-delivery.md) completed independent Windows delivery.
 
 [T618](../history/M5-T618-unified-frontend.md#s15-closure) delivered the [unified frontend](../proposals/m5-unified-frontend.md).
