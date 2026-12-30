@@ -27,7 +27,7 @@ EXPORTS
     emulator_product_monitor_format_window_status
     emulator_product_monitor_format_window_titles
     emulator_product_monitor_provider_note_runtime
-    emulator_product_monitor_provider_open
+    emulator_product_monitor_provider_open=exe_nxvm_monitor_open
     emulator_product_monitor_provider_reject_line
     emulator_product_monitor_provider_submit_line
     emulator_product_monitor_request_lifecycle

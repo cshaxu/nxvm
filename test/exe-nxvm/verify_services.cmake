@@ -19,6 +19,7 @@ endif()
 file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../../src/exe-nxvm/services.def" services
     REGEX "^[ \t]+(emulator|kvm|lib|exe_nxvm)_")
 list(TRANSFORM services STRIP)
+list(TRANSFORM services REPLACE "=.*$" "")
 list(SORT services)
 file(STRINGS "${IMAGE}.map" inputs REGEX "^LOAD ")
 if(NOT inputs)
