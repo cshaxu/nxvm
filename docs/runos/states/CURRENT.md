@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S21 Idle CPU and display scheduling
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S20 P3 88901bbae8. S17 evidence retained with open gates. |
+| Admission And Approval | Owner resumed T44 and approved S18 through S22, parallel research and one joint delivery. |
+| Original Owner Request | Smooth native 1080p 60 Hz hardware Glass on both guests. Measure each S. |
+| Objective | Attribute idle CPU by wake source, host processing and guest runtime. Preserve pending pacing, input and redraw work. |
+| Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
+| Reference Baseline | [S17 release](../history/M2-T44-glass.md#s17-joint-release-qualification). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS Product, display, Machine, probes and tests. Review any shared change separately. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
+| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S22 joint delivery. |
+| Expected Markers | Idle CPU, VP and wake attribution, active display tails and direct-write visibility. |
+| Asset Needs | Installed guest disks, temp.ini staging and archived T44 evidence. |
+| Reporting Requirements | Per-stage measurements, attribution, quality and code size. Preserve missing evidence. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Exit Criteria | Measure against 2 percent of one core, maintain genuine frame and input deadlines. |
+| Similar-Issue Sweep | RTC, PIT, PM, VP stops, input, DMA and display wakes. |
+
 ### M2 T44 S20 Visible input and resize latency
 
 | Field | Required record |
