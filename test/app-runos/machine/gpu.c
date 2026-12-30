@@ -635,6 +635,7 @@ static void app_runos_test_machine_gpu_linear(app_runos_machine_engine *engine, 
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, 42);
     lib_test_assert(!pixels[5] && pixels[6] == pixels[17] && pixels[10] == pixels[19]);
+    struct ID3D11Texture2D *full = engine->gpu.target.surface;
     /* Minify 8x2 to 4x1. The first 2x2 footprint averages 0,16,128,144. */
     control->render.linear = LIB_TRUE;
     control->render.rows = 1;
@@ -643,6 +644,7 @@ static void app_runos_test_machine_gpu_linear(app_runos_machine_engine *engine, 
     for (lib_u32 i = 0; i < 16; ++i) pixels[16 + i] = 0xff000000u | (i << 4);
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, 43);
+    lib_test_assert(engine->gpu.target.surface == full && engine->gpu.target.height == 4);
     lib_test_assert(pixels[0] == 0xff000048u && pixels[3] == 0xff0000a8u);
 }
 
@@ -1717,6 +1719,7 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
     }
     /* Two different output shapes share one staging map. Reading back
      * the first result in the second filter forces a visibility boundary. */
+    struct ID3D11Texture2D *stacked = LIB_NULL;
     for (unsigned dependent = 0; dependent < 2; ++dependent) {
         const lib_u32 serial = control->completed;
         const app_runos_board_list filters = {1, 36, APP_RUNOS_BOARD_DRAW_LIST, {1, 1}};
@@ -1737,6 +1740,8 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         app_runos_machine_gpu_service(engine);
         lib_test_assert(engine->gpu.submitted && control->accepted == 2 - dependent);
         app_runos_test_machine_gpu_finish(engine, serial + 1);
+        if (!dependent) stacked = engine->gpu.target.surface;
+        else lib_test_assert(engine->gpu.target.surface == stacked && engine->gpu.target.height >= 3);
         lib_test_assert(pixels[0] == pixels[32] && pixels[1] == pixels[33]);
         lib_test_assert(pixels[2] == 42 && pixels[6] == 42);
         lib_test_assert(pixels[3] == pixels[7] && pixels[3] == pixels[dependent ? 32 : 34]);

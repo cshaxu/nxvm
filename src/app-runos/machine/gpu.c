@@ -82,8 +82,11 @@ static HRESULT app_runos_machine_gpu_create(app_runos_machine_gpu *gpu)
     return ID3D11Device_CreateQuery(gpu->device, &desc, &gpu->back.event);
 }
 
-static HRESULT app_runos_machine_gpu_target(app_runos_machine_gpu *gpu, UINT width, UINT height)
+static HRESULT app_runos_machine_gpu_target(app_runos_machine_gpu *gpu, UINT width, UINT height, lib_bool linear)
 {
+    /* Linear passes use logical viewports and copy only their output box.
+     * Reuse capacity without inheriting pixels or changing draw geometry. */
+    if (linear && width <= gpu->target.width && height <= gpu->target.height) return S_OK;
     if (gpu->target.width == width && gpu->target.height == height) return S_OK;
     app_runos_machine_release_depth(gpu);
     /* Alternate between the composition surface and the smaller filter pass.
@@ -1196,7 +1199,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
         if (FAILED(hr)) return hr;
         ID3D11DeviceContext_RSSetState(ctx, LIB_NULL);
         ID3D11DeviceContext_OMSetBlendState(ctx, LIB_NULL, LIB_NULL, LIB_UINT32_MAX);
-        viewport = gpu->filter_count
+        viewport = job->linear
             ? (D3D11_VIEWPORT){0, (float)box->top, (float)(job->bytes / 4u), (float)job->rows, 0, 1}
             : (D3D11_VIEWPORT){0, 0, (float)gpu->target.width, (float)gpu->target.height, 0, 1};
         vertex = gpu->vertex;
@@ -1293,7 +1296,7 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
     UINT width = job->bytes / 4u, height = job->rows;
     app_runos_machine_filters(gpu, &display->control, &width, &height);
     HRESULT hr = app_runos_machine_gpu_target(gpu, clip->width ? clip->width : width,
-        clip->height ? clip->height : height);
+        clip->height ? clip->height : height, job->linear);
     if (FAILED(hr)) return hr;
     /* The destination address already includes the visible region's origin. */
     D3D11_BOX box = {clip->x, clip->y, 0, clip->x + width, clip->y + height, 1};

@@ -1738,3 +1738,25 @@ and pitch inside one readback group. No contiguous whole-copy
 candidate in stamp25w or detail25v. No new resident-content
 assumption, clock change or throughput claim. Production and
 unit test line counts unchanged in P12 and P13. No joint run.
+
+### Linear target allocation
+
+S25 P14. In detail25v, 3508 target creation attempts include
+1752 stacks of four linear filters, 1141 pairs and 612 individual
+linear passes. The remaining three were full-size allocations.
+The interval from creation start to the next trace mark totals
+1.073 s including setup and scheduling. This is not recoverable
+time measured in isolation. No such creation in detail25w.
+Its 23101 complete shadow checks took 5.804 s.
+
+Reuse an existing color and staging pair when an entire linear
+pass fits. Use the logical viewport even for a single filter.
+No new retained allocation, lifetime, content assumption or
+synchronization. Board validation restricts clipping to regular
+stretch. Draw and depth still require exact dimensions. Keep the
+existing source checks, map pitch, ordered publication and error
+paths. The GPU test verifies retained allocation, 4x4 to 4x1
+minification, stacked and dependent filters, output and untouched
+neighbors. Windows scanout-check gpu passed. Production +6/-3
+lines and tests +5. Separate guest measurement pending while the
+owner uses the desktop. No claim of smoother presentation yet.
