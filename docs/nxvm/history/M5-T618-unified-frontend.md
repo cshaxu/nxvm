@@ -205,3 +205,33 @@ The owner superseded the proposed separate presentation section and
 machine-only view. The [configuration contract](../proposals/m5-unified-frontend.md#single-configuration)
 reserves [vm] for the host and delegates all remaining sections to the
 chosen DLL. New sections must work without rebuilding the frontend.
+
+## S4 closure
+
+P1 810710cc66 verified on remote master. Both examples place all host
+settings in [vm]. Checked eight App roots and eighteen filenames. Four
+documentation gates, RunOS governance, LF and diff checks passed. Runtime
+section forwarding and isolation remain implementation tests. T618 stays open.
+
+## S4 brief
+
+### M5 T618 S4 Single frontend section
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S3](../history/M5-T618-unified-frontend.md#s3-closure). |
+| Admission And Approval | Owner assigns only [vm] to the EXE and every other section to the selected App. |
+| Objective | Align INI examples, validation ownership, launch view and isolation tests. |
+| Non-goals | No source, build, test, artifact or normative rule edits. Do not change any installed configuration. |
+| Reference Baseline | fa94f318ea with two proposed host widths and eighteen VM variants. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM plan, status and history only. Inspect existing product readers, deployment and graph selection. No actual ABI edit. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Check all eight product IDs, widths, variants and collision-free paths, configuration migration and targeted test examples. Four documentation gates, RunOS governance, diff and remote check. |
+| Expected Markers | Only [vm] belongs to the host. Forward all other sections without a host schema. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
+| Original Owner Request | Put console_control and all other frontend settings in [vm]. Let each App own all remaining sections. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
