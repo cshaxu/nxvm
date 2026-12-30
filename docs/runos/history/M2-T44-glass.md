@@ -1145,3 +1145,87 @@ Invalidate the settled device execution budget on input because the
 board may schedule an earlier deadline. Functional Machine control
 and isolated busy/halted pause and resume qualification passed.
 No claimed CPU reduction from this correctness fix.
+
+### S17 Joint release qualification
+
+P1 a47b6066be. Windows build run-70054930-c4e5-416f-b40d-d9c141628ef0
+477.925 s including 464.340 s build. Tool selected all owners from
+9cc2794484 due to missing or changed pending output proof. 146 C
+object and 432 executable link actions in the log. Publication
+run-91a90dd8-2dd6-4f5f-a368-9f317a80127c took 9.798 s. Full test
+run-669fc860-b3de-4d44-a255-7461c52d56c1 took 217.491 s including
+203.969 s tests. 1430 unit, 38 checks and 22 RunOS integrations.
+Other integrations excluded by packet. No verifier history reused.
+705.214 s across the three staged entries. P2 f3b167ddbb NXVM 13,
+P3 ea753a5f23 MyNES two, P4 dc41bb2801 MyRaidenII two, P5 c20d2571d6
+RunOS preview. All 18 files matched the receipt. RunOS SHA256
+9aa3a7a53ae344f975abc8f75d50213832ef96f7d454374ec6a867eab6f46f07.
+
+Serial installed disk Overlay, isolated network, 664 by 521 guest,
+996 by 781 physical window DC. Same released host throughout.
+Both modules checked in guest, DWM on, USB serial absent. Normal
+X exit. Pixel changes exclude the initial observation. Each interval
+is 60 host seconds. The Vista sidebar and notification pixels count.
+The first two rows use 1.13. The third is affected-path follow-up
+after the independent driver change. No claims of exact DWM FPS.
+
+| Guest | Samples | Changes/s | Gap p50/p95/p99/max ms | Motion CPU s | Idle changes / CPU s |
+| --- | ---: | ---: | --- | ---: | --- |
+| Win7 SP1 release17w | 3600 | 57.20 | 16.700/19.083/34.047/67.784 | 32.219 | 2 / 3.891 |
+| Vista SP2 release17v | 3599 | 56.07 | 16.711/32.529/34.426/232.879 | 39.984 | 43 / 6.750 |
+| Vista SP2 fix17v | 3599 | 56.73 | 16.695/31.674/34.161/74.798 | 33.484 | 13 / 6.484 |
+
+4560 move records each, no DWM query failures. Discarded one early
+Vista export capture before the data page appeared. All three final
+exports had zero channel disagreements. Across the first and last
+requests the observed refresh counts advanced 4607/4601/4592. QPC
+79.501/76.577/76.411 s against estimated TSC elapsed 76.668/76.577/
+76.411 s using the S15 rate. Win7 QPF 1879960. Vista release17v
+move 2342 followed a 221.033 ms gap before SetWindowPos, then 2.998
+ms inside it. No matching release host timestamp for exact attribution.
+
+Reanalysis of S15 aligned captures. Six successive ten-second windows
+on frame15w give 1949426 to 1949429 QPC counts per host second vs
+reported 1889501. First to last valid move within the host window
+59.973 s host, 61.875 s QPC and 3598 DWM refresh increments. Vista
+59.993 s host, 59.992 s QPC and 3605 refresh increments. The final
+75 seconds of frame15w, align14w, idle16w and slot16w each show both
+host and guest TSC divided by 1024 within 1 Hz of 1949428. Evidence
+of a boot-dependent frequency mismatch, not a proven calibration
+mechanism or a lost-frame count.
+
+P6 e647dfdef9. Win7 input and full redraw p95 30.615 and 273.570 ms,
+20 each. First maximize 669.490 ms. Vista input 30.427 ms, then
+restore 12 of 20 timed out after four seconds with one of four
+markers. Windows still reported 1280 by 649 and accepted input.
+Repeating the pair failed. With the listener stopped the driver
+stored 02090298 hex, the correct 664 by 521. Restarting RunGuest
+alone did not recover. Changing to an uncached 700 by 521 restored
+adaptation including the return to 664 by 521. The failed API result
+was not captured. Only Win7 can force enumeration via SetDisplayConfig.
+Keep the cached pair on Win7 and refresh the monitor on Vista.
+
+Both WDK 1.14 builds passed allocation, mode and runtime tests.
+Transfer compiled. These are separate add-on builds after the host
+qualification. Vista 20 of 20 redraws passed, p95 699.110 ms, worst
+756.300 ms, restore 12 took 662.417 ms. Input before that series
+p95 79.388 ms, after motion and idle 31.918 ms. Preserve both results.
+No causal assignment to enumeration. No direct disk writes. Win7
+1.14 guest deployment and paired release qualification still pending.
+
+Review against S7 through P6. RunOS production +284/-78 and tests
++185/-14. Shared Core Base and WHP +32/-6 including manifests.
+No timer compensation or speculative wake suppression. Ownership
+stays with the session clock, board and driver respectively. Reuse
+the existing notification and ordered completion paths. Keep mode
+selection local to the driver build. No additional worker or runtime
+policy. Review the invalidation and failure paths alongside measured
+CPU and latency. Mode and pixel tests cover distinct contracts.
+Windows integration and actual workloads remain separate.
+
+Open. Neither guest holds 60 distinct updates/s. Input, resize and
+idle budgets missed. Keep calibration, Vista PM callers and long
+gaps, idle CPU variance, complete native 1080p visibility, second
+hardware GPU, RTM distinction, recovery and final installation open.
+Keep compressed S17 samples and failure image in the T44 archive
+under RunOS ownership until the corresponding investigations close.
