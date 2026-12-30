@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T618 S3 App-independent host and direct DLL selection
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation of T618 after [S2](../history/M5-T618-unified-frontend.md#s2-closure). |
-| Admission And Approval | Owner requires App additions and removals without any EXE changes. |
-| Objective | Align the proposed receiver names, unified configuration semantics, DLL selection and integration scope before implementation. |
-| Non-goals | No source, build, test, artifact or normative rule edits. Do not change any installed configuration. |
-| Reference Baseline | 95028c7c51 with two proposed host widths and eighteen VM variants. |
-| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | NXVM plan, status and history only. Inspect existing product readers, deployment and graph selection. No actual ABI edit. |
-| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Check all eight product IDs, widths, variants and collision-free paths, configuration migration and targeted test examples. Four documentation gates, RunOS governance, diff and remote check. |
-| Expected Markers | Literal DLL basename, one unqualified machine section, opaque machine fields and an invariant EXE acceptance test. |
-| Asset Needs | Existing tracked settings and source only. |
-| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
-| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
-| Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
-| Original Owner Request | Select a DLL by filename, remove the secondary selector, forbid App-prefixed sections and keep all App knowledge outside the EXE. |
-| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+No active NXVM product task. T618 remains open after [S3](../history/M5-T618-unified-frontend.md#s3-closure).
 
 ### M5 Td S213 temporary output policy
 
@@ -172,6 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T618 S3 | [App-independent host and direct DLL selection](../history/M5-T618-unified-frontend.md#s3-closure). Implementation pending. |
 | T618 S2 | [Flat deployment and one INI](../history/M5-T618-unified-frontend.md#s2-closure). Implementation pending. |
 | T618 S1 | [Frontend design](../history/M5-T618-unified-frontend.md#s1-closure) reviewed and amended in S2. |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |

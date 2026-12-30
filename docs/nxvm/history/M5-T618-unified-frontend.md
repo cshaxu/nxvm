@@ -167,3 +167,34 @@ Keep package coverage outside the host graph. Both the configuration
 schema for guest settings and any optional helper belong to the DLL.
 An add, remove and reselect test with unchanged host bytes is required
 before implementation acceptance. No product changes in this step.
+
+## S3 closure
+
+P1 a16cd7a9b5 verified on remote master. Checked the eight current App
+roots, eighteen distinct delivery names and both alternative INI examples.
+Four documentation gates, RunOS governance, LF and diff checks passed.
+P2 closes design correction only. Runtime, graph and binary invariance
+tests await implementation. T618 remains open.
+
+## S3 brief
+
+### M5 T618 S3 App-independent host and direct DLL selection
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S2](../history/M5-T618-unified-frontend.md#s2-closure). |
+| Admission And Approval | Owner requires App additions and removals without any EXE changes. |
+| Objective | Align the proposed receiver names, unified configuration semantics, DLL selection and integration scope before implementation. |
+| Non-goals | No source, build, test, artifact or normative rule edits. Do not change any installed configuration. |
+| Reference Baseline | 95028c7c51 with two proposed host widths and eighteen VM variants. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM plan, status and history only. Inspect existing product readers, deployment and graph selection. No actual ABI edit. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Check all eight product IDs, widths, variants and collision-free paths, configuration migration and targeted test examples. Four documentation gates, RunOS governance, diff and remote check. |
+| Expected Markers | Literal DLL basename, one unqualified machine section, opaque machine fields and an invariant EXE acceptance test. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
+| Original Owner Request | Select a DLL by filename, remove the secondary selector, forbid App-prefixed sections and keep all App knowledge outside the EXE. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
