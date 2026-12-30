@@ -1547,3 +1547,25 @@ first ACK to submit. DWM cadence selection, application scheduling
 and graphics kernel dependencies still need separation. Public
 source address handling requests only the next retrace. Do not
 synthesize extra refreshes or claim support for deeper flip queues.
+
+### Two-window composition cadence
+
+The 76 s guest records show cFrame advancing by one with cRefresh
+advancing by one 3814/3465 times in gui21w/gui21v and by two only
+23/206 times. Median qpcVBlank step for a single cFrame was
+16.680/16.657 ms. In pair24w/pitch25v those counts were 1/52 and
+2303/2122 with 33.312/33.299 ms steps. The slowdown is visible
+inside DWM before host sampling. These increments cannot identify
+the policy that selected the cadence.
+
+Win7 lean25w, same two windows, native 1080p development 1.14 with
+memory event capture, had 2311 double-refresh steps and zero single.
+In the central 60 s, 1790 Flip requests and 1746 paints, 29.10/s,
+paint p50/p95/p99/max 33.392/50.374/67.000/85.323 ms. First issue
+to flip p50/p95 19.147/22.466 ms. 41.547 process CPU seconds.
+11868 staged groups. Source checks spanned 5.903 s, uploads 0.342 s
+(2710104308 logical bytes), end to flush return 5.172 s. Intervals
+include scheduling and are not pure GPU time. Of 45600 wide records
+35537 repeated state, programs, constants and extended fields from
+the preceding wide observation. This alone does not establish matching
+source allocation or permission to combine draws.
