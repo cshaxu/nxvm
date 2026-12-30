@@ -792,6 +792,32 @@ static lib_i32 nxvm_hardware_test_board_base_fdc_seek_pins(nxvm_hardware_board_b
 }
 
 
+static lib_bool nxvm_hardware_test_board_base_fdc_competing_deadline(void *context,
+    lib_u64 now, lib_u64 *out_tick)
+{
+    (void)context;
+    *out_tick = now + 1u;
+    return LIB_TRUE;
+}
+
+static lib_bool nxvm_hardware_test_board_base_fdc_deadline(nxvm_hardware_board_base_state *board,
+    lib_u64 gate)
+{
+    const lib_bool timed = board->timing_declarations_copied;
+    const lib_bool explicit_dma = board->dma_clock_explicit;
+    const nxvm_hardware_board_base_profile_binding profile = board->profile_binding;
+    board->timing_declarations_copied = LIB_TRUE;
+    board->dma_clock_explicit = LIB_TRUE;
+    lib_bool failed = !nxvm_hardware_board_base_isolated_floppy_dma(board, gate - 1u, gate) ||
+        nxvm_hardware_board_base_isolated_floppy_dma(board, gate, gate);
+    board->profile_binding.next_deadline = nxvm_hardware_test_board_base_fdc_competing_deadline;
+    failed |= nxvm_hardware_board_base_isolated_floppy_dma(board, gate - 1u, gate);
+    board->profile_binding = profile;
+    board->dma_clock_explicit = explicit_dma;
+    board->timing_declarations_copied = timed;
+    return failed;
+}
+
 lib_i32 main(void)
 {
     static const lib_u8 specify_non_dma[] = {0x03u, 0xdfu, 0x03u};
@@ -1158,6 +1184,7 @@ lib_i32 main(void)
                     nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma);
                 failed |= !nxvm_hardware_chips_fdc8272_dma_byte_active(fdc->chip, byte_origin + 128u) ||
                     nxvm_hardware_chips_fdc8272_dma_byte_active(fdc->chip, byte_origin + 129u);
+                failed |= nxvm_hardware_test_board_base_fdc_deadline(board, byte_origin + 128u);
                 nxvm_hardware_board_base_fdc_advance_at(fdc, byte_origin + 127u);
                 failed |= nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma);
                 nxvm_hardware_board_base_fdc_advance_at(fdc, byte_origin + 128u);
