@@ -1990,3 +1990,24 @@ ms in the corresponding sampled interval. Keep this outlier
 separate from recurring half rate. No evidence of a uniform
 timer explanation. Hardware activity outside the measured GPU
 intervals and exact guest wait owners remain open.
+
+S25 P22. Rejected an isolated threadpool Flush1 prototype.
+The context was exclusive until worker return. Query, publication
+and completion remained ordered. Win7 SP1 job22w full 1080p
+overlap, 4560 moves, DWM on. Central 60 s, 1795 flips, 1756
+paints. DWM 1799 per 3598 refreshes, QPC -0.098 percent.
+Paint p50/p95/p99/max 33.372/50.592/66.614/84.721 ms.
+Issue to flip 15.245/22.299 ms median/p95. Dispatch p50
+0.030 ms. Machine spent 2.544 s in 18273 work joins. Process
+47.234 CPU seconds versus 38.969 recorded in tim21w. No
+cadence benefit or production adoption. No Vista rollout.
+
+In tim21w 3461 posted descriptors preceded first collection
+of the current group. 1546 and 1398 followed groups one
+and three. Typical packets copy from the just-drawn surface
+into blur input. Group two and four counts were 492 and 23.
+A partial target is not a complete sampled resource. Do not
+forward its undefined margins. In tim21v linear filter lists
+reuse parts of the preceding surface with strided input.
+Neither queue capacity nor posted counts prove that those
+commands can safely run concurrently. No frozen changes.
