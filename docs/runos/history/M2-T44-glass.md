@@ -2401,3 +2401,40 @@ Issue to flip 9.761/11.275 ms median/p95. Paint intervals
 33.413/66.674 ms p95/p99. ROI 33.282/66.371/284.073 ms
 p95/p99/max, 65 over 50 ms. QPC +0.00055 percent.
 Profiling changes workload. No production or disk change.
+
+S25 P33. Reused P28 movement endpoints against consecutive
+host paint returns. Intersect each return gap with each
+individual call and with time between calls. In bound29v
+32 of 40 intervals over 50 ms contained more than 22 ms
+of a single SetWindowPos, four contained more than 22 ms
+between calls and one satisfied both. In bound29w zero
+of nine met the call condition and three the between-call
+condition. Median largest single call overlap 28.3 vs
+1.0 ms. In Vista svc26v, gap31v and prof32v the call
+condition held for 45/60, 44/61 and 54/64 respectively.
+Thus the recurring large between-call stall does not
+represent most Vista long gaps.
+
+Using only VP counter intervals wholly inside each gap,
+median native PM reads per ms in bound29v were 5.40 for
+paint gaps up to 22 ms and 10.93 above 50 ms, median
+coverage 95 and 78 percent. Only one of the 40 long gaps
+averaged at least 30 reads/ms. Corresponding Win7 medians
+zero. Diagnostic grouping only, no rate or deadline change.
+
+Vista SP2 slow33v, diagnostic 1.16 Overlay. Sample only
+the time within movement calls exceeding 30 ms by guest
+QPC. Zero reported event losses. Of 72066 profile events,
+5224 inside such calls, all matched image ranges, 3622
+in hal.dll, 982 in ntkrnlpa.exe, 44 in runumd.dll and
+10 in runwdm.sys. PID 992 hosted ten services. It had
+104 samples in sysmain.dll. TID 2792 of that PID held
+3110 of about 5464 scheduled ms, DWM TID 1600 held 885.
+The kernel samples do not identify an originating service.
+Do not equate the entire host process to SysMain.
+
+Central 60 s, 3190 flips, 3177 paint returns and 3176 ROI
+changes. Issue to flip median/p95 9.836/11.318 ms. ROI
+intervals p95/p99/max 33.082/65.981/216.946 ms, 65 over
+50 ms. QPC -0.000024 percent. Instrumented evidence only.
+No service change or new release.
