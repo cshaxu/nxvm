@@ -23,3 +23,25 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
     file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/candidate-host.txt"
         CONTENT "$<TARGET_FILE:app-host>|$<TARGET_FILE_NAME:app-host>\n")
 endif()
+
+# Generate the ABI import archive without building the frontend. CMAKE_DLLTOOL
+# can refer to the other width when both MinGW distributions share PATH.
+add_library(app-host-services INTERFACE)
+if(MINGW)
+    foreach(tool IN ITEMS dlltool as)
+        execute_process(COMMAND "${CMAKE_C_COMPILER}" "-print-prog-name=${tool}"
+            OUTPUT_VARIABLE path OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+        file(REAL_PATH "${path}" ${tool})
+    endforeach()
+    set(archive "${CMAKE_CURRENT_BINARY_DIR}/services.a")
+    add_custom_command(OUTPUT "${archive}"
+        COMMAND "${dlltool}" --as "${as}"
+            --dllname "nxvm${repository_width}.exe"
+            --def "${CMAKE_CURRENT_SOURCE_DIR}/services.def" --output-lib "${archive}"
+        DEPENDS services.def "${dlltool}" "${as}" VERBATIM)
+    add_custom_target(app-host-imports DEPENDS "${archive}")
+    add_dependencies(app-host-services app-host-imports)
+    target_link_libraries(app-host-services INTERFACE "${archive}" lib-types kvm-types)
+else()
+    target_link_libraries(app-host-services INTERFACE app-host)
+endif()

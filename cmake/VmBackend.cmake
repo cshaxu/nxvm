@@ -18,7 +18,7 @@ function(repository_bind_services directory)
                 set(leaf "${CMAKE_MATCH_2}")
                 if(NOT leaf MATCHES "^(lib|kvm)-types$")
                     string(REPLACE "${leaf}"
-                        "$<IF:$<BOOL:$<TARGET_PROPERTY:NXVM_BACKEND>>,app-host,${leaf}>"
+                        "$<IF:$<BOOL:$<TARGET_PROPERTY:NXVM_BACKEND>>,app-host-services,${leaf}>"
                         link "${link}")
                 endif()
             endif()

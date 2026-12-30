@@ -11,7 +11,7 @@ function(repository_vm_image target name)
     endif()
     set_target_properties(${target} PROPERTIES NXVM_BACKEND TRUE
         PREFIX "" OUTPUT_NAME "${name}")
-    target_link_libraries(${target} PRIVATE app-host)
+    target_link_libraries(${target} PRIVATE app-host-services)
     if(MINGW)
         target_link_options(${target} PRIVATE -static-libgcc "LINKER:-Map,$<TARGET_FILE:${target}>.map")
     endif()
