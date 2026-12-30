@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S14 Clock consistency
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S13 P3 363d110dad. S17 joint verification. |
+| Admission And Approval | Owner requested clock, deadline and wake analysis. |
+| Original Owner Request | 60 FPS hardware Glass with correct device time. |
+| Objective | Distinguish HAL frequency calibration from tick loss, runtime drift and pause time. |
+| Non-goals | No rate compensation, guest-specific production paths or suppression of real interrupts. |
+| Reference Baseline | [S9 clocks](../history/M2-T44-glass.md#s9-refresh-attribution). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS Machine and matching checks, Core time under existing Shared scope. No frozen edits. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | Host-aligned measurements in both guests, pause and recovery, preserve legacy deadlines. |
+| Expected Markers | Raw QPC, frequency, tick, DWM, VP time and retrace differences. |
+| Asset Needs | Serial Overlay and S8 staging within temp.ini. |
+| Reporting Requirements | Report per-clock errors and attribution limits separately. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Exit Criteria | Explain and address avoidable drift. Preserve S13 gaps through S17. |
+| Similar-Issue Sweep | Calibration, halted VP, device priorities, pause, resume and soft backend. |
+
 ### M2 T44 S13 Interaction
 
 | Field | Required record |
