@@ -148,7 +148,7 @@ if(TARGET app-runos)
             add_test(NAME runos.guest-${kind}
                 COMMAND "${runos_node}" "${CMAKE_CURRENT_SOURCE_DIR}/integration/product/windows.cjs"
                     "${kind}" "$<TARGET_FILE:app-runos>" "$<TARGET_FILE:app-runos-test-native-check>"
-                    "${REPOSITORY_QUALIFICATION_DIR}/runos-${kind}" "$<TARGET_FILE:app-host>")
+                    "${REPOSITORY_QUALIFICATION_DIR}/runos-${kind}" "${repository_test_host}")
             set_tests_properties(runos.guest-${kind} PROPERTIES
                 LABELS "runos;integration;desktop" WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
                 TIMEOUT 190 RUN_SERIAL TRUE)
@@ -182,7 +182,7 @@ if(TARGET app-runos)
         "${CMAKE_CURRENT_LIST_DIR}/storage/fixed.cjs" "$<TARGET_FILE:app-runos-test-vhd-check>")
     set_tests_properties(runos.vhd PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     add_test(NAME runos.lease COMMAND "${runos_node}"
-        "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:app-runos>" "${runos_nasm}" "$<TARGET_FILE:app-host>")
+        "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:app-runos>" "${runos_nasm}" "${repository_test_host}")
     set_tests_properties(runos.lease PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
     # Keep interrupted disk tests outside the Ninja cache.
@@ -204,7 +204,7 @@ if(TARGET app-runos)
     test_fixture_object(app-runos-test-probe-fixture
         integration/product/probe.c app-runos-test-probe-check)
     set(post_program app-runos)
-    set(post_host "$<TARGET_FILE:app-host>")
+    set(post_host "${repository_test_host}")
     if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
         add_executable(app-runos-test-post-check ${runos_all_objects}
             $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)

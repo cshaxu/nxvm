@@ -1,3 +1,4 @@
+#include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/storage/mode_interface.h"
 #include "lib/types/memory_interface.h"
@@ -71,34 +72,45 @@ static const char *app_runos_product_disk_value(const nxvm_backend_request *requ
     const char *network = LIB_NULL, *disk = LIB_NULL;
     for (lib_size i = 0; i < request->count; ++i) {
         const nxvm_backend_pair *pair = &request->pairs[i];
-        if (lib_text_compare(pair->section, "machine")) return LIB_NULL;
+        if (lib_text_compare(pair->section, "machine")) {
+            lib_c_fprintf(lib_c_stderr, "RunOS: unsupported [%s].\n", pair->section);
+            return LIB_NULL;
+        }
         const char *key = pair->key, *value = pair->value;
         if (!key) continue;
         if (!lib_text_compare(key, "network")) network = value;
         else if (!lib_text_compare(key, "fixed_disk0")) disk = value;
         else if (!lib_text_compare(key, "memory_kib")) {
-            if (!app_runos_product_size(value, &config->memory_mib)) return LIB_NULL;
+            if (!app_runos_product_size(value, &config->memory_mib)) goto invalid;
             if (config->memory_mib != 1024u && config->memory_mib != 2048u &&
-                config->memory_mib != 4096u) return LIB_NULL;
+                config->memory_mib != 4096u) goto invalid;
         } else if (!lib_text_compare(key, "vram_kib")) {
             if (!app_runos_product_size(value, &config->vram_mib) ||
-                config->vram_mib < 16u || config->vram_mib > 256u) return LIB_NULL;
+                config->vram_mib < 16u || config->vram_mib > 256u) goto invalid;
         } else if (!lib_text_compare(key, "acpi")) {
             if (!lib_text_compare(value, "0")) config->acpi = LIB_FALSE;
-            else if (lib_text_compare(value, "1")) return LIB_NULL;
+            else if (lib_text_compare(value, "1")) goto invalid;
         } else if (!lib_text_compare(key, "boot_sequence")) {
-            if (!app_runos_product_boot_order(value, &config->order)) return LIB_NULL;
+            if (!app_runos_product_boot_order(value, &config->order)) goto invalid;
         } else if (!lib_text_compare(key, "scsi_controller")) {
             if (!lib_text_compare(value, "lsi")) config->controller = APP_RUNOS_PRODUCT_SCSI_LSI;
             else if (!lib_text_compare(value, "pcscsi")) config->controller = APP_RUNOS_PRODUCT_SCSI_PCSCSI;
-            else return LIB_NULL;
+            else goto invalid;
         } else if (!lib_text_compare(key, "fixed_disk0_mode")) {
             if (!lib_storage_mode_parse(value, LIB_FALSE, &config->mode) ||
-                config->mode == LIB_STORAGE_MEDIUM_READONLY) return LIB_NULL;
-        } else return LIB_NULL;
+                config->mode == LIB_STORAGE_MEDIUM_READONLY) goto invalid;
+        } else goto invalid;
+        continue;
+invalid:
+        lib_c_fprintf(lib_c_stderr, "RunOS: invalid [machine] %s=%.256s.\n", key, value);
+        return LIB_NULL;
     }
     /* Network defaults and eligibility depend on the final power setting. */
-    if (!config->controller || !app_runos_product_network(config, network)) return LIB_NULL;
+    if (!config->controller || !disk || !app_runos_product_network(config, network)) {
+        lib_c_fprintf(lib_c_stderr, "RunOS: [machine] %s.\n", !config->controller ?
+            "missing scsi_controller" : !disk ? "missing fixed_disk0" : "invalid network for acpi setting");
+        return LIB_NULL;
+    }
     return disk;
 }
 
