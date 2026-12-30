@@ -1341,3 +1341,48 @@ GUI probe in that same boot, Win7 delivered 3162 paints, 8.759/16.744
 ms submission to flip. The frequent 480x490 region occurred twice
 per flip with overlap and about once without. Do not infer identical
 composition workloads. Keep resize, phase attribution and idle open.
+
+## S21 Idle tracking and remaining work
+
+Continue the S18 scratch lease through S27 for driver, probe and
+trace reuse. No extra release. Shared 442120f69b and RunOS 03b8443c51
+track opted-in writable display overlays only. WHP consumes the dirty
+bitmap. Its final partial word could retain an unwritten high DWORD
+(executor smoke line 470). Initialize and mask before testing bits.
+Seven targeted checks passed after correction. Keep a full comparison
+on the first sample, changed mapping, aliases, query failure, host
+writes, nonidentity gamma and banks. The single owner finishes GPU and
+DMA writes before notification. No additional worker or timer.
+This relies on one private VRAM allocation without host synonyms.
+RunOS +61/-5 and Shared +206/-49 including tests. Core mapping update
+complexity rose by one predicate to 31. Keep lifecycle and bitmap
+consumption separate. No KVM changes.
+
+Development Overlay, hardware Glass 1.14, full native 1920x1080.
+Each row covers 60 s. CPU seconds for process and owner overlap.
+VP residence includes wait. Hypervisor time is part of VP runtime.
+VP counters use the nearest samples inside the observation.
+
+| Sample | Process / owner CPU s | VP residence / runtime / hypervisor s | HLT / IO / PM reads / cancellations | Unchanged / skipped | Unchanged wall s |
+| --- | --- | --- | --- | --- | --- |
+| idle21w Win7 | 5.906 / 5.203 | 55.671 / 2.370 / 1.016 | 7001 / 26657 / 21 / 11852 | 3599 / 0 | 2.084 |
+| idle21v Vista SP2 | 17.297 / 16.750 | 51.089 / 7.798 / 3.442 | 6890 / 488872 / 199847 / 10677 | 3594 / 0 | 1.965 |
+| tracked21v Vista SP2 | 15.063 / 14.391 | 52.470 / 7.340 / 3.491 | 6733 / 484010 / 191986 / 10541 | 3593 / 3583 | 0.539 |
+| tracked21w Win7 | 4.797 / 4.047 | 57.116 / 2.255 / 0.963 | 7161 / 25193 / 21 / 11953 | 3599 / 3598 | 0.588 |
+
+Win7 3600 vertical ACKs, one paint, 7.99 percent of one core.
+Vista six paints, 25.10 percent. Both miss 2 percent. Unchanged
+wall fell 71.8 and 72.6 percent respectively. Guest activity varies.
+Vista had 388k intercepts in the middle 20 seconds of idle21v.
+Do not attribute total process differences to the scan change.
+Vista k21v, 120 visible responses, p50/95/99/max 60.48/73.22/73.77/
+74.22 ms. First submission median 40.94 ms. Input remains open.
+
+GUI probe without the unintended console, 4560 movements per guest,
+composition enabled throughout. Central 60 s Win7 3334 paints and
+3332 visible changes, Vista 3318 and 3246. Visible p95/99/max ms
+33.138/34.397/51.053 and 33.148/34.626/115.775. Win7 QPF 1947519,
+QPC/TSC elapsed 76.7314/76.6563 s. Vista 76.93174/76.93130.
+Keep 137 and 291 move gaps above 25 ms including a Win7 DWM query
+interval of 52.644 ms and Vista SetWindowPos of 76.04 ms with
+about 0.4 ms of thread cycles. No causal scheduling claim.
