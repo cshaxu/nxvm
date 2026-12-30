@@ -2488,3 +2488,30 @@ returns accounted for 179 ms.
 to flip 9.017/10.444 ms median/p95. ROI p95/p99/max
 33.220/50.412/99.270 ms, 36 over 50 ms. QPC +0.00050
 percent. No driver, installed disk or release change.
+
+S25 P36. Rejected an isolated prototype reusing the primary
+write VP slice for reads. Vista SP2 slice36v in Overlay,
+same 1.16. Central 60 s had 13 complete moves over 30 ms
+totaling 463 ms, 82 read returns during seven such moves.
+P35 had 45 calls totaling 2209 ms. However, total observed
+read traffic fell from 19432 requests and 647.83 MiB to
+11849 and 376.11 MiB. Outside slow moves the median read
+start to service went from 3.2 to 176.6 microseconds.
+These are background workloads, not fixed transfer tests.
+Cannot claim equivalent throughput or a net improvement.
+
+3368 flips, 3363 paint returns but only 2745 ROI changes.
+Issue to flip 9.139/10.899 ms median/p95. Paint p95/p99
+32.898/35.192 ms. ROI p95/p99/max 34.078/50.260/84.834 ms.
+34 ROI gaps over 50 ms. Process CPU 59.531 s. QPC vs
+calibrated TSC -0.538 percent over the aligned endpoints.
+Relative to first move, QPC lag peaked at 374.36 ms at
+index 3951, exceeded 10 ms at 58 samples and recovered
+by the end. Host-aligned WHP TSC stayed close to host time.
+Earlier bound29v also peaked at 185.27 ms at index 3871
+with 53 samples above 10 ms despite good endpoint rate.
+Sample pairs can straddle preemption. Track sustained
+phase error as well as endpoint rate. Need to separate
+deadline settlement backlog from VP execution delays.
+No production, frozen tree, installed disk or release
+changes. Keep immediate read service.
