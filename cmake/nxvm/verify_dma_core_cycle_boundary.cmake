@@ -2,25 +2,25 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/dma_bus.c" dma)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/dma_bus_interface.h" dma_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/dma_bus.c" dma)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/dma_bus_interface.h" dma_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/machine_routes.c" core)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_interface.h" core_header)
 
-if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/devices/dma_bus.c" OR
-   EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/devices/dma_bus.h")
+if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/dma_bus.c" OR
+   EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/dma_bus.h")
     message(FATAL_ERROR "DMA aggregate retains a second App implementation")
 endif()
 file(GLOB_RECURSE app_dma_consumers
-    "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-my5160/*.h")
+    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
+    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h")
 foreach(path IN LISTS app_dma_consumers)
     file(READ "${path}" consumer)
-    if(consumer MATCHES "shared_dma_(primary|secondary|latch)|nxvm-hardware/board-base/dma_bus\\.h|nxvm-hardware/chips/dma8237/dma\\.h")
+    if(consumer MATCHES "shared_dma_(primary|secondary|latch)|ibmpc-hardware/board-base/dma_bus\\.h|ibmpc-hardware/chips/dma8237/dma\\.h")
         message(FATAL_ERROR "App borrows private DMA aggregate state: ${path}")
     endif()
 endforeach()

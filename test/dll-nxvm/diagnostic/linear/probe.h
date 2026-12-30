@@ -1,0 +1,13 @@
+#ifndef DLL_NXVM_TEST_DIAGNOSTIC_LINEAR_LINEAR_PROBE_H
+#define DLL_NXVM_TEST_DIAGNOSTIC_LINEAR_LINEAR_PROBE_H
+
+#include "surface.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
+
+x86_core_base_machine_executor_config dll_nxvm_test_diagnostic_linear_probe_config(void);
+void dll_nxvm_test_diagnostic_linear_probe_collect(dll_nxvm_test_diagnostic_linear_linear_surface *surface, lib_bool mapped);
+void dll_nxvm_test_diagnostic_linear_probe_window(dll_nxvm_test_diagnostic_linear_linear_surface *surface);
+void dll_nxvm_test_diagnostic_linear_probe_matrix(dll_nxvm_test_diagnostic_linear_linear_surface *surface);
+
+#endif

@@ -2,27 +2,27 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board.c" board_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/machine_board.c" board_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/port_interface.c" port_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" machine_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board_state.h" board_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/machine_board_state.h" board_header)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
 string(APPEND scheduler_source "\n${shared_scheduler}")
-if(machine_header MATCHES "nxvm_hardware_board_base_hdc[ \t]+\\*?[ \t]*hdc;" OR
-    NOT board_header MATCHES "nxvm_hardware_board_base_hdc[ \t]+\\*hdc;" OR
+if(machine_header MATCHES "ibmpc_hardware_board_base_hdc[ \t]+\\*?[ \t]*hdc;" OR
+    NOT board_header MATCHES "ibmpc_hardware_board_base_hdc[ \t]+\\*hdc;" OR
     scheduler_source MATCHES "board->hdc|core_machine_hdc_")
     message(FATAL_ERROR "HDC controller must have one board owner")
 endif()
-string(FIND "${board_source}" "lib_status nxvm_hardware_board_base_configure_hdc(" first)
+string(FIND "${board_source}" "lib_status ibmpc_hardware_board_base_configure_hdc(" first)
 if(first LESS 0)
     message(FATAL_ERROR "HDC construction is missing")
 endif()
 string(SUBSTRING "${board_source}" ${first} -1 construction)
-foreach(required "nxvm_hardware_board_base_hdc_port_addresses(" "x86_core_base_machine_install_port_routes("
-    "provider->write, board->hdc, LIB_FALSE, 0u" "nxvm_hardware_board_base_dma_bind_channel("
+foreach(required "ibmpc_hardware_board_base_hdc_port_addresses(" "x86_core_base_machine_install_port_routes("
+    "provider->write, board->hdc, LIB_FALSE, 0u" "ibmpc_hardware_board_base_dma_bind_channel("
     "x86_core_base_machine_remove_port_routes(board->core, board->hdc)"
-    "nxvm_hardware_board_base_hdc_clear_configuration(board->hdc)")
+    "ibmpc_hardware_board_base_hdc_clear_configuration(board->hdc)")
     string(FIND "${construction}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "HDC atomic route boundary is missing ${required}")

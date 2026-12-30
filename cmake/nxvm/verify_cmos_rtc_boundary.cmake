@@ -2,22 +2,22 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/chips/rtc146818/rtc.c" rtc_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/chips/rtc146818/rtc.c" rtc_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
 string(APPEND scheduler_source "\n${shared_scheduler}")
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/board_advance.c" advance_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board.c" board_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/machine_devices.c"
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/board_advance.c" advance_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/machine_board.c" board_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/runtime/machine_devices.c"
     devices_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/pc_at_profile.c"
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/pc_at_profile.c"
     profile_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/pc_at_profile_interface.h"
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/pc_at_profile_interface.h"
     profile_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/at_assembly.c" assembly_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/at_assembly.c" assembly_source)
 
 foreach(forbidden IN ITEMS "machine->board->shared_rtc"
-    "machine->board->rtc_selected_register" "nxvm_hardware_chips_rtc146818_advance(")
+    "machine->board->rtc_selected_register" "ibmpc_hardware_chips_rtc146818_advance(")
     string(FIND "${scheduler_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)
         message(FATAL_ERROR "Core scheduler directly owns board RTC: ${forbidden}")
@@ -32,24 +32,24 @@ foreach(forbidden IN ITEMS "time(" "localtime(" "GetSystemTime"
     endif()
 endforeach()
 
-foreach(required IN ITEMS "nxvm_hardware_chips_rtc146818_advance" "rtc->output("
-    "NXVM_HARDWARE_CHIPS_RTC146818_REG_C_IRQF" "NXVM_HARDWARE_CHIPS_RTC146818_REG_C_UF" "NXVM_HARDWARE_CHIPS_RTC146818_REG_C_PF")
+foreach(required IN ITEMS "ibmpc_hardware_chips_rtc146818_advance" "rtc->output("
+    "IBMPC_HARDWARE_CHIPS_RTC146818_REG_C_IRQF" "IBMPC_HARDWARE_CHIPS_RTC146818_REG_C_UF" "IBMPC_HARDWARE_CHIPS_RTC146818_REG_C_PF")
     string(FIND "${rtc_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "CMOS RTC state/IRQ contract is incomplete: ${required}")
     endif()
 endforeach()
 
-foreach(required IN ITEMS "nxvm_hardware_board_base_pic_irq_source_assert"
-    "nxvm_hardware_board_base_pic_irq_source_deassert" "rtc_selected_register"
-    "nxvm_hardware_chips_rtc146818_create" "x86_core_base_machine_install_port_routes")
+foreach(required IN ITEMS "ibmpc_hardware_board_base_pic_irq_source_assert"
+    "ibmpc_hardware_board_base_pic_irq_source_deassert" "rtc_selected_register"
+    "ibmpc_hardware_chips_rtc146818_create" "x86_core_base_machine_install_port_routes")
     string(FIND "${board_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "CMOS RTC board binding is incomplete: ${required}")
     endif()
 endforeach()
-string(FIND "${board_source}" "lib_status nxvm_hardware_board_base_configure_rtc_cmos(" rtc_start)
-string(FIND "${board_source}" "lib_status nxvm_hardware_board_base_configure_planar_parity(" rtc_end)
+string(FIND "${board_source}" "lib_status ibmpc_hardware_board_base_configure_rtc_cmos(" rtc_start)
+string(FIND "${board_source}" "lib_status ibmpc_hardware_board_base_configure_planar_parity(" rtc_end)
 if(rtc_start LESS 0 OR rtc_end LESS rtc_start)
     message(FATAL_ERROR "CMOS RTC construction range is missing")
 endif()
@@ -62,11 +62,11 @@ foreach(forbidden IN ITEMS "executor_port" "port_checkpoint"
         message(FATAL_ERROR "CMOS RTC retains a raw port-registration path: ${forbidden}")
     endif()
 endforeach()
-if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/devices/rtc.c" OR
-   EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/devices/rtc.h")
+if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/rtc.c" OR
+   EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/rtc.h")
     message(FATAL_ERROR "Legacy RTC mechanism must not coexist with Shared RTC")
 endif()
-foreach(forbidden IN ITEMS "app-nxvm/" "core_machine_pic" "selected_register"
+foreach(forbidden IN ITEMS "dll-nxvm/" "core_machine_pic" "selected_register"
     "timing_provenance")
     string(FIND "${rtc_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)
@@ -74,12 +74,12 @@ foreach(forbidden IN ITEMS "app-nxvm/" "core_machine_pic" "selected_register"
     endif()
 endforeach()
 
-string(FIND "${advance_source}" "nxvm_hardware_chips_rtc146818_advance" machine_advance_position)
-string(FIND "${board_source}" "nxvm_hardware_board_base_configure_rtc_cmos"
+string(FIND "${advance_source}" "ibmpc_hardware_chips_rtc146818_advance" machine_advance_position)
+string(FIND "${board_source}" "ibmpc_hardware_board_base_configure_rtc_cmos"
     machine_binding_position)
 string(FIND "${devices_source}" "core_machine_rtc_" device_position)
-string(FIND "${profile_source}" "nxvm_hardware_board_base_at_topology_materialize" profile_position)
-string(FIND "${assembly_source}" "NXVM_HARDWARE_BOARD_AT_DEVICE_CMOS" endpoint_position)
+string(FIND "${profile_source}" "ibmpc_hardware_board_base_at_topology_materialize" profile_position)
+string(FIND "${assembly_source}" "IBMPC_HARDWARE_BOARD_AT_DEVICE_CMOS" endpoint_position)
 string(FIND "${assembly_source}" "result.rtc_cmos.index_port" index_position)
 string(FIND "${assembly_source}" "result.rtc_cmos.data_port" data_position)
 string(FIND "${assembly_source}" "result.rtc_cmos.irq" irq_position)

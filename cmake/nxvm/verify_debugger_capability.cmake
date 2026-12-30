@@ -3,8 +3,8 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(GLOB_RECURSE debugger_sources
-    "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/*.[ch]"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/debug.[ch]")
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/runtime/*.[ch]"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/runtime/debug.[ch]")
 foreach(source IN LISTS debugger_sources)
     file(READ "${source}" contents)
     foreach(forbidden "core_machine_debug_cpu_borrow"

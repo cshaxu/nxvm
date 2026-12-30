@@ -1,0 +1,16 @@
+#ifndef DLL_PC110_CLOCK_H
+#define DLL_PC110_CLOCK_H
+
+#define DLL_PC110_CPU_CLOCK_HZ 33000000u
+#define DLL_PC110_AUDIO_SAMPLE_RATE 48000u
+#define DLL_PC110_PIT_INPUT_HZ 1193182u
+#define DLL_PC110_RTC_INPUT_HZ 32768u
+/* L2 nominal vertical-sync cadence on the existing Core clock. */
+#define DLL_PC110_VSYNC_HZ 60u
+/* L2 nominal 100 us command-service quantum, on the one Core/KBC axis. */
+#define DLL_PC110_KBC_COMMAND_RESPONSE_TICKS (DLL_PC110_CPU_CLOCK_HZ / 10000u)
+/* L2 nominal refresh period, rounded onto the one Core time axis. */
+#define DLL_PC110_REFRESH_SOURCE_TICKS \
+    ((18u * DLL_PC110_CPU_CLOCK_HZ + DLL_PC110_PIT_INPUT_HZ / 2u) / DLL_PC110_PIT_INPUT_HZ)
+
+#endif

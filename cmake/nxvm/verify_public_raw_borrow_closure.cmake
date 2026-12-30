@@ -11,21 +11,21 @@ foreach(source IN LISTS sources)
     if(contents MATCHES "core_machine_(configuration|debug)_[a-z0-9_]*borrow"
        OR contents MATCHES "${word_start}profile(_[a-z0-9]+)*_borrow${word_end}"
        OR contents MATCHES "#[ \t\r\n]*include[ \t\r\n]*[<\"](\\.\\./)*test/support/"
-       OR contents MATCHES "core_token[ \t\r\n]*=[ \t\r\n]*\\([^\r\n]*(type_unsigned_pointer|nxvm_hardware_board_base_dma[ \t\r\n]*\\*)"
-       OR contents MATCHES "\\(nxvm_hardware_board_base_dma[ \t\r\n]*\\*\\)[ \t\r\n]*[^\r\n]*core_token")
+       OR contents MATCHES "core_token[ \t\r\n]*=[ \t\r\n]*\\([^\r\n]*(type_unsigned_pointer|ibmpc_hardware_board_base_dma[ \t\r\n]*\\*)"
+       OR contents MATCHES "\\(ibmpc_hardware_board_base_dma[ \t\r\n]*\\*\\)[ \t\r\n]*[^\r\n]*core_token")
         message(FATAL_ERROR "${relative}: raw borrow, test include, or DMA token conversion")
     endif()
     string(TOLOWER "${source}" source_lower)
     if(source_lower MATCHES "_interface\\.h$")
-        if(contents MATCHES "#[ \t\r\n]*include[ \t\r\n]*[<\"](app-nxvm/devices|nxvm-hardware/x86|x86-core-base/machine|x86-core-soft/(cpu|machine)|nxvm-hardware/(board-base|board-at|board-xt))/(cpu|cpu_instructions|dma|fdc|hdc|kbc|machine|machine_board_state|memory|pic|pit|port|rtc|vadp)\\.h[>\"]")
+        if(contents MATCHES "#[ \t\r\n]*include[ \t\r\n]*[<\"](dll-nxvm/devices|ibmpc-hardware/x86|x86-core-base/machine|x86-core-soft/(cpu|machine)|ibmpc-hardware/(board-base|board-at|board-xt))/(cpu|cpu_instructions|dma|fdc|hdc|kbc|machine|machine_board_state|memory|pic|pit|port|rtc|vadp)\\.h[>\"]")
             message(FATAL_ERROR "${relative}: private machine header")
         endif()
         set(layout "${contents}")
-        foreach(opaque IN ITEMS nxvm_hardware_board_base_vadp nxvm_hardware_board_base_fdc nxvm_hardware_board_base_hdc core_machine_rtc)
+        foreach(opaque IN ITEMS ibmpc_hardware_board_base_vadp ibmpc_hardware_board_base_fdc ibmpc_hardware_board_base_hdc core_machine_rtc)
             string(REGEX REPLACE "${word_start}typedef[ \t\r\n]+struct[ \t\r\n]+${opaque}[ \t\r\n]+${opaque}[ \t\r\n]*;" "\\1" layout "${layout}")
             string(REGEX REPLACE "${word_start}${opaque}[ \t\r\n]*\\*" "\\1" layout "${layout}")
         endforeach()
-        if(layout MATCHES "${word_start}(t_cpu|t_cpuins|x86_core_soft_cpu_registers|x86_core_soft_cpu_instruction|t_ram|t_port|t_pic|t_pit|nxvm_hardware_board_base_dma|nxvm_hardware_board_base_vadp|nxvm_hardware_board_base_fdc|nxvm_hardware_board_base_hdc|core_machine_rtc)${word_end}")
+        if(layout MATCHES "${word_start}(t_cpu|t_cpuins|x86_core_soft_cpu_registers|x86_core_soft_cpu_instruction|t_ram|t_port|t_pic|t_pit|ibmpc_hardware_board_base_dma|ibmpc_hardware_board_base_vadp|ibmpc_hardware_board_base_fdc|ibmpc_hardware_board_base_hdc|core_machine_rtc)${word_end}")
             message(FATAL_ERROR "${relative}: private machine layout")
         endif()
     endif()

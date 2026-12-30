@@ -17,42 +17,42 @@ if(implicit_fpu_state)
 endif()
 
 file(GLOB_RECURSE consumers
-    "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-my5160/*.h"
-    "${PROJECT_SOURCE_DIR}/test/app-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-my5170/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-my5160/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/test/app-my5170/*.h"
-    "${PROJECT_SOURCE_DIR}/test/app-my5160/*.h"
+    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
+    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h"
+    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.c"
+    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.h"
+    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.h"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/*.c"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/*.h"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-at/*.c"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-at/*.h"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-xt/*.c"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-xt/*.h"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/*.c"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/*.h"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-at/*.c"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-at/*.h"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.c"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.h"
     "${PROJECT_SOURCE_DIR}/test/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/test/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/test/x86-core-soft/machine/*.h"
     "${PROJECT_SOURCE_DIR}/test/x86-core-base/machine/*.h"
-    "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-base/*.c"
-    "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-base/*.h"
-    "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-at/*.c"
-    "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-at/*.h"
-    "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-xt/*.c"
-    "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-xt/*.h")
+    "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-base/*.c"
+    "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-base/*.h"
+    "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-at/*.c"
+    "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-at/*.h"
+    "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-xt/*.c"
+    "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-xt/*.h")
 foreach(path IN LISTS consumers)
     file(READ "${path}" consumer)
     if(consumer MATCHES "x86-core-soft/fpu/fpu\\.h" OR
-       consumer MATCHES "app-nxvm/devices/fpu" OR
+       consumer MATCHES "dll-nxvm/devices/fpu" OR
        consumer MATCHES "fpu[ \t]*->[ \t]*(busy|profile|registers|completion_remaining_ticks)" OR
        consumer MATCHES "fpu[ \t]*\\.")
         message(FATAL_ERROR "Private or retired FPU boundary in ${path}")

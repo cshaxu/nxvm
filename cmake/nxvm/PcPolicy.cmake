@@ -1,14 +1,14 @@
-include("${CMAKE_SOURCE_DIR}/src/nxvm-product/composition/build.cmake")
-set(pc_product_version_header "${CMAKE_SOURCE_DIR}/src/nxvm-product/composition/version.h")
+include("${CMAKE_SOURCE_DIR}/src/ibmpc-machine/backend/build.cmake")
+set(pc_product_version_header "${CMAKE_SOURCE_DIR}/src/exe-nxvm/version.h")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${pc_product_version_header}")
 file(STRINGS "${pc_product_version_header}" pc_product_version_declaration
-    REGEX "^#define NXVM_PRODUCT_COMPOSITION_VERSION ")
-string(REGEX REPLACE "^#define NXVM_PRODUCT_COMPOSITION_VERSION \"([^\"]+)\"$" "\\1"
+    REGEX "^#define EXE_NXVM_PRODUCT_VERSION ")
+string(REGEX REPLACE "^#define EXE_NXVM_PRODUCT_VERSION \"([^\"]+)\"$" "\\1"
     NXVM_PC_PRODUCT_VERSION "${pc_product_version_declaration}")
 
-function(nxvm_product_request target)
+function(ibmpc_machine_backend_request target)
     target_link_libraries(${target} INTERFACE
-        "$<IF:$<BOOL:$<TARGET_PROPERTY:NXVM_EXECUTION_REQUEST>>,$<TARGET_PROPERTY:NXVM_EXECUTION_REQUEST>,nxvm-product-exact>")
+        "$<IF:$<BOOL:$<TARGET_PROPERTY:NXVM_EXECUTION_REQUEST>>,$<TARGET_PROPERTY:NXVM_EXECUTION_REQUEST>,ibmpc-machine-backend-exact>")
 endfunction()
 
 function(nxvm_select_service target policy source)

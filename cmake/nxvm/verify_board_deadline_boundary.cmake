@@ -5,22 +5,22 @@ endif()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" core)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
 string(APPEND core "\n${shared_scheduler}")
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/board_deadline.c" board)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board.c" creation)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/board_deadline.c" board)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/machine_board.c" creation)
 string(FIND "${core}" "x86_core_base_machine_dma_grant_advance(" advance_start)
 if(advance_start LESS 0)
     message(FATAL_ERROR "Core scheduler observation boundary is missing")
 endif()
 string(SUBSTRING "${core}" 0 ${advance_start} core_observation)
 
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/xt_binding.c" xt)
-if(core MATCHES "nxvm_hardware_chips_xtkeyboard_ticks_until_event" OR NOT xt MATCHES "nxvm_hardware_chips_xtkeyboard_ticks_until_event")
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/xt_binding.c" xt)
+if(core MATCHES "ibmpc_hardware_chips_xtkeyboard_ticks_until_event" OR NOT xt MATCHES "ibmpc_hardware_chips_xtkeyboard_ticks_until_event")
     message(FATAL_ERROR "XT deadline must be bound outside Core")
 endif()
-foreach(query "nxvm_hardware_chips_pit825x_ticks_until_next_output(" "nxvm_hardware_chips_rtc146818_ticks_until_irq("
-    "nxvm_hardware_board_base_dma_has_pending_request(" "nxvm_hardware_board_base_fdc_next_due_tick("
-    "nxvm_hardware_board_base_hdc_next_due_tick(" "nxvm_hardware_board_at_kbc_ticks_until_event("
-    "nxvm_hardware_board_base_pic_ticks_until_event("
+foreach(query "ibmpc_hardware_chips_pit825x_ticks_until_next_output(" "ibmpc_hardware_chips_rtc146818_ticks_until_irq("
+    "ibmpc_hardware_board_base_dma_has_pending_request(" "ibmpc_hardware_board_base_fdc_next_due_tick("
+    "ibmpc_hardware_board_base_hdc_next_due_tick(" "ibmpc_hardware_board_at_kbc_ticks_until_event("
+    "ibmpc_hardware_board_base_pic_ticks_until_event("
     "board->keyboard_binding->deadline(")
     string(FIND "${core_observation}" "${query}" core_position)
     string(FIND "${board}" "${query}" board_position)
@@ -35,7 +35,7 @@ foreach(required "x86_core_base_machine_publish_elapsed_ticks(" "machine->attach
         message(FATAL_ERROR "Core deadline composition lacks ${required}")
     endif()
 endforeach()
-string(FIND "${creation}" "nxvm_hardware_board_base_deadline_observe" binding)
+string(FIND "${creation}" "ibmpc_hardware_board_base_deadline_observe" binding)
 if(binding LESS 0)
     message(FATAL_ERROR "Board deadline provider is not bound at construction")
 endif()

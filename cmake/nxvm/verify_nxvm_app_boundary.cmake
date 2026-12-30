@@ -1,17 +1,17 @@
-file(GLOB_RECURSE nxvm_sources "${CMAKE_SOURCE_DIR}/src/app-nxvm/*.c"
-    "${CMAKE_SOURCE_DIR}/src/app-nxvm/*.h")
+file(GLOB_RECURSE nxvm_sources "${CMAKE_SOURCE_DIR}/src/dll-nxvm/*.c"
+    "${CMAKE_SOURCE_DIR}/src/dll-nxvm/*.h")
 foreach(source IN LISTS nxvm_sources)
     file(READ "${source}" text)
-    if(text MATCHES "#[ \t]*include[^\n]*app-(my5160|my5170)/")
+    if(text MATCHES "#[ \t]*include[^\n]*dll-(5160|5170)/")
         message(FATAL_ERROR "NXVM includes a peer App: ${source}")
     endif()
 endforeach()
-set(PROJECT_APP_TEST_OWNER "app-nxvm")
+set(PROJECT_APP_TEST_OWNER "dll-nxvm")
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_app_test_support_boundary.cmake")
 unset(PROJECT_APP_TEST_OWNER)
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default" AND
         (NOT NXVM_PRODUCT_ARTIFACT_NAME STREQUAL "nxvm" OR
-         NOT NXVM_PRODUCT_FIXTURE STREQUAL "${CMAKE_SOURCE_DIR}/test/app-nxvm/integration"))
+         NOT NXVM_PRODUCT_FIXTURE STREQUAL "${CMAKE_SOURCE_DIR}/test/dll-nxvm/integration"))
     message(FATAL_ERROR "Wrong nxvm artifact or fixture owner")
 endif()
 if(EXISTS "${CMAKE_SOURCE_DIR}/cmake/nxvm/profile_binding.h.in")

@@ -2,24 +2,24 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/media/hdd.c" hdd_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/media/hdd_interface.h" hdd_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/media/fdd.c" fdd_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/media/hdd.c" hdd_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/media/hdd_interface.h" hdd_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/media/fdd.c" fdd_source)
 
 foreach(retired IN ITEMS fdd.c fdd.h fdd_private.h hdd.c hdd.h hdd_private.h media.h)
-    if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-nxvm/machine/media/${retired}")
+    if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/machine/media/${retired}")
         message(FATAL_ERROR "Retired App media implementation remains: ${retired}")
     endif()
 endforeach()
-file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-my5160/*.h")
+file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
+    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h")
 foreach(app_source IN LISTS app_sources)
     file(READ "${app_source}" source)
-    if(source MATCHES "nxvm-machine/media/(fdd|hdd)\\.h")
+    if(source MATCHES "ibmpc-machine/media/(fdd|hdd)\\.h")
         message(FATAL_ERROR "App imports Shared-private media layout: ${app_source}")
     endif()
 endforeach()

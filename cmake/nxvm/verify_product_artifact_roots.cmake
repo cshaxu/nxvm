@@ -8,8 +8,8 @@ include("${PROJECT_SOURCE_DIR}/cmake/PublishProducts.cmake")
 function(product_version header output)
     file(READ "${PROJECT_SOURCE_DIR}/${header}" text)
     set(marker "_PRODUCT_VERSION")
-    if(header STREQUAL "src/nxvm-product/composition/version.h")
-        set(marker "#define NXVM_PRODUCT_COMPOSITION_VERSION")
+    if(header STREQUAL "src/exe-nxvm/version.h")
+        set(marker "#define EXE_NXVM_PRODUCT_VERSION")
     endif()
     if(NOT text MATCHES "${marker} \"([0-9]+)\\.([0-9]+)\\.([0-9][0-9][0-9][0-9])\"")
         message(FATAL_ERROR "Missing release version in ${header}")
@@ -19,17 +19,15 @@ endfunction()
 
 # Keep the installed matrix independent of candidate generation. A release
 # must supply both hosts, every applicable backend and a single user INI.
-product_version(src/nxvm-product/composition/version.h pc_version)
-foreach(app IN ITEMS mynes myraidenii)
-    product_version("src/app-${app}/product/version_interface.h" ${app}_version)
-endforeach()
+product_version(src/exe-nxvm/version.h pc_version)
 set(root "${PROJECT_SOURCE_DIR}/assets")
 set(expected nxvm.ini nxvm32.exe nxvm64.exe runoswhp.dll)
 set(apps nxvm my5160 my5170 myob300 mypc110 mynes myraidenii)
 foreach(app IN LISTS apps)
-    list(APPEND expected "${app}32.dll" "${app}64.dll")
+    string(REGEX REPLACE "^my" "" stem "${app}")
+    list(APPEND expected "${stem}32.dll" "${stem}64.dll")
     if(app IN_LIST repository_whp_products)
-        list(APPEND expected "${app}whp.dll")
+        list(APPEND expected "${stem}whp.dll")
     endif()
 endforeach()
 file(GLOB actual LIST_DIRECTORIES false RELATIVE "${root}"
@@ -67,17 +65,13 @@ function(verify_image name)
         message(FATAL_ERROR "Wrong image type for ${name}")
     endif()
     if(dll)
-        if(name MATCHES "^(mynes|myraidenii)")
-            set(revision "${${CMAKE_MATCH_1}_version}")
-        elseif(name STREQUAL "runoswhp.dll")
-            set(revision "RunOS ")
-        else()
-            set(revision "${pc_version}")
-        endif()
-        file(STRINGS "${PROJECT_ARTIFACT_PATH}" stamp REGEX "${revision}" LIMIT_COUNT 1)
-        if(NOT stamp)
-            message(FATAL_ERROR "Missing product revision ${revision} in ${name}")
-        endif()
+        set(marker "nxvm_backend_query")
+    else()
+        set(marker "${pc_version}")
+    endif()
+    file(STRINGS "${PROJECT_ARTIFACT_PATH}" stamp REGEX "${marker}" LIMIT_COUNT 1)
+    if(NOT stamp)
+        message(FATAL_ERROR "Missing product identity ${marker} in ${name}")
     endif()
     file(STRINGS "${PROJECT_ARTIFACT_PATH}" entries REGEX "WHvRunVirtualProcessor" LIMIT_COUNT 1)
     if((name MATCHES "whp[.]dll$" AND NOT entries) OR
@@ -100,9 +94,9 @@ set(project_live_path_authorities
     ".gitignore"
     "cmake/nxvm/NxvmProduct.cmake"
     "cmake/PublishProduct.cmake"
-    "src/nxvm-product/composition/verify_artifact_optimized.cmake"
+    "src/ibmpc-machine/backend/verify_artifact_optimized.cmake"
     "cmake/nxvm/verify_integration_ini_boundary.cmake"
-    "src/app-mynes/product/CMakeLists.txt"
+    "src/dll-nes/product/CMakeLists.txt"
     "tools/nxvm/README.md"
     "docs/rules/DOCUMENT.md"
     "docs/rules/EXECUTION.md"

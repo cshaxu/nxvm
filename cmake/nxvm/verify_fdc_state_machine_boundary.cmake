@@ -2,27 +2,27 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/fdc.c" fdc_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/fdc.h" fdc_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/chips/fdc8272/fdc.c" chip_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/chips/fdc8272/fdc.h" chip_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/chips/fdc8272/fdc8272_interface.h" chip_interface)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/board_deadline.c" board_deadline_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board.c" board_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/fdc.c" fdc_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/fdc.h" fdc_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/chips/fdc8272/fdc.c" chip_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/chips/fdc8272/fdc.h" chip_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/chips/fdc8272/fdc8272_interface.h" chip_interface)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/board_deadline.c" board_deadline_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/machine_board.c" board_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" scheduler_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
 string(APPEND scheduler_source "\n${shared_scheduler}")
-file(READ "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-base/board_fdc_smoke.c"
+file(READ "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-base/board_fdc_smoke.c"
     core_fixture)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/media/fdd_interface.h" fdd_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-machine/media/fdd.c" fdd_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/media/fdd_interface.h" fdd_header)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/media/fdd.c" fdd_source)
 
 if(scheduler_source MATCHES "board->fdc|core_machine_fdc_")
     message(FATAL_ERROR "Core scheduler directly owns board FDC")
 endif()
 
 foreach(forbidden IN ITEMS "pImgBase" "pCurrByte" "transCount"
-    "core_machine_memory_" "core_machine_pic_set_irq" "t_fdd" "nxvm_machine_media_fdd"
+    "core_machine_memory_" "core_machine_pic_set_irq" "t_fdd" "ibmpc_machine_media_fdd"
     "connect.fdd" "vm_machine_fdd_")
     string(FIND "${fdc_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)
@@ -36,18 +36,18 @@ foreach(source_text IN ITEMS "${fdc_source}" "${fdc_header}" "${core_fixture}")
     endif()
 endforeach()
 
-foreach(required IN ITEMS "nxvm_hardware_board_base_configure_fdc"
-    "nxvm_hardware_board_base_configure_dma" "CORE-FDC-MEDIA:OK")
+foreach(required IN ITEMS "ibmpc_hardware_board_base_configure_fdc"
+    "ibmpc_hardware_board_base_configure_dma" "CORE-FDC-MEDIA:OK")
     string(FIND "${core_fixture}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Core FDC fixture is incomplete: ${required}")
     endif()
 endforeach()
 
-foreach(required IN ITEMS "nxvm_hardware_chips_fdc8272_create" "nxvm_hardware_chips_fdc8272_destroy" "nxvm_hardware_board_base_media_query"
-    "nxvm_hardware_board_base_media_read_bytes" "nxvm_hardware_board_base_media_write_bytes"
-    "nxvm_hardware_board_base_media_format_sectors" "fdc->connect.dma_request_assert"
-    "nxvm_hardware_board_base_pic_irq_source_assert")
+foreach(required IN ITEMS "ibmpc_hardware_chips_fdc8272_create" "ibmpc_hardware_chips_fdc8272_destroy" "ibmpc_hardware_board_base_media_query"
+    "ibmpc_hardware_board_base_media_read_bytes" "ibmpc_hardware_board_base_media_write_bytes"
+    "ibmpc_hardware_board_base_media_format_sectors" "fdc->connect.dma_request_assert"
+    "ibmpc_hardware_board_base_pic_irq_source_assert")
     string(FIND "${fdc_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "FDC state-machine contract is incomplete: ${required}")
@@ -65,8 +65,8 @@ string(FIND "${fdc_source}" "x86_core_base_machine_install_port_routes" position
 if(position EQUAL -1)
     message(FATAL_ERROR "FDC must publish one Core-owned port route batch")
 endif()
-string(FIND "${board_source}" "lib_status nxvm_hardware_board_base_configure_fdc(" fdc_start)
-string(FIND "${board_source}" "lib_status nxvm_hardware_board_base_configure_hdc(" fdc_end)
+string(FIND "${board_source}" "lib_status ibmpc_hardware_board_base_configure_fdc(" fdc_start)
+string(FIND "${board_source}" "lib_status ibmpc_hardware_board_base_configure_hdc(" fdc_end)
 if(fdc_start LESS 0 OR fdc_end LESS fdc_start)
     message(FATAL_ERROR "FDC board construction range is missing")
 endif()
@@ -76,49 +76,49 @@ if(fdc_board MATCHES "executor_port|port_checkpoint|core_machine_port_registrati
     message(FATAL_ERROR "FDC board construction bypasses the Core route batch")
 endif()
 
-foreach(required IN ITEMS "NXVM_HARDWARE_CHIPS_FDC8272_PHASE_COMMAND" "NXVM_HARDWARE_CHIPS_FDC8272_PHASE_RESULT"
-    "nxvm_hardware_chips_fdc8272_next_due_tick" "nxvm_hardware_chips_fdc8272_poll_ready" "nxvm_hardware_chips_fdc8272_transfer_byte")
+foreach(required IN ITEMS "IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_COMMAND" "IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_RESULT"
+    "ibmpc_hardware_chips_fdc8272_next_due_tick" "ibmpc_hardware_chips_fdc8272_poll_ready" "ibmpc_hardware_chips_fdc8272_transfer_byte")
     string(FIND "${chip_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Shared FDC mechanism missing: ${required}")
     endif()
 endforeach()
-foreach(forbidden IN ITEMS "app-nxvm" "x86-core-soft/machine/" "x86-core-base/machine/" "core_machine_" "t_port" "media_registry"
+foreach(forbidden IN ITEMS "dll-nxvm" "x86-core-soft/machine/" "x86-core-base/machine/" "core_machine_" "t_port" "media_registry"
     "VFDC_DOR" "VFDC_CCR" "drive_cylinder")
     string(FIND "${chip_source}${chip_header}${chip_interface}" "${forbidden}" position)
     if(NOT position EQUAL -1)
         message(FATAL_ERROR "Shared FDC retains board ownership: ${forbidden}")
     endif()
 endforeach()
-if(chip_interface MATCHES "struct[ \t\r\n]+nxvm_hardware_chips_fdc8272_device[ \t\r\n]*\\{")
+if(chip_interface MATCHES "struct[ \t\r\n]+ibmpc_hardware_chips_fdc8272_device[ \t\r\n]*\\{")
     message(FATAL_ERROR "Shared FDC public layout is not opaque")
 endif()
-file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-my5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-my5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/app-my5160/*.h"
+file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
+    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.h"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/*.c"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/*.h"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-at/*.c"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-at/*.h"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-xt/*.c"
-    "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-xt/*.h")
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/*.c"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/*.h"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-at/*.c"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-at/*.h"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.c"
+    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.h")
 foreach(path IN LISTS app_sources)
     file(READ "${path}" source)
-    if(source MATCHES "nxvm-hardware/chips/fdc8272/fdc\\.[ch]" OR
+    if(source MATCHES "ibmpc-hardware/chips/fdc8272/fdc\\.[ch]" OR
         source MATCHES "core_machine_fdc_PHASE_" OR
         source MATCHES "fdc\\.data\\.(phase|seek_pending|pcn|cmd|ret|flagINTR)" OR
         source MATCHES "fdc->data\\.(phase|seek_pending|pcn|cmd|ret|flagINTR)")
         message(FATAL_ERROR "NXVM crosses the opaque FDC boundary: ${path}")
     endif()
 endforeach()
-string(FIND "${board_deadline_source}" "nxvm_hardware_board_base_fdc_next_due_tick" position)
+string(FIND "${board_deadline_source}" "ibmpc_hardware_board_base_fdc_next_due_tick" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "Board deadline observation must consume the FDC chip contract")
 endif()

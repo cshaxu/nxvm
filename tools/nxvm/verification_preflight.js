@@ -38,7 +38,7 @@ function verify(names, read) {
 function run(args, report) {
     if (args.length && (args.length !== 1 || args[0] !== '--manifests'))
         throw new Error('usage: node tools/nxvm/verification_preflight.js [--manifests]');
-    for (const pkg of ['x86-core-base', 'x86-core-soft', 'nxvm-hardware', 'nxvm-machine', 'nxvm-product']) {
+    for (const pkg of ['x86-core-base', 'x86-core-soft', 'ibmpc-hardware', 'ibmpc-machine']) {
         for (const side of ['src', 'test']) {
             const directory = side + '/' + pkg;
             const start = performance.now();
