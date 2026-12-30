@@ -2343,3 +2343,34 @@ candidate caused all tick loss. Do not retain an extra
 speculative pass on the critical thread without meeting
 the earlier completion and device deadlines. Preserved the
 experimental patch in temporary evidence. No release change.
+
+S25 P31. Rejected moving GPU service immediately before timer
+settlement. Vista SP2 1080p overlapping windows after31v had
+3268 flips, 3263 paint returns and 3261 changed ROI samples
+in 60 s. Issue to flip 9.166/10.662 ms median/p95. Paint
+return intervals p95/p99/max 33.295/66.156/166.808 ms.
+65 movement calls over 30 ms vs 55 in bound29v. No change
+to production order. Four Vista traces after31v, bound29v,
+scale25v and svc26v had their largest paint return gap
+near estimated uptime 103 s, with 8998 to 11678 PM reads
+between surrounding VP snapshots.
+
+Independent gap31v diagnostic with the retained order,
+driver 1.16 and kernel scheduler events in a disposable
+Vista Overlay. Trace started, stopped and processed with
+zero reported losses. 4560 movements. At index 3166,
+186.248 ms between calls including 186.111 ms in Sleep
+intervals. Context switches attributed about 164 ms to
+System thread 68 and 8 ms to DWM. Scheduled spans include
+interrupts. In the same gap 39 ISR and 45 deferred events
+had summed spans of 6.08 and 4.70 ms, possibly overlapping.
+11368 PM reads in the surrounding VP samples at one HAL
+site. This does not identify the caller or prove busy wait.
+Separate from the 62 long calls inside SetWindowPos.
+
+In 60 s, 3221 flips, 3203 paint returns and 3202 changed
+ROI samples. Issue to flip 9.660/11.085 ms median/p95.
+Paint intervals 33.352/66.594/200.032 ms p95/p99/max.
+ROI intervals 33.159/66.181/200.513 ms. QPC +0.00038
+percent over aligned movement endpoints. No 60 Hz pass.
+No release or installed disk changes.
