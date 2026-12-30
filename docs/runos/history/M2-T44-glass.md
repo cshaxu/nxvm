@@ -2771,3 +2771,27 @@ intervals total 3.848 s vs P48 3.488 s, median 1.030 vs
 0.975 ms. Scan end to ACK median 0.614 vs 0.596 ms. No
 evidence of benefit. Both scratch candidates excluded.
 Production and test line delta zero. Joint qualification pending.
+
+S25 P50. From P48, before the first observed 70h, RTC C,
+control access or ACK mark after scan end, median 0.427 ms for
+3394 produced scans and 0.063 for 206 unproduced. To VSync ACK
+0.603 and 0.197 ms total. Includes frame validation, notification
+on publication, VP entry and guest execution, not validation cost
+alone. No frozen change.
+
+Win7 SP1 async52w, native 1080p overlapping pair, Overlay 1.16.
+Discarded scratch source with outdated filter_count location after
+compile failure. Used current layout. Unlike P22, on worker-owned
+Flush the Machine returned to other work without joining the worker.
+Retained serial immediate context access, query, readback and ordered
+completion. 10112 background dispatches, median dispatch latency
+0.025 ms, 11340 service calls returned with worker still active.
+16776 Flush returns, 8.141 s summed call spans on both threads.
+4560 moves, composition on, no timing errors. Normal shutdown.
+QPF 1948593, QPC +0.043% vs calibrated TSC, DWM 3600/3600.
+Central 60 s, 3354 Flips, 16775 staging groups, 3343 paints and
+3343 changed ROI samples (55.72/s). Process CPU 49.156 s. Issue
+to Flip median/p95 8.288/9.907 ms. ROI p95/p99/max 32.959/34.376/
+66.812 ms, 121 above 33.3 and eight above 50. 925 RTC periods
+coalesced. Shorter issue path than P48 did not improve visible
+pacing. No adoption, release, installed change or code delta.
