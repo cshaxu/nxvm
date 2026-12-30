@@ -1416,3 +1416,26 @@ shadow proves input equality only after comparing current bytes.
 Retain publication before completion and invalidate on destruction.
 No production delta. S23 onward must not skip unrelated CPU writes.
 Frozen KVM presentation stays open by owner decision.
+
+## S23 GPU content reuse
+
+0b3ae85d34 RunOS production +71/-18, tests +58. Transfer only a
+bounding rectangle of changed texels for tight single-level ARGB,
+XRGB and L8. The posted sampler can consume the full preceding ARGB
+target through an ordered GPU copy. Discard the old input shadow,
+preserve both completions and decline partial, depth and ambiguous
+views. Pixel checks cover changed channels, separated margins, L8,
+forwarding and fallback. An initial test reused the next L8 fixture
+address and broke its overlap assertion. Separate command storage
+restored the unmodified check. Targeted GPU test passed.
+
+Win7 pair23w, hardware composition, native 1080p, 4560 moves, 60 s
+capture. 1790 flip requests and 1753 paints. 1022 GPU copies of
+961497600 bytes total. 7744 uploads of 2598608472 bytes, 6247886256
+seed bytes, 12892 regions of 6851748256 readback bytes. Compared
+with pair22w, source bytes per flip fell 69 percent but readback
+rose from 3.62 to 3.83 MB/flip. Distribution changed. Early issue
+takes just the first draw of a different target and can split the
+remaining list. Investigate in S24. Paint p50/95/99/max ms
+33.341/50.876/66.893/84.799. Submit to flip request p50/95
+19.229/28.044 ms. No material smoothness gain or final acceptance.
