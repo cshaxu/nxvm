@@ -151,7 +151,7 @@ if(TARGET app-runos)
             add_test(NAME runos.guest-${kind}
                 COMMAND "${runos_node}" "${CMAKE_CURRENT_SOURCE_DIR}/integration/product/windows.cjs"
                     "${kind}" "$<TARGET_FILE:app-runos>" "$<TARGET_FILE:app-runos-test-native-check>"
-                    "${REPOSITORY_QUALIFICATION_DIR}/runos-${kind}")
+                    "${REPOSITORY_QUALIFICATION_DIR}/runos-${kind}" "$<TARGET_FILE:app-host>")
             set_tests_properties(runos.guest-${kind} PROPERTIES
                 LABELS "runos;integration;desktop" WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
                 TIMEOUT 190 RUN_SERIAL TRUE)
@@ -181,7 +181,7 @@ if(TARGET app-runos)
         "${CMAKE_CURRENT_LIST_DIR}/storage/fixed.cjs" "$<TARGET_FILE:app-runos-test-vhd-check>")
     set_tests_properties(runos.vhd PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     add_test(NAME runos.lease COMMAND "${runos_node}"
-        "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:app-runos>" "${runos_nasm}")
+        "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:app-runos>" "${runos_nasm}" "$<TARGET_FILE:app-host>")
     set_tests_properties(runos.lease PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
     # Keep interrupted disk tests outside the Ninja cache.
@@ -203,6 +203,7 @@ if(TARGET app-runos)
     test_fixture_object(app-runos-test-probe-fixture
         integration/product/probe.c app-runos-test-probe-check)
     set(post_program app-runos)
+    set(post_host "$<TARGET_FILE:app-host>")
     if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
         add_executable(app-runos-test-post-check ${runos_all_objects}
             $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)
@@ -212,6 +213,7 @@ if(TARGET app-runos)
             lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey
             nxvm-hardware-board-base nxvm-hardware-adapter)
         set(post_program app-runos-test-post-check)
+        set(post_host "")
         set_target_properties(${post_program} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<TARGET_FILE_DIR:app-runos>")
         add_dependencies(${post_program} app-runos-roms)
         foreach(probe IN ITEMS app-runos-test-monitor-check app-runos-test-post-check)
@@ -221,8 +223,14 @@ if(TARGET app-runos)
             target_link_options(${probe} PRIVATE LINKER:--wrap=app_runos_storage_optical_discover)
         endforeach()
     endif()
+    foreach(probe IN ITEMS app-runos-test-monitor-check app-runos-test-soft-check app-runos-test-post-check)
+        if(TARGET ${probe})
+            target_sources(${probe} PRIVATE integration/product/main.c ../../src/app-host/config.c)
+            target_link_libraries(${probe} PRIVATE lib-ini lib-base lib-storage)
+        endif()
+    endforeach()
     add_test(NAME runos.post COMMAND "${runos_node}"
-        "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:${post_program}>")
+        "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:${post_program}>" ${post_host})
     set_tests_properties(runos.post PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
     add_test(NAME runos.machine COMMAND app-runos-test-probe-check --check-machine)
     set_tests_properties(runos.machine PROPERTIES LABELS "runos;integration" TIMEOUT 60)
