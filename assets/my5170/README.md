@@ -1,9 +1,5 @@
-# My5170 Product Binaries
+# My5170 backend
 
-This flat directory contains the latest verified `my5170_<version>_x64.exe`
-and `my5170_<version>_x86.exe`, alongside owner-maintained `my5170.ini`.
-Version components use underscores; product display capitalization is unchanged.
-
-The executable loads only its adjacent INI. Relative media paths resolve from
-that INI directory, not the working directory. Preserve the INI contents and
-external owner media when updating binaries; recover replaced versions from Git.
+Select `my517032.dll` or `my517064.dll` in [vm] of `assets/nxvm.ini`.
+Use the matching width of the [frontend](../../README.md#quick-start).
+Adapt the [sample](../../test/app-my5170/integration/nxvm.ini) to the installed INI directory.

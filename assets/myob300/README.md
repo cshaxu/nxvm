@@ -1,33 +1,28 @@
 # MyOB300 external inputs
 
+Select `myob30032.dll` or `myob30064.dll` or `myob300whp.dll` in [vm] of `assets/nxvm.ini`.
+Use the matching width of the [frontend](../../README.md#quick-start).
+Adapt the [sample](../../test/app-myob300/integration/nxvm.ini) to the installed INI directory.
+
 Build candidates with `tools/build.cmd myob300`. Use `tools/delivery.cmd` for publication.
 The x64 WHP engineering preview uses the
 same adjacent configuration, external System Card and disk. It requires
 Windows Hypervisor Platform. Start, pause, resume and exit were exercised
 through Windows 3.1 Program Manager. Debug and Ctrl+Alt+O are unavailable.
-This preview still uses temporary Machine assembly. The standard build
-command does not regenerate it yet. See the
+See the
 [qualification record](../../docs/nxvm/etc/evidence/t594-s169-service.md).
-
-Software releases follow this naming scheme.
-The executables are named `myob300_0_5_<revision>_x64.exe` and
-`myob300_0_5_<revision>_x86.exe`. Keep
-`myob300.ini` beside the executable. The launcher resolves the INI,
-the fixed System Card path and the INI media paths from that
-directory, including when a shortcut has a different working
-directory.
 
 Place the raw common-memory image from your own OmniBook 300
 System 1.0 ABA card at
-`../../../nxvm-assets/media-nxvm/ob300/system10-aba-common.bin`
+`../../nxvm-assets/media-nxvm/ob300/system10-aba-common.bin`
 relative to the executable. The file has 16,777,216 bytes and SHA-256
 `b98001a30b79f126483f823fd4d7a5ce91a973a5ab8fb35e3d76043b74a8e099`.
 Extract the raw entry from the archive before launching. MyOB300
 checks the full digest of the loaded bytes before creating its worker.
 Keep protected card bytes outside this Git repository.
 
-The sample INI points to
-`../../../nxvm-assets/media-nxvm/ob300/ob300-c.img`. Create that directory
+The installed equivalent of the sample path is
+`../../nxvm-assets/media-nxvm/ob300/ob300-c.img`. Create that directory
 in your external asset location, then run this from the repository root
 with Node.js 22.15 or later and your own stored or DEFLATE-compressed
 System 1.0 ABA C-drive ZIP:
