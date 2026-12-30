@@ -29,6 +29,10 @@ int main(void)
     lib_test_assert(dll_nes_product_config_parse(&request, &config));
     lib_test_assert(!lib_text_compare((const char *)config.rom_path, "D:\\game.nes"));
     lib_test_assert(config.display == KVM_TYPES_SESSION_CONSOLE && !config.console_control);
+    pairs[1].value = "D:game.nes";
+    lib_test_assert(!dll_nes_product_config_parse(&request, &config));
+    pairs[1].value = "d:";
+    lib_test_assert(!dll_nes_product_config_parse(&request, &config));
     pairs[1].value = "";
     lib_test_assert(!dll_nes_product_config_parse(&request, &config));
     char oversized[DLL_NES_PRODUCT_CONFIG_PATH_CAPACITY + 1u] = {0};

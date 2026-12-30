@@ -21,7 +21,8 @@ lib_bool dll_nes_product_config_parse(const nxvm_backend_request *request,
         }
         if (!pair->key) continue;
         const lib_size length = lib_text_length(pair->value);
-        if (lib_text_compare(pair->key, "rom") || !length || length >= sizeof(config.rom_path)) {
+        if (lib_text_compare(pair->key, "rom") || !length || length >= sizeof(config.rom_path) ||
+            (pair->value[1] == ':' && pair->value[2] != '/' && pair->value[2] != '\\')) {
             lib_c_fprintf(lib_c_stderr, "NES: [machine] %s=%.256s: expected rom with a valid path.\n",
                 pair->key, pair->value);
             return LIB_FALSE;
