@@ -88,3 +88,30 @@ b1a33495e4 removed task-heading selection and specific grants. Mixed coverage, S
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
 | Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S4 closure
+
+f63091991c through a6a2b14a31 select installed hosts for private graphs, check the committed image and PE, and report startup failures without changing ABI. Owner subsequently selected nxvm32.dll. Both widths passed host.config and loader. Real isolated MyOB300 rejected floppy_disk0, orphan mode, invalid memory and unknown key with names. Opposite-width DLL reported Win32 193. Redirected exits did not wait. Standalone console dismissal was not manually exercised. Private graph runs and release integration follow.
+
+## S4 brief
+
+### M5 T619 S4 Verify and reuse installed hosts for scoped integration and report launch errors
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T619 S3. |
+| Admission And Approval | Owner approved the seven-stage independent delivery plan, excluding assets from test scope and including the five pending asset edits. |
+| Objective | Verify and reuse installed hosts for scoped integration and report launch errors. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | d7d3ceb23d plus preceding T619 deliveries. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Host startup and PC launch diagnostics as requested by the owner. Freeze A and ABI v1. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Match installed PE and reject missing or modified hosts. Documentation gates and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
+| Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
