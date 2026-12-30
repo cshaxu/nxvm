@@ -31,7 +31,8 @@ enum {
     APP_RUNOS_BOARD_LIST_REVISION = 28,
     APP_RUNOS_BOARD_FILTER_LIST_REVISION = 29,
     APP_RUNOS_BOARD_LONG_LIST_REVISION = 30,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_LONG_LIST_REVISION,
+    APP_RUNOS_BOARD_MESH_FACTOR_REVISION = 31,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_MESH_FACTOR_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -179,6 +180,7 @@ static __inline unsigned int app_runos_board_batch_count(unsigned int bytes)
 
 /* Four extra packets modulo six distinguish a dense batch from every
  * legacy layout, including wide and multi-texture draws. The unused inline inputs hold group count and width.
+ * Revision 31 uses inline input [0][0][2] for packed ARGB blend factor.
  * The tail contains vertex-major float4 vectors, then alignment padding. */
 static __inline unsigned int app_runos_board_mesh_bytes(unsigned int vectors)
 {

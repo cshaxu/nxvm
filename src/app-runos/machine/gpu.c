@@ -442,15 +442,15 @@ static void app_runos_machine_rgba(UINT color, float rgba[4])
 }
 
 static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_runos_board_strip *strip,
-    lib_bool extended)
+    lib_bool extended, lib_bool mesh)
 {
     D3D11_BLEND_DESC desc = {0};
     D3D11_RENDER_TARGET_BLEND_DESC *target = desc.RenderTarget;
     const app_runos_board_draw_state *s = &strip->state;
     const lib_bool separate = (s->blend & APP_RUNOS_BOARD_SEPARATE_ALPHA) != 0;
     if ((s->blend & ~(APP_RUNOS_BOARD_BLEND | APP_RUNOS_BOARD_SEPARATE_ALPHA | APP_RUNOS_BOARD_MASK_SAMPLE)) ||
-        !app_runos_machine_factors(s->source, separate, extended) ||
-        !app_runos_machine_factors(s->destination, separate, extended) ||
+        !app_runos_machine_factors(s->source, separate, extended || mesh) ||
+        !app_runos_machine_factors(s->destination, separate, extended || mesh) ||
         !app_runos_machine_blend_field(s->operation, D3D11_BLEND_OP_MAX, separate) ||
         (s->write_mask & ~(D3D11_COLOR_WRITE_ENABLE_ALL | APP_RUNOS_BOARD_SRGB_WRITE))) return APP_RUNOS_MACHINE_BAD_DRAW;
     const UINT shift = separate ? 4u : 0u;
@@ -467,7 +467,7 @@ static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_run
     if (FAILED(hr)) return hr;
     const UINT mask = s->blend & APP_RUNOS_BOARD_MASK_SAMPLE ? 0 : LIB_UINT32_MAX;
     float factor[4];
-    app_runos_machine_rgba(extended ? strip->blend_factor : LIB_UINT32_MAX, factor);
+    app_runos_machine_rgba(mesh ? strip->inputs[0][0][2] : extended ? strip->blend_factor : LIB_UINT32_MAX, factor);
     ID3D11DeviceContext_OMSetBlendState(gpu->context, state, factor, mask);
     ID3D11BlendState_Release(state);
     return S_OK;
@@ -568,7 +568,8 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     if (!app_runos_machine_program_valid(strip, LIB_FALSE, sampled, extended, wide ? 285u : width > 2 ? 269u + width : width == 1 ? 12u : 13u) ||
         !app_runos_machine_program_valid(strip, LIB_TRUE, sampled, extended, 280u) ||
         (!full && *sampled > 1)) return APP_RUNOS_MACHINE_BAD_DRAW;
-    HRESULT state = app_runos_machine_blend(gpu, strip, extended);
+    HRESULT state = app_runos_machine_blend(gpu, strip, extended,
+        app_runos_board_mesh_length((packets - 1u) * sizeof(app_runos_board_packet)) != 0);
     if (SUCCEEDED(state)) state = app_runos_machine_raster(gpu, strip);
     if (FAILED(state)) return state;
     lib_u32 sample_flags = 0, volumes = 0;

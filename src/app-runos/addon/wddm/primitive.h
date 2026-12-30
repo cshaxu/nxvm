@@ -225,16 +225,17 @@ static BOOL app_runos_addon_wddm_uses_factor(const app_runos_addon_wddm_client *
         (device->alpha_source >= D3DBLEND_BLENDFACTOR || device->alpha_destination >= D3DBLEND_BLENDFACTOR);
 }
 
-static BOOL app_runos_addon_wddm_extended(const app_runos_addon_wddm_client *device)
+static BOOL app_runos_addon_wddm_long_program(const app_runos_addon_wddm_client *device)
 {
-    return app_runos_addon_wddm_uses_factor(device) || device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
+    return device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
         (device->pixel && device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS) || device->vertex->used > 32;
 }
 
 static UINT app_runos_addon_wddm_strip_bytes(const app_runos_addon_wddm_client *device)
 {
     if (device->vertex->input_mask & ~3u) return APP_RUNOS_BOARD_WIDE_BYTES;
-    if (app_runos_addon_wddm_extended(device)) return APP_RUNOS_BOARD_EXTENDED_BYTES;
+    if (app_runos_addon_wddm_long_program(device) || app_runos_addon_wddm_uses_factor(device))
+        return APP_RUNOS_BOARD_EXTENDED_BYTES;
     return APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
 }
 
@@ -465,6 +466,8 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     if (vertices->groups > 1 && vertices->vector_width) {
         strip->inputs[0][0][0] = vertices->groups;
         strip->inputs[0][0][1] = vertices->vector_width;
+        if (device->abi >= APP_RUNOS_ADDON_WDDM_MESH_FACTOR_ABI)
+            strip->inputs[0][0][2] = device->blend_factor;
     }
     strip->state = device->state;
     if (!vertices->depth) {

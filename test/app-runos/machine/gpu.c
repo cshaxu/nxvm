@@ -1180,7 +1180,7 @@ static void app_runos_test_machine_gpu_blend(app_runos_machine_engine *engine, l
     state->blend |= 8;
     app_runos_test_machine_gpu_reject(engine);
 
-    /* A constant needs an extended packet. Values 11..13 are not factors. */
+    /* Outside a mesh, constants need the extended packet. Values 11..13 are not factors. */
     state->blend = APP_RUNOS_BOARD_BLEND | APP_RUNOS_BOARD_SEPARATE_ALPHA;
     state->source = 14u | (15u << 4);
     state->destination = 1u | (1u << 4);
@@ -1347,6 +1347,13 @@ static void app_runos_test_machine_gpu_mesh(app_runos_machine_engine *engine, li
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 1);
     for (unsigned i = 0; i < 16; ++i) lib_test_assert(pixels[i] == 0xff00ff00u);
+    strip->state.blend = APP_RUNOS_BOARD_BLEND;
+    strip->state.source = 14;
+    strip->state.destination = 1;
+    strip->inputs[0][0][2] = 0x40123456u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 2);
+    for (unsigned i = 0; i < 16; ++i) lib_test_assert(pixels[i] == 0x40003400u);
 }
 
 static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine, lib_u32 *pixels)

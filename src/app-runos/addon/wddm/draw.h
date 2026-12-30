@@ -21,6 +21,59 @@ static HRESULT APIENTRY app_runos_addon_wddm_flush(HANDLE handle)
     return S_OK;
 }
 
+static BOOL app_runos_addon_wddm_equal(const void *left, const void *right, UINT bytes)
+{
+    const BYTE *a = left, *b = right;
+    while (bytes--) if (*a++ != *b++) return FALSE;
+    return TRUE;
+}
+
+static void app_runos_addon_wddm_append_vectors(BYTE *out, const app_runos_board_strip *strip, UINT width)
+{
+    UINT i;
+    for (i = 0; i < strip->count; ++i) {
+        CopyMemory(out, strip->inputs[i], sizeof(strip->inputs[i]));
+        __movsb(out + sizeof(strip->inputs[i]), (const BYTE *)strip->extra_inputs[i], (width - 2) * 16);
+        out += width * 16;
+    }
+}
+
+/* Fold only adjacent wide records in this unsubmitted list. The mesh
+ * tail grows by at most four vertices of sixteen float4s, so it cannot
+ * reach the new record's inline inputs while we unpack them. */
+static BOOL app_runos_addon_wddm_join(app_runos_addon_wddm_client *device,
+    const app_runos_addon_wddm_command *record, const app_runos_board_strip *next)
+{
+    app_runos_addon_wddm_command *last = (app_runos_addon_wddm_command *)
+        ((BYTE *)device->context.pCommandBuffer + device->last_offset);
+    app_runos_board_strip *strip = (app_runos_board_strip *)(last + 1);
+    BYTE *tail = (BYTE *)strip + APP_RUNOS_BOARD_COMPACT_BYTES;
+    UINT groups = LOWORD(last->color) == APP_RUNOS_BOARD_WIDE_BYTES ? 1 : strip->inputs[0][0][0];
+    UINT width = device->last_width, vectors = width * next->count, bytes;
+    if (groups >= APP_RUNOS_BOARD_MESH_LIMIT || (groups + 1) * vectors > APP_RUNOS_BOARD_MESH_VECTORS ||
+        HIWORD(last->color) != HIWORD(record->color) ||
+        !app_runos_addon_wddm_equal(&last->x, &record->x, sizeof(*last) - FIELD_OFFSET(app_runos_addon_wddm_command, x)) ||
+        strip->count != next->count ||
+        (groups == 1 ? strip->blend_factor : strip->inputs[0][0][2]) != next->blend_factor ||
+        !app_runos_addon_wddm_equal(&strip->state, &next->state, sizeof(strip->state)) ||
+        !app_runos_addon_wddm_equal(strip, next, FIELD_OFFSET(app_runos_board_strip, inputs)))
+        return FALSE;
+    if (groups == 1) {
+        UINT factor = strip->blend_factor;
+        app_runos_addon_wddm_append_vectors(tail, strip, width);
+        SecureZeroMemory(strip->inputs, sizeof(strip->inputs));
+        strip->inputs[0][0][1] = width;
+        strip->inputs[0][0][2] = factor;
+    }
+    app_runos_addon_wddm_append_vectors(tail + groups * vectors * 16, next, width);
+    strip->inputs[0][0][0] = ++groups;
+    bytes = app_runos_board_mesh_bytes(groups * vectors);
+    SecureZeroMemory(tail + groups * vectors * 16, bytes - APP_RUNOS_BOARD_COMPACT_BYTES - groups * vectors * 16);
+    last->color = (last->color & 0xffff0000u) | bytes;
+    device->used = device->last_offset + sizeof(*last) + bytes;
+    return TRUE;
+}
+
 static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     const app_runos_addon_wddm_resource *dst, const app_runos_addon_wddm_resource *src,
     const app_runos_addon_wddm_command *command, const app_runos_addon_wddm_vertices *strip)
@@ -84,6 +137,13 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
             (strip->bytes >= APP_RUNOS_BOARD_EXTENDED_BYTES && app_runos_board_stencil_writes(&packed->stencil));
         ++device->allocations;
     }
+    if (defer && strip->bytes == APP_RUNOS_BOARD_WIDE_BYTES && strip->vector_width > 2 &&
+        strip->count >= 3 && (!src || src->allocation != dst->allocation)) {
+        if (device->used && device->last_width == strip->vector_width &&
+            app_runos_addon_wddm_join(device, &record, packed)) return S_OK;
+        device->last_width = strip->vector_width;
+        device->last_offset = device->used;
+    } else device->last_width = 0;
     CopyMemory((BYTE *)context->pCommandBuffer + device->used, &record, sizeof(record));
     device->used += length;
     ++device->draws;
@@ -225,7 +285,8 @@ static UINT app_runos_addon_wddm_group_limit(const app_runos_addon_wddm_client *
 {
     packet->vector_width = 0;
     if (device->abi < APP_RUNOS_ADDON_WDDM_BATCH_ABI || packet->depth ||
-        packet->bytes == sizeof(app_runos_board_strip) || app_runos_addon_wddm_extended(device) ||
+        packet->bytes == sizeof(app_runos_board_strip) || app_runos_addon_wddm_long_program(device) ||
+        (device->abi < APP_RUNOS_ADDON_WDDM_MESH_FACTOR_ABI && app_runos_addon_wddm_uses_factor(device)) ||
         device->vertex->loops || device->vertex->calls ||
         (packet->sources && device->texture[0]->volume_depth)) return 1;
     if (device->abi < APP_RUNOS_ADDON_WDDM_MESH_ABI)
