@@ -278,3 +278,46 @@ native layout. Compiler, loader and guest validation remain in S6 onward.
 | Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
 | Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S6 closure
+
+P1 3d0c40716f, P2 d057a20a08, P3 bcb36b8fa2, P4 1e5050e213 and
+P5 04b6a9834c verified on remote master. Both Release hosts passed
+config and loader (4/4) plus both foreign-width negatives. Verified
+the 272 exports per width and no guest implementation in either EXE.
+Impact, publication, owners, desktop data, headers and nxvm-product
+manifest and corpus passed. A local RunOS declaration first failed the
+ownership gate. Moved the prototype to the launch header and rechecked.
+
+Performance and complexity. Single pass at startup, bounded duplicate
+checks for at most 512 records. No guest dispatch on the frame path.
+Ownership and reduction. One loader, [vm] parser and A implementation.
+Direction and coverage. Graph reviewed across 7 x86 and 11 x64 modules.
+Isolated unknown, missing, removed, invalid and incompatible DLLs.
+Efficiency and consistency. Private outputs exclude host refresh. Two
+stamp cycles changed host bytes as expected. Standardized width naming.
+No installed change. Module graphs alone do not qualify guest behavior.
+S7 through S11 must finish guest entries before integrated compilation.
+
+## S6 brief
+
+### M5 T618 S6 Windows host and build graph
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S5](../history/M5-T618-unified-frontend.md#s5-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | Build the shared frontend, service exports, backend graph and isolated loader tests. |
+| Non-goals | No installed file changes, Linux builds or A changes. |
+| Reference Baseline | e8a6ae7c86 with two proposed host widths and eighteen VM variants. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | Shared app-host src/test, ABI, root CMake, gates and tools. NXVM, MyNES, MyRaidenII and runos product build and tests bind eight Apps to the host. NXVM task records. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Build both hosts, inspect exports and graph, exercise unknown DLL, config, wrong width, missing and ABI errors. Verify each real DLL at its migration step. Four documentation gates, RunOS governance, diff and remote check. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Host isolation and targeted loader gates pass. Real guest tests follow in S7 through S15. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
