@@ -86,8 +86,16 @@ manual-project, Autotools, and Makefile instructions are retired.
 ## Quick Start
 
 1. Build and publish NXVM using the commands above.
-2. Start the generated `nxvm_0_5_NNNN_x64.exe` or `nxvm_0_5_NNNN_x86.exe`
-   product from `assets/nxvm/` beside its owner INI.
+2. In `assets/nxvm.ini` set `[vm]` → `backend=nxvm64.dll` and start
+   `assets/nxvm64.exe`. For x86 use `nxvm32.dll` with `nxvm32.exe`.
+   Choose a matching DLL by its complete filename. WHP requires x64.
+   Keep console_control, display and initial_full_screen in [vm].
+   Supply the selected backend's [machine] settings in the same file.
+   See the [release matrix](docs/rules/EXECUTION.md#required-release-variants).
+   For MyNES select mynes64.dll and replace [machine] with a single
+   `rom=../../nxvm-assets/roms-mynes/tmnt3.nes` entry for your own ROM.
+   Resolve paths relative to the installed INI, including when adapting
+   examples from test/app-*/integration.
 3. In the NXVM Console, use `help` to inspect available commands.
 4. Supply only your own legally obtained boot media when experimenting with a
    guest; the repository does not provide or distribute guest media.

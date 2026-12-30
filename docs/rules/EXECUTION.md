@@ -580,26 +580,17 @@ inventory checks remain named static gates.
 
 ## Required release variants
 
-T618 staged Windows transition retains the existing installed baseline
-until Large qualification. At cutover substitute the two app-host EXEs
-and the [VM delivery matrix](../nxvm/proposals/m5-unified-frontend.md#selection-and-identity)
-in flat assets for the per-App EXEs. Preserve every width, guest checkpoint,
-preview status, identity and isolation check against the real host and DLL.
+Use flat `assets/` for the two Windows frontends and all selected backends.
 Keep one user-owned nxvm.ini. A private change qualifies affected DLLs
 with verified matching hosts. Shared changes expand to the consumer union.
 Do not ship import libraries or overwrite user configuration.
 
-Every implementation task that changes a runnable product path builds,
-verifies and publishes the complete variant set for each affected product
-under `assets/<product>/`. The owner's 2026-12-14 revision limits WHP
-to the products below. Audit direct and indirect production links against
-the matrix. Sharing Core or linking a native test does not opt a product
-into WHP. Review new products and changes to this list with the owner.
-
-| Product | Required executable suffixes | Host PE |
+| Owner | Required images | Host PE |
 | --- | --- | --- |
-| NXVM default AT, MyOB300, MyPC110 | `_x86.exe`, `_x64.exe`, `_whp.exe` | x86 software, x64 software, x64 WHP |
-| My5160, My5170, MyRaidenII, MyNES | `_x86.exe`, `_x64.exe` | x86 software, x64 software |
+| Shared frontend | nxvm32.exe, nxvm64.exe | x86, x64 |
+| NXVM default AT, MyOB300, MyPC110 | 32.dll, 64.dll, whp.dll after the App key | x86 software, x64 software, x64 WHP |
+| My5160, My5170, MyRaidenII, MyNES | 32.dll, 64.dll after the App key | x86 software, x64 software |
+| RunOS preview | runoswhp.dll | x64 WHP |
 
 WHP is a distinct backend on x64. For a selected product and for a full
 publication, verify every required suffix independently. A second x64
@@ -611,8 +602,8 @@ An engineering preview must be identified as such and does not satisfy
 release acceptance.
 
 For Shared imports and changes, follow [verification scope](#verification-scope)
-through every direct and indirect consumer. The full matrix contains 17 EXEs
-for seven products plus the independently versioned x64 RunOS preview.
+through every direct and indirect consumer. The full matrix contains two EXEs and 18 DLLs
+including the independently versioned x64 RunOS preview.
 Reject unexpected hardware variants. Software alone cannot certify a WHP
 receiver.
 
@@ -628,7 +619,7 @@ an unchanged destination still requires current candidate verification.
 Before S closure verify the expected file set, PE architecture, source
 commit, backend, identity/banner, product kind and SHA-256 per variant.
 Run the applicable cached tests. Unit targets cannot replace product
-builds. Deploy, commit and push changed EXEs in product-scoped P commits.
+builds. Deploy, commit and push changed images in product-scoped P commits.
 An unchanged verified hash needs no binary commit. Missing, stale or
 unverified variants and missing or failing toolchains block S closure.
 After verifying replacements
@@ -636,12 +627,8 @@ remove superseded EXEs in the same product commit. Preserve configurations,
 media, snapshots and all other unrelated files. Retain historical binaries
 only in Git history.
 
-Each PC App uses its lowercase key and owner-maintained `<app>.ini`.
-`my5160`, `my5170`, `myob300` and `nxvm` publish
-`<app>_0_5_NNNN_<variant>.exe`. MyPC110 retains
-`mypc110_<variant>.exe`. For other products replace the final architecture
-token of their established filename only. Each executable links exactly
-one profile and backend. Share the release recipe and revision declaration.
+Only the frontend consumes [vm]. Load the named adjacent backend literally.
+Each DLL fixes one profile and CPU backend. Share the release recipe and revision declaration.
 Build only implemented profiles admitted as runnable. The toolchain selects
 the host architecture. Task records map identifier to revision. Current alone
 identifies the admitted targets and baseline. Local builds are not release
@@ -650,7 +637,7 @@ work creates none. Do not bundle protected media or Microsoft binaries.
 
 A current product artifact is a stripped Release build with no compiler debug information; this never removes an admitted runtime debugger, and Debug builds are for development and gates only.
 
-Each PC EXE fixes its retained profile. MyOB300 reads its owner-supplied System
+Each PC DLL fixes its retained profile. MyOB300 reads its owner-supplied System
 Card at run time. No profile subdirectory or generated replacement INI is
 required. Preserve owner INI contents and media references. The PC products
 retain the one task revision. Original default-386 hardware is the NXVM App.
@@ -919,6 +906,11 @@ Before repeating unrelated work report any mismatch invalidating the
 whole run. Never silently turn a targeted recovery into a full run.
 
 ### RunOS integration boundary
+
+An explicit owner grant recorded as `Owner-approved unrestricted Windows Large.`
+at the start of the active NXVM Verification field expands delivery full to
+include all applicable integrations while retaining the entire RunOS set.
+The grant expires with that packet. Keep the RunOS packet unchanged.
 
 Owner exception after NXVM T602. During an active numeric RunOS packet
 this overrides all integration expansion rules, including Shared or mixed
