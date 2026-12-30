@@ -108,19 +108,19 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T619 S6 Exercise eight independent Windows deliveries
+### M5 T619 S7 Qualify integrated Windows release and close
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after T619 S5. |
+| Identifier Mode | Continuation after T619 S6. |
 | Admission And Approval | Owner approved the seven-stage independent delivery plan, excluding assets from test scope and including the five pending asset edits. |
-| Objective | Exercise eight independent Windows deliveries. |
+| Objective | Qualify integrated Windows release and close. |
 | Non-goals | No user-state edits, Linux builds or A changes. |
 | Reference Baseline | d7d3ceb23d plus preceding T619 deliveries. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Freeze A and ABI v1. |
+| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Shared and product images by owner. Freeze A and ABI v1. |
 | Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Run each App and compare protected receivers. Documentation gates and remote checks. |
+| Verification | Windows Large with all integrations, publication and receipt audit. Documentation gates and remote checks. |
 | Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
 | Asset Needs | Tracked inputs and existing owner-local verification media. |
 | Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |

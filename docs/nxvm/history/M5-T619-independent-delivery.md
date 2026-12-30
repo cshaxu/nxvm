@@ -142,3 +142,30 @@ fed9b117f0 passed impact, application and handoff fixtures. Verified asset-only 
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
 | Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S6 closure
+
+Eight Windows app full tests used installed hosts without relinking them. Selected/integration counts and elapsed seconds were MyNES 124/36 54.027, MyRaidenII 30/2 28.145, My5160 8/4 67.703, My5170 18/6 60.822, NXVM 128/56 85.662, RunOS 32/22 58.255, MyOB300 5/1 127.694 and MyPC110 41/21 175.024. Initial NXVM failure exposed a missing host argument at registration. Registering the frontend first and avoiding hidden console waits restored the identity test. All 20 installed hashes and timestamps stayed unchanged. Published and verified each owner's receipt separately against temporary copies, covering 18 DLLs without altering any sibling receiver. Formal release and new host error marker tests belong to S7.
+
+## S6 brief
+
+### M5 T619 S6 Exercise eight independent Windows deliveries
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T619 S5. |
+| Admission And Approval | Owner approved the seven-stage independent delivery plan, excluding assets from test scope and including the five pending asset edits. |
+| Objective | Exercise eight independent Windows deliveries. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | d7d3ceb23d plus preceding T619 deliveries. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Freeze A and ABI v1. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Run each App and compare protected receivers. Documentation gates and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
+| Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
