@@ -1,3 +1,4 @@
+#include "nxvm_storage_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "dll-raidenii/machine/configuration_interface.h"
@@ -61,7 +62,7 @@ void dll_raidenii_machine_images_destroy(dll_raidenii_machine_images *images)
 {
     if (images == LIB_NULL) return;
     for (lib_size index = 0u; index < DLL_RAIDENII_MACHINE_IMAGE_COUNT; ++index)
-        lib_release(images->bytes[index]);
+        exe_nxvm_storage_release(images->bytes[index]);
     lib_release(images);
 }
 
