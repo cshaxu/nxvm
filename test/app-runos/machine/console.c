@@ -41,6 +41,20 @@ void app_runos_test_machine_window_roundtrip(lib_u32 *pixels)
     engine.display.control.active = LIB_TRUE;
     app_runos_test_machine_resize(&engine, &writer, 1280, 649);
     app_runos_test_machine_resize(&engine, &writer, 664, 521);
+    /* With no VP proof the last partial page must still be compared. */
+    lib_bool produced;
+    const lib_u32 last = 664u * 521u - 1u;
+    lib_test_assert(engine.display.control.sampled);
+    pixels[last] ^= 1u;
+    engine.clock.target_ticks = engine.clock.next_video;
+    lib_test_assert(app_runos_machine_capture(&engine, &writer, &produced) == LIB_STATUS_OK);
+    lib_test_assert(produced && writer.frame.graphics->pixels[last] == (pixels[last] & 0xffffffu));
+    engine.display.control.gamma_enabled = LIB_TRUE;
+    engine.clock.target_ticks = engine.clock.next_video;
+    lib_test_assert(app_runos_machine_capture(&engine, &writer, &produced) == LIB_STATUS_OK);
+    lib_test_assert(!engine.display.control.sampled && !writer.frame.graphics->pixels[last]);
+    engine.display.control.gamma_enabled = LIB_FALSE;
+    pixels[last] ^= 1u;
     engine.display.control.active = LIB_FALSE;
     app_runos_test_machine_resize(&engine, &writer, 994, 633);
     app_runos_test_machine_resize(&engine, &writer, 1280, 720);

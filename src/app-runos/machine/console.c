@@ -29,6 +29,19 @@ static lib_status app_runos_machine_frame_error(app_runos_machine_engine *engine
     return status;
 }
 
+/* Between VP runs, query only the pages covering visible
+ * rows, including any gaps. Host writes invalidate sampled separately. */
+static lib_bool app_runos_machine_clean_primary(app_runos_machine_engine *engine,
+    const nxvm_hardware_chips_svga_raster *view)
+{
+    const app_runos_board_display *display = &engine->display;
+    const lib_u32 offset = (lib_u32)((const lib_u8 *)view->pixels - (const lib_u8 *)display->chip.pixels);
+    const lib_u32 start = offset & ~4095u;
+    const lib_u32 end = offset + ((view->height - 1u) * view->stride + view->width) * 4u;
+    return x86_core_base_machine_take_clean(engine->core, display->pci.bars[0].base + start,
+        lib_pointer_to_uptr((const lib_u8 *)display->chip.pixels + start), ((end + 4095u) & ~4095u) - start);
+}
+
 /* The executor owns the snapshot. Native presentation includes cursor changes. */
 lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_storage *window,
     lib_bool *produced)
@@ -51,11 +64,16 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
             if (copy != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "palette", copy);
         }
         const lib_u32 *ramp = app_runos_board_display_gamma(&engine->display);
+        app_runos_board_control *control = &engine->display.control;
+        const lib_bool track = control->active && !engine->display.chip.bank && raster.format == 32u && !ramp;
+        if (track && control->sampled && app_runos_machine_clean_primary(engine, &raster)) return LIB_STATUS_OK;
         lib_status status = app_runos_machine_scanout(&engine->previous, window, &raster, ramp, produced);
+        control->sampled = track && status == LIB_STATUS_OK;
         if (status != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "scanout", status);
         engine->linear_presented = LIB_TRUE;
         return status;
     }
+    engine->display.control.sampled = LIB_FALSE;
     /* Retain the last frame during a RunVBE resize or a hidden WDDM
      * source. The enhanced driver releases BAR3 before returning to VGA. */
     if (engine->linear_presented && (engine->display.resizing || engine->display.control.active))

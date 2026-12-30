@@ -11,6 +11,7 @@ static void app_runos_test_machine_gpu_submit(app_runos_machine_engine *engine)
     control->pending = 0;
     control->queued = LIB_TRUE;
     control->render.bytes = 16;
+    control->sampled = LIB_TRUE;
     app_runos_machine_gpu_service(engine);
 }
 
@@ -22,6 +23,7 @@ static void app_runos_test_machine_gpu_finish(app_runos_machine_engine *engine, 
         app_runos_machine_gpu_service(engine);
     }
     lib_test_assert(control->pending == APP_RUNOS_BOARD_COMPLETE && control->completed == completed);
+    lib_test_assert(!control->sampled);
     lib_test_assert(engine->gpu.submitted == (control->posted && control->prepared.bytes != 0));
 }
 

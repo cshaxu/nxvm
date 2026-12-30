@@ -621,8 +621,14 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(port->ports.write(port->owner, 8, 4, 1024u) == LIB_STATUS_OK);
     lib_test_assert(port->ports.read(port->owner, 8, 0, &result) == LIB_STATUS_OK && !result);
     app_runos_test_integration_machine_gpu_write(core, 0, 1);
+    display->control.sampled = LIB_TRUE;
     lib_test_assert(!app_runos_board_display_retrace(display));
+    lib_test_assert(display->control.sampled);
+    lib_test_assert(x86_core_base_machine_memory_write(core, display->pci.bars[0].base, &pixel, 4) == LIB_STATUS_OK);
+    lib_test_assert(!display->control.sampled && display->chip.pixels[0] == pixel);
+    display->control.sampled = LIB_TRUE;
     app_runos_test_integration_machine_surface(display);
+    lib_test_assert(!display->control.sampled);
     app_runos_test_integration_machine_gpu_write(core, 4, APP_RUNOS_BOARD_VSYNC);
     lib_test_assert(app_runos_board_display_retrace(display));
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
@@ -648,7 +654,9 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(app_runos_board_display_retrace(display) && !display->control.scanout);
     app_runos_test_integration_machine_gpu_write(core, next, 8192u);
     lib_test_assert(!app_runos_board_display_origin(display));
+    display->control.sampled = LIB_TRUE;
     lib_test_assert(app_runos_board_display_retrace(display) && display->control.scanout == 8192u);
+    lib_test_assert(!display->control.sampled);
     lib_test_assert(app_runos_board_display_origin(display) == 2048u);
     app_runos_test_integration_machine_gpu_write(core, next, display->chip.bytes - 4u);
     lib_test_assert(app_runos_board_display_retrace(display) && display->control.scanout == 8192u);
@@ -677,8 +685,9 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
     lib_test_assert(display->control.queued && !nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     app_runos_test_integration_machine_gpu_write(core, 12, 0x40000);
+    display->control.sampled = LIB_TRUE;
     app_runos_board_display_service(display);
-    lib_test_assert(display->chip.pixels[16] == pixel);
+    lib_test_assert(!display->control.sampled && display->chip.pixels[16] == pixel);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000010u, &result, 4) == LIB_STATUS_OK && result == 1);
     app_runos_board_display_viewport(display, 0x82890500u);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000008u, &result, 4) == LIB_STATUS_OK && result == 7);

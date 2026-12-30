@@ -27,6 +27,7 @@ typedef struct app_runos_board_control {
     lib_u32 lengths[APP_RUNOS_BOARD_LONG_LIMIT], cursor, offered, accepted;
     lib_u32 next_descriptor, next_packets;
     lib_bool active, queued, gamma_enabled, posted;
+    lib_bool sampled; /* Last 32-bit capture still covers all host writes. */
     lib_u32 ramp[APP_RUNOS_BOARD_GAMMA_ENTRIES], staging[APP_RUNOS_BOARD_GAMMA_ENTRIES];
 } app_runos_board_control;
 

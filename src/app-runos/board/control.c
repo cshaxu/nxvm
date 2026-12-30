@@ -466,6 +466,9 @@ void app_runos_board_display_service(app_runos_board_display *display)
 void app_runos_board_display_finish(app_runos_board_display *display, lib_bool done)
 {
     app_runos_board_control *control = &display->control;
+    /* Both synchronous transfers and collected GPU results reach here,
+     * including partial failures. An empty fence never writes pixels. */
+    if (control->packets || control->render.bytes) control->sampled = LIB_FALSE;
     control->render.bytes = 0;
     if (done && control->accepted < control->offered) return;
     control->offered = control->accepted = 0;

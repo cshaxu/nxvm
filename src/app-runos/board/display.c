@@ -11,7 +11,10 @@
 static void app_runos_board_decode_changed(void *owner, lib_bool enabled)
 {
     app_runos_board_display *display = owner;
-    if (!enabled) display->resizing = LIB_FALSE;
+    if (!enabled) {
+        display->resizing = LIB_FALSE;
+        display->control.sampled = LIB_FALSE;
+    }
     if (display->chip.bank) nxvm_hardware_board_base_set_vga_window(display->board,
         enabled ? nxvm_hardware_chips_svga_window(&display->chip) : LIB_NULL);
 }
@@ -70,7 +73,9 @@ static lib_status app_runos_board_pixels_read(void *owner, lib_u32 address, lib_
 
 static lib_status app_runos_board_pixels_write(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
 {
-    lib_memory_copy(app_runos_board_pixel_address(owner, address), lib_uptr_to_pointer(source), bytes);
+    app_runos_board_display *display = owner;
+    display->control.sampled = LIB_FALSE;
+    lib_memory_copy(app_runos_board_pixel_address(display, address), lib_uptr_to_pointer(source), bytes);
     return LIB_STATUS_OK;
 }
 
@@ -120,6 +125,7 @@ static void app_runos_board_viewport_ack(app_runos_board_display *display)
 static void app_runos_board_scanout_write(app_runos_board_display *display, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
     nxvm_hardware_chips_svga_device *chip = &display->chip;
+    display->control.sampled = LIB_FALSE;
     const lib_u32 pitch = chip->pitch;
     const lib_u32 reg = port & 15u;
     const lib_u32 pixel = (chip->mode >> 24) / 8u;
@@ -147,7 +153,10 @@ lib_bool app_runos_board_display_retrace(app_runos_board_display *display)
         control->next_surface = 0;
         app_runos_board_scanout_write(display, 8, 4, origin);
     }
-    if (display->chip.pending) control->surface = 0;
+    if (display->chip.pending) {
+        control->surface = 0;
+        control->sampled = LIB_FALSE;
+    }
     nxvm_hardware_chips_svga_retrace(&display->chip);
     if (!(control->mask & APP_RUNOS_BOARD_VSYNC)) return LIB_FALSE;
     /* Hiding the WDDM source stops fetches, not the vertical clock.
@@ -208,7 +217,7 @@ lib_status app_runos_board_display_install(x86_core_base_machine_context *core, 
     const x86_core_base_machine_memory_device_route route = {
         .physical_start = APP_RUNOS_BOARD_HIGH_PCI_FIRST, .bytes = bytes,
         .callbacks = {app_runos_board_pixels_read, app_runos_board_pixels_write, app_runos_board_pixels_query},
-        .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY
+        .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_TRACKED_RAM_OVERLAY
     };
     lib_status status = x86_core_base_machine_install_memory_device_routes(core,
         &route, 1u, LIB_NULL, LIB_NULL, display);
