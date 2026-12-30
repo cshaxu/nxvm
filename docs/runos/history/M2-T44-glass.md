@@ -1871,3 +1871,21 @@ excludes the copy callback itself as the preceding wait. It does
 not establish why DWM schedules that way. Trace the preceding
 frame cost and scheduling feedback. No production changes or
 joint release in P17.
+
+S25 P18. Review found two scalar [vertex usages](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3ddeclusage)
+missing from P16. Route explicit FOG0 and PSIZE0 through existing
+scalar outputs. Keep the advertised one-pixel point limit. Reject
+nonfinite clip output and zero W. Both WDK tests passed with all
+13 fields including eight texture coordinates, nonzero fog index
+rejection and invalid reciprocal W values. Static fixture storage
+removed a test-only memset link error without adding a CRT.
+P16 screenshots predate this extension. No updated game result
+or production release claimed.
+
+In scene25v and scene25w all uploads were for sampler zero.
+Do not add cross-sampler cache handling for this workload.
+The two unchanged large surfaces per guest accumulated 1.832
+and 1.754 seconds of comparisons respectively, including
+scheduling. Consuming dirty bits for one independent observer
+can erase evidence needed by another. Keep pixel checks until
+all writers and overlapping observers are accounted for.

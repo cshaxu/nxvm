@@ -1408,7 +1408,8 @@ static void app_runos_test_addon_wddm_invalid_positiont(HANDLE device, const D3D
         {1, 20, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0},
         {0, 22, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0},
         {0, 0, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 0},
-        {0, 20, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0}
+        {0, 20, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0},
+        {0, 20, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_FOG, 1}
     };
     D3DDDIVERTEXELEMENT fields[2] = {{0, 4, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_POSITIONT, 0}};
     D3DDDIARG_CREATEVERTEXSHADERDECL layout = {2};
@@ -1429,9 +1430,23 @@ static void app_runos_test_addon_wddm_positiont(HANDLE device, const D3DDDI_DEVI
         {0, 0, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 0},
         {0, 4, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_POSITIONT, 0},
         {0, 20, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 1},
-        {0, 28, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0}
+        {0, 28, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0},
+        {0, 36, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 1},
+        {0, 40, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_TEXCOORD, 2},
+        {0, 44, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_TEXCOORD, 3},
+        {0, 48, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_TEXCOORD, 4},
+        {0, 52, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_TEXCOORD, 5},
+        {0, 56, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_TEXCOORD, 6},
+        {0, 60, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_TEXCOORD, 7},
+        {0, 64, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_PSIZE, 0},
+        {0, 68, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_FOG, 0}
     };
-    struct { DWORD color; FLOAT x, y, z, rhw, u1, v1, u0, v0; } points[] = {
+    static struct {
+        DWORD color;
+        FLOAT x, y, z, rhw, u1, v1, u0, v0;
+        DWORD specular;
+        FLOAT uv[6], size, fog;
+    } points[] = {
         {0xffff0000u, 16, 8, 0.375f, 0.5f, 1, 0, 0, 1},
         {0xff00ff00u, 32, 8, 0.5f, 1},
         {0xff0000ffu, 16, 16, 0.5f, 2}
@@ -1442,15 +1457,18 @@ static void app_runos_test_addon_wddm_positiont(HANDLE device, const D3DDDI_DEVI
     D3DDDIARG_DRAWINDEXEDPRIMITIVE indexed = {D3DPT_TRIANGLELIST, -1, 1, 3, 0, 1};
     D3DDDIARG_VIEWPORTINFO viewport = {8, 4, 32, 16}, reset = {0};
     D3DDDIARG_ZRANGE range = {0.25f, 0.75f}, normal = {0, 1};
-    UINT before = app_runos_test_addon_wddm_submitted;
+    static const DWORD invalid_rhw[] = {0, 0x7f800000u, 0x7fc00000u, 1};
+    UINT i, before = app_runos_test_addon_wddm_submitted;
     app_runos_test_addon_wddm_invalid_positiont(device, ops);
     app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_COMPACT_BYTES;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, NULL) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields + 1) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
-    points[2].rhw = 0;
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == D3DERR_INVALIDCALL);
+    for (i = 0; i < ARRAYSIZE(invalid_rhw); ++i) {
+        CopyMemory(&points[2].rhw, invalid_rhw + i, sizeof(FLOAT));
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == D3DERR_INVALIDCALL);
+    }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before);
     points[2].rhw = 2;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
@@ -1478,6 +1496,10 @@ static void app_runos_test_addon_wddm_positiont(HANDLE device, const D3DDDI_DEVI
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.near_z == 0 && strip->state.far_z == 1);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[1].destination == 58 &&
         strip->inputs[0][1][0] == 0x3f800000u && !strip->inputs[0][1][2]);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.count == 13 &&
+        strip->vertex.code[10].destination == 57 && strip->vertex.code[10].source[0].slot_hi == 1 &&
+        strip->vertex.code[11].destination == 61 && strip->vertex.code[11].mask == 1 &&
+        strip->vertex.code[12].destination == 60 && strip->vertex.code[12].mask == 1);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[2].destination == 51 &&
         strip->vertex.code[3].destination == 49);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->extra_inputs[0][0][0] == 0x3f800000u &&

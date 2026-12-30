@@ -95,7 +95,7 @@ static void app_runos_addon_wddm_move(app_runos_board_instruction *op, UINT dest
 {
     op->opcode = D3DSIO_MOV;
     op->destination = (BYTE)dest;
-    op->mask = D3DSP_WRITEMASK_ALL >> 16;
+    op->mask = dest >= APP_RUNOS_ADDON_WDDM_FOG ? 1 : D3DSP_WRITEMASK_ALL >> 16;
     op->source[0].slot = (BYTE)input;
     op->source[0].slot_hi = (BYTE)(input >> 8);
     op->source[0].swizzle = D3DSP_NOSWIZZLE >> D3DSP_SWIZZLE_SHIFT;
@@ -120,6 +120,12 @@ static BOOL app_runos_addon_wddm_screen(app_runos_addon_wddm_program_data *vs,
             if (index || field->Type != D3DDECLTYPE_FLOAT4) return FALSE;
             slot = 0;
             dest = APP_RUNOS_ADDON_WDDM_OUTPUT;
+            break;
+        case D3DDECLUSAGE_FOG:
+        case D3DDECLUSAGE_PSIZE:
+            if (index || field->Type != D3DDECLTYPE_FLOAT1) return FALSE;
+            dest = app_runos_addon_wddm_output(D3DSPR_RASTOUT,
+                field->Usage == D3DDECLUSAGE_FOG ? D3DSRO_FOG : D3DSRO_POINT_SIZE, FALSE);
             break;
         case D3DDECLUSAGE_COLOR:
             dest = app_runos_addon_wddm_output(D3DSPR_ATTROUT, index, FALSE);
@@ -518,6 +524,7 @@ static UINT *app_runos_addon_wddm_vector(app_runos_board_strip *strip,
 static BOOL app_runos_addon_wddm_clip_position(UINT *out, const app_runos_board_draw_state *state)
 {
     FLOAT v[4], w;
+    UINT i;
     CopyMemory(v, out, sizeof(v));
     if (!(v[3] > 0)) return FALSE;
     w = 1.0f / v[3];
@@ -526,6 +533,10 @@ static BOOL app_runos_addon_wddm_clip_position(UINT *out, const app_runos_board_
     v[2] *= w;
     v[3] = w;
     CopyMemory(out, v, sizeof(v));
+    /* Reject zero clip W and non-finite IEEE binary32 results. */
+    if (!out[3]) return FALSE;
+    for (i = 0; i < 4; ++i)
+        if ((out[i] & 0x7f800000u) == 0x7f800000u) return FALSE;
     return TRUE;
 }
 
