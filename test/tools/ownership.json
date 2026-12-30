@@ -144,8 +144,6 @@
     "test/app-myraidenii/product/composition_smoke.c function kvm_base_hotkey_registry_register",
     "test/app-myraidenii/product/composition_smoke.c function lib_audio_pcm_stream_create",
     "test/app-myraidenii/product/composition_smoke.c function lib_audio_pcm_stream_destroy",
-    "test/app-myraidenii/product/config_smoke.c function lib_base_process_executable_directory",
-    "test/app-myraidenii/product/config_smoke.c function lib_storage_file_read_text",
     "test/app-nxvm/diagnostic/linear/hardware.c function __real_WHvMapGpaRange",
     "test/app-nxvm/diagnostic/linear/hardware.c function __real_WHvRunVirtualProcessor",
     "test/app-nxvm/diagnostic/linear/hardware.c function __wrap_WHvMapGpaRange",
