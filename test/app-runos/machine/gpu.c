@@ -1534,6 +1534,21 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_finish(engine, before + 12);
     lib_test_assert(pixels[24] == pixels[127] && pixels[40] == pixels[127]);
 
+    /* Linear filtering at the final zw tap spans four texels.
+     * Verify that an unrelated corner really stays out of the upload. */
+    for (unsigned i = 0; i < 8; ++i)
+        filter[i][9][0] = filter[i][9][1] = 0.25f;
+    strip->state.min_filter = strip->state.mag_filter = 2;
+    pixels[73] = pixels[81] = 0xff204060u;
+    pixels[74] = pixels[82] = 0xff6080a0u;
+    pixels[127] = 0xff813d04u;
+    lib_memory_copy(control->draw_data + APP_RUNOS_BOARD_COMPACT_BYTES, filter, sizeof(filter));
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 13);
+    lib_test_assert(pixels[24] == 0xff406080u && pixels[40] == pixels[24]);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
+    strip->state.min_filter = strip->state.mag_filter = 1;
+
     /* A single wide quad reads UV from the separate input array. */
     control->packets = 1 + APP_RUNOS_BOARD_WIDE_BYTES / sizeof(app_runos_board_packet);
     strip->vertex.count = 9;
@@ -1547,13 +1562,13 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     }
     pixels[127] = 0xffffffffu;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, before + 13);
+    app_runos_test_machine_gpu_finish(engine, before + 14);
     lib_test_assert(pixels[24] == (pixels[64] & 0xffffffu));
     lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
     strip->count = 3;
     pixels[64] = 0xff102030u;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, before + 14);
+    app_runos_test_machine_gpu_finish(engine, before + 15);
     lib_test_assert(pixels[24] == 0x102030u && pixels[31] == 0xffu);
     lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
 
@@ -1571,7 +1586,7 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     strip->pixel.code[1] = (app_runos_board_instruction){5,0,15,0,{{0,0xe4,0,0},{23,0xe4,0,1}}};
     pixels[64] = 0xff654321u;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, before + 15);
+    app_runos_test_machine_gpu_finish(engine, before + 16);
     lib_test_assert(pixels[24] == pixels[127]);
     lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels, pixels + 64, 4));
     strip->vertex.count = 7;
@@ -1579,7 +1594,7 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     strip->vertex.code[6] = (app_runos_board_instruction){1,51,15,0,{{13,0xe4,0,0}}};
     pixels[127] = 0xffabcdefu;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, before + 16);
+    app_runos_test_machine_gpu_finish(engine, before + 17);
     lib_test_assert(pixels[24] == pixels[64]);
     lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
     /* Non-unit pixel scale invalidates coverage but not the UV bounds. */
@@ -1587,13 +1602,13 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     lib_memory_copy(strip->constants[0][1], &scale, sizeof(scale));
     pixels[64] = 0xff843712u;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, before + 17);
+    app_runos_test_machine_gpu_finish(engine, before + 18);
     lib_test_assert(pixels[24] == pixels[64] && engine->gpu.front.read_rows == 16);
     lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
     /* A varying W restores full source validation. */
     lib_memory_copy(strip->constants[0][4], &scale, sizeof(scale));
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, before + 18);
+    app_runos_test_machine_gpu_finish(engine, before + 19);
     lib_test_assert(!lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
 }
 

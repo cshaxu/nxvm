@@ -2179,3 +2179,48 @@ with zero median HLT increments. Samples overlap other work.
 The equivalent Win7 interval had no call above 30 ms.
 Keep application scheduling and late input open. No new
 qualification, release or frozen component changes.
+
+S25 P27. Hardware test now distinguishes actual bounded
+eight-tap sampling from full fallback. Blend four neighbors
+on the last zw coordinate and require a stale untouched
+corner in the shadow. Scanout GPU test passed.
+
+Win7 scale25w first sustained half interval at moves 175
+through 459. All 285 observations showed zero outstanding
+frames. 144 flip intervals each crossed two scans, with
+a refresh ACK between penultimate completion ACK and final
+issue. That gap was 10.90 ms median. Recovery near move 460
+included a refresh increment without a frame increment and
+outstanding returning to two. From +3 to +60 seconds 165 of
+175 multi-scan intervals still had no first issue at the
+second scan. 112 of those 165 had a completed movement in
+the preceding refresh interval. No single queue explanation.
+
+Vista scale25v, the 42 slow calls took 2240 ms. Last flip
+to call return accounted for 1535 ms without new board
+issues. Diagnostic guest ETW sampled only in temporary
+Overlays with the same movement pattern. No system changes.
+Use the public [CSwitch](https://learn.microsoft.com/en-us/windows/win32/etw/cswitch)
+and [thread events](https://learn.microsoft.com/en-us/windows/win32/etw/thread-v2-typegroup1)
+layouts. Guest scheduling intervals include virtualization
+and interrupt time. No standalone ReadyThread observations.
+In et26v all 56 slow calls had a longest switch-out with
+state Ready. In own26v 57 of 61 longest absences started
+by switching to the same DWM thread, yet it held only 45 ms
+within slow calls. The largest 1994 ms interval total belonged
+to a thread absent from the before/after snapshots. An absent
+owner cannot be identified with PID zero.
+
+In life26v all 52 slow moves in the intact subset spent
+their longest absence Ready, 49 switching first to one
+DWM thread. They occupied 2902 ms by calibrated TSC,
+including 2889 ms scheduled away Ready by guest QPC.
+Exclude indices 4416 through 4559 from own26v and life26v
+switch details because the final totals overlap that tail.
+The separate aggregate was written last. Across the full
+life26v trace, of 3489 ms attributed inside calls over
+30 ms by guest QPC, 1680 ms belonged to TID 2708 in
+svchost.exe PID 992, 511 ms to another DWM thread and
+only 30 ms to the frequent first replacement. No service
+identity or causal claim from the process name alone.
+These are diagnostic traces, not acceptance measurements.
