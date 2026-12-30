@@ -108,19 +108,19 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T619 S5 Select actual consumers and exclude assets from scope
+### M5 T619 S6 Exercise eight independent Windows deliveries
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after T619 S4. |
+| Identifier Mode | Continuation after T619 S5. |
 | Admission And Approval | Owner approved the seven-stage independent delivery plan, excluding assets from test scope and including the five pending asset edits. |
-| Objective | Select actual consumers and exclude assets from scope. |
+| Objective | Exercise eight independent Windows deliveries. |
 | Non-goals | No user-state edits, Linux builds or A changes. |
 | Reference Baseline | d7d3ceb23d plus preceding T619 deliveries. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
 | Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Freeze A and ABI v1. |
 | Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Exercise asset, private and shared selection. Documentation gates and remote checks. |
+| Verification | Run each App and compare protected receivers. Documentation gates and remote checks. |
 | Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
 | Asset Needs | Tracked inputs and existing owner-local verification media. |
 | Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
