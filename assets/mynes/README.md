@@ -1,10 +1,7 @@
-# MyNES Product Binaries
+# MyNES backend
 
-This directory retains only the latest verified MyNES x64/x86 executable pair
-and the adjacent editable `mynes.ini` startup configuration. Generated
-manifests, build logs and probes stay under ignored `build/`; game ROMs remain
-external owner-provided inputs and are never committed.
+Select `mynes32.dll` or `mynes64.dll` in [vm] of `assets/nxvm.ini`.
+Use the matching width of the [frontend](../../README.md#quick-start).
+Adapt the [sample](../../test/app-mynes/integration/nxvm.ini) to the installed INI directory.
 
-Delete superseded EXEs when delivering a verified replacement pair, following
-[Execution](../../docs/rules/EXECUTION.md). Earlier binaries remain in Git history;
-preserve the editable INI and owner-provided snapshot.
+Supply your own external ROM in [machine] using rom. Preserve existing snapshots.
