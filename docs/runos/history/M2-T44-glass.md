@@ -2733,3 +2733,41 @@ From fresh PF to C read median/p95/p99/max 0.0749/1.4051/1.6816/
 Sleep calls, only 56 of those had a merge. 457 merges in 3173
 single-frame intervals. Treat missed multimedia ticks separately
 from the remainder of wake latency. No rate change or IRQ replay.
+
+S25 P49. Rejected an extra VP turn between native RTC C
+selection with PF set and the following read while a GPU job
+was outstanding. Diagnostic only, no change to shared RTC or
+production scheduling. Win7 SP1 rtc50w, Overlay 1.16 native
+1080p overlapping pair. All 83024 native index samples selected
+C. 607 extra opportunities to read, median 38.4 us to read,
+p95 79.7 us. 61440 deadlines, 61319 PF acknowledgements, 121
+merges vs 534 in P48. Only 13 of 235 intervals spanning multiple
+DWM frames overlapped a merge. The reduction did not fix pacing.
+
+4560 moves, composition on, no DWM timing errors. QPF 1942783,
+guest QPC +0.342% vs calibrated TSC. 3599 frames per 3599
+refreshes over aligned move endpoints. Central 60 s, 3403 Flips,
+17019 staging groups, 3396 paints and 3387 changed ROI samples
+(56.45/s). Issue to Flip median/p95 9.315/10.661 ms. ROI
+interval median/p95/p99/max 16.728/32.589/34.203/52.346 ms,
+115 above 33.3 and five above 50. Process CPU 50.844 s. Normal
+shutdown. In 197 VSync ACK intervals without Flip, 117 lacked
+a new completed move between the preceding and opening ACK.
+Median next move start relative to opening ACK was +0.15 ms
+across those 197 (signed, includes moves already in progress).
+An ACK is not a DWM sampling timestamp. No production adoption.
+
+Also rejected copying compared rows immediately to the leased
+writer after the first change instead of the full final copy.
+Original scheduling with the P48 markers. Win7 row51w same
+Overlay conditions, normal shutdown. DWM on, 4560 moves,
+zero timing errors. QPF 1947138, QPC +0.118% against TSC.
+3599/3599 DWM frames/refreshes. Central 60 s 3320 Flips,
+16605 staging groups, 3309 paints, 3301 changed ROI samples
+(55.02/s). Issue to Flip 8.923/11.624 ms median/p95.
+ROI p95/p99/max 32.915/34.556/67.142 ms. 129 gaps above
+33.3 and twelve above 50. Process CPU 53.313 s. 3600 scan
+intervals total 3.848 s vs P48 3.488 s, median 1.030 vs
+0.975 ms. Scan end to ACK median 0.614 vs 0.596 ms. No
+evidence of benefit. Both scratch candidates excluded.
+Production and test line delta zero. Joint qualification pending.
