@@ -108,24 +108,24 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T618 S5 Windows backend contract
+### M5 T618 S6 Windows host and build graph
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation of T618 after [S4](../history/M5-T618-unified-frontend.md#s4-closure). |
+| Identifier Mode | Continuation of T618 after [S5](../history/M5-T618-unified-frontend.md#s5-closure). |
 | Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
-| Objective | Set the Windows ABI, assembly, product ownership and release rules for eight Apps. |
+| Objective | Build the shared frontend, service exports, backend graph and isolated loader tests. |
 | Non-goals | No installed file changes, Linux builds or A changes. |
-| Reference Baseline | 6ab87cca5d with two proposed host widths and eighteen VM variants. |
+| Reference Baseline | e8a6ae7c86 with two proposed host widths and eighteen VM variants. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | NXVM design and task records. Shared execution and architecture rules and src/nxvm_backend_interface.h for all eight Apps. |
+| Files And ABI Surface | Shared app-host src/test, ABI, root CMake, gates and tools. NXVM, MyNES, MyRaidenII and runos product build and tests bind eight Apps to the host. NXVM task records. |
 | Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Check all eight product IDs, widths, variants and collision-free paths, configuration migration and targeted test examples. Four documentation gates, RunOS governance, diff and remote check. |
+| Verification | Build both hosts, inspect exports and graph, exercise unknown DLL, config, wrong width, missing and ABI errors. Verify each real DLL at its migration step. Four documentation gates, RunOS governance, diff and remote check. |
 | Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
 | Asset Needs | Existing tracked settings and source only. |
 | Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
 | Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
-| Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
+| Exit Criteria | Host isolation and targeted loader gates pass. Real guest tests follow in S7 through S15. |
 | Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
 
@@ -172,6 +172,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T618 S5 | [Windows backend contract](../history/M5-T618-unified-frontend.md#s5-closure). |
 | T618 S4 | [Single frontend section](../history/M5-T618-unified-frontend.md#s4-closure). Implementation pending. |
 | T618 S3 | [App-independent host and direct DLL selection](../history/M5-T618-unified-frontend.md#s3-closure). Implementation pending. |
 | T618 S2 | [Flat deployment and one INI](../history/M5-T618-unified-frontend.md#s2-closure). Implementation pending. |

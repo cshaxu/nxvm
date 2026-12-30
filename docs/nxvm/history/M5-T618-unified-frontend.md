@@ -235,3 +235,46 @@ section forwarding and isolation remain implementation tests. T618 stays open.
 | Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
 | Original Owner Request | Put console_control and all other frontend settings in [vm]. Let each App own all remaining sections. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S5 closure
+
+P1 ff640f5d7a and P2 e8a6ae7c86 verified on remote master. Reviewed
+the header independently with the host implementer. All four guide
+gates, RunOS governance and diff checks passed. All eight products keep
+their delivery rows. The former fixed release remains installed.
+Eight checks for this design batch follow.
+
+- Performance and complexity. One startup query, no hot-path dispatch.
+  No new control-flow branch in a guest or A.
+- Ownership and reduction. One descriptor, one settings view, no
+  per-guest frontend tables or separate CPU selector.
+- Direction and tests. Only scalar types enter the launch header. S6
+  owns the independent host fixture and ABI negative cases.
+- Execution and consistency. Isolate each variant under the same query
+  name and run the complete integrated Windows gate at S15.
+
+No runtime evidence claimed. The ABI uses an exact revision and matched
+native layout. Compiler, loader and guest validation remain in S6 onward.
+
+## S5 brief
+
+### M5 T618 S5 Windows backend contract
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S4](../history/M5-T618-unified-frontend.md#s4-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | Set the Windows ABI, assembly, product ownership and release rules for eight Apps. |
+| Non-goals | No installed file changes, Linux builds or A changes. |
+| Reference Baseline | 6ab87cca5d with two proposed host widths and eighteen VM variants. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM design and task records. Shared execution and architecture rules and src/nxvm_backend_interface.h for all eight Apps. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Check all eight product IDs, widths, variants and collision-free paths, configuration migration and targeted test examples. Four documentation gates, RunOS governance, diff and remote check. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
