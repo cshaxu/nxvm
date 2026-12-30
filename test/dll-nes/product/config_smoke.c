@@ -10,8 +10,8 @@ int main(void)
         "C:\\fixture game.nes", "/fixture game.nes",
         "\\\\server\\share\\fixture game.nes", "C:\\apps\\fixture game.nes"};
     nxvm_backend_pair pairs[] = {
-        {"machine", LIB_NULL, LIB_NULL},
-        {"machine", "rom", "fixture game.nes"}};
+        {"nes", LIB_NULL, LIB_NULL},
+        {"nes", "rom", "fixture game.nes"}};
     nxvm_backend_request request = {
         .argc = 1, .pairs = pairs, .count = 2,
         .display = -1, .console_control = -1, .initial_full_screen = -1};
@@ -48,9 +48,11 @@ int main(void)
         lib_test_assert(!dll_nes_product_config_parse(&request, &config));
         lib_test_assert(!lib_text_compare((const char *)config.rom_path, "D:\\game.nes"));
     }
-    request.count = 1;
-    pairs[0].section = "mynes.machine";
-    lib_test_assert(!dll_nes_product_config_parse(&request, &config));
+    pairs[1].key = "rom";
+    pairs[1].value = "D:\\game.nes";
+    pairs[0] = (nxvm_backend_pair){"other", "ignored", "invalid"};
+    lib_test_assert(dll_nes_product_config_parse(&request, &config));
+    lib_test_assert(!lib_text_compare((const char *)config.rom_path, "D:\\game.nes"));
     request.count = 0;
     request.display = 1;
     request.console_control = 1;
