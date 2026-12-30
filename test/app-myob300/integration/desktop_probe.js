@@ -72,9 +72,10 @@ function stagedIni(text) {
         check(!section.has(key), `Duplicate INI option: ${key}`);
         section.set(key, option[2]);
     }
-    check(sections.has('presentation') && sections.has('media'), 'INI requires presentation and media sections');
-    sections.get('presentation').set('console_control', '1');
-    sections.get('media').set('fixed_disk0', '../../../nxvm-assets/media-nxvm/ob300/ob300-c.img|overlay');
+    check(sections.has('vm') && sections.has('machine'), 'INI requires vm and machine sections');
+    sections.get('vm').set('console_control', '1');
+    sections.get('machine').set('fixed_disk0', '../../../nxvm-assets/media-nxvm/ob300/ob300-c.img');
+    sections.get('machine').set('fixed_disk0_mode', 'overlay');
     const ordered = [...sections].filter(([name]) => name !== 'DEFAULT');
     if (sections.get('DEFAULT')?.size) ordered.unshift(['DEFAULT', sections.get('DEFAULT')]);
     return ordered.map(([name, fields]) => `[${name}]\n` + [...fields]
@@ -83,7 +84,7 @@ function stagedIni(text) {
 
 function options(argv) {
     const flags = new Set(['sample-rip', 'launch-selected', 'standard', 'power-key', 'lifecycle', 'pc110', 'fresh']);
-    const fields = new Set(['exe','ini','card','disk','cmos','work','seconds','complete-crc','native-probe']);
+    const fields = new Set(['exe','dll','ini','card','disk','cmos','work','seconds','complete-crc','native-probe']);
     const result = {seconds:180};
     const seen = new Set();
     for (let index = 0; index < argv.length; index++) {
@@ -93,7 +94,7 @@ function options(argv) {
         result[name] = flags.has(name) ? true : argv[++index];
         check(result[name] != null, `Missing --${name} value`);
     }
-    for (const field of ['exe','ini','card','disk','cmos','work','native-probe']) check(result[field], `Missing --${field}`);
+    for (const field of ['exe','dll','ini','card','disk','cmos','work','native-probe']) check(result[field], `Missing --${field}`);
     result.seconds = Number(result.seconds);
     check(Number.isInteger(result.seconds) && result.seconds >= 1 && result.seconds <= 300, '--seconds must be 1..300');
     check(!result['launch-selected'] || result['complete-crc'], '--launch-selected requires --complete-crc');
@@ -323,7 +324,7 @@ function post102(previous, current) {
 async function run(args) {
     check(process.platform === 'win32', 'Private desktop observation requires Windows');
     args.work = path.resolve(args.work);
-    const names = ['exe','ini','card','disk','cmos'];
+    const names = ['exe','dll','ini','card','disk','cmos'];
     const sources = Object.fromEntries(names.map(name => [name, fs.realpathSync(args[name])]));
     const native = fs.realpathSync(args['native-probe']);
     if (args['sample-rip']) {
@@ -342,7 +343,9 @@ async function run(args) {
     const before = Object.fromEntries(names.map(name => [name, sha(sources[name])]));
     const hashed = performance.now();
     const ini = fs.readFileSync(sources.ini, 'utf8');
-    const config = args.pc110 ? ini : stagedIni(ini);
+    const config = (args.pc110 ? ini : stagedIni(ini))
+        .replace(/^backend\s*=.*$/m, 'backend=' + path.basename(sources.dll))
+        .replaceAll('../../../../nxvm-assets', '../../../nxvm-assets');
     const product = args.pc110 ? 'mypc110' : 'myob300';
     fs.mkdirSync(path.dirname(args.work), {recursive:true});
     fs.mkdirSync(args.work);
@@ -350,13 +353,13 @@ async function run(args) {
     const media = path.join(args.work, 'nxvm-assets/media-nxvm', product.slice(2));
     fs.mkdirSync(app, {recursive:true}); fs.mkdirSync(media, {recursive:true});
     const executable = path.join(app, path.basename(sources.exe));
-    for (const [source, destination] of [[sources.exe, executable], [sources.cmos, path.join(app, args.pc110 ? 'mypc110-dstn.cmos' : 'myob300.cmos')],
+    for (const [source, destination] of [[sources.exe, executable], [sources.dll, path.join(app, path.basename(sources.dll))], [sources.cmos, path.join(app, args.pc110 ? 'mypc110-dstn.cmos' : 'myob300.cmos')],
         [sources.card, path.join(media, args.pc110 ? 'pc110-personaware-slave.img' : 'system10-aba-common.bin')], [sources.disk, path.join(media, args.pc110 ? 'pc110-personaware-master-derived.img' : 'ob300-c.img')]]) {
         fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
     }
     if (args.pc110 && !args.fresh)
         fs.copyFileSync(sources.cmos, path.join(app, 'mypc110-host-dstn.cmos'), fs.constants.COPYFILE_EXCL);
-    fs.writeFileSync(path.join(app, product + '.ini'), config, {flag:'wx'});
+    fs.writeFileSync(path.join(app, 'nxvm.ini'), config, {flag:'wx'});
     const result = {input_sha256:before, probe_sha256:sha(__filename), native_probe_sha256:sha(native), region:args.pc110 ? [0,0,640,475] : [0,80,640,440], poll_seconds:0.3};
     result.inputs_ms = hashed - stageStart;
     result.stage_ms = performance.now() - hashed;

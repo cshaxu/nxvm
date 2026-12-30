@@ -43,7 +43,7 @@ foreach(required IN ITEMS
     endif()
 endforeach()
 string(FIND "${product_build}"
-    [=[add_executable(${target} EXCLUDE_FROM_ALL "${entry}")]=] entry_position)
+    [=[add_library(${target} MODULE EXCLUDE_FROM_ALL "${entry}")]=] entry_position)
 if(entry_position EQUAL -1)
     message(FATAL_ERROR "The product helper may compile only the supplied entry")
 endif()
