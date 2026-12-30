@@ -108,13 +108,13 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T620 S6 Common frontend section and machine examples
+### M5 T620 S6 Common frontend settings and independent backend sections
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Corrective after T620 S5. |
-| Admission And Approval | Owner requested one common section and machine-only examples after b75b895b9b. |
-| Objective | Rename the frontend INI section to [common] across parsing, generation and testing. Keep one selector and machine-only examples. |
+| Admission And Approval | Owner refined bc24b362d4 to enable one named section per backend family. |
+| Objective | Rename the frontend INI section to [common] across parsing, generation and testing. Use active backend sections with one literal DLL selector. |
 | Non-goals | Preserve local values unless specifically approved. No Linux builds or A/B changes. |
 | Reference Baseline | b75b895b9b with user-edited assets/nxvm.ini. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
@@ -126,7 +126,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
 | Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S6. |
-| Original Owner Request | Keep only [machine] in the examples. Rename [vm] to [common]. |
+| Original Owner Request | Only change backend to switch machines. Keep [common] and all eight backend sections active. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
 
 ### M5 Td S213 temporary output policy
