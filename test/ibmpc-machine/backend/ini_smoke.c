@@ -74,10 +74,14 @@ lib_i32 main(void)
     if (!ibmpc_machine_test_backend_parse(literal, &request) ||
         !ibmpc_machine_test_backend_text_equal(request.fixed_disk[0], "unit-root/disk#1;2.img")) return 1;
 
-    lib_u8 paths[] = "[machine]\nfloppy_disk0=C:boot.img\nfloppy_disk0_mode=readonly\nfloppy_disk1=\\\\server\\share\\a.img\nfloppy_disk1_mode=overlay\n";
+    lib_u8 paths[] = "[machine]\nfloppy_disk0=C:/boot.img\nfloppy_disk0_mode=readonly\nfloppy_disk1=\\\\server\\share\\a.img\nfloppy_disk1_mode=overlay\n";
     if (!ibmpc_machine_test_backend_parse(paths, &request) ||
-        !ibmpc_machine_test_backend_text_equal(request.floppy[0], "C:boot.img") ||
+        !ibmpc_machine_test_backend_text_equal(request.floppy[0], "C:/boot.img") ||
         !ibmpc_machine_test_backend_text_equal(request.floppy[1], "\\\\server\\share\\a.img")) return 1;
+    lib_u8 drive_relative[] = "[machine]\nfixed_disk0=C:boot.img\n";
+    lib_u8 drive[] = "[machine]\nfloppy_disk0=d:\n";
+    if (ibmpc_machine_test_backend_parse(drive_relative, &request) ||
+        ibmpc_machine_test_backend_parse(drive, &request)) return 1;
     lib_u8 empty[] = "[machine]\nfixed_disk0=\nfixed_disk0_mode=direct\n";
     if (ibmpc_machine_test_backend_parse(empty, &request) ||
         lib_memory_compare(&request, &cleared_request, sizeof(request))) return 1;

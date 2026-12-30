@@ -98,8 +98,8 @@ lib_status ibmpc_machine_backend_ini_apply(const ibmpc_machine_backend_settings 
         if (*count != slot || !*value || lib_text_find_character(value, '|') ||
             !ibmpc_machine_backend_ini_copy(path, IBMPC_MACHINE_BACKEND_REQUEST_PATH_MAX,
                 (const lib_u8 *)value) ||
-            (value[1] != ':' && !lib_base_process_resolve((char *)path,
-                IBMPC_MACHINE_BACKEND_REQUEST_PATH_MAX, anchor))) {
+            (value[1] == ':' && value[2] != '/' && value[2] != '\\') ||
+            !lib_base_process_resolve((char *)path, IBMPC_MACHINE_BACKEND_REQUEST_PATH_MAX, anchor)) {
             lib_c_fprintf(lib_c_stderr, "nxvm.ini [machine] %s%u=%.256s: invalid path or missing earlier drive.\n",
                 drive, (unsigned)slot, value);
             return LIB_STATUS_INVALID_ARGUMENT;
