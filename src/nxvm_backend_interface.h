@@ -35,6 +35,8 @@ typedef struct nxvm_backend_descriptor {
 
 typedef const nxvm_backend_descriptor *(*nxvm_backend_query_fn)(void);
 
+const nxvm_backend_descriptor *nxvm_backend_query(void);
+
 #define NXVM_BACKEND_DEFINE(id, fn) \
     __declspec(dllexport) const nxvm_backend_descriptor *nxvm_backend_query(void); \
     const nxvm_backend_descriptor *nxvm_backend_query(void) \

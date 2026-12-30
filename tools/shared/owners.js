@@ -16,6 +16,7 @@ function owner(id, name, labels) {
     if (name === 'nxvm-machine.integration/backend_contract_whp') return 'nxvm-machine';
     if (name.startsWith('integration.')) return 'nxvm';
     if (labels.includes('nxvm-whp')) return 'nxvm';
+    if (labels.includes('host')) return 'host';
     if (labels.includes('repository')) return 'repository';
     const owners = labels.map(l => packages.includes(l) ? l : l.replace(/^app-/, '')).filter(l => apps.has(l) || packages.includes(l));
     if (owners.length !== 1) throw Error('Unassigned or ambiguous test: ' + id + '/' + name);

@@ -85,7 +85,7 @@ function spent(file) {
     const name = path.relative(current, file).replaceAll('\\', '/');
     if (/^[\w.-]+\/[\w.-]+\/(slot-\d+)\/\1\.ctest\/CTestTestfile\.cmake$/.test(name))
         return /^subdirs\(\[\[.+\]\]\)\n$/.test(fs.readFileSync(file, 'utf8'));
-    if (!/^(products|packages)\/x(64|86)\/[\w-]+\/[\w.-]+\.(exe|ini)(\.sha256)?$/.test(name))
+    if (!/^(products|packages)\/x(64|86)\/[\w-]+\/[\w.-]+\.(exe|dll|ini)(\.sha256)?$/.test(name))
         return false;
     const output = file.replace(/\.sha256$/, '');
     return require('./publication.js').hash(output) === fs.readFileSync(output + '.sha256', 'utf8');

@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { hash, inspect, verify, publish, rollback } = require('../../tools/shared/publication.js');
 const { proofKey } = require('../../tools/shared/candidates.js');
-const recipe = { id: 'x64-default', filename: 'mypc110_whp.exe', digest: 'entry',
+const recipe = { id: 'x64-default', filename: 'mypc110whp.dll', digest: 'entry',
     commands: 'compile and link', wiring: ['stamp'], tools: 'compiler', verifier: 'verifier' };
 const key = proofKey(recipe);
 for (const field of Object.keys(recipe))
@@ -31,13 +31,13 @@ try {
     put('media.img', 'media');
     put('a.exe', 'old');
     put('new', 'candidate');
-    const rows = ['a.exe', 'b.exe'].map(name => ({
+    const rows = ['a.exe', 'b.dll'].map(name => ({
         source: file('new'), target: file(name), digest: hash(file('new'))
     }));
     const link = fs.linkSync;
     try {
         fs.linkSync = (source, target) => {
-            if (target === file('b.exe')) throw new Error('injected failure');
+            if (target === file('b.dll')) throw new Error('injected failure');
             link(source, target);
         };
         assert.throws(() => publish(file('failure'), rows), /injected/);
@@ -46,17 +46,17 @@ try {
         fs.linkSync = link;
     }
     assert.equal(read('a.exe'), 'old');
-    assert(!fs.existsSync(file('b.exe')));
+    assert(!fs.existsSync(file('b.dll')));
     // Exercise the cross-volume path without creating a second scratch root.
     try {
         fs.linkSync = (source, target) => {
-            if (target === file('b.exe')) throw Error('second receiver failed');
+            if (target === file('b.dll')) throw Error('second receiver failed');
             if (target === file('a.exe')) throw Object.assign(Error('volume'), { code: 'EXDEV' });
             link(source, target);
         };
         assert.throws(() => publish(file('volumes'), rows), /second receiver/);
         assert.equal(read('a.exe'), 'old');
-        assert(!fs.existsSync(file('b.exe')));
+        assert(!fs.existsSync(file('b.dll')));
         assert(fs.existsSync(file('volumes/0.installed')));
     } finally {
         fs.linkSync = link;
@@ -74,10 +74,10 @@ try {
     fs.linkSync(path.join(interrupted, '0.new'), file('a.exe'));
     rollback(interrupted, rows.map(row => row.target));
     assert.equal(read('a.exe'), 'old');
-    assert(!fs.existsSync(file('b.exe')));
+    assert(!fs.existsSync(file('b.dll')));
     publish(file('success'), rows);
     verify(rows, true);
-    fs.unlinkSync(file('b.exe'));
+    fs.unlinkSync(file('b.dll'));
     publish(file('repair'), rows);
     verify(rows, true);
     fs.unlinkSync(file('a.exe'));
@@ -104,6 +104,12 @@ try {
     inspect(file('stub'), 'x86', false, 0, 2e12);
     assert.throws(() => inspect(file('stub'), 'x64', false, 0, 2e12), /Wrong PE/);
     assert.throws(() => inspect(file('stub'), 'x86', false, 2e12, 3e12), /stale/);
+    pe.writeUInt16LE(0x2000, 86);
+    put('probe.dll', pe);
+    assert.throws(() => inspect(file('probe.dll'), 'x86', false, 0, 2e12), /stale/);
+    pe.write('nxvm_backend_query\0', 160);
+    put('probe.dll', pe);
+    inspect(file('probe.dll'), 'x86', false, 0, 2e12);
 } finally {
     fs.rmSync(root, { recursive: true });
 }

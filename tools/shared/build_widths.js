@@ -39,7 +39,7 @@ async function assemble() {
                 fs.appendFileSync(target, fs.readFileSync(file));
                 fs.unlinkSync(file);
             }
-            else if (name.endsWith('.exe')) fs.renameSync(file, target);
+            else if (/\.(exe|dll)$/.test(name)) fs.renameSync(file, target);
         }
     }
 }

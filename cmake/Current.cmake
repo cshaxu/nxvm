@@ -3,7 +3,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/Temp.cmake")
 # A digest beside each output permits replacing only the previous owned bytes.
 function(current_file source directory filename)
     if(NOT directory MATCHES "^(products|packages)/(x86|x64)/[a-z0-9_-]+$"
-        OR NOT filename MATCHES "^[a-zA-Z0-9_.-]+[.](exe|ini)$")
+        OR NOT filename MATCHES "^[a-zA-Z0-9_.-]+[.](exe|dll|ini)$")
         message(FATAL_ERROR "Invalid current output: ${directory}/${filename}")
     endif()
     set(dir "${NXVM_TEMP}")

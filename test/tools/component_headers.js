@@ -98,6 +98,12 @@ function verify(file, target) {
     if (!target.endsWith('.h')) throw Error('implementation import');
     if (from === to) return;
     if (!target.endsWith('_interface.h')) throw Error('private import');
+    if (file === 'src/app-host/config.c' && target === 'src/lib/ini/ini_interface.h') return;
+    if (file === 'test/app-runos/integration/product/main.c' &&
+        target === 'src/app-host/config_interface.h') return;
+    if (from === 'app-host' && target !== 'src/nxvm_backend_interface.h' &&
+        !target.startsWith('src/lib/') && !target.startsWith('src/kvm/') && !target.startsWith('src/emulator/'))
+        throw Error('host imports guest code');
     if (to === 'lib/ini' || to === 'emulator/snapshot') {
         if (target === 'src/lib/ini/ini_interface.h' &&
             ['nxvm-product/composition', 'app-mynes/product', 'app-myraidenii/product', 'app-runos/product'].includes(from)) return;
@@ -182,6 +188,14 @@ assert.throws(() => verify('src/nxvm-machine/runtime/fake.c',
 assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
     'src/x86-core-base/machine/transaction_interface.h'), /outside backend/);
 
+verify('src/app-host/config.c', 'src/lib/ini/ini_interface.h');
+verify('src/app-host/config_interface.h', 'src/nxvm_backend_interface.h');
+verify('test/app-runos/integration/product/main.c', 'src/app-host/config_interface.h');
+assert.throws(() => verify('src/app-runos/product/main.c',
+    'src/app-host/config_interface.h'), /foreign App/);
+for (const guest of ['app-nxvm', 'x86-core-soft', 'ibmpc-product', 'nxvm-hardware'])
+    assert.throws(() => verify('src/app-host/main.c',
+        'src/' + guest + '/probe_interface.h'), /host imports guest code/);
 const wire = 'src/app-runos/addon/wddm/contract.h';
 verify(wire, 'src/app-runos/board/transfer_interface.h');
 assert.throws(() => verify(wire, 'src/app-runos/board/display_interface.h'), /upward import/);

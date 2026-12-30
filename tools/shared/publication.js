@@ -20,7 +20,9 @@ function inspect(file, arch, whp, start, end) {
         throw new Error('Wrong PE or backend: ' + file);
     const match = data.toString('latin1').match(/([A-Z][a-z]{2} [ \d]\d 20\d\d \d\d:\d\d:\d\d)\0/);
     const stamp = match && Date.parse(match[1]);
-    if (!data.includes('%s\n\nBuilt on %s\n\n\0') || !(stamp > 0 && stamp >= Math.floor(start / 1000) * 1000 && stamp <= end))
+    const dll = file.endsWith('.dll');
+    if (Boolean(data.readUInt16LE(pe + 22) & 0x2000) !== dll ||
+        !data.includes(dll ? 'nxvm_backend_query\0' : '%s\n\nBuilt on %s\n\n\0') || !(stamp > 0 && stamp >= Math.floor(start / 1000) * 1000 && stamp <= end))
         throw new Error('Missing or stale App stamp: ' + file);
     return { stamp, digest: sha(data) };
 }
@@ -86,7 +88,7 @@ function publish(dir, rows) {
         throw new Error('Empty or duplicate release');
     const journal = rows.map(({ source, target, digest }, i) => {
         const start = performance.now();
-        if (!/\.exe$/i.test(target) || fs.realpathSync(path.dirname(target)).toLowerCase() !==
+        if (!/\.(exe|dll)$/i.test(target) || fs.realpathSync(path.dirname(target)).toLowerCase() !==
             path.resolve(path.dirname(target)).toLowerCase() ||
             (fs.existsSync(target) && !fs.lstatSync(target).isFile()))
             throw new Error('Unsafe receiver: ' + target);

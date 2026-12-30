@@ -7,10 +7,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { hash } = require('../../tools/shared/publication.js');
-const [app, mode, prefix, binary, probe, helper] = process.argv.slice(2);
+const [app, mode, prefix, binary, probe, helper, host] = process.argv.slice(2);
 const work = require('../../tools/shared/workspace.js').fixture(path.basename(prefix));
 const media = path.resolve('../nxvm-assets');
 const owner = app.replace(/-whp$/, '');
+const fixture = 'test/app-' + owner + '/integration/nxvm.ini';
 const base = 'assets/' + owner + '/' + owner;
 const run = (program, ...args) => execFileSync(program, args, {
     cwd: work, windowsHide: true, encoding: 'utf8', timeout: 300000
@@ -43,7 +44,7 @@ function desktop() {
         const disk = pc ? 'pc110/pc110-personaware-master-derived.img' : 'ob300/ob300-c.img';
         const crc = pc ? '68a22286' : '302f07c5';
         execFileSync(process.execPath, ['test/app-myob300/integration/desktop_probe.js',
-            '--exe', binary, '--ini', base + '.ini', '--card', path.join(media, 'media-nxvm', card),
+            '--exe', host, '--dll', binary, '--ini', fixture, '--card', path.join(media, 'media-nxvm', card),
             '--disk', path.join(media, 'media-nxvm', disk), '--cmos', seed, '--native-probe', probe,
             '--complete-crc', crc, '--work', dir, '--seconds', '235', '--standard',
             ...(pc ? ['--pc110'] : []), stage === 'fresh' ? '--fresh' : '--lifecycle'],
@@ -51,7 +52,8 @@ function desktop() {
         const result = JSON.parse(fs.readFileSync(path.join(dir, 'result.json')));
         console.log('Desktop evidence', stage, JSON.stringify(result));
         assert(result.inputs_unchanged && result.pause_resume_exit && result.speed === 'standard');
-        assert.equal(result.input_sha256.exe, hash(binary));
+        assert.equal(result.input_sha256.exe, hash(host));
+        assert.equal(result.input_sha256.dll, hash(binary));
         assert.equal(result.samples.at(-1).crc, crc);
         if (stage === 'cycle') assert.equal(result.desktop_frames.length, 3);
         if (pc) {
@@ -63,12 +65,15 @@ function desktop() {
 }
 
 function guest() {
-    const target = path.join(work, path.basename(binary));
-    fs.copyFileSync(binary, target);
-    const ini = fs.readFileSync(base + '.ini', 'utf8')
-        .replaceAll('../../../nxvm-assets', media.replaceAll('\\', '/'))
+    const target = path.join(work, path.basename(host));
+    const modulePath = path.join(work, path.basename(binary));
+    fs.copyFileSync(binary, modulePath);
+    fs.copyFileSync(host, target);
+    const ini = fs.readFileSync(fixture, 'utf8')
+        .replace(/^backend=.+$/m, 'backend=' + path.basename(binary))
+        .replaceAll('../../../../nxvm-assets', media.replaceAll('\\', '/'))
         .replace('console_control=0', mode === 'dos' ? 'console_control=0' : 'console_control=1');
-    const config = path.join(work, owner + '.ini');
+    const config = path.join(work, 'nxvm.ini');
     fs.writeFileSync(config, ini);
     if (app === 'myraidenii') {
         const roms = ini.split(/\r?\n/).filter(line => line.includes('media-myraidenii/'))
@@ -83,7 +88,8 @@ function guest() {
         const output = fs.readFileSync(log, 'utf8');
         assert(output.includes('exit=0') && output.includes('PAUSE_ACK=1'));
     }
-    assert.equal(hash(target), hash(binary));
+    assert.equal(hash(target), hash(host));
+    assert.equal(hash(modulePath), hash(binary));
     assert.equal(fs.readFileSync(config, 'utf8'), ini);
 }
 

@@ -9,6 +9,7 @@ const banners = { nxvm: "Neko's x86 Virtual Machine",
     mypc110: 'MyPC110', myob300: 'MyOB300', mynes: 'MyNES', myraidenii: 'MyRaidenII', runos: 'RunOS' };
 
 function identity(app) {
+    if (app === 'host') return { banner: 'nxvm:', revision: 'nxvm_backend_query' };
     const banner = banners[app] || 'My' + app.slice(2);
     if (app === 'runos')
         return { banner, revision: read('src/app-runos/product/main.c').match(/\.banner = "RunOS ([\d.]+)/)[1] };
@@ -27,15 +28,16 @@ function candidates(dir, phase) {
     return rows.map(line => {
         const [id, tree, profile, app, binary, filename, from, to, digest] = line.split('|');
         const [arch] = id.split('-');
-        const whp = app === 'runos' || filename.endsWith('_whp.exe');
+        const whp = filename.endsWith('whp.dll');
         const { banner, revision } = identity(app);
-        const suffix = app === 'mypc110' ? '' : '_' + revision.replaceAll('.', '_');
-        const expected = app === 'runos' ? 'runos.exe' : app + suffix + '_' + (whp ? 'whp' : arch) + '.exe';
-        if (!/^[a-z0-9]+$/.test(app) || filename !== expected ||
+        const width = arch === 'x86' ? '32' : '64';
+        const expected = app === 'host' ? 'nxvm' + width + '.exe' : app + (whp ? 'whp' : width) + '.dll';
+        if ((whp && (arch !== 'x64' || !['nxvm', 'mypc110', 'myob300', 'runos'].includes(app))) ||
+            (app === 'runos' && !whp) || !/^[a-z0-9]+$/.test(app) || filename !== expected ||
             !tree.startsWith(path.resolve('build/.ninja').replaceAll('\\', '/') + '/') ||
             !binary.startsWith(tree + '/') || path.relative(tree, binary).startsWith('..'))
             throw new Error('Unexpected candidate: ' + line);
-        const source = phase === 'initial' ? path.join(dir, id + '-' + app + '-' + digest + '.exe') :
+        const source = phase === 'initial' ? path.join(dir, id + '-' + app + '-' + digest + path.extname(filename)) :
             path.resolve(require('./temp.js').current, 'products', arch, app, filename);
         if (phase !== 'initial' && hash(binary) !== digest) throw Error('Changed linked candidate: ' + binary);
         const info = inspect(source, arch, whp, Number(from) * 1000, Number(to) * 1000 + 999);
@@ -43,8 +45,8 @@ function candidates(dir, phase) {
         if (info.digest !== digest || ![revision, banner].every(s =>
             data.includes(s) || data.includes(Buffer.from(s, 'utf16le'))))
             throw new Error('Release identity mismatch: ' + source);
-        return { id, tree, profile, app, arch, whp, banner, revision, source,
-            target: 'assets/' + app + '/' + filename, ...info };
+        return { id, tree, profile, app, binary, arch, whp, banner, revision, source,
+            target: 'assets/' + filename, ...info };
     });
 }
 
@@ -70,7 +72,7 @@ function stampMechanism(tree, ninja, tools, ...products) {
             const target = path.relative(tree, binary).replaceAll('\\', '/');
             const wiring = edges.filter(line => {
                 const lhs = line.slice(6, line.indexOf(': ')).split(' | ')[0];
-                return lhs === object || lhs === target || lhs.endsWith(app + '-build-stamp') ||
+                return lhs === object || lhs.split(' ').includes(target) || lhs.endsWith(app + '-build-stamp') ||
                     lhs.endsWith(' ' + stamp);
             });
             return { ...common, id, profile, app, source, digest: hash(source), filename, target,

@@ -7,14 +7,20 @@ const { hash } = require('./publication.js');
 const fs = require('node:fs');
 const split = value => value.split('\0').filter(Boolean);
 
+function receiverOwner(file) {
+    if (/^assets\/nxvm(32|64)\.exe$/.test(file)) return 'host';
+    return /^assets\/([a-z0-9]+?)(?:32|64|whp)\.dll$/.exec(file)?.[1];
+}
+
 function receivers(changed, all, delivery, reliable, from) {
     const { changes, selection } = require('./layers.js');
     const scope = !from && delivery && reliable ? changes(changed) : selection(from ? [from] : []);
     const { layers, whpOnly = [], softOnly = [] } = scope;
     const product = layers.length === 1 ? layers[0] : 'all';
     const outputs = all.filter(file => {
-        const app = file.split('/')[1];
-        const native = app === 'runos' || file.endsWith('_whp.exe');
+        const app = receiverOwner(file);
+        const native = file.endsWith('whp.dll');
+        if (app === 'host') return !layers.length || layers.some(k => ['lib', 'kvm', 'emulator'].includes(k));
         return (!layers.length || layers.includes(app)) && !(native ? softOnly : whpOnly).includes(app);
     });
     return { product, ...scope, outputs };
@@ -29,7 +35,7 @@ function impact(base, delivery, from, requested) {
     if (baseProof.explicit) git('merge-base', '--is-ancestor', baseline, 'HEAD');
     const inventory = split(git('ls-files', '--cached', '--others', '--exclude-standard', '-t', '-z'));
     const all = inventory.filter(f => f[0] !== '?').map(f => f.slice(2))
-        .filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
+        .filter(receiverOwner);
     const changed = [...new Set([
         ...split(git('diff', '--no-renames', '--name-only', '-z', baseline)),
         ...split(git('diff', '--no-renames', '--name-only', '--cached', '-z', baseline)),
@@ -95,4 +101,4 @@ function protect(state) {
             throw new Error('Unrelated release changed: ' + file);
 }
 
-module.exports = { impact, protect, preflight, receivers };
+module.exports = { impact, protect, preflight, receivers, receiverOwner };

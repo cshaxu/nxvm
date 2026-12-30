@@ -1,6 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/WindowsToolchainVersion.cmake")
 if(NOT EXISTS "${INPUT}" OR IS_DIRECTORY "${INPUT}")
-    message(FATAL_ERROR "Publication requires the built executable")
+    message(FATAL_ERROR "Publication requires the built PE image")
 endif()
 set(PROJECT_ARTIFACT_PATH "${INPUT}")
 include("${CMAKE_CURRENT_LIST_DIR}/verify_artifact_architecture.cmake")

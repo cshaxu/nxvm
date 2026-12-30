@@ -7,7 +7,7 @@ const { randomUUID } = require('node:crypto');
 const { git, head, branch, inputs, handoff } = require('./handoff.js');
 const { hash, verify, publish, rollback } = require('./publication.js');
 const { matrix } = require('./candidates.js');
-const { impact, protect, preflight } = require('./impact.js');
+const { impact, protect, preflight, receiverOwner } = require('./impact.js');
 const { execute } = require('./coverage.js');
 const [entry, action = 'full', ...rest] = process.argv.slice(2);
 const runos = require('./baseline.js').runosTask();
@@ -134,7 +134,7 @@ async function build(cmake, supervisor, app, from, selection) {
     const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery, from, delivery && app);
     if (app && !delivery) {
         scope.product = app;
-        scope.outputs = scope.outputs.filter(f => f.startsWith('assets/' + app + '/'));
+        scope.outputs = scope.outputs.filter(f => receiverOwner(f) === app);
     }
     const { outputs, product, layers } = scope;
     if (layers.length === 1) app = product;
@@ -153,9 +153,13 @@ async function build(cmake, supervisor, app, from, selection) {
     mark('build');
     state.rows = matrix(dir, delivery, outputs);
     state.graph = graphFiles(dir, state.rows);
-    for (const row of state.rows.filter(row => row.whp)) {
+    for (const row of state.rows) {
         const cache = fs.readFileSync(path.join(row.tree, 'CMakeCache.txt'), 'utf8');
         const tool = key => cache.match(new RegExp('^CMAKE_' + key + ':FILEPATH=(.+)$', 'm'))[1];
+        execute(dir, path.basename(row.target) + '-services', [cmake, '-DOBJDUMP=' + tool('OBJDUMP'),
+            '-DIMAGE=' + row.binary, '-DWIDTH=' + (row.arch === 'x64' ? 64 : 32),
+            '-P', 'test/app-host/verify_services.cmake']);
+        if (!row.whp) continue;
         execute(dir, row.app + '-links', [cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DBINARY=' + row.source, '-DOWNER=x86-core-whp', '-P', 'test/verify_machine_links.cmake']);
     }
@@ -182,7 +186,7 @@ function recover(id) {
     const transaction = path.resolve(temp.root, id, 'release');
     if (['complete', 'rolled-back'].some(file => fs.existsSync(path.join(transaction, file))))
         throw new Error('Transaction already settled');
-    const targets = git('ls-files', '-z').split('\0').filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
+    const targets = git('ls-files', '-z').split('\0').filter(receiverOwner);
     rollback(transaction, targets);
     return { phase: 'recovered', id };
 }
@@ -244,7 +248,7 @@ async function main() {
     if (['app', 'stack'].includes(action) && (!app || args.length > (delivery ? 0 : 1) || (runos && delivery && app !== 'runos')))
         throw Error('Expected an eligible App name and supported scope');
     if (action === 'stack') {
-        if (!git('ls-files', '--', 'assets/' + app).split('\n').some(file => file.endsWith('.exe')))
+        if (!git('ls-files', '--', 'assets').split('\n').some(file => receiverOwner(file) === app))
             throw Error('Unknown App: ' + app);
         const layer = path.join(dir, 'common');
         fs.mkdirSync(layer);

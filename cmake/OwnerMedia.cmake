@@ -7,7 +7,8 @@ function(owner_media app mode target probe helper deadline)
     owner_test(${receiver} "${name}" "${REPOSITORY_TEST_NODE}"
         "${CMAKE_SOURCE_DIR}/test/tools/owner_media.js" "${app}" "${mode}"
         "${REPOSITORY_QUALIFICATION_DIR}/${PROJECT_ARTIFACT_ARCHITECTURE}-${work}"
-        "$<TARGET_FILE:${target}>" "$<TARGET_FILE:${probe}>" "$<TARGET_FILE:${helper}>")
+        "$<TARGET_FILE:${target}>" "$<TARGET_FILE:${probe}>" "$<TARGET_FILE:${helper}>"
+        "$<TARGET_FILE:app-host>")
     owner_properties("${name}" PROPERTIES LABELS "${app};integration"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT "${deadline}")
     # Each cartridge reads its own ROM and uses an isolated workspace.
