@@ -108,19 +108,19 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T618 S8 Default PC module and PC settings
+### M5 T618 S9 Four PC backend migrations
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation of T618 after [S7](../history/M5-T618-unified-frontend.md#s7-closure). |
+| Identifier Mode | Continuation of T618 after [S8](../history/M5-T618-unified-frontend.md#s8-closure). |
 | Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
-| Objective | Default PC module and PC settings. |
+| Objective | Four PC backend migrations. |
 | Non-goals | No installed file changes, Linux builds or A changes. |
-| Reference Baseline | S7 accepted implementation recorded in history. |
+| Reference Baseline | S8 accepted implementation recorded in history. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | NXVM task records. NXVM default App, PC CMake and configuration fixtures. Shared nxvm-product src/test, host bridge and ownership checks serve five PC backends. |
+| Files And ABI Surface | NXVM task records. NXVM XT, AT, PC110, OmniBook entries, CMOS, PC tests, build and gates. Shared PC staging and owner-media tools support the same matrix. |
 | Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Build both software widths and x64 WHP. Check host imports, unit configuration, startup and device bindings. Four documentation gates, RunOS governance and remote checks. |
+| Verification | Compile ten DLLs. Check imports, PC identity, isolated CMOS and controller paths. Four documentation gates, RunOS governance and remote checks. |
 | Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
 | Asset Needs | Existing tracked settings and source only. |
 | Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
@@ -172,6 +172,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T618 S8 | [Approved batch](../history/M5-T618-unified-frontend.md#s8-closure). |
 | T618 S7 | [Approved batch](../history/M5-T618-unified-frontend.md#s7-closure). |
 | T618 S6 | [Approved batch](../history/M5-T618-unified-frontend.md#s6-closure). |
 | T618 S5 | [Windows backend contract](../history/M5-T618-unified-frontend.md#s5-closure). |

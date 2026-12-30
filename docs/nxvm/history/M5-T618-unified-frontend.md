@@ -362,3 +362,44 @@ The remaining cartridge matrix is part of S15.
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
 | Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S8 closure
+
+P1 f3887c8fd7 and P2 04c695b59a verified on master. The default PC
+produced nxvm32.dll, nxvm64.dll and nxvmwhp.dll. All three passed PE,
+timestamp, imports, map and single-export checks. Both hosts launched
+the renamed software DLL with a decoy CWD and exercised INFO, SPEED,
+help and exit. Both standalone nxvm-product suites passed 9/9 after
+fixing an output role name in the fixture and rerunning the boundary gate.
+
+Performance and complexity. Startup processes four bounded slots once,
+without a second file read or delimiter scan. Ownership and reduction.
+Only the entry bridge depends on the host ABI. Hardware-independent
+settings live in the PC package. Direction and tests. Test-only fixture
+reads stay outside production. Added reordered modes, orphan modes,
+old path syntax and display tests. Efficiency and symmetry. One fixture
+shape for all five Apps, one entry for all default PC variants. WHP
+guest behavior and the full matrix remain for S15.
+
+## S8 brief
+
+### M5 T618 S8 Default PC module and PC settings
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S7](../history/M5-T618-unified-frontend.md#s7-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | Default PC module and PC settings. |
+| Non-goals | No installed file changes, Linux builds or A changes. |
+| Reference Baseline | S7 accepted implementation recorded in history. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM task records. NXVM default App, PC CMake and configuration fixtures. Shared nxvm-product src/test, host bridge and ownership checks serve five PC backends. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Build both software widths and x64 WHP. Check host imports, unit configuration, startup and device bindings. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
