@@ -10,9 +10,9 @@ set(PROJECT_APP_TEST_OWNER "app-nxvm")
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_app_test_support_boundary.cmake")
 unset(PROJECT_APP_TEST_OWNER)
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default" AND
-        (NOT NXVM_PRODUCT_ARTIFACT_ROOT STREQUAL "${CMAKE_SOURCE_DIR}/assets/nxvm" OR
-         NOT NXVM_PRODUCT_ARTIFACT_DIRECTORY STREQUAL NXVM_PRODUCT_ARTIFACT_ROOT))
-    message(FATAL_ERROR "NXVM uses a profile child artifact directory")
+        (NOT NXVM_PRODUCT_ARTIFACT_NAME STREQUAL "nxvm" OR
+         NOT NXVM_PRODUCT_FIXTURE STREQUAL "${CMAKE_SOURCE_DIR}/test/app-nxvm/integration"))
+    message(FATAL_ERROR "Wrong nxvm artifact or fixture owner")
 endif()
 if(EXISTS "${CMAKE_SOURCE_DIR}/cmake/nxvm/profile_binding.h.in")
     message(FATAL_ERROR "Retired generated multi-profile binding remains")

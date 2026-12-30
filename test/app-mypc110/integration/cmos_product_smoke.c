@@ -20,7 +20,7 @@ static lib_status app_mypc110_test_integration_write_bytes(const char *path, con
 
 int main(int argc, char **argv)
 {
-    static const char ini[] = "[presentation]\nconsole_control=1\n[media]\n";
+    static const char ini[] = "[vm]\nbackend=board.dll\nconsole_control=1\n[machine]\n";
     static const char *const commands[] = {"reset\r", "exit\r"};
     static const char *const markers[] = {"Machine reset and paused.", ""};
     static const char *const lifecycle_commands[] = {
@@ -36,33 +36,38 @@ int main(int argc, char **argv)
         "reset\r", "debug\r", "o 70 09\r", "i 71\r", "q\r", "exit\r"};
     static const char *const read_rtc_markers[] = {
         "Machine reset and paused.", "-", "-", "00000026", "> ", ""};
-    char directory[MAX_PATH] = {0}, executable[MAX_PATH] = {0};
-    char ini_path[MAX_PATH] = {0}, cmos_path[MAX_PATH] = {0};
+    char directory[MAX_PATH] = {0}, executable[MAX_PATH] = {0}, backend[MAX_PATH] = {0};
+    char ini_path[MAX_PATH] = {0}, cmos_path[MAX_PATH] = {0}, state[MAX_PATH] = {0};
     void *bytes = LIB_NULL;
     lib_size count = 0u;
     int result = 1;
 
-    const lib_bool host = argc == 4 && lib_text_compare(argv[3], "host") == 0;
+    const lib_bool host = argc == 5 && lib_text_compare(argv[4], "host") == 0;
     const char *prefix = host ? "mypc110-host" : "mypc110";
     const char *other_prefix = host ? "mypc110" : "mypc110-host";
     char protected_path[MAX_PATH] = {0}, retired_path[MAX_PATH] = {0};
     const lib_u8 sentinel[] = {0x38, 0x17, 0x93};
-    if (argc != 3 && !host) return 2;
-    if (!GetTempFileNameA(argv[2], "pcm", 0u, directory) ||
+    if (argc != 4 && !host) return 2;
+    if (!GetTempFileNameA(argv[3], "pcm", 0u, directory) ||
         !DeleteFileA(directory) || !CreateDirectoryA(directory, LIB_NULL)) return 1;
-    if (lib_c_snprintf(executable, sizeof(executable), "%s/program.exe", directory) >=
+    if (lib_c_snprintf(executable, sizeof(executable), "%s/nxvm%u.exe", directory,
+            (lib_u32)(sizeof(void *) * 8u)) >=
             (lib_i32)sizeof(executable) ||
-        lib_c_snprintf(ini_path, sizeof(ini_path), "%s/mypc110.ini", directory) >=
+        lib_c_snprintf(backend, sizeof(backend), "%s/board.dll", directory) >=
+            (lib_i32)sizeof(backend) ||
+        lib_c_snprintf(ini_path, sizeof(ini_path), "%s/nxvm.ini", directory) >=
             (lib_i32)sizeof(ini_path) ||
-        lib_c_snprintf(cmos_path, sizeof(cmos_path), "%s/%s-dstn.cmos", directory, prefix) >=
+        lib_c_snprintf(state, sizeof(state), "%s/mypc110", directory) >= (lib_i32)sizeof(state) ||
+        !CreateDirectoryA(state, LIB_NULL) ||
+        lib_c_snprintf(cmos_path, sizeof(cmos_path), "%s/%s-dstn.cmos", state, prefix) >=
             (lib_i32)sizeof(cmos_path) ||
         lib_c_snprintf(protected_path, sizeof(protected_path), "%s/%s-dstn.cmos",
-            directory, other_prefix) >= (lib_i32)sizeof(protected_path) ||
+            state, other_prefix) >= (lib_i32)sizeof(protected_path) ||
         lib_c_snprintf(retired_path, sizeof(retired_path), "%s/%s-tft.cmos",
-            directory, prefix) >= (lib_i32)sizeof(retired_path) ||
+            state, prefix) >= (lib_i32)sizeof(retired_path) ||
         app_mypc110_test_integration_write_bytes(retired_path, sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
         app_mypc110_test_integration_write_bytes(protected_path, sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
-        !CopyFileA(argv[1], executable, TRUE) ||
+        !CopyFileA(argv[1], executable, TRUE) || !CopyFileA(argv[2], backend, TRUE) ||
         app_mypc110_test_integration_write_bytes(ini_path, ini, sizeof(ini) - 1u) != LIB_STATUS_OK) goto done;
     if (!test_console_process_run(executable, directory, commands, markers, 2u) ||
         lib_storage_file_read_owned(cmos_path, 128u, &bytes, &count) != LIB_STATUS_OK ||
@@ -121,7 +126,9 @@ done:
     if (cmos_path[0] != '\0') (void)DeleteFileA(cmos_path);
     if (retired_path[0] != '\0') (void)DeleteFileA(retired_path);
     if (ini_path[0] != '\0') (void)DeleteFileA(ini_path);
+    if (backend[0] != '\0') (void)DeleteFileA(backend);
     if (executable[0] != '\0') (void)DeleteFileA(executable);
+    if (state[0] != '\0') (void)RemoveDirectoryA(state);
     (void)RemoveDirectoryA(directory);
     if (result == 0) lib_c_printf("PC110:CMOS-PRODUCT:OK\n");
     return result;

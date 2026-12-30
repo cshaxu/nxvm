@@ -1,3 +1,4 @@
+#include "test/nxvm-product/setup/ini_fixture_interface.h"
 #include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
@@ -326,11 +327,9 @@ static void app_mypc110_test_integration_uart_guest_loopback(emulator_machine *m
 
 int main(void)
 {
-    lib_u8 document[] = "[machine]\n"
-        "memory_kib=20480\n"
-        "[presentation]\n"
+    lib_u8 document[] = "[vm]\n"
         "console_control=0\n"
-        "[media]\nfixed_disk0=pc110-dstn-direct.img|direct\n";
+        "[machine]\nmemory_kib=20480\nfixed_disk0=pc110-dstn-direct.img\nfixed_disk0_mode=direct\n";
     nxvm_product_composition_request request = {0};
     nxvm_product_composition_machine machine = {0};
     nxvm_product_composition_information information = {0};
@@ -354,7 +353,7 @@ int main(void)
      * Product integration tests exercise the actual file-backed binding. */
     binding.prepare = app_mypc110_machine_construction_create;
     binding.save_configuration = LIB_NULL;
-    if (nxvm_product_composition_ini_parse((const lib_u8 *)".",
+    if (nxvm_product_test_setup_ini_parse((const lib_u8 *)".",
             (const lib_u8 *)"mypc110.ini", document, &request) != LIB_STATUS_OK ||
         request.memory_bytes != 20u * 1024u * 1024u ||
         nxvm_product_composition_compose_machine(&binding, &request, &machine) !=

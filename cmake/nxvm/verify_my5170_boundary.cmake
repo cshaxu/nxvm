@@ -10,8 +10,8 @@ set(PROJECT_APP_TEST_OWNER "app-my5170")
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_app_test_support_boundary.cmake")
 unset(PROJECT_APP_TEST_OWNER)
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "at" AND
-        (NOT NXVM_PRODUCT_ARTIFACT_ROOT STREQUAL "${CMAKE_SOURCE_DIR}/assets/my5170" OR
-         NOT NXVM_PRODUCT_ARTIFACT_DIRECTORY STREQUAL NXVM_PRODUCT_ARTIFACT_ROOT))
-    message(FATAL_ERROR "My5170 uses another App artifact root")
+        (NOT NXVM_PRODUCT_ARTIFACT_NAME STREQUAL "my5170" OR
+         NOT NXVM_PRODUCT_FIXTURE STREQUAL "${CMAKE_SOURCE_DIR}/test/app-my5170/integration"))
+    message(FATAL_ERROR "Wrong my5170 artifact or fixture owner")
 endif()
 message(STATUS "My5170 independent App boundary: OK")

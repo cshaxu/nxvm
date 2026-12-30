@@ -83,10 +83,6 @@ add_library(nxvm-test-ini INTERFACE)
 target_link_libraries(nxvm-test-ini INTERFACE
     "$<TARGET_FILE:nxvm-product>" nxvm-machine lib-storage lib-base ibmpc-product-floppy lib-ini)
 target_link_libraries(nxvm-product-test-integration-product-ini-identity PRIVATE nxvm-test-ini)
-target_compile_definitions(nxvm-product-test-integration-product-ini-identity PRIVATE
-    PC_TEST_INI_5160="my5160.ini"
-    PC_TEST_INI_5170="my5170.ini"
-    PC_TEST_INI_NXVM="nxvm.ini")
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(nxvm-product-test-integration-product-ini-identity PRIVATE
         -Wall -Wextra -Wpedantic -Werror)
@@ -1327,7 +1323,12 @@ function(project_add_test target route)
     else()
         string(REGEX REPLACE "^app-" "" receiver "${project_test_app_label}")
     endif()
-    owner_test("${receiver}" "${route}.${case_target}" "$<TARGET_FILE:${target}>" ${ARGN})
+    if(ARGV2 STREQUAL "CMAKE_SCRIPT")
+        list(POP_FRONT ARGN)
+        owner_test("${receiver}" "${route}.${case_target}" "${CMAKE_COMMAND}" ${ARGN})
+    else()
+        owner_test("${receiver}" "${route}.${case_target}" "$<TARGET_FILE:${target}>" ${ARGN})
+    endif()
     set(project_test_labels "${route}")
     if(NOT project_test_app_label STREQUAL "")
         list(APPEND project_test_labels "${project_test_app_label}")
@@ -1338,8 +1339,8 @@ function(project_add_test target route)
 endfunction()
 
 function(project_add_ini_boot_case session_file)
-    set(project_ini_boot_session_path "${NXVM_PRODUCT_INI_NAME}")
-    if(NOT EXISTS "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}/${project_ini_boot_session_path}")
+    set(project_ini_boot_session_path "nxvm.ini")
+    if(NOT EXISTS "${NXVM_PRODUCT_FIXTURE}/${project_ini_boot_session_path}")
         message(FATAL_ERROR "INI boot session is missing: ${session_file}")
     endif()
     set(project_ini_boot_test_suffix "vm-profile-floppy-boot-matrix.${session_file}")
@@ -1359,7 +1360,7 @@ function(project_add_ini_boot_case session_file)
     set(project_ini_boot_workspace "${REPOSITORY_TEST_WORK}/test/${project_ini_boot_test}")
     file(MAKE_DIRECTORY "${project_ini_boot_workspace}")
     owner_test(${NXVM_PRODUCT_ARTIFACT_NAME} "${project_ini_boot_test}" "$<TARGET_FILE:${pc_prefix}vm-profile-floppy-boot-matrix>"
-            "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}" "${project_ini_boot_session_path}"
+            "${NXVM_PRODUCT_FIXTURE}" "${project_ini_boot_session_path}"
             ${project_ini_boot_arguments})
     owner_properties("${project_ini_boot_test}" PROPERTIES
         LABELS "integration;nxvm-product"
@@ -1373,14 +1374,14 @@ function(project_add_ini_integration_test target session_file)
     set(project_ini_boot_test "integration.${target}")
     set(project_ini_boot_workspace "${REPOSITORY_TEST_WORK}/test/${pc_prefix}${project_ini_boot_test}")
 
-    set(project_ini_boot_session_path "${NXVM_PRODUCT_INI_NAME}")
+    set(project_ini_boot_session_path "nxvm.ini")
     if(NOT EXISTS
-       "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}/${project_ini_boot_session_path}")
+       "${NXVM_PRODUCT_FIXTURE}/${project_ini_boot_session_path}")
         message(FATAL_ERROR
             "INI boot integration session is missing: ${session_file}")
     endif()
     file(MAKE_DIRECTORY "${project_ini_boot_workspace}")
-    project_add_test(${target} integration "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}"
+    project_add_test(${target} integration "${NXVM_PRODUCT_FIXTURE}"
         "${project_ini_boot_session_path}" ${ARGN})
     owner_properties("${project_ini_boot_test}" PROPERTIES
         SKIP_RETURN_CODE 77
@@ -1478,7 +1479,7 @@ foreach(target IN LISTS PROJECT_INTEGRATION_FDD_HDD_TARGETS)
         project_add_ini_integration_test(${target} default-pc-at-80386-1440k-hdd.ini)
     elseif(target STREQUAL "app-nxvm-test-integration-dos-nxvm-default-profile")
         project_add_ini_integration_test(${target} default-pc-at-80386-1440k-hdd.ini
-            "${NXVM_PRODUCT_INI_NAME}")
+            "nxvm.ini")
     else()
         message(FATAL_ERROR "INI boot integration mapping is missing: ${target}")
     endif()
@@ -1490,23 +1491,13 @@ project_add_ini_integration_test(session-ini-status-smoke
     default-pc-at-80386-1440k-hdd.ini)
 endif()
 
-# CMake builds the current source artifact only.  Each current product is
-# deployed once beneath its fixed App root; historical artifacts are never
-# regenerated from newer source under their former task/version names.
+# Each VM module contains only the selected binding and firmware.
 function(add_current_vm_artifact target version)
-    string(REGEX REPLACE "^([0-9]+)\\.([0-9]+)\\.([0-9][0-9][0-9][0-9])$"
-        "${NXVM_PRODUCT_ARTIFACT_NAME}_\\1_\\2_\\3_${PROJECT_ARTIFACT_ARCHITECTURE}.exe"
-        task_artifact_filename "${version}")
-    if(task_artifact_filename STREQUAL version)
+    if(NOT version MATCHES "^[0-9]+[.][0-9]+[.][0-9][0-9][0-9][0-9]$")
         message(FATAL_ERROR "Invalid NXVM current artifact version: ${version}")
     endif()
-    set(directory "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}")
-    set(PROJECT_CURRENT_VM_RUNTIME_PATH "${directory}/${task_artifact_filename}" PARENT_SCOPE)
     add_library(app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")
     target_link_libraries(app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry PRIVATE app-${NXVM_PRODUCT_ARTIFACT_NAME}-binding)
-    string(TOUPPER "${NXVM_PRODUCT_ARTIFACT_NAME}" app_id)
-    target_compile_definitions(app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry PRIVATE
-        APP_${app_id}_PRODUCT_INI_NAME="${NXVM_PRODUCT_INI_NAME}")
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
         target_compile_options(app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
@@ -1520,14 +1511,14 @@ function(add_current_vm_artifact target version)
     endif()
 endfunction()
 
-string(REPLACE "." "-" pc_product_target_version "${NXVM_PC_PRODUCT_VERSION}")
 set(PROJECT_CURRENT_VM_ARTIFACT_TARGET "app-${NXVM_PRODUCT_ARTIFACT_NAME}")
 add_current_vm_artifact("${PROJECT_CURRENT_VM_ARTIFACT_TARGET}" "${NXVM_PC_PRODUCT_VERSION}")
 
 function(pc_identity_case)
     set(work "${REPOSITORY_TEST_WORK}/test/${pc_prefix}pc-product-ini-identity")
-    project_add_test(nxvm-product-test-integration-product-ini-identity integration "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>"
-            "${NXVM_PRODUCT_INI_NAME}" "${work}")
+    file(MAKE_DIRECTORY "${work}")
+    project_add_test(nxvm-product-test-integration-product-ini-identity integration
+        "$<TARGET_FILE:app-host>" "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>" "${work}")
     owner_properties(integration.nxvm-product-test-integration-product-ini-identity PROPERTIES
         WORKING_DIRECTORY "${work}" LABELS "nxvm-product;integration" TIMEOUT 45 RUN_SERIAL TRUE)
 endfunction()
@@ -1535,31 +1526,25 @@ pc_identity_case()
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_selected_composition.cmake")
 
 function(project_add_console_integration_test target)
-    set(project_console_workspace "${REPOSITORY_TEST_WORK}/test/integration.${target}")
-    get_filename_component(project_console_runtime_directory
-        "${PROJECT_CURRENT_VM_RUNTIME_PATH}" DIRECTORY)
-    set(runtime "${PROJECT_CURRENT_VM_RUNTIME_PATH}")
+    # Delivery installs after building and before CTest. Stage the actual
+    # installed pair at test time so a previous delivery cannot be tested.
     if(REPOSITORY_TEST_CANDIDATES)
         if(NOT REPOSITORY_TEST_CANDIDATES STREQUAL "current")
             message(FATAL_ERROR "Expected the current test package root")
         endif()
-        set(package "packages/${PROJECT_ARTIFACT_ARCHITECTURE}/${NXVM_PRODUCT_ARTIFACT_NAME}")
-        set(project_console_runtime_directory "${NXVM_TEMP}/current/${package}")
-        get_filename_component(filename "${runtime}" NAME)
-        set(runtime "${project_console_runtime_directory}/${filename}")
-        add_custom_target(stage-${target}
-            COMMAND "${CMAKE_COMMAND}" "-DBINARY=$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>"
-                "-DDESTINATION=${package}" "-DFILENAME=${filename}"
-                "-DINI=${NXVM_PRODUCT_ARTIFACT_DIRECTORY}/${NXVM_PRODUCT_INI_NAME}"
-                -P "${CMAKE_SOURCE_DIR}/cmake/Current.cmake"
-            DEPENDS ${PROJECT_CURRENT_VM_ARTIFACT_TARGET} VERBATIM)
-        add_dependencies(${target} stage-${target})
+        set(host "$<TARGET_FILE:app-host>")
+        set(backend "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>")
+        add_dependencies(${target} ${PROJECT_CURRENT_VM_ARTIFACT_TARGET})
+    else()
+        set(host "${CMAKE_SOURCE_DIR}/assets/$<TARGET_FILE_NAME:app-host>")
+        set(backend "${CMAKE_SOURCE_DIR}/assets/$<TARGET_FILE_NAME:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>")
     endif()
-    file(MAKE_DIRECTORY "${project_console_workspace}")
-    project_add_test(${target} integration "${project_console_runtime_directory}" "${runtime}")
-    owner_properties("integration.${target}" PROPERTIES
-        SKIP_RETURN_CODE 77
-        WORKING_DIRECTORY "${project_console_workspace}")
+    set(package "packages/${PROJECT_ARTIFACT_ARCHITECTURE}/${NXVM_PRODUCT_ARTIFACT_NAME}")
+    project_add_test(${target} integration CMAKE_SCRIPT
+        "-DHOST=${host}" "-DBACKEND=${backend}" "-DDESTINATION=${package}"
+        "-DINI=${NXVM_PRODUCT_FIXTURE}/nxvm.ini" "-DPROBE=$<TARGET_FILE:${target}>"
+        -P "${CMAKE_SOURCE_DIR}/cmake/Current.cmake")
+    owner_properties("integration.${target}" PROPERTIES SKIP_RETURN_CODE 77)
 endfunction()
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "xt")
     include("${CMAKE_SOURCE_DIR}/test/app-my5160/integration/register.cmake")

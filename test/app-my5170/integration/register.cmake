@@ -1,4 +1,4 @@
-# Original IBM AT checks use its real deployed EXE and unchanged external inputs.
+# Exercise the real host and AT module in an isolated package with unchanged media.
 # The boot/console observers remain single family integration harnesses.
 project_add_console_integration_test(app-my5170-test-integration-my5170-console-lifecycle)
 project_add_ini_integration_test(app-my5170-test-integration-ini-cmos-seed
