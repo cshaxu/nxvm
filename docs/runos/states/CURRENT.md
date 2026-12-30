@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S28 Composition cadence and long gaps
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S27 P2 bbce5e4f6b. S26 remains deferred. S17 evidence retained with open gates. |
+| Admission And Approval | Owner extended T44 through S29 with GPU timing and half-rate diagnosis, parallel research and one joint delivery. |
+| Original Owner Request | Smooth native 1080p 60 Hz hardware Glass on both guests. Measure each S. |
+| Objective | Identify half-rate entry, persistence and recovery. Separate missed application updates, VP scheduling, RTC and PM activity, GPU completion, refresh and capture. Improve proven delays. |
+| Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
+| Reference Baseline | [S17 release](../history/M2-T44-glass.md#s17-joint-release-qualification). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS Machine, display, WDDM, timing probes and tests. Review any Shared change separately. No frozen presentation change. Retain S25 Shared coverage for S29. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
+| Verification | Serial Win7 SP1 and Vista SP2 Overlay native 1080p overlapping motion. Delayed timestamps and host engine counters. One joint delivery at S29. |
+| Expected Markers | DWM refresh and frame counts, application phase, ACK, board submission to Flip, scan and visible intervals. |
+| Asset Needs | Installed guest disks, temp.ini staging and archived T44 evidence. |
+| Reporting Requirements | Per-stage measurements, attribution, quality and code size. Preserve missing evidence. |
+| Stop Conditions | Lost ownership, temp.ini limit (owner withdrew the O volume minimum), guest error or five minutes without progress. |
+| Exit Criteria | Explain cadence transitions and validate improvements. Target median issue to Flip at most 10 ms and p95 at most 13 ms plus existing pacing and response gates. No acceptance by average. |
+| Similar-Issue Sweep | CPU maps, aliasing, eviction, DMA, locks, depth, reset and ordered completion. |
+
 ### M2 T44 S27 GPU execution and scheduling
 
 | Field | Required record |
