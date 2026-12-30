@@ -122,6 +122,8 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T621 admitted for backend ownership, ABI delivery, paths and Windows qualification.
+
 T620 completed the [unified frontend and backend layout](../history/M5-T620-unified-product.md#s1-closure).
 
 [T619](../history/M5-T619-independent-delivery.md) completed independent Windows delivery.

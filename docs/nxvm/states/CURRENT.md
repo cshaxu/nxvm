@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T621 S1 Backend contracts
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New T after T620. |
+| Admission And Approval | Owner approved T621 S1 through S4 at f33b76b702. |
+| Objective | S1 pair file allocation and retirement. S2 guard ABI layout and delivery. S3 review paths and shutdown. S4 compare cost and qualify Windows. |
+| Non-goals | Freeze lib, kvm, emulator, x86-debug and ibmpc-product src/test. No Linux builds or user data changes. |
+| Reference Baseline | f33b76b702 unified frontend ABI v2. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md). |
+| Files And ABI Surface | Shared host, backend interface and gates, PC, NES, arcade and RunOS consumers and tests. |
+| Applicable Rules | NXVM and affected product reading sets, architecture, coding, UX, execution, roadmap and documentation. |
+| Verification | Targeted checks per S and one unrestricted Windows Large across the series. Review and verify each owner push. |
+| Expected Markers | Same-image retirement, compatible host and modules, independent DLL updates, anchored paths and bounded teardown. |
+| Asset Needs | Existing qualification fixtures. |
+| Reporting Requirements | Record each S review, limitations, timings and integrated evidence. |
+| Stop Conditions | Concurrent conflicting edits, frozen changes or lost acceptance coverage. |
+| Exit Criteria | Four self-reviews, Windows Large, published candidates, confirmed master and clean tree. |
+| Original Owner Request | Prioritize cross-DLL memory ownership and ABI delivery consistency. |
+| Similar-Issue Sweep | All VM variants and native unit links, both Windows widths, failure paths and release inventory. |
 
 ### M5 Td S213 temporary output policy
 
