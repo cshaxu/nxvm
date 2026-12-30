@@ -1,3 +1,4 @@
+#include "nxvm_storage_interface.h"
 #include "lib/types/memory_interface.h"
 #include "dll-ob300/ob300_board_interface.h"
 #include "dll-ob300/ob300_card_identity.h"
@@ -36,7 +37,7 @@ static lib_status dll_ob300_product_load_cmos(ibmpc_machine_runtime_construction
             out->rtc_seed_present = LIB_TRUE;
         }
     }
-    lib_release(image);
+    exe_nxvm_storage_release(image);
     return status;
 }
 

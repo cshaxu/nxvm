@@ -1,3 +1,4 @@
+#include "nxvm_storage_interface.h"
 #include "lib/types/memory_interface.h"
 #include "dll-pc110/pc110_cmos_interface.h"
 #include "lib/storage/file_interface.h"
@@ -26,7 +27,7 @@ lib_status dll_pc110_cmos_load(const char *path, lib_u8 *image, lib_bool *presen
         lib_memory_copy(image, bytes, count);
         *present = LIB_TRUE;
     }
-    lib_release(bytes);
+    exe_nxvm_storage_release(bytes);
     return status;
 }
 
