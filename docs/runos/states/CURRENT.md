@@ -158,7 +158,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
 | Reference Baseline | [S17 release](../history/M2-T44-glass.md#s17-joint-release-qualification). |
 | Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
-| Files And ABI Surface | RunOS WDDM including vertex declarations and runtime tests, board, GPU and probes. Owner defers frozen presentation changes. S26 remains open. |
+| Files And ABI Surface | RunOS WDDM including vertex declarations and runtime tests, board, GPU and probes. P39 to P41 reproduce host-time backlog on floppy DMA. Extend to a Shared nxvm-hardware Board and 8272 query for isolated DMA deadlines. RunOS heartbeat alone opts in. Rebuild and unit-check affected NXVM, My5160, My5170, MyOB300, MyPC110 and RunOS consumers at joint delivery. Retain Soft timing and RunOS-only integration. Owner defers frozen presentation changes. S26 remains open. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
 | Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. Verify Win7 Solitaire deal, F2 and turn with the candidate. S29 joint delivery. |
 | Expected Markers | Pass counts, transfer bytes, content owner and invalidation boundaries. |
