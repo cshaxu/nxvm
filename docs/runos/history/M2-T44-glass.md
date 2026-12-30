@@ -2374,3 +2374,30 @@ Paint intervals 33.352/66.594/200.032 ms p95/p99/max.
 ROI intervals 33.159/66.181/200.513 ms. QPC +0.00038
 percent over aligned movement endpoints. No 60 Hz pass.
 No release or installed disk changes.
+
+S25 P32. Vista SP2 prof32v, same Overlay workload and
+driver. Used public ETW [sampled profile](https://learn.microsoft.com/en-us/windows/win32/etw/sampledprofile)
+and [image ranges](https://learn.microsoft.com/en-us/windows/win32/etw/image-load)
+in addition to context switches. 72497 samples, 117 kernel
+image ranges, no reported event loss. Longest pause between
+moves 250.165 ms at index 3280, Sleep intervals 243.141 ms.
+226 ms scheduled under System thread 72. Of 200 samples in
+the gap, 199 attributed to System had 173 in hal.dll, 23 in
+ntkrnlpa.exe and 3 in fltmgr.sys. Sample counts do not give
+a caller or exclusive CPU time.
+
+Overlapping paint gap 284.093 ms. VP sample window 271 ms,
+11978 native PM reads from one HAL site. In prof32v, gap31v
+and svc26v the longest consecutive native PM sequences in
+these windows (99, 100, 97) were between port 70h writes.
+Continued execution can cover intervening RTC operations.
+Across 60 s, runs of at least 40 native PM reads account for
+56416/722408, 49833/667670 and 42105/488834 respectively.
+This descriptive split is not a scheduling threshold.
+Neither a disk wait nor an RTC spin is established.
+
+3171 flips, 3165 paint returns and 3165 ROI changes.
+Issue to flip 9.761/11.275 ms median/p95. Paint intervals
+33.413/66.674 ms p95/p99. ROI 33.282/66.371/284.073 ms
+p95/p99/max, 65 over 50 ms. QPC +0.00055 percent.
+Profiling changes workload. No production or disk change.
