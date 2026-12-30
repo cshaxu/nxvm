@@ -123,7 +123,7 @@ Preserve the Soft acceptance criteria.
 ## Pending M5 product work
 
 Owner promoted the [unified frontend](../proposals/m5-unified-frontend.md)
-to [T618 S1](CURRENT.md#active-packet) ahead of the pending candidates.
+to [T618 S1](../history/M5-T618-unified-frontend.md#s1-closure) ahead of the pending candidates.
 
 [T614 S1](../history/M5-T614-softpc-refresh.md) delivered the [shared refresh](../proposals/m5-softpc-refresh.md).
 

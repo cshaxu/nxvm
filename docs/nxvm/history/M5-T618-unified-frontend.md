@@ -4,7 +4,7 @@
 
 At 266037a7f6 the owner directed a single NXVM.EXE with A and a selected
 App DLL with the required B/C/D components. P1 admits the [design review](../proposals/m5-unified-frontend.md).
-The [active packet](../states/CURRENT.md#active-packet) owns execution.
+The [original packet](#s1-brief) records the admission scope.
 No implementation or release change at admission.
 
 ## S1 audit
@@ -78,3 +78,34 @@ imports versus independent ABI, per-width layout and 18 VM variants,
 configuration separation and text versus native menu scope. Preserve the
 current no-DLL rules until the owner approves a coordinated rule change.
 Current S1 outputs are a design and migration plan only.
+
+## S1 closure
+
+P1 e9d3afb7af admitted the task. P2 b0657b4106 delivered the design,
+consumer ledger and three parallel audits with independent coordinator
+review. Four documentation gates, RunOS governance and diff checks passed.
+The P2 remote matched. P3 closes design only. T618 stays open pending
+owner review. No executable, build, release or product behavior changed.
+
+## S1 brief
+
+### M5 T618 S1 Frontend and backend contracts
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M5 T618 S1 after [T617 closure](../history/M5-T617-shared.md#task-closure). |
+| Admission And Approval | Owner requested the unified Windows executable and DLL refactor and specified the A versus B/C/D split. Admit design first. |
+| Objective | Define the host, VM DLL, configuration, lifetime, ABI and migration contracts for all eight Apps. |
+| Non-goals | No production edits, package forks, release replacement, Linux build or RunOS task changes in S1. |
+| Reference Baseline | 266037a7f6 after RunOS T44 S28 P5. Current fixed Windows receivers remain authoritative. |
+| Candidate Proposal | [Unified Windows frontend](../proposals/m5-unified-frontend.md#s1-design-review). |
+| Files And ABI Surface | NXVM proposal, history and states. Inspect Shared A through D, five PC Apps, RunOS, MyNES and MyRaidenII, their tests, tools and targets read-only. No ABI change yet. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), system architecture, UI, roadmap, source policy, shared execution, architecture, coding and documentation. Resolve no-DLL and fixed release conflicts before cutover. |
+| Verification | Trace actual links, callbacks and object ownership per App. Review eight quality gates, loader failures and release parity plan. Four documentation checks, RunOS governance, LF, diff, push and remote verification. |
+| Expected Markers | A only in EXE, B/C/D only where required in VM DLLs. One monitor and KVM session owner, explicit per-App policy and width matrix. |
+| Asset Needs | Existing source and records only. No new media or binaries. |
+| Reporting Requirements | Architecture diagram, consumer table, ABI comparison, startup and teardown, rule changes, proposed migration order, tests, risks and owner decisions. |
+| Stop Conditions | Conflicting owner work, ambiguous ABI ownership, lost product behavior or changes outside approved design scope. |
+| Exit Criteria | Reviewable design and migration plan with all eight consumers accounted for and outstanding decisions explicit. Obtain design approval before implementation. |
+| Original Owner Request | NXVM.EXE selects an App DLL through NXVM.INI. Frontend owns A, assembly, cooked monitor and VM KVM session. Backends own B/C/D, menus, shortcuts and product logic. |
+| Similar-Issue Sweep | Check all process entries, duplicated A runtimes, monitor and session loops, callback lifetimes, backend variants, configuration and publication paths. |
