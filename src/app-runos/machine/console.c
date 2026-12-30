@@ -67,7 +67,7 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
         app_runos_board_control *control = &engine->display.control;
         const lib_bool track = control->active && !engine->display.chip.bank && raster.format == 32u && !ramp;
         if (track && control->sampled && app_runos_machine_clean_primary(engine, &raster)) return LIB_STATUS_OK;
-        lib_status status = app_runos_machine_scanout(&engine->previous, window, &raster, ramp, produced);
+        lib_status status = app_runos_machine_scanout(&engine->history, window, &raster, ramp, produced);
         control->sampled = track && status == LIB_STATUS_OK;
         if (status != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "scanout", status);
         engine->linear_presented = LIB_TRUE;
@@ -92,7 +92,7 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
     if (engine->host && (snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16 ||
                 snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_320X200X256))
         app_runos_machine_remember_indexed(engine);
-    if (engine->linear_presented) kvm_base_window_frame_release(&engine->previous);
+    if (engine->linear_presented) kvm_base_window_frame_release(&engine->history.previous);
     engine->linear_presented = LIB_FALSE;
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;

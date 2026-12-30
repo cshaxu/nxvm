@@ -2940,3 +2940,87 @@ counter window includes 12649 PM reads at one HAL IP, 13278 I/O,
 hypervisor and two HLT. Not exclusive timer cost. Separately 43
 Vista moves exceeded 30 ms vs none Win7. Continue S28 attribution.
 No production, test or installed asset delta for this measurement.
+
+
+## S28 Composition cadence and long gaps
+
+P1 f9e029b7c6. P2 revisited existing DWM counters. Identify
+runs of consecutive distinct cFrame observations advancing two
+refreshes per frame. Use the middle of long runs, excluding
+250 ms at each end, and intersect with central 60 s of host
+events. Scan crossings mean an S mark between first board
+submission and Flip. They do not establish the guest deadline.
+
+* atlas54w from movement 3191 to 3499, approximately 5.17 s.
+  Two seconds before, median issue to Flip 9.990 ms, 9/104
+  crossing. During, 19.777 ms, 99/140 crossing. Next two
+  seconds 9.610 ms, 0/111 crossing. Around entry, issue to Flip
+  grew from 10.1 to 20.4 ms with five groups unchanged, summed
+  Flush calls 2.67 to 2.37 ms. The fourth ACK was followed by
+  a 10.29 ms gap until scan before the fifth submission.
+* prod48v including Console, from movement 1591 to the last
+  observed frame. Prior median 10.605 ms and 9/103 crossing.
+  During, 18.168 ms and 703/1143 crossing. Another 229 had
+  multiple ACKs with work starting after the last. disk34v
+  recovered after about 5.5 s, from 88/144 crossing and median
+  18.341 ms to 0/95 and 9.450 ms in the next two seconds.
+
+These transitions support the prior UMD and HLT measurements.
+Increased elapsed time includes waiting across refresh while
+the last group has not been submitted. It is not a uniform
+increase in rendering work. Recovery did not require reset.
+No assumption of a private DWM threshold or fixed timeout.
+
+Track a pending row span for each reusable writer identity.
+Only the current lease is accessed. First use, unknown identity,
+empty frame sequence or a new raster copies the full frame.
+Reset, VGA and mode changes discard the previous raster.
+Unmodified rows are already valid in that slot. The comparison
+still covers CPU and DMA changes, palette, gamma and 16-bit
+conversion. No second image, retained lease, added worker, timer
+or change to the frozen publisher. A miss beyond cache capacity
+also copies all rows. Sparse-row coverage cycles 12 publications
+with pitch padding and alpha-only writes. Windows draw, scanout
+and gpu executables passed including held frame and invalidation.
+
+Diagnostic Win7 span28w with a single-instance scratch ledger,
+60 Hz full frame sampling. 644634 rows across 3363 images, 17.75%
+of a full copy. Scan wall 2.813 s vs 3.562 s eng27w. 3366 Flips,
+3363 paints, only 2759 changed samples. 692 intervals between
+capture starts contained two paint returns. Issue to Flip median/
+p95 8.672/10.273 ms. ROI p95/p99/max 34.182/50.486/83.913 ms.
+No interpretation as increased frame rate.
+
+Integrated per-Machine implementation. For the diagnostics below
+read only the same 540x160 motion region at 120 Hz. Keep the
+entire 1920x1080 desktop visible and the guest timer workload
+unchanged. Capture methods differ, not paired speedups.
+Vista SP2 fin28v, 3591 scans, 3285 Flips, 3239 paints and 3236
+changed samples in 60 s. Scan wall 2.769 s vs eng27v 3.490 s.
+Issue to Flip 8.463/10.936 ms. ROI p95/p99/max 33.220/50.577/
+516.073 ms. 154 over 33.3 and 42 over 50. Process 59.938 CPU s.
+DWM 3600/3600, QPC +0.00085%. 57 moves above 30 ms.
+
+At +41.399 s a 177.250 ms Vista Flip gap included 161.316 ms
+inside Flush1 while external capture also stalled. Another
+518.126 ms paint gap at +42.274 s included 31 Flips, 31 new
+frames, no intermediate window invalidation call. Do not blame
+GPU execution or infer a frozen component defect from these data.
+
+Win7 SP1 wrap28w, a link probe also records incoming frame
+sequences. 3600 scans, 3091 Flips, 3079 consecutive sequences
+and 3079 invalidations, 3078 paint returns in the central
+window. 3079 distinct ROI samples (51.32/s), intervals p95/
+p99/max 34.155/50.547/83.750 ms, 263 over 33.3, 47 over 50.
+Scan wall 2.755 s vs 3.562 s eng27w. Process 47.703 CPU s.
+15458 staging groups, 7.710 s Flush and 1.494 s comparison.
+Issue to Flip median/p95/p99/max 9.474/15.017/20.765/29.626 ms.
+DWM 3311/3600, QPC -0.06234%. No central move above 30 ms.
+
+Two refreshes per composition persisted from move 3368 until
+the end of motion. Five groups at 9.8, 16.2, 17.1 and 14.3 ms
+before entry. Across 279 central half-rate intervals median
+previous Flip to first issue 19.871 ms, issue to Flip 12.662 ms,
+128 crossed scan and 94 started after multiple ACKs. Faster
+scan alone does not restore cadence. Both guests remain below
+target. Development evidence only, no change to S29 scope.

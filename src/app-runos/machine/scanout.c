@@ -147,9 +147,38 @@ static lib_bool app_runos_machine_same_row(const nxvm_hardware_chips_svga_raster
     return !(difference & 0xffffffu);
 }
 
-lib_status app_runos_machine_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
+/* Only the leased writer is writable. Track the rows changed while
+ * each reusable slot was away. Misses always receive a complete image. */
+static void app_runos_machine_copy_rows(app_runos_machine_history *history,
+    kvm_types_window_frame_storage *writer, lib_size first, lib_size end)
+{
+    const kvm_types_window_graphics_frame *image = history->previous.frame.graphics;
+    const lib_uptr key = lib_pointer_to_uptr(writer);
+    app_runos_machine_span *slot = LIB_NULL, *replacement = history->pending;
+    for (unsigned i = 0; i < sizeof(history->pending) / sizeof(*slot); ++i) {
+        app_runos_machine_span *span = &history->pending[i];
+        if (!span->key) {
+            replacement = span;
+            continue;
+        }
+        if (span->first > first) span->first = first;
+        if (span->end < end) span->end = end;
+        if (span->key == key) slot = span;
+    }
+    if (!slot) slot = replacement;
+    if (slot->key != key || !writer->frame.sequence)
+        *slot = (app_runos_machine_span){key, 0, image->height};
+    const lib_size offset = slot->first * image->width;
+    lib_memory_copy(writer->data.graphics->pixels + offset, image->pixels + offset,
+        (slot->end - slot->first) * image->width * sizeof(lib_u32));
+    *slot = (app_runos_machine_span){key, image->height, 0};
+}
+
+lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_types_window_frame_storage *writer,
     const nxvm_hardware_chips_svga_raster *view, const lib_u32 *ramp, lib_bool *produced)
 {
+    kvm_types_window_frame_storage *previous = &history->previous;
+    lib_size first = view->height, end = 0;
     *produced = LIB_FALSE;
     const kvm_types_window_graphics_frame *image = previous->frame.graphics;
     const lib_bool resize = !image || image->width != view->width || image->height != view->height;
@@ -160,12 +189,15 @@ lib_status app_runos_machine_scanout(kvm_types_window_frame_storage *previous, k
                 view->width, view->height, view->width);
             if (status != LIB_STATUS_OK) return status;
             if (resize) {
+                lib_memory_set(history->pending, 0, sizeof(history->pending));
                 status = kvm_base_window_frame_prepare_graphics(previous,
                     view->width, view->height, view->width);
                 if (status != LIB_STATUS_OK) return status;
             }
+            first = y;
             *produced = LIB_TRUE;
         }
+        end = y + 1;
         lib_u32 *row = previous->data.graphics->pixels + y * view->width;
         if (view->palette) {
             const lib_u8 *indices = (const lib_u8 *)view->pixels + y * view->stride;
@@ -181,10 +213,6 @@ lib_status app_runos_machine_scanout(kvm_types_window_frame_storage *previous, k
             for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
         }
     }
-    /* Only changed rows need conversion. The leased writer can rotate,
-     * so it must always receive the entire visible image. */
-    if (*produced)
-        lib_memory_copy(writer->data.graphics->pixels, previous->data.graphics->pixels,
-            (lib_size)view->width * view->height * sizeof(lib_u32));
+    if (*produced) app_runos_machine_copy_rows(history, writer, first, end);
     return LIB_STATUS_OK;
 }

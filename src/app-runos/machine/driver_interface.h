@@ -100,6 +100,17 @@ typedef struct app_runos_machine_gpu {
     lib_bool read_depth, submitted, examined;
 } app_runos_machine_gpu;
 
+typedef struct app_runos_machine_span {
+    lib_uptr key;
+    lib_size first, end;
+} app_runos_machine_span;
+
+typedef struct app_runos_machine_history {
+    kvm_types_window_frame_storage previous;
+    /* Writer, latest, and two pins for each of the paired consumers. */
+    app_runos_machine_span pending[6];
+} app_runos_machine_history;
+
 typedef struct app_runos_machine_engine {
     app_runos_machine_gpu gpu;
     x86_core_base_machine_context *core;
@@ -125,7 +136,7 @@ typedef struct app_runos_machine_engine {
     app_runos_board_display display;
     lib_bool linear_presented;
     lib_bool indexed_frame;
-    kvm_types_window_frame_storage previous;
+    app_runos_machine_history history;
     lib_u64 indexed_generation;
     lib_bool halted;
     app_runos_machine_heartbeat clock;
@@ -151,7 +162,7 @@ void app_runos_machine_key_activity(app_runos_machine_heartbeat *clock, lib_bool
 lib_bool app_runos_machine_frame_due(app_runos_machine_heartbeat *clock, lib_u32 period);
 lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock, lib_bool vsync);
 lib_bool app_runos_machine_vga_transition(app_runos_machine_heartbeat *clock, lib_status capture);
-lib_status app_runos_machine_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
+lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_types_window_frame_storage *writer,
     const nxvm_hardware_chips_svga_raster *view, const lib_u32 *ramp, lib_bool *produced);
 lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_storage *window,
     lib_bool *produced);

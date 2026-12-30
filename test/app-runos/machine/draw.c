@@ -2,20 +2,20 @@
 #include "machine/driver_interface.h"
 #include "lib/types/test_interface.h"
 
-static kvm_types_window_frame_storage app_runos_test_machine_previous;
+static app_runos_machine_history app_runos_test_machine_history;
 
 static void app_runos_test_machine_verify_row(kvm_base_frame_exchange *frames, const nxvm_hardware_chips_svga_raster *view,
     const lib_u32 *ramp, const lib_u32 expected[4])
 {
     lib_bool produced;
     kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
-    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer,
+    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_history, writer,
         view, ramp, &produced) == LIB_STATUS_OK && produced);
     for (unsigned i = 0; i < 4u; ++i)
         lib_test_assert(writer->frame.graphics->pixels[i] == expected[i]);
     kvm_base_frame_exchange_publish(frames);
     writer = kvm_base_frame_exchange_writer(frames);
-    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer,
+    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_history, writer,
         view, ramp, &produced) == LIB_STATUS_OK && !produced);
 }
 
@@ -58,7 +58,7 @@ static void app_runos_test_machine_packed_colors(kvm_base_frame_exchange *frames
     }
     kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
     lib_bool produced;
-    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer,
+    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_history, writer,
         &view, LIB_NULL, &produced) == LIB_STATUS_OK && produced);
     for (unsigned i = 0; i < 257u * 256u; ++i) {
         const lib_u16 v = (lib_u16)(i / 257u * 256u + i % 257u);
@@ -68,10 +68,10 @@ static void app_runos_test_machine_packed_colors(kvm_base_frame_exchange *frames
     }
     kvm_base_frame_exchange_publish(frames);
     writer = kvm_base_frame_exchange_writer(frames);
-    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer,
+    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_history, writer,
         &view, LIB_NULL, &produced) == LIB_STATUS_OK && !produced);
     pixels[127] ^= 0x80000000u;
-    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer,
+    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_history, writer,
         &view, LIB_NULL, &produced) == LIB_STATUS_OK && produced);
 }
 
@@ -80,21 +80,22 @@ static void app_runos_test_machine_sparse_rows(kvm_base_frame_exchange *frames)
     lib_u32 pixels[18] = {1u, 0u, 0u, 0u, 0u, 0u, 2u, 0u, 0u, 0u, 0u, 0u, 3u};
     const nxvm_hardware_chips_svga_raster view = {pixels, LIB_NULL, 5u, 3u, 6u, 32u};
     lib_bool produced;
-    for (unsigned n = 0; n < 3u; ++n) {
-        pixels[6u * n + 4u] = 0xff000004u;
+    for (unsigned n = 0; n < 12u; ++n) {
+        pixels[6u * (n % 3u) + 4u] = 0xff000004u + n;
         kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
-        lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer,
+        lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_history, writer,
             &view, LIB_NULL, &produced) == LIB_STATUS_OK && produced);
         for (unsigned y = 0; y < 3u; ++y) {
             const lib_u32 *row = writer->frame.graphics->pixels + y * 5u;
-            lib_test_assert(row[0] == y + 1u && row[4] == (y <= n ? 4u : 0u));
+            lib_test_assert(row[0] == y + 1u && row[4] == (pixels[y * 6u + 4u] & 0xffffffu));
         }
+        writer->frame.sequence = n + 1u;
         kvm_base_frame_exchange_publish(frames);
     }
     pixels[5] = 1u;
-    pixels[16] = 4u;
+    pixels[16] &= 0xffffffu;
     kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
-    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer,
+    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_history, writer,
         &view, LIB_NULL, &produced) == LIB_STATUS_OK && !produced);
 }
 
@@ -107,7 +108,7 @@ int main(void)
     app_runos_test_machine_gamma(frames);
     app_runos_test_machine_sparse_rows(frames);
     app_runos_test_machine_packed_colors(frames);
-    kvm_base_window_frame_release(&app_runos_test_machine_previous);
+    kvm_base_window_frame_release(&app_runos_test_machine_history.previous);
     kvm_base_frame_exchange_destroy(frames);
     return 0;
 }

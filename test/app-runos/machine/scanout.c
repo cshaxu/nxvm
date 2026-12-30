@@ -4,7 +4,7 @@
 
 int app_runos_test_machine_gpu(void);
 
-static kvm_types_window_frame_storage app_runos_test_machine_previous;
+static app_runos_machine_history app_runos_test_machine_history;
 
 static void app_runos_test_machine_match_indexed(void *context, const void *latest)
 {
@@ -25,7 +25,7 @@ static void app_runos_test_machine_capture(kvm_base_frame_exchange *frames, lib_
     lib_bool produced;
     kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
     const nxvm_hardware_chips_svga_raster raster = {app_runos_test_machine_pixels, LIB_NULL, NXVM_HARDWARE_CHIPS_SVGA_WIDTH, NXVM_HARDWARE_CHIPS_SVGA_HEIGHT, NXVM_HARDWARE_CHIPS_SVGA_WIDTH, 32u};
-    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer,
+    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_history, writer,
         &raster, LIB_NULL, &produced) == LIB_STATUS_OK);
     lib_test_assert(produced == expected);
     if (!produced) return;
@@ -33,6 +33,7 @@ static void app_runos_test_machine_capture(kvm_base_frame_exchange *frames, lib_
     for (lib_size i = 0; i < NXVM_HARDWARE_CHIPS_SVGA_WIDTH * NXVM_HARDWARE_CHIPS_SVGA_HEIGHT; ++i)
         lib_test_assert(writer->frame.graphics->pixels[i] == (app_runos_test_machine_pixels[i] & 0xffffffu));
     lib_test_assert(!app_runos_test_machine_frame_current(frames, writer));
+    writer->frame.sequence = 1;
     kvm_base_frame_exchange_publish(frames);
     lib_test_assert(app_runos_test_machine_frame_current(frames, writer));
 }
@@ -173,13 +174,13 @@ int main(int argc, char **argv)
     lib_test_assert(latest && app_runos_test_machine_frame_current(frames, latest));
     kvm_base_frame_exchange_finish(frames, LIB_TRUE);
     kvm_base_frame_exchange_invalidate(frames);
-    kvm_base_window_frame_release(&app_runos_test_machine_previous);
+    kvm_base_window_frame_release(&app_runos_test_machine_history.previous);
     lib_test_assert(!app_runos_test_machine_frame_current(frames, latest));
     app_runos_test_machine_capture(frames, LIB_TRUE);
     for (lib_size i = 0; i < NXVM_HARDWARE_CHIPS_SVGA_WIDTH * NXVM_HARDWARE_CHIPS_SVGA_HEIGHT; ++i)
         app_runos_test_machine_pixels[i] = 0xffffffu;
     app_runos_test_machine_capture(frames, LIB_TRUE);
-    kvm_base_window_frame_release(&app_runos_test_machine_previous);
+    kvm_base_window_frame_release(&app_runos_test_machine_history.previous);
     kvm_base_frame_exchange_destroy(frames);
     return 0;
 }

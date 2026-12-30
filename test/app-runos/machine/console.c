@@ -8,14 +8,14 @@ static void app_runos_test_machine_resize(app_runos_machine_engine *engine,
 {
     lib_bool produced;
     if (engine->linear_presented) {
-        const kvm_types_window_graphics_frame *last = engine->previous.frame.graphics;
+        const kvm_types_window_graphics_frame *last = engine->history.previous.frame.graphics;
         const lib_u32 old_width = last->width, old_height = last->height;
         engine->display.resizing = !engine->display.control.active;
         nxvm_hardware_chips_svga_write(&engine->display.chip, 0, 4, 0);
         for (unsigned i = 0; i < 2; ++i) {
             engine->clock.target_ticks = engine->clock.next_video;
             lib_test_assert(app_runos_machine_capture(engine, writer, &produced) == LIB_STATUS_OK);
-            lib_test_assert(!produced && engine->linear_presented && engine->previous.frame.graphics == last);
+            lib_test_assert(!produced && engine->linear_presented && engine->history.previous.frame.graphics == last);
             lib_test_assert(last->width == old_width && last->height == old_height);
         }
         engine->display.resizing = LIB_FALSE;
@@ -59,6 +59,6 @@ void app_runos_test_machine_window_roundtrip(lib_u32 *pixels)
     app_runos_test_machine_resize(&engine, &writer, 994, 633);
     app_runos_test_machine_resize(&engine, &writer, 1280, 720);
     app_runos_test_machine_resize(&engine, &writer, 994, 633);
-    kvm_base_window_frame_release(&engine.previous);
+    kvm_base_window_frame_release(&engine.history.previous);
     kvm_base_window_frame_release(&writer);
 }

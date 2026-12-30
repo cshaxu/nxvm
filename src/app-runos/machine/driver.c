@@ -21,7 +21,7 @@ static void CALLBACK app_runos_machine_yield_slice(PTP_CALLBACK_INSTANCE instanc
 void app_runos_machine_wake_destroy(app_runos_machine_engine *engine)
 {
     app_runos_machine_gpu_destroy(&engine->gpu);
-    kvm_base_window_frame_release(&engine->previous);
+    kvm_base_window_frame_release(&engine->history.previous);
     if (engine->render_listener) CloseThreadpoolWait(engine->render_listener);
     if (engine->listener) CloseThreadpoolWait(engine->listener);
     if (engine->timer) lib_win32_close_handle(engine->timer);
@@ -93,7 +93,7 @@ enum { APP_RUNOS_MACHINE_BUTTON_OFF, APP_RUNOS_MACHINE_BUTTON_READY, APP_RUNOS_M
 static void app_runos_machine_reset_epoch(app_runos_machine_engine *engine)
 {
     engine->indexed_frame = LIB_FALSE;
-    kvm_base_window_frame_release(&engine->previous);
+    kvm_base_window_frame_release(&engine->history.previous);
     engine->clock = (app_runos_machine_heartbeat){0};
 }
 
