@@ -102,16 +102,20 @@ static void app_runos_addon_wddm_snapshot(app_runos_addon_wddm_adapter *adapter,
     }
 }
 
-/* Both ends of a maximize/restore pair were offered to Windows.
- * Only a new monitor mode needs a disconnect and re-enumeration. */
+/* Only the Win7 helper can force mode enumeration with SetDisplayConfig.
+ * Vista needs a monitor refresh even for a previously offered size. */
 static BOOLEAN app_runos_addon_wddm_reuse_monitor(app_runos_addon_wddm_adapter *adapter)
 {
+#if DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7
     ULONG hint = READ_PORT_ULONG(adapter->ports + 3);
     ULONG size = hint & 0x3fffffffu;
     if ((hint & 0x80000000u) && size &&
         (size == adapter->monitor_current || size == adapter->monitor_target))
         return app_runos_addon_winnt_notify(size) != 0;
     adapter->monitor_current = adapter->monitor_target = 0;
+#else
+    (void)adapter;
+#endif
     return FALSE;
 }
 
