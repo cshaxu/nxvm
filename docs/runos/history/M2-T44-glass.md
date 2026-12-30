@@ -1462,3 +1462,49 @@ primary and small target draws copies 1632 bytes x 44 rows from
 Submit to flip p50/95/99/max 18.486/23.725/26.099/71.837 ms,
 paint gaps 33.395/50.775/66.630/86.110 ms. 29.25 paints/s.
 Keep 60 Hz and visibility work open. No guest protocol change.
+
+## S25 Ordered issue and Vista transfer cost
+
+Match color regions in FIFO order from staging request to first row
+collection. Count one Map per packed filter group. Intervals include
+queue and dispatch time, and can overlap. Win7 pair24w depth reached
+two 1712 times, median overlap 0.426 ms. Request to collection
+p50/p95 0.889/2.949 ms, first row to completion ACK 0.255/0.595 ms.
+1231 pending samples with no intervening submission after ACK had
+median ACK to collection 0.028 ms. Depth two does not establish
+simultaneous shader execution. No benefit inferred from more slots.
+
+Vista SP2 pair25v full native Overlay, composition on, 4560 moves.
+60 s, 1755 flips, 1672 paints, p50/95/99/max 33.446/65.932/84.411/
+250.316 ms. 8791 staging groups with 15187 row-copy starts.
+Only five posted overlaps, zero ARGB forwards. Median staging to
+collection 1.278 ms. 1365861336 seed and 1623750616 readback bytes.
+Correct full uploads for pitch padding. 29603597248 logical bytes,
+not 36200541664 strided bytes. Two XRGB 1920x1080 inputs at offsets
+22511616 and 39215104 each uploaded 1756 times. The old view search
+matched geometry and format, so alternating inputs evicted each
+other's content. Win7 pair22w through pair24w counts unaffected.
+
+Offset-only offset25v missed the intervening pitched input and
+released the prior full view. Upload 16214253972 bytes, 1681 paints,
+55.641 process CPU s. b83b57db58 keeps tight offset candidates
+separate and shares a layout slot for transient padded views. Offset
+never proves correctness. All retained content still compares pixels.
+Same memory budget. Production +12/-6 tests +22. GPU test passed
+including inactive writes and padded round trips.
+
+Vista pitch25v, 1764 flips, 1686 paints, 51.828 process CPU s
+(previous pair25v 55.375). 827881100 logical upload bytes versus
+29603597248, down 97.2 percent. Input shapes vary across boots
+including a 1920x1063 source. Keep the full-source and pitched
+tests as the functional proof. 1374822936 seed and 1634297044
+readback bytes, 8834 groups, 15270 copies. Only one overlap,
+0.346 ms. Submission to flip p50/95 11.882/20.510 ms. Paint gaps
+33.370/66.058/67.857/216.811 ms. No work observed before 1548
+unchanged scans. Across the full 76 s, 4560 movements sampled
+DWM cFrame advancing 2367 with 2304 repeats and cRefresh advancing
+4598. 381 gaps before moves above 25 ms, max 228.67 ms. Win7
+pair24w cFrame advanced 2386 with 2220 repeats, 722 gaps above
+25 ms. Independent 60 s DC observations 1687 Vista and 1755 Win7.
+Do not equate cRefresh with content. Keep scheduling, long gaps,
+remaining uploads, dependencies, fault and release gates open.
