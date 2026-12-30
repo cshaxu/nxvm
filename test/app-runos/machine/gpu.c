@@ -1556,6 +1556,32 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_finish(engine, before + 14);
     lib_test_assert(pixels[24] == 0x102030u && pixels[31] == 0xffu);
     lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
+
+    /* A diffuse image can move link zero from either UV input. */
+    lib_memory_copy(strip->constants[0], transform, sizeof(transform));
+    strip->count = 4;
+    for (unsigned i = 0; i < 4; ++i) {
+        strip->vertex.code[i] = (app_runos_board_instruction){9,48,1u << i,0,{{12,0xe4,0,0},{17+i,0xe4,0,0}}};
+        lib_memory_copy(strip->inputs[i][1], transform[0], sizeof(transform[0]));
+    }
+    strip->vertex.count = 6;
+    strip->vertex.code[4] = (app_runos_board_instruction){1,58,15,0,{{16,0,0,0}}};
+    strip->vertex.code[5] = (app_runos_board_instruction){1,49,3,0,{{13,0xe4,0,0}}};
+    strip->pixel.code[0] = (app_runos_board_instruction){66,0,15,0,{{12,0xe4,0,0}}};
+    strip->pixel.code[1] = (app_runos_board_instruction){5,0,15,0,{{0,0xe4,0,0},{23,0xe4,0,1}}};
+    pixels[64] = 0xff654321u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 15);
+    lib_test_assert(pixels[24] == pixels[127]);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels, pixels + 64, 4));
+    strip->vertex.count = 7;
+    strip->vertex.code[5] = (app_runos_board_instruction){1,49,3,0,{{16,0xe4,0,1}}};
+    strip->vertex.code[6] = (app_runos_board_instruction){1,51,15,0,{{13,0xe4,0,0}}};
+    pixels[127] = 0xffabcdefu;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 16);
+    lib_test_assert(pixels[24] == pixels[64]);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
 }
 
 static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, lib_u32 *pixels)

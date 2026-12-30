@@ -1161,18 +1161,31 @@ static void app_runos_machine_inherit(app_runos_machine_gpu *gpu,
 
 /* Projected triangles can pass one image coordinate or eight filter
  * taps straight through. Check the complete set of varying writes. */
-static lib_bool app_runos_machine_direct_uv(const app_runos_board_strip *strip, unsigned taps)
+static unsigned app_runos_machine_uv_slot(const app_runos_board_strip *strip, unsigned taps)
 {
     const app_runos_board_program *vs = &strip->vertex;
     double x, y;
-    if (vs->count != 8 + taps || vs->code[7].destination != 49 ||
-        !app_runos_machine_pixel_origin(strip, &x, &y)) return LIB_FALSE;
+    if (!app_runos_machine_pixel_origin(strip, &x, &y)) return 0;
+    if (taps == 1 && strip->pixel.code[0].source[0].slot == 12) {
+        /* Diffuse image programs sample link zero. The optional
+         * modulation occupies a separate varying and input. */
+        static const app_runos_board_instruction color = {1,58,15,0,{{16,0,0,0}}};
+        static const app_runos_board_instruction single = {1,49,3,0,{{13,0xe4,0,0}}};
+        static const app_runos_board_instruction pair[] = {
+            {1,49,3,0,{{16,0xe4,0,1}}}, {1,51,15,0,{{13,0xe4,0,0}}}
+        };
+        if (vs->count < 6 || lib_memory_compare(vs->code + 4, &color, sizeof(color))) return 0;
+        if (vs->count == 6 && !lib_memory_compare(vs->code + 5, &single, sizeof(single))) return 1;
+        if (vs->count == 7 && !lib_memory_compare(vs->code + 5, pair, sizeof(pair))) return 2;
+        return 0;
+    }
+    if (vs->count != 8 + taps || vs->code[7].destination != 49) return 0;
     for (unsigned i = 0; i < taps; ++i) {
         const app_runos_board_instruction move = {1, 51 + i / 2, i % 2 ? 12 : 3, 0,
             {{16 + i, i % 2 ? 0x44 : 0xe4, 0, 1}}};
-        if (lib_memory_compare(vs->code + 8 + i, &move, sizeof(move))) return LIB_FALSE;
+        if (lib_memory_compare(vs->code + 8 + i, &move, sizeof(move))) return 0;
     }
-    return LIB_TRUE;
+    return 2;
 }
 
 /* With constant positive W, interpolated UV lies between the vertex
@@ -1183,16 +1196,18 @@ static lib_bool app_runos_machine_sample_box(const app_runos_board_control *cont
 {
     const app_runos_board_strip *strip = &control->strip;
     const app_runos_board_texture tex = app_runos_machine_texture(control, 0);
-    if ((width && width != 2 + taps) || strip->count < 3 || tex.address_u != D3D11_TEXTURE_ADDRESS_CLAMP ||
+    if (strip->count < 3 || tex.address_u != D3D11_TEXTURE_ADDRESS_CLAMP ||
         (tex.address_v & 15u) != D3D11_TEXTURE_ADDRESS_CLAMP || (tex.address_v & APP_RUNOS_BOARD_AUTOGEN) ||
-        (tex.min_filter & 15u) > 2 || (tex.mag_filter & 15u) > 2 ||
-        !app_runos_machine_direct_uv(strip, taps)) return LIB_FALSE;
+        (tex.min_filter & 15u) > 2 || (tex.mag_filter & 15u) > 2) return LIB_FALSE;
+    const unsigned slot = app_runos_machine_uv_slot(strip, taps);
+    if (!slot || (width && width < slot + taps)) return LIB_FALSE;
     const lib_u8 *data = control->draw_data + APP_RUNOS_BOARD_COMPACT_BYTES;
     UINT l = tex.width, t = tex.height, r = 0, b = 0;
     const UINT vertices = strip->count * (width ? strip->inputs[0][0][0] : 1);
     for (unsigned i = 0; i < vertices; ++i, data += width * 16) {
         float pos[4];
-        const lib_u8 *coords = width ? data + 32 : (const lib_u8 *)strip->extra_inputs[i];
+        const lib_u8 *coords = width ? data + slot * 16 :
+            slot == 1 ? (const lib_u8 *)strip->inputs[i][1] : (const lib_u8 *)strip->extra_inputs[i];
         lib_memory_copy(pos, width ? data : (const lib_u8 *)strip->inputs[i], sizeof(pos));
         if (pos[3] != 1) return LIB_FALSE;
         for (unsigned j = 0; j < taps; ++j) {
@@ -1274,8 +1289,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
         sampled = 1;
     }
     D3D11_BOX area;
-    const unsigned taps = pixel == gpu->filter_pixel ? 8 :
-        pixel == gpu->image_pixel && strip->pixel.code[0].source[0].slot_hi ? 1 : 0;
+    const unsigned taps = pixel == gpu->filter_pixel ? 8 : pixel == gpu->image_pixel ? 1 : 0;
     const lib_bool bounded = taps && (mesh || !groups) && app_runos_machine_sample_box(control, width, taps, &area);
     HRESULT inputs = app_runos_machine_inputs(gpu, control, base, sampled, resident, bounded ? &area : LIB_NULL);
     if (FAILED(inputs)) return inputs;

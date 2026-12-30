@@ -2066,3 +2066,39 @@ uses qualified for this fast path. Their comparisons cost
 5.016 s, not GPU busy. Keep Vista open. Both runs were
 temporary instrumented Overlays, no installation or release
 change. Hardware GPU unit, documentation and diff checked.
+
+S25 P24. Match the complete direct diffuse coordinate
+writes after projection. Sample link zero from input one or
+two, including the optional modulation layout. Accept a
+mesh only if its stride contains every sampled tap. Hardware
+unit exercises opposite corners and verifies both the drawn
+pixel and an untouched shadow pixel. No guest or frozen edits.
+
+Vista SP2 slot25v, same 1.16 development Overlay, Glass and
+full 1920x1080 overlap. 4560 moves, no DWM API error. Central
+60 s, 7352 of 11089 desktop texture checks restricted, 35.18
+percent of total area checked. Desktop check wall time
+3.557 to 1.698 s from wide24v. Total comparisons 4.128 s,
+Flush 6.307 s, process CPU 55.094 s. 2771 flips, 13864
+staging groups, 2740 changed scans, paints and external
+motion changes. 45.67/s. Paint p50/p95/p99/max
+16.784/50.015/66.789/251.228 ms, 394 over 33.3 and 140 over
+50. Issue to flip 9.955/20.061 ms. QPC +0.0013 percent.
+DWM 3081 per 3601. Prior host-load caveat still applies
+to wide24v. This run had no concurrent trace analysis.
+
+At move 2770 SetWindowPos lasted 235.8 ms. The surrounding
+249.89 ms sample had 11997 PM exits, 203.13 ms Machine CPU
+and 15 scans. Last flip before the gap followed 8.82 ms of
+work, first after followed 10.17. Subsequent frames alternate
+roughly 20 and 10 ms. First sustained half cadence by move
+2807, no recovery before probe end. Moves 3000 through 3299
+show 150 frames per 300 refreshes and no new late reports.
+The PM burst overlaps the stall but other onset samples
+do not require it. Do not infer a clock or driver cause.
+
+Win7 wide24w had 3034 one-ACK and 244 two-ACK flip intervals
+before issue. Issue to flip medians 10.17 and 10.05 ms
+respectively. First ACK to issue 0.40 and 17.54 ms.
+Investigate missing work before issue separately from GPU
+latency. Both systems remain open. No formal acceptance.
