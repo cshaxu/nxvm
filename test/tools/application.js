@@ -59,7 +59,10 @@ const { receivers, ownerTrees } = require('../../tools/shared/qualification.js')
 assert.deepEqual(receivers(row.id, 'mypc110'), ['mypc110']);
 assert.deepEqual(receivers('x64-common', undefined, 'lib'), ['lib']);
 assert.deepEqual(receivers('x64-xt', undefined, undefined, [], []), ['my5160']);
-assert(!receivers('x86-default', undefined, undefined, [], []).includes('x86-core-whp'));
+const narrow = receivers('x86-default', undefined, undefined, [], []);
+for (const excluded of ['x86-core-whp', 'myob300', 'mypc110', 'my5160', 'my5170'])
+    assert(!narrow.includes(excluded));
+for (const dual of ['host', 'nxvm', 'mynes', 'myraidenii']) assert(narrow.includes(dual));
 const canonical = ['default', 'xt', 'at', 'runos'].flatMap(key =>
     receivers('x64-' + key, undefined, undefined, [], []));
 assert.deepEqual(new Set(canonical), new Set([...apps, 'host', 'repository', 'lib', 'kvm', 'emulator',
