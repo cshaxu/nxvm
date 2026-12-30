@@ -1,0 +1,8 @@
+add_library(dll-raidenii-machine STATIC audio.c configuration.c driver.c image_hash.c)
+target_include_directories(dll-raidenii-machine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+target_link_libraries(dll-raidenii-machine PUBLIC dll-raidenii-core lib-audio-pcm emulator-machine PRIVATE lib-storage lib-base)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dll-raidenii-machine PRIVATE -Wall -Wextra -Wpedantic -Werror)
+elseif(MSVC)
+    target_compile_options(dll-raidenii-machine PRIVATE /W4 /WX)
+endif()

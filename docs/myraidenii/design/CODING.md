@@ -4,8 +4,8 @@ Apply shared [Coding Rules](../../rules/CODING.md). Product root spelling is
 `myraidenii`; display/commit identity is `MyRaidenII`. Exact roots:
 
 ```text
-src/app-myraidenii/{product,machine,core}/
-test/app-myraidenii/{core,machine,product,tools,integration}/
+src/dll-raidenii/{product,machine,core}/
+test/dll-raidenii/{core,machine,product,tools,integration}/
 assets/myraidenii/
 docs/myraidenii/{design,states,proposals,history,etc}/
 ```
@@ -13,7 +13,7 @@ docs/myraidenii/{design,states,proposals,history,etc}/
 Create subdirectories only with real cohesive code, not empty future chips or
 CMake stubs. The active source graph has one Board/Core component, one Machine
 component and one Product component; their unit tests mirror those owners below
-`test/app-myraidenii/{core,machine,product}`. Core owns board, COP, native video and local
+`test/dll-raidenii/{core,machine,product}`. Core owns board, COP, native video and local
 sound mechanisms; Machine owns image materialization and the Emulator driver;
 Product owns configuration, identity, controls and the one composition route.
 This records implementation ownership, not gameplay or release qualification.
