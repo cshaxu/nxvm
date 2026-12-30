@@ -2535,3 +2535,21 @@ VP turn to preserve interrupt acknowledgement opportunity.
 Issue to flip 9.486/11.020 ms median/p95. ROI intervals
 33.011/50.741/82.587 ms p95/p99/max, 41 over 50 ms.
 Diagnostic only, no installed disk changes.
+
+S25 P38. Rejected limiting overdue device budgets to
+the already armed wake delay. Vista SP2 dr38v development
+Overlay. Of 14532 overdue turns in the expanded trace,
+12300 had a larger device budget than the execution slice.
+12190 of those returned without crossing the next deadline.
+But at +64.0 to +64.1 s all 234 settlements still crossed
+the deadline. Device budgets frequently 1 to 14 us, aligned
+to a 16 us grid with ports 3F4h and 3F5h active. A 100 us
+limit does not address those events. Peak settlement lag
+122.703 ms, paired guest QPC lag 114.01 ms. A shorter
+stall on one boot does not establish removal.
+
+Central 60 s had 3285 flips, 3282 paint returns and 3279
+ROI changes. Issue to flip median/p95 8.722/10.339 ms.
+ROI p95/p99/max 33.354/50.925/69.227 ms with 41 over
+50 ms. Process CPU 60.719 s. QPC endpoint -0.00026
+percent. No production or disk change.
