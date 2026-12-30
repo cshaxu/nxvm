@@ -662,7 +662,7 @@ static lib_bool app_runos_machine_retain_view(lib_u32 width, lib_u32 height, lib
 }
 
 static lib_bool app_runos_machine_find_input(app_runos_machine_gpu *gpu,
-    const app_runos_board_texture *tex, lib_u32 key)
+    const app_runos_board_texture *tex, lib_u32 key, lib_u32 offset)
 {
     app_runos_machine_input *input = &gpu->input[0];
     if (input->view && !app_runos_machine_retain_view(input->width, input->height, input->format >> 2))
@@ -670,7 +670,8 @@ static lib_bool app_runos_machine_find_input(app_runos_machine_gpu *gpu,
     unsigned i = 0;
     while (i < APP_RUNOS_MACHINE_VIEWS) {
         const app_runos_machine_input *slot = &gpu->recent[i];
-        if (slot->width == tex->width && slot->height == tex->height && slot->format == key) break;
+        if (slot->width == tex->width && slot->height == tex->height && slot->format == key &&
+            slot->offset == offset) break;
         ++i;
     }
     const lib_bool found = i < APP_RUNOS_MACHINE_VIEWS;
@@ -714,16 +715,20 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     const UINT srgb = (tex->address_v & APP_RUNOS_BOARD_SRGB_READ) != 0;
     const UINT autogen = (tex->address_v & APP_RUNOS_BOARD_AUTOGEN) != 0;
     const lib_u32 key = (tex->xrgb << 2) | (autogen << 1) | srgb;
+    const lib_bool cache = !unit && app_runos_machine_retain_view(tex->width, tex->height, tex->xrgb);
+    const lib_u32 offset = cache && tex->pitch == app_runos_board_level_pitch(tex->width, tex->xrgb)
+        ? tex->offset : LIB_UINT32_MAX;
+    /* Alternating equal-sized surfaces need separate shadows. Offset
+     * selects a candidate only. Pixel comparison still proves reuse. */
     if (gpu->input[unit].width == tex->width && gpu->input[unit].height == tex->height &&
-        gpu->input[unit].format == key) return S_FALSE; /* Existing view and contents. */
+        gpu->input[unit].format == key && gpu->input[unit].offset == offset) return S_FALSE;
     const UINT levels = app_runos_machine_texture_levels(tex);
     const UINT depth = app_runos_board_sample_depth(tex->xrgb);
     const UINT code = app_runos_board_sample_format(tex->xrgb);
     const DXGI_FORMAT format = formats[code][srgb];
     if (format == DXGI_FORMAT_UNKNOWN) return APP_RUNOS_MACHINE_BAD_DRAW;
     /* Retain only views with a bounded, single-level pixel layout. */
-    if (!unit && app_runos_machine_retain_view(tex->width, tex->height, tex->xrgb) &&
-        app_runos_machine_find_input(gpu, tex, key)) return S_FALSE;
+    if (cache && app_runos_machine_find_input(gpu, tex, key, offset)) return S_FALSE;
     app_runos_machine_release_input(&gpu->input[unit]);
     ID3D11Resource *resource;
     D3D11_SHADER_RESOURCE_VIEW_DESC cube = {0};
@@ -761,6 +766,7 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     gpu->input[unit].width = tex->width;
     gpu->input[unit].height = tex->height;
     gpu->input[unit].format = key;
+    gpu->input[unit].offset = offset;
     return S_OK;
 }
 

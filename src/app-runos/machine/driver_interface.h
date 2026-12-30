@@ -70,7 +70,7 @@ enum { APP_RUNOS_MACHINE_VIEWS = 24, APP_RUNOS_MACHINE_VIEW_PIXELS = 16u * 1024 
 typedef struct app_runos_machine_input {
     struct ID3D11ShaderResourceView *view;
     lib_u8 *pixels;
-    lib_u32 width, height, format;
+    lib_u32 width, height, format, offset;
 } app_runos_machine_input;
 
 typedef struct app_runos_machine_completion {

@@ -1263,6 +1263,28 @@ static void app_runos_test_machine_gpu_refresh(app_runos_machine_engine *engine,
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 23);
     lib_test_assert(pixels[6] == 0xff555555u);
+
+    /* Same layout, different content. Revisit after a direct write. */
+    original = engine->gpu.input[0].view;
+    control->render.operand = 96;
+    pixels[26] = 0x00660000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 24);
+    lib_test_assert(engine->gpu.recent[0].view == original && pixels[6] == 0xff666666u);
+    control->render.operand = 80;
+    pixels[22] = 0x00770000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 25);
+    lib_test_assert(engine->gpu.input[0].view == original && pixels[6] == 0xff777777u);
+
+    control->render.source_pitch = 8;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 26);
+    lib_test_assert(engine->gpu.recent[0].view == original);
+    control->render.source_pitch = 4;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 27);
+    lib_test_assert(engine->gpu.input[0].view == original && pixels[6] == 0xff777777u);
 }
 
 static void app_runos_test_machine_gpu_batch(app_runos_machine_engine *engine, lib_u32 *pixels)
