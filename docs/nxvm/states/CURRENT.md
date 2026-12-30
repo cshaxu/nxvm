@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T620 S6 Common frontend settings and independent backend sections
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Corrective after T620 S5. |
-| Admission And Approval | Owner refined bc24b362d4 to enable one named section per backend family. |
-| Objective | Rename the frontend INI section to [common] across parsing, generation and testing. Use active backend sections with one literal DLL selector. |
-| Non-goals | Preserve local values unless specifically approved. No Linux builds or A/B changes. |
-| Reference Baseline | b75b895b9b with user-edited assets/nxvm.ini. |
-| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | Shared EXE, unchanged ABI, tools and gates. NXVM Machine and PC DLLs, MyNES, MyRaidenII and RunOS DLLs and matching tests. Freeze A and B src/test. |
-| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
-| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
-| Asset Needs | Tracked inputs and existing owner-local verification media. |
-| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
-| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
-| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S6. |
-| Original Owner Request | Only change backend to switch machines. Keep [common] and all eight backend sections active. |
-| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+No active NXVM product task.
 
 ### M5 Td S213 temporary output policy
 
@@ -172,7 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
-| T620 S5 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s5-closure). |
+| T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s6-closure). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |

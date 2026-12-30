@@ -220,3 +220,57 @@ Eight checks. Private updates avoid unrelated links. One positive receiver matri
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S5. |
 | Original Owner Request | Reopen T620 for file ownership, ABI delivery, paths and lifecycle, Windows Large and remote checks. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S6 closure
+
+The owner selected default64.dll for both the repository and the local
+installation, replacing the local RunOS selection. P1 bc24b362d4 and P2
+b214b8420f recorded scope. P3 838b68bce0, P4 1f192ee51b, P5 857aa0f427,
+P6 ebe98beefb and P7 1a5c8a318d updated Shared and the four product owners.
+Under the T620 rule and atomic publication exceptions, P8 a9d2c5dcb6
+published both EXEs, 14 DLLs and nxvm.ini together and retired three old
+DLL names. Confirmed remote master and matching INI. Default uses the
+Win3.1 overlay. Media remain external. No Linux build.
+
+Windows Large run-92cf96cb-811f-49e9-bd67-7c02c64663e4 passed in
+254.16 s (build 55.872 s, tests 179.365 s). Reconciled 185 owners
+against 1,411 unit, 163 integration and 37 check selections including
+84 covered entries. Verified all 16 published digests and reviewed tree
+5060a93991c4a2f8a5a7dd96a7701bf6663eb67d. Each of 14 DLLs rejected
+its own distinct invalid key with status 2 in a document containing
+all eight invalid sections. An isolated Default x64 copy with media
+paths resolved and console control enabled showed the expected banner,
+reached Monitor and exited. This probe did not boot all guest images.
+Archived five evidence runs and cleared current. Left pre-existing
+rc232-m0 untouched.
+
+Eight-point review. Section selection scans startup settings only.
+Nonmatching sections skip further dispatch. The host owns common and
+each backend owns its family. No host catalog or repeated frontend
+parser. A/B trees and ABI 0.5.621.1.1 stayed fixed. Loader and product
+fixtures follow their readers. Both widths shared one qualification.
+Default uses one section across default32.dll, default64.dll and
+defaultwhp.dll with unchanged host names.
+
+## S6 brief
+
+### M5 T620 S6 Common frontend settings and independent backend sections
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T620 S5. |
+| Admission And Approval | Owner refined bc24b362d4 to enable one named section per backend family. |
+| Objective | Rename the frontend INI section to [common] across parsing, generation and testing. Use active backend sections with one literal DLL selector. |
+| Non-goals | Preserve local values unless specifically approved. No Linux builds or A/B changes. |
+| Reference Baseline | b75b895b9b with user-edited assets/nxvm.ini. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | Shared EXE, unchanged ABI, tools and gates. NXVM Machine and PC DLLs, MyNES, MyRaidenII and RunOS DLLs and matching tests. Freeze A and B src/test. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S6. |
+| Original Owner Request | Only change backend to switch machines. Keep [common] and all eight backend sections active. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
