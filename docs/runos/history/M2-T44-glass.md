@@ -1508,3 +1508,19 @@ pair24w cFrame advanced 2386 with 2220 repeats, 722 gaps above
 25 ms. Independent 60 s DC observations 1687 Vista and 1755 Win7.
 Do not equate cRefresh with content. Keep scheduling, long gaps,
 remaining uploads, dependencies, fault and release gates open.
+
+911c43c25f adds +9/-1 test lines. GPU check passed including
+discard of a forwarded list at the reset state between first
+publication and ACK. No guest interrupt or pixel reaches a later
+submission. This is a control-state unit test, not a guest TDR.
+
+The longest pitch25v flip interval was 218.314 ms, next board
+submission at +205.374 ms. Interior VP samples cover 201.940 ms
+including 85.478 ms VP runtime (50.236 hypervisor), 12609 I/O
+intercepts, 12038 PM reads. Pair25v and offset25v maxima 241 and
+219 ms also contain 11874 and 10960 PM reads. None of eight Win7
+pair24w gaps over 50 ms show PM reads in the interior samples.
+Vista's longest movement gap 228.67 ms includes 226.77 ms in
+SetWindowPos. The cycle detail buffer had filled before that move.
+Win7's longest 69.26 ms gap includes 68.93 ms in Sleep(1).
+No exact cross-clock join or PM caller inference from these counts.
