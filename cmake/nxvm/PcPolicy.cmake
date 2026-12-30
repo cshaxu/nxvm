@@ -1,9 +1,9 @@
 include("${CMAKE_SOURCE_DIR}/src/ibmpc-machine/backend/build.cmake")
-set(pc_product_version_header "${CMAKE_SOURCE_DIR}/src/exe-nxvm/version.h")
+set(pc_product_version_header "${CMAKE_SOURCE_DIR}/src/nxvm_backend_interface.h")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${pc_product_version_header}")
 file(STRINGS "${pc_product_version_header}" pc_product_version_declaration
-    REGEX "^#define EXE_NXVM_PRODUCT_VERSION ")
-string(REGEX REPLACE "^#define EXE_NXVM_PRODUCT_VERSION \"([^\"]+)\"$" "\\1"
+    REGEX "^#define NXVM_BACKEND_ABI ")
+string(REGEX REPLACE "^#define NXVM_BACKEND_ABI \"([^\"]+)\"$" "\\1"
     NXVM_PC_PRODUCT_VERSION "${pc_product_version_declaration}")
 
 function(ibmpc_machine_backend_request target)
