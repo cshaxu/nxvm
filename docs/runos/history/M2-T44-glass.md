@@ -1692,3 +1692,49 @@ queries failed. There were 3592 paints but no flip or mesh during
 the measurement. No cause established from this run. Retain this
 exception with the S25 traces. No production or test source delta
 in this diagnostic step. No change to the frozen presentation path.
+
+### Queued draws before refresh
+
+S25 P13 extends the same temporary probes with TSC at the
+first and last arrival in the UMD packing path per list. The
+last mark includes appends to an existing mesh. These are not
+application API entry times. The 5 ms split is descriptive.
+
+Vista SP2 detail25v in a fresh Overlay after applying the inbox
+Aero theme. RunWDM and RunUMD 1.16, DWM active, USB serial zero
+present and one historical entry. Solitaire had a black client
+area before measurement. Retain title25.png with the diagnostic
+evidence. Cause unresolved. Closed the game before collecting.
+4560 moves in 76 s, zero DWM timing errors. Central 60 s at
+1920x1080 had 3600 scans, 1751 flips, 1683 paints (28.05/s).
+Paint p50/p95/p99/max 33.385/51.787/83.197/266.629 ms. First
+issue to flip p50/p95 13.437/21.631 ms. Of 461 long gaps,
+460 had over 5 ms between the last packed draw and UMD flush.
+Median first draw 1.866 ms before preceding completion ACK,
+first to last 0.958 ms, last to flush 9.845 ms and board
+issue to flip 4.243 ms. Of 1290 short gaps only 16 had such
+a hold, median last to flush 0.035 ms. WHP snapshots through
+59.9988 s, all 1751 final issues matched. The driver already
+has work before refresh in many late frames. This does not
+prove early dispatch would advance the guest Present call.
+
+Win7 SP1 detail25w, DWM active, zero timing errors. In the same
+workload 3598 scans, 1785 flips and 1746 paints (29.10/s).
+Paint p50/p95/p99/max 33.360/51.285/66.996/100.117 ms.
+First issue to flip p50/p95 12.977/20.999 ms. Of 392 long
+gaps, 391 had over 5 ms from last draw to flush. Median first
+draw 4.217 ms before prior completion ACK, first to last
+0.535 ms, last to flush 10.067 ms, issue to flip 3.464 ms.
+Only 10 of 1393 short gaps had this hold. All final issues
+matched. No target change between the last draw and flush.
+Neither the Present handler nor pressure from a subsequent send
+triggered these final submissions. Other callers including the
+runtime Flush callback remain possible. Exclude the initial
+unpaired shadow comparison end from elapsed totals.
+
+Do not add a target-change heuristic. Neither detail trace
+repeated a compared input of identical address, format, dimensions
+and pitch inside one readback group. No contiguous whole-copy
+candidate in stamp25w or detail25v. No new resident-content
+assumption, clock change or throughput claim. Production and
+unit test line counts unchanged in P12 and P13. No joint run.
