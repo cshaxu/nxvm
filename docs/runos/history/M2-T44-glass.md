@@ -2464,3 +2464,27 @@ samples. Issue to flip 9.585/12.146 ms median/p95. ROI
 intervals 34.547/66.643/198.724 ms p95/p99/max, 87 over
 50 ms. QPC -0.00097 percent. Trace writes and scheduling
 overhead included. No acceptance or service changes.
+
+S25 P35. Vista SP2 ide35v, no guest kernel logger. Traced
+primary bus master start, service entry, DMA callback bytes
+and service return in the development host. Service return
+is not the time the guest receives IRQ14. Matched 22209
+requests including writes in the 62 s trace. No unmatched
+completion. Classified reads by service return inside
+SetWindowPos calls over 30 ms by calibrated TSC.
+
+Central 60 s, 45 complete slow calls took 2209 ms. 2110
+reads (87.28 MiB) completed in 40 of them. From start to
+service 8.43 ms total, service 115.56 ms total. Medians
+2.7 and 48 microseconds respectively, service return to
+next request median 449 microseconds including guest work.
+26 calls with at least 30 read returns took 1519 ms,
+including 1959 reads. The sum of spans from first start
+to last return was 1422 ms there. Time between requests
+is not disk service time. Five calls without any read
+returns accounted for 179 ms.
+
+3284 flips, 3279 paint returns, 3279 ROI changes. Issue
+to flip 9.017/10.444 ms median/p95. ROI p95/p99/max
+33.220/50.412/99.270 ms, 36 over 50 ms. QPC +0.00050
+percent. No driver, installed disk or release change.
