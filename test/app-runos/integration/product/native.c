@@ -652,7 +652,8 @@ static DWORD app_runos_test_integration_product_console_test(const PROCESS_INFOR
 
 int wmain(int argc, WCHAR **argv)
 {
-    /* Sample the same logical client pixels as the DPI-virtualized product. */
+    /* Match RunOS physical scanout before sizing and sampling private windows. */
+    (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     app_runos_test_integration_product_linear = argc == 3 && lstrcmpW(argv[2], L"linear") == 0;
     graphics = argc == 3 && lstrcmpW(argv[2], L"graphics") == 0;
     app_runos_test_integration_product_sp2 = argc == 3 && lstrcmpW(argv[2], L"sp2") == 0;

@@ -6,7 +6,8 @@
 
 #include "driver_interface.h"
 
-typedef lib_status (*app_runos_machine_presenter)(app_runos_machine_engine *engine, emulator_machine_driver driver);
+typedef lib_status (*app_runos_machine_presenter)(void *context,
+    app_runos_machine_engine *engine, emulator_machine_driver driver);
 
 lib_status app_runos_machine_create(x86_core_base_machine_context **core, nxvm_hardware_board_base_state **board,
     nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, lib_u32 memory_mib,
@@ -18,6 +19,6 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
     lib_bool has_disk, app_runos_board_atapi *cd, app_runos_board_scsi *scsi,
     lib_bool kit, app_runos_board_power *power, const app_runos_board_boot_order *order,
     const app_runos_network_options *network, lib_u32 *pixels, lib_u32 vram_bytes,
-    app_runos_machine_presenter present);
+    app_runos_machine_presenter present, void *context);
 
 #endif

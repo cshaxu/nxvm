@@ -82,6 +82,7 @@ lib_status app_runos_product_configure(void *context, emulator_machine *machine,
     lib_status status = ibmpc_product_hotkey_configure(&controls->keys, monitor);
     if (status != LIB_STATUS_OK) return status;
     *session = (emulator_session_options){
+        .console_control = controls->console_control,
         .command = {
             .context = monitor,
             .open = app_runos_product_start_guest,
@@ -96,7 +97,7 @@ lib_status app_runos_product_configure(void *context, emulator_machine *machine,
 
     emulator_session_presentation_options *out = &session->presentation;
     out->kvm.window.full_screen = controls->initial_full_screen;
-    out->kvm.display = controls->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE;
+    out->kvm.display = controls->display;
     out->kvm.window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     out->kvm.window.keep_mouse_capture_on_unfocus = LIB_TRUE;
     status = emulator_product_monitor_format_window_titles("RunOS",

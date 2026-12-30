@@ -10,7 +10,8 @@ typedef struct app_runos_product_controls {
     char window_help[EMULATOR_SESSION_TEXT_CAPACITY];
     char running_title[32];
     char paused_title[32];
-    lib_bool initial_full_screen;
+    lib_bool initial_full_screen, console_control;
+    kvm_types_session_selection display;
 } app_runos_product_controls;
 
 lib_status app_runos_product_configure(void *context, emulator_machine *machine,

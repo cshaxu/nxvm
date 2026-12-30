@@ -202,7 +202,7 @@ static HMODULE app_runos_machine_transport(app_runos_machine_engine *engine,
     const app_runos_network_options *options)
 {
     WCHAR path[MAX_PATH];
-    static const WCHAR suffix[] = L"network\\runos-nat.dll";
+    static const WCHAR suffix[] = L"runos\\network\\runos-nat.dll";
     const DWORD size = GetModuleFileNameW(NULL, path, MAX_PATH);
     if (!size || size >= MAX_PATH) return NULL;
     WCHAR *name = wcsrchr(path, L'\\') + 1;
@@ -228,7 +228,7 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
     lib_bool has_disk, app_runos_board_atapi *cd, app_runos_board_scsi *scsi,
     lib_bool kit, app_runos_board_power *power, const app_runos_board_boot_order *order,
     const app_runos_network_options *network, lib_u32 *pixels, lib_u32 vram_bytes,
-    app_runos_machine_presenter present)
+    app_runos_machine_presenter present, void *context)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static app_runos_machine_engine engine;
@@ -291,9 +291,9 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
     HMODULE module = network->routed ? app_runos_machine_transport(&engine, network) : NULL;
     if (present || (network->routed && !module)) {
         if (network->routed && !module) {
-            lib_c_fprintf(lib_c_stderr, "RunOS: unable to open network/runos-nat.dll or selected source address\n");
+            lib_c_fprintf(lib_c_stderr, "RunOS: unable to open runos/network/runos-nat.dll or selected source address\n");
             status = LIB_STATUS_IO_ERROR;
-        } else status = present(&engine, driver);
+        } else status = present(context, &engine, driver);
         if (module && !engine.host) app_runos_machine_disconnect(&engine, module, engine.adapters);
         if (engine.host) *core = LIB_NULL;
         else {

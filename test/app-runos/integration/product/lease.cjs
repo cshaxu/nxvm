@@ -8,36 +8,35 @@ const { footer, checksum, fixture } = require('../../storage/fixed.cjs')
 
 const source = path.resolve(process.argv[2])
 const dir = require('../../../../tools/shared/workspace.js').fixture('lease')
-const exe = path.join(dir, 'runos.exe')
-const ini = path.join(dir, 'runos.ini')
+const { stage, vm: header } = require('./stage.cjs')
+const exe = stage(dir, source, process.argv[4])
+const resources = path.join(dir, 'runos')
+const ini = path.join(dir, 'nxvm.ini')
 const disk = fixture('test disk#1;2.vhd')
 const payload = Buffer.alloc(100800 * 512)
 const options = { windowsHide: true, timeout: 10000 }
-function reject(pattern) {
+function reject(pattern, code = 1) {
     const result = spawnSync(exe, [], { ...options, encoding: 'utf8', input: 'q\n' })
-    assert.equal(result.status, 1)
+    assert.equal(result.status, code, result.stderr)
     assert.match(result.stderr, pattern)
 }
 
 async function exercise() {
-    fs.copyFileSync(source, exe)
-    for (const file of ['bios.bin', 'vgabios-isavga.bin'])
-        fs.copyFileSync(path.join(path.dirname(source), file), path.join(dir, file))
-    reject(/runos\.ini/)
-    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\nfixed_disk0=duplicate\n')
-    reject(/runos.ini/)
-    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\n[display]\ninitial_full_screen=2\n')
-    reject(/runos.ini/)
-    for (const vram of ['15', '257', '16.5', '-16', '256x', '128\nvram_mib=96']) {
-        fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\nvram_mib=' + vram + '\n[media]\nfixed_disk0=\n')
-        reject(/runos.ini/)
+    reject(/nxvm\.ini/, 2)
+    fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nfixed_disk0=\nfixed_disk0=duplicate\n')
+    reject(/nxvm\.ini/, 2)
+    fs.writeFileSync(ini, header + 'initial_full_screen=2\n[machine]\nscsi_controller=pcscsi\nfixed_disk0=\n')
+    reject(/nxvm\.ini/, 2)
+    for (const vram of ['15360', '263168', '16384.5', '16385', '-16384', '262144x', '131072\nvram_kib=98304']) {
+        fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nvram_kib=' + vram + '\nfixed_disk0=\n')
+        reject(/nxvm\.ini/, 2)
     }
-    for (const memory of ['4097', '2048x', '2048\nmemory_mib=1024']) {
-        fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\nmemory_mib=' + memory + '\n[media]\nfixed_disk0=\n')
-        reject(/runos.ini/)
+    for (const memory of ['4195328', '2097153', '2097152x', '2097152\nmemory_kib=1048576']) {
+        fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nmemory_kib=' + memory + '\nfixed_disk0=\n')
+        reject(/nxvm\.ini/, 2)
     }
-    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\nmemory_mib=4096\n[media]\nfixed_disk0=\n')
-    const rom = path.join(dir, 'vgabios-isavga.bin')
+    fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nmemory_kib=4194304\nfixed_disk0=\n')
+    const rom = path.join(resources, 'vgabios-isavga.bin')
     const original = fs.readFileSync(rom)
     const corrupt = Buffer.from(original)
     corrupt[0] ^= 1
@@ -47,25 +46,29 @@ async function exercise() {
     }
     fs.writeFileSync(rom, original)
     for (const value of ['"unfinished', 'C:relative', '/root', '\\root', '\n[media]', '\n#comment', '\0']) {
-        fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=' + value + '\n')
-        reject(/runos.ini/)
+        fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nfixed_disk0=' + value + '\n')
+        reject(/nxvm\.ini/, 2)
     }
-    fs.writeFileSync(ini, '\ufeff[machine]\nscsi_controller=pcscsi\n[media]\r\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
-    const legacyIni = fs.readFileSync(ini)
+    fs.writeFileSync(ini, '\ufeff' + header + '[machine]\nscsi_controller=pcscsi\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
+    const relativeIni = fs.readFileSync(ini)
     fs.appendFileSync(ini, 'fixed_disk0_mode=readonly\n')
-    reject(/runos.ini/)
-    fs.writeFileSync(ini, legacyIni)
+    reject(/nxvm\.ini/, 2)
+    fs.writeFileSync(ini, relativeIni)
     fs.appendFileSync(ini, 'fixed_disk0_mode=overaly\n')
-    reject(/runos.ini/)
-    for (const value of ['usb,cdrom,usb,hdd', 'cdrom,hdd', 'usb,cdrom,fdd,hd']) {
-        fs.writeFileSync(ini, '[media]\nfixed_disk0=\n[machine]\nscsi_controller=lsi\nboot_sequence=' + value + '\n')
-        reject(/runos.ini/)
+    reject(/nxvm\.ini/, 2)
+    for (const value of ['usb,cdrom,usb,hdd', 'cdrom,hdd', 'usb,cdrom,fdd,hd', 'usb,cdrom,fdd,hddx', 'usb,cdrom,fdd,hdd,']) {
+        fs.writeFileSync(ini, header + '[machine]\nfixed_disk0=\nscsi_controller=lsi\nboot_sequence=' + value + '\n')
+        reject(/nxvm\.ini/, 2)
+    }
+    for (const value of ['acpi=on', 'network=nat\nacpi=0', 'memory_mib=2048', 'vram_mib=16', 'display=console', 'console_control=1']) {
+        fs.writeFileSync(ini, header + '[machine]\nscsi_controller=lsi\nfixed_disk0=\n' + value + '\n')
+        reject(/invalid \[machine\] settings in nxvm\.ini/, 2)
     }
     for (const value of ['', 'scsi_controller=unknown', 'scsi_controller=lsi\nscsi_controller=pcscsi']) {
-        fs.writeFileSync(ini, '[media]\nfixed_disk0=\n[machine]\n' + value + '\n')
-        reject(/runos.ini/)
+        fs.writeFileSync(ini, header + '[machine]\nfixed_disk0=\n' + value + '\n')
+        reject(/nxvm\.ini/, 2)
     }
-    fs.writeFileSync(ini, legacyIni.toString()
+    fs.writeFileSync(ini, relativeIni.toString()
         .replace('[machine]', '; startup\n[ machine ]\nboot_sequence="hdd, fdd, cdrom, usb"')
         .replace(/fixed_disk0 = (.*)/, 'fixed_disk0 = "$1"'))
     const end = footer(payload.length)
@@ -83,7 +86,7 @@ async function exercise() {
     assemble('ata').copy(payload)
     const image = Buffer.concat([payload, end])
     fs.writeFileSync(disk, image)
-    const kit = path.join(dir, 'runvbe.img')
+    const kit = path.join(resources, 'runvbe.img')
     fs.writeFileSync(kit, Buffer.alloc(1))
     try { reject(/runvbe\.img/) } finally { fs.unlinkSync(kit) }
     await launch(100800, ['EDD', 'CHS', 'CMOS', 'ID', 'ABRT', 'IRQ', 'NEXT', 'RESET'])
@@ -95,8 +98,9 @@ async function exercise() {
     await extended()
     await powerCycle('power', ['PM RESET', 'PM SCI', 'ACPI S5 power off'])
     await powerCycle('apm', ['APM power off'])
-    for (const file of [ini, exe, path.join(dir, 'bios.bin'), path.join(dir, 'vgabios-isavga.bin')])
+    for (const file of [ini, exe, path.join(dir, 'runoswhp.dll'), path.join(resources, 'bios.bin'), path.join(resources, 'vgabios-isavga.bin')])
         fs.unlinkSync(file)
+    fs.rmdirSync(resources)
     fs.rmdirSync(dir)
 }
 
@@ -104,7 +108,7 @@ async function powerCycle(probe, expected) {
     const bytes = 2 * 16 * 63 * 512
     const image = Buffer.concat([assemble(probe), Buffer.alloc(bytes - 512), footer(bytes)])
     fs.writeFileSync(disk, image)
-    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\n[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=overlay\n')
+    fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + disk + '\nfixed_disk0_mode=overlay\n')
     const vm = spawn(exe, [], { windowsHide: true, timeout: 20000 })
     const closed = once(vm, 'close')
     vm.stderr.pipe(process.stderr)

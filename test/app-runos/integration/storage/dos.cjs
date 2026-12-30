@@ -9,12 +9,10 @@ const { footer, fixture, dosPayload } = require('../../storage/fixed.cjs')
 const source = path.resolve(process.argv[2])
 const raw = dosPayload()
 const dir = require('../../../../tools/shared/workspace.js').fixture('dos')
-const exe = path.join(dir, 'runos.exe')
 const disk = fixture('dos.vhd')
-for (const file of ['bios.bin', 'vgabios-isavga.bin'])
-    fs.copyFileSync(path.join(path.dirname(source), file), path.join(dir, file))
-fs.copyFileSync(source, exe)
-const ini = path.join(dir, 'runos.ini')
+const { stage, vm } = require('../product/stage.cjs')
+const exe = stage(dir, source, process.argv[4])
+const ini = path.join(dir, 'nxvm.ini')
 const end = footer(raw.length)
 // Windows cannot assign a disk signature on read-only attach. Initialize
 // the reserved field on the in-memory clone before the first guest boot.
@@ -25,7 +23,7 @@ fs.writeFileSync(disk, Buffer.concat([raw, end]))
 console.log(disk)
 
 async function run(mode, write) {
-    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\n[media]\nfixed_disk0=' + disk + '\nfixed_disk0_mode=' + mode + '\n')
+    fs.writeFileSync(ini, vm + '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + disk + '\nfixed_disk0_mode=' + mode + '\n')
     await exercise(exe, async ({ start, send, expect, exit }) => {
         await expect(mode === 'overlay' ? /^Overlay .* VHD:/ : /^Direct - Exclusive VHD:/)
         const times = []

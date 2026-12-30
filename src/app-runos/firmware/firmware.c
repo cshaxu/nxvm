@@ -133,9 +133,9 @@ static lib_status app_runos_firmware_install_boot_order(const app_runos_board_bo
 
 lib_status app_runos_firmware_prepare(const lib_u8 **font)
 {
-    if (!app_runos_firmware_load("bios.bin", app_runos_firmware_bios, sizeof(app_runos_firmware_bios), app_runos_firmware_bios_hash) ||
-        !app_runos_firmware_load("vgabios-isavga.bin", app_runos_firmware_vga, sizeof(app_runos_firmware_vga), app_runos_firmware_vga_hash)) {
-        lib_c_fprintf(lib_c_stderr, "RunOS: expected verified SeaBIOS 1.16.3-2 files beside runos.exe.\n");
+    if (!app_runos_firmware_load("runos/bios.bin", app_runos_firmware_bios, sizeof(app_runos_firmware_bios), app_runos_firmware_bios_hash) ||
+        !app_runos_firmware_load("runos/vgabios-isavga.bin", app_runos_firmware_vga, sizeof(app_runos_firmware_vga), app_runos_firmware_vga_hash)) {
+        lib_c_fprintf(lib_c_stderr, "RunOS: expected verified SeaBIOS 1.16.3-2 files in the runos directory.\n");
         return LIB_STATUS_IO_ERROR;
     }
     /* The verified ISA VGA ROM supplies 256 packed 8 by 16 glyphs. */

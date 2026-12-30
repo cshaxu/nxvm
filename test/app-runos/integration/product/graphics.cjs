@@ -1,5 +1,5 @@
 const { execFileSync } = require('node:child_process')
 const prepare = require('./dos-com.cjs')
-const [exe, probe] = process.argv.slice(2)
-const { target } = prepare(exe, 'graphics')
+const [binary, probe, host] = process.argv.slice(2)
+const { target } = prepare(binary, host, 'graphics')
 execFileSync(probe, [target, 'graphics'], { stdio: 'inherit', timeout: 60000 })

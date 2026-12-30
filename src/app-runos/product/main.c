@@ -50,32 +50,20 @@ static lib_u32 app_runos_product_workspace(void)
     return (lib_u32)width | ((lib_u32)height << 16);
 }
 
-static lib_status app_runos_product_present(app_runos_machine_engine *engine,
-    emulator_machine_driver driver, lib_bool initial_full_screen)
+static lib_status app_runos_product_present(void *context, app_runos_machine_engine *engine,
+    emulator_machine_driver driver)
 {
-    app_runos_product_controls controls = {
-        .monitor.context = engine,
-        .initial_full_screen = initial_full_screen
-    };
+    app_runos_product_controls *controls = context;
+    controls->monitor.context = engine;
     engine->display.workspace = app_runos_product_workspace();
     const emulator_product_definition product = {
         .build_timestamp = app_runos_product_info.build_timestamp,
         .banner = app_runos_product_info.banner,
         .machine = {.machine = engine, .driver = driver, .bind = app_runos_product_bind_host, .destroy = app_runos_product_release_host},
-        .context = &controls,
+        .context = controls,
         .configure = app_runos_product_configure
     };
     return emulator_product_run(&product) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
-}
-
-static lib_status app_runos_product_interactive(app_runos_machine_engine *engine, emulator_machine_driver driver)
-{
-    return app_runos_product_present(engine, driver, LIB_FALSE);
-}
-
-static lib_status app_runos_product_fullscreen(app_runos_machine_engine *engine, emulator_machine_driver driver)
-{
-    return app_runos_product_present(engine, driver, LIB_TRUE);
 }
 
 static lib_bool app_runos_product_native_console(void)
@@ -93,7 +81,8 @@ static lib_status app_runos_product_disk_failure(const char *path, lib_status st
     return status;
 }
 
-static lib_status app_runos_product_start(const char *path, const app_runos_product_config *config, app_runos_machine_presenter present)
+static lib_status app_runos_product_start(const char *path, const app_runos_product_config *config,
+    app_runos_product_controls *controls)
 {
     const lib_bool acpi = config->acpi;
     const lib_storage_medium_mode mode = config->mode;
@@ -162,14 +151,15 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
             if (!pixels) status = LIB_STATUS_NO_MEMORY;
         }
         if (status == LIB_STATUS_OK) {
-            if (!present) lib_c_printf("%s | WHP x64 preview | %u MiB | Console\n", app_runos_product_info.banner, (unsigned)config->memory_mib);
-            if (!present && media)
+            if (!controls) lib_c_printf("%s | WHP x64 preview | %u MiB | Console\n", app_runos_product_info.banner, (unsigned)config->memory_mib);
+            if (!controls && media)
                 lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO + bus master\n",
                     mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",
                     disk.sectors);
             status = app_runos_machine_session(&machine, board, media != LIB_NULL,
                 optical.units ? &optical : LIB_NULL, scsi.units ? &scsi : LIB_NULL,
-                kit != LIB_NULL, power, &config->order, &config->network, pixels, bytes, present);
+                kit != LIB_NULL, power, &config->order, &config->network, pixels, bytes,
+                controls ? app_runos_product_present : LIB_NULL, controls);
         }
         if (!machine) return status;
         const lib_status cleanup = app_runos_machine_finish_machine(&machine);
@@ -191,7 +181,7 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
     return status;
 }
 
-static lib_i32 app_runos_product_launch(lib_bool native)
+static lib_i32 app_runos_product_launch(const nxvm_backend_request *request, lib_bool native)
 {
     if (!(x86_core_base_machine_execution_capabilities() & X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE)) {
         lib_c_fprintf(lib_c_stderr, "runos: host service unsupported\n");
@@ -199,19 +189,24 @@ static lib_i32 app_runos_product_launch(lib_bool native)
     }
     char path[4096];
     app_runos_product_config config;
-    lib_status status = app_runos_product_config_disk(path, sizeof(path), &config);
-    if (status != LIB_STATUS_OK)
-        lib_c_fprintf(lib_c_stderr, "runos: invalid or unreadable runos.ini\n");
-    else {
-        app_runos_machine_presenter present = config.initial_full_screen ? app_runos_product_fullscreen : app_runos_product_interactive;
-        status = app_runos_product_start(path, &config, native ? present : LIB_NULL);
+    lib_status status = app_runos_product_config_disk(request, path, sizeof(path), &config);
+    if (status != LIB_STATUS_OK) {
+        lib_c_fprintf(lib_c_stderr, "runos: invalid [machine] settings in nxvm.ini\n");
+        return 2;
     }
+    app_runos_product_controls controls = {
+        .initial_full_screen = request->initial_full_screen == 1,
+        .console_control = request->console_control == 1,
+        .display = request->display == 1 || (request->display < 0 && request->initial_full_screen == 1)
+            ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE
+    };
+    status = app_runos_product_start(path, &config, native ? &controls : LIB_NULL);
     if (status == LIB_STATUS_OK) return 0;
     lib_c_fprintf(lib_c_stderr, "runos: machine failed (%d)\n", (lib_i32)status);
     return 1;
 }
 
-lib_i32 main(void)
+static lib_i32 app_runos_product_run(const nxvm_backend_request *request)
 {
     /* Keep the VP responsive even when the guest window is not foreground.
      * A scheduling preference only. The host still selects all processors. */
@@ -223,7 +218,7 @@ lib_i32 main(void)
     (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     (void)SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &qos, sizeof(qos));
     const lib_bool native = app_runos_product_native_console();
-    const lib_i32 code = app_runos_product_launch(native);
+    const lib_i32 code = app_runos_product_launch(request, native);
     DWORD processes[2];
     if (code && native && GetConsoleProcessList(processes, 2) == 1) {
         lib_c_fprintf(lib_c_stderr, "Press Enter to close.\n");
@@ -231,3 +226,5 @@ lib_i32 main(void)
     }
     return code;
 }
+
+NXVM_BACKEND_DEFINE("runos", app_runos_product_run)

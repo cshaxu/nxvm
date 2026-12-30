@@ -4,10 +4,12 @@ const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const { footer, fixture, dosPayload } = require('../../storage/fixed.cjs')
 
-module.exports = function prepare(exe, workload) {
+module.exports = function prepare(binary, host, workload) {
     // Only the pinned DOS 5 fixture, with a single FAT16 partition.
     const raw = dosPayload()
     const dir = require('../../../../tools/shared/workspace.js').fixture(workload)
+    const { stage, vm } = require('./stage.cjs')
+    const target = stage(dir, binary, host)
     const com = path.join(dir, 'g.com')
     execFileSync('nasm', ['-f', 'bin', path.join(__dirname, workload + '.asm'), '-o', com])
     const code = fs.readFileSync(com)
@@ -37,14 +39,10 @@ module.exports = function prepare(exe, workload) {
     raw[entry + 11] = 32
     raw.writeUInt16LE(chain[0], entry + 26)
     raw.writeUInt32LE(code.length, entry + 28)
-    for (const name of ['bios.bin', 'vgabios-isavga.bin'])
-        fs.copyFileSync(path.join(path.dirname(exe), name), path.join(dir, name))
-    const target = path.join(dir, 'runos.exe')
-    fs.copyFileSync(exe, target)
     const disk = fixture('dos.vhd')
     fs.writeFileSync(disk, Buffer.concat([raw, footer(raw.length)]))
-    const memory = workload === 'linear' ? 'memory_mib=1024\nvram_mib=16\n' : ''
-    fs.writeFileSync(path.join(dir, 'runos.ini'), '[machine]\n' + memory + 'scsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\n[media]\nfixed_disk0=' + disk + '\n')
+    const memory = workload === 'linear' ? 'memory_kib=1048576\nvram_kib=16384\n' : ''
+    fs.writeFileSync(path.join(dir, 'nxvm.ini'), vm + '[machine]\n' + memory + 'scsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + disk + '\n')
     console.log(dir)
     return { target, disk }
 }
