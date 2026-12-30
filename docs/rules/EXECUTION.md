@@ -610,9 +610,10 @@ Reject unexpected hardware variants. Software alone cannot certify a WHP
 receiver.
 
 All variants share the product's current revision, banner identity and
-adjacent INI. The five-part NXVM release declared by NXVM_BACKEND_ABI
-identifies the compatible host and backend set. The owner selected
-0.5.621.1.1 at M5 T621 S1 P1 and retained it when reopening T620.
+adjacent INI. The four-part NXVM release declared by NXVM_BACKEND_ABI
+identifies the compatible host and backend set. Use 0.M.T.S for the
+release milestone, task and subtask (M5 T620 S6 gives 0.5.620.6).
+P identifies a commit only and never appears in the version.
 Keep this tag for compatible private updates. An incompatible change to
 layout or required services needs an explicit revision and a coordinated
 release. Verify the proposed index before pushing any image change.

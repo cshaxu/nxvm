@@ -10,8 +10,8 @@ const sha = data => createHash('sha256').update(data).digest('hex');
 const hash = file => sha(fs.readFileSync(file));
 
 const abi = fs.readFileSync(path.join(__dirname, '../../src/nxvm_backend_interface.h'), 'utf8')
-    .match(/^#define NXVM_BACKEND_ABI "(\d+(?:\.\d+){4})"$/m)?.[1];
-if (!abi) throw Error('Missing five-part NXVM ABI');
+    .match(/^#define NXVM_BACKEND_ABI "(\d+(?:\.\d+){3})"$/m)?.[1];
+if (!abi) throw Error('Missing four-part NXVM ABI');
 
 function inspect(file, arch, whp, start, end) {
     const data = fs.readFileSync(file);
