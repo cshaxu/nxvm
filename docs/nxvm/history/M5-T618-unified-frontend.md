@@ -489,3 +489,32 @@ contract on both widths. No A changes.
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
 | Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S11 closure
+
+P1 2c2810bd9b shipped the WHP backend. Ten distinct x64 checks passed including power, pipe, storage and three guest display probes. Native initially failed after fullscreen because the virtualized reader sampled physical pixels at a different scale. Matching the product per-monitor-v2 DPI fixed it with unchanged assertions and deadline. Graphics, linear and native passed together in 15.97 s. PE imports, link map and single export checked. Full guest matrix remains for S15.
+
+Review covers performance (no extra guest copies), complexity (edited production C/H static estimate 380 to 349, peak 54 to 44), ownership (power and firmware remain local), reduction (1112 to 1074 lines), direction (callbacks without frontend configuration in Machine), coverage (negative syntax and guest tests), efficiency (reuse private launch setup) and symmetry (same literal filename contract). T44 and RunOS documents unchanged.
+
+## S11 brief
+
+### M5 T618 S11 RunOS WHP backend
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S10](../history/M5-T618-unified-frontend.md#s10-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | RunOS WHP backend. |
+| Non-goals | No installed file changes, Linux builds or A changes. |
+| Reference Baseline | S10 accepted implementation recorded in history. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM task records. runos product, unit and integration fixtures, private tools and CMake. Shared ABI and gates as needed. Retain T44 and user media without editing RunOS documents. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Exercise WHP link, console and pipe, power, post, display and storage contracts. Complete guest matrix at S15. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
