@@ -67,6 +67,22 @@ Do not extrapolate across drivers, service packs or editions.
 17. S17 integrate the S8 host matrix and all gates below on the release.
     Use one final qualification per combination. Keep absent hardware
     and missing guest evidence open. Do not count repeats as motion.
+18. S18 align VP scheduling and boot calibration with the host clock.
+    Separate the delay before a move from work inside it. Verify QPC
+    rate error within 0.1 percent without changing clock frequencies.
+19. S19 trace real content through DWM, ordered GPU work, flip, retrace,
+    scanout and presentation. Distinguish coalescing and sample aliasing.
+20. S20 measure input through visible response, p95/p99 at most 30/50 ms.
+    Keep the 200 ms full redraw target and separate cold transitions.
+21. S21 remove redundant idle work. Attribute VP runtime, cancellations,
+    host threads, timers and PM reads. Target at most 2 percent of a core.
+22. S22 one joint release after implementation. Test fully visible native
+    1920 by 1080 Glass at 60 Hz on both guests. Include dragging, scrolling,
+    Start, maximize and restore, and Flip 3D. During sustained motion
+    target at least 59.5 distinct updates/s, p95/p99 at most 18/22 ms,
+    fewer than 0.1 percent over 33.3 ms and none over 50 ms in steady
+    state. Report bursts, worst gaps, queue age and measurement limits.
+    Preserve the recovery, second adapter and RTM gates below.
 
 ## Desktop and timing gates
 
