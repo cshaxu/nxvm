@@ -135,7 +135,9 @@ function receivers(id, app, component, layers, rows) {
         const products = new Set(require('./impact.js').receiverFiles()
             .filter(file => file.endsWith(arch === 'x64' ? '64.dll' : '32.dll'))
             .map(require('./impact.js').receiverOwner));
-        return [...available, 'repository', 'host', ...[...products].filter(a => !Object.values(profiles).includes(a))];
+        const units = arch === 'x86' ? [profiles.xt, profiles.at] : [];
+        return [...available, 'repository', 'host', ...units,
+            ...[...products].filter(a => !Object.values(profiles).includes(a))];
     }
     const variants = rows.filter(row => row.id === id);
     const selected = layers.filter(layer => available.includes(layer) ||

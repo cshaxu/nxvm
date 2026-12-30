@@ -588,8 +588,10 @@ Do not ship import libraries or overwrite user configuration.
 | Owner | Required images | Host PE |
 | --- | --- | --- |
 | Shared frontend | nxvm32.exe, nxvm64.exe | x86, x64 |
-| NXVM default AT, MyOB300, MyPC110 | 32.dll, 64.dll, whp.dll after the App key | x86 software, x64 software, x64 WHP |
-| My5160, My5170, MyRaidenII, MyNES | 32.dll, 64.dll after the App key | x86 software, x64 software |
+| NXVM default AT | 32.dll, 64.dll, whp.dll after the App key | x86 software, x64 software, x64 WHP |
+| MyOB300, MyPC110 | ob30064.dll, ob300whp.dll, pc11064.dll, pc110whp.dll | x64 software, x64 WHP |
+| My5160, My5170 | 516064.dll, 517064.dll | x64 software |
+| MyRaidenII, MyNES | 32.dll, 64.dll after the App key | x86 software, x64 software |
 | RunOS preview | runoswhp.dll | x64 WHP |
 
 WHP is a distinct backend on x64. For a selected product and for a full
@@ -602,8 +604,8 @@ An engineering preview must be identified as such and does not satisfy
 release acceptance.
 
 For Shared imports and changes, follow [verification scope](#verification-scope)
-through every direct and indirect consumer. The full matrix contains two EXEs and 18 DLLs
-including the independently versioned x64 RunOS preview.
+through every direct and indirect consumer. The full matrix contains two EXEs and 14 DLLs
+including the x64 RunOS preview.
 Reject unexpected hardware variants. Software alone cannot certify a WHP
 receiver.
 
@@ -623,7 +625,7 @@ builds. Deploy, commit and push changed images in product-scoped P commits.
 An unchanged verified hash needs no binary commit. Missing, stale or
 unverified variants and missing or failing toolchains block S closure.
 After verifying replacements
-remove superseded EXEs in the same product commit. Preserve configurations,
+remove superseded EXEs and DLLs in the same product commit. Preserve configurations,
 media, snapshots and all other unrelated files. Retain historical binaries
 only in Git history.
 

@@ -1,3 +1,7 @@
+# Keep machine-only coverage in the shared x86 graph without producing PC DLLs.
+if(arch STREQUAL "x86" AND PRODUCT STREQUAL "all" AND NOT LAYERS)
+    list(APPEND tests build-my5160-units build-my5170-units)
+endif()
 # The selected App owns its test support. Shared units have a separate target.
 if(NOT PC_UNITS_ONLY AND pc AND (key STREQUAL "default" OR arch STREQUAL "x64"))
     list(APPEND tests dll-nxvm-test-diagnostic-product-private-desktop dll-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe)
