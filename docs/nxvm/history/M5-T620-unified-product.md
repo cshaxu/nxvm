@@ -1,0 +1,91 @@
+# T620 Unified frontend and IBM PC component ownership
+
+## S1 closure
+
+The owner confirmed four layers and ten shared packages. Baseline 44fefec316.
+Admission 0528af0bca, refinement f7b69795fa, unmodified receiver renames
+51149f6f56, f0770ba054 and 4e048bdf28. Integrated delivery by owner
+83e16f548f, a911dca695, 26d7283578, 2ceeccf985 and df0fa2ef50.
+Each push was checked against master. Shared owns the frontend and D,
+NXVM owns the five PC modules and their graph, MyNES, MyRaidenII and
+RunOS own their respective backends. No sibling or Linux builds.
+
+ABI v2 borrows host product services synchronously. Deploy both EXEs and
+matching modules together for this cutover. Later private DLL changes can
+reuse installed compatible hosts. Profiles keep their existing task IDs.
+The literal backend filename drops my. The owner INI stayed byte-identical.
+The five PC backends use the optional machine assembly. RunOS consumes
+hardware and IBM PC hotkeys independently. No edits to A or B src/test.
+
+### Evidence
+
+- Fixed a nested target rename and the RunOS callback layout before
+  qualification. Kept the monitor offset assertion.
+- First full run bd9691a8 failed the automation gate on an inherited
+  CMake prefix. Renamed helpers and callers, updated the manifest and
+  reran the gate and preflight. Run 8913cc86 passed in 308.906 s.
+  Its Git review exposed receiver retry evidence colliding with pending
+  push state. Separated the fields, tested retry isolation, then reran full.
+- run-96d38f9e-391c-453b-ae4a-5fa415784b10 Windows Large passed in
+  233.729 s before Git delivery, including build 18.571 s and verification
+  phase 194.596 s. Matched all 1631 identities to 1547 executions plus
+  84 equivalence records in 192 groups. All 171 integrations retained.
+  The merged package runs five combined checks per width for types,
+  ownership, source and test manifests and corpus. All four former PC
+  composition cases remain on each width. Twenty installed hashes matched
+  the receipt and the Git tree. Reviewed exact NUL-delimited path digests
+  for large moves and checked staged trees and push results.
+- A redirected stdin exit probe timed out on six interactive PC launches.
+  With the repository native Console fixture all six displayed the NXVM
+  version, copyright, build time and correct machine once, then exited
+  normally. Default x86/x64, 5160 and 5170 x64, PC110 x64 and WHP.
+  Piped input is not proven equivalent to native console events.
+- run-5932b5b3-faf7-4360-9e87-a8b3070461dd exercised private Raiden II
+  x86/x64 in 50.182 s, 30 cases including two integrations. No host relink.
+  Verified two DLLs with the real publisher in a temporary directory.
+  All 20 installed digests and timestamps stayed unchanged. Archived 23
+  receipts, current empty. Cleanup reported only pre-existing rc232-m0
+  outside the current workspace. Preserved it.
+
+### Eight review gates
+
+1. Performance. Product identity is assembled once per launch. No change
+   to guest execution algorithms or claimed guest speedup.
+2. Complexity. Six PC startup functions scored 39 to 35 by manual branch
+   counting, peak 10. Removed local banner sizing and failure paths.
+3. Boundaries. The EXE owns branding, settings and module loading. DLLs
+   own machine labels, bindings and policy. A retains Session rendering.
+4. Reduction. D plus former PC assembly and entry header changed from
+   184 production C/H files and 30235 lines to 183 and 30218.
+5. Direction. Hardware has no Machine dependency. Runtime and media do
+   not depend on the optional backend. Checked corpus negatives and maps.
+6. Test ownership. D tests retained 319 C/H files, 72238 to 72250 lines.
+   Native launch and loader fixtures cover identity, width and error paths.
+7. Efficiency. Qualified together, then measured a private receiver pair
+   against installed hosts. No per-machine host rebuild required.
+8. Consistency. Ten symmetric shared roots, exe-nxvm and eight dll roots.
+   Target and symbol checks follow owners. ABI and machine labels are
+   independent of task profile names.
+
+## S1 brief
+
+### M5 T620 S1 Unified NXVM product and backend layout
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New T after T619. |
+| Admission And Approval | Owner approved T620 at 44fefec316, parallel agents and complete Windows Large. |
+| Objective | Align src/test, targets and images. Centralize identity and frontend policy. Owner confirmed ten components after P1. Rename D to ibmpc-hardware and ibmpc-machine, absorb PC composition as an optional backend, preserve ibmpc-product. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | 44fefec316 with T619 independent delivery. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | Shared EXE, ABI, tools and gates. NXVM Machine and PC DLLs, MyNES, MyRaidenII and RunOS DLLs and matching tests. Prefer unchanged B. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S1. |
+| Original Owner Request | Reorganize exe-nxvm and eight dll components, remove my from outputs, unify Banner and retain private DLL delivery. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |

@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T620 S1 Unified NXVM product and backend layout
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New T after T619. |
-| Admission And Approval | Owner approved T620 at 44fefec316, parallel agents and complete Windows Large. |
-| Objective | Align src/test, targets and images. Centralize identity and frontend policy. Owner confirmed ten components after P1. Rename D to ibmpc-hardware and ibmpc-machine, absorb PC composition as an optional backend, preserve ibmpc-product. |
-| Non-goals | No user-state edits, Linux builds or A changes. |
-| Reference Baseline | 44fefec316 with T619 independent delivery. |
-| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | Shared EXE, ABI, tools and gates. NXVM Machine and PC DLLs, MyNES, MyRaidenII and RunOS DLLs and matching tests. Prefer unchanged B. |
-| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
-| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
-| Asset Needs | Tracked inputs and existing owner-local verification media. |
-| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
-| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
-| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S1. |
-| Original Owner Request | Reorganize exe-nxvm and eight dll components, remove my from outputs, unify Banner and retain private DLL delivery. |
-| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+No active NXVM product task.
 
 ### M5 Td S213 temporary output policy
 
@@ -172,6 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s1-closure). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
