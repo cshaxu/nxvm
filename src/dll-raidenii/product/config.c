@@ -48,14 +48,11 @@ lib_bool dll_raidenii_product_config_parse(const nxvm_backend_request *request,
     lib_size images = 0;
     for (lib_size i = 0; i < request->count; ++i) {
         const nxvm_backend_pair *pair = &request->pairs[i];
-        if (lib_text_compare(pair->section, "machine")) {
-            lib_c_fprintf(lib_c_stderr, "Raiden II: unsupported [%s].\n", pair->section);
-            return LIB_FALSE;
-        }
+        if (lib_text_compare(pair->section, "raidenii")) continue;
         if (!pair->key) continue;
         dll_raidenii_machine_image image;
         if (!dll_raidenii_product_config_image(pair->key, &image) || !*pair->value) {
-            lib_c_fprintf(lib_c_stderr, "Raiden II: [machine] %s=%.256s: unknown key or empty image path.\n",
+            lib_c_fprintf(lib_c_stderr, "Raiden II: [raidenii] %s=%.256s: unknown key or empty image path.\n",
                 pair->key, pair->value);
             return LIB_FALSE;
         }
@@ -67,7 +64,7 @@ lib_bool dll_raidenii_product_config_parse(const nxvm_backend_request *request,
         for (lib_size i = 0; i < DLL_RAIDENII_MACHINE_IMAGE_COUNT; ++i) {
             const dll_raidenii_product_image_key *key = &dll_raidenii_product_image_keys[i];
             if (!config.image_paths[key->image])
-                lib_c_fprintf(lib_c_stderr, "Raiden II: missing [machine] %s.\n", key->name);
+                lib_c_fprintf(lib_c_stderr, "Raiden II: missing [raidenii] %s.\n", key->name);
         }
         return LIB_FALSE;
     }

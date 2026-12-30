@@ -5,19 +5,19 @@
 int main(void)
 {
     nxvm_backend_pair pairs[] = {
-        {"machine", LIB_NULL, LIB_NULL},
-        {"machine", "program_even", "even.bin"},
-        {"machine", "program_odd", "odd.bin"},
-        {"machine", "sound_program", "sound.bin"},
-        {"machine", "characters", "chars.bin"},
-        {"machine", "background_1", "bg1.bin"},
-        {"machine", "background_2", "bg2.bin"},
-        {"machine", "sprites_1", "spr1.bin"},
-        {"machine", "sprites_2", "spr2.bin"},
-        {"machine", "sprites_3", "spr3.bin"},
-        {"machine", "sprites_4", "spr4.bin"},
-        {"machine", "samples_1", "pcm1.bin"},
-        {"machine", "samples_2", "pcm2.bin"}
+        {"raidenii", LIB_NULL, LIB_NULL},
+        {"raidenii", "program_even", "even.bin"},
+        {"raidenii", "program_odd", "odd.bin"},
+        {"raidenii", "sound_program", "sound.bin"},
+        {"raidenii", "characters", "chars.bin"},
+        {"raidenii", "background_1", "bg1.bin"},
+        {"raidenii", "background_2", "bg2.bin"},
+        {"raidenii", "sprites_1", "spr1.bin"},
+        {"raidenii", "sprites_2", "spr2.bin"},
+        {"raidenii", "sprites_3", "spr3.bin"},
+        {"raidenii", "sprites_4", "spr4.bin"},
+        {"raidenii", "samples_1", "pcm1.bin"},
+        {"raidenii", "samples_2", "pcm2.bin"}
     };
     nxvm_backend_request request = {
         .argc = 1, .pairs = pairs, .count = sizeof(pairs) / sizeof(pairs[0]),
@@ -45,9 +45,9 @@ int main(void)
     --request.count;
     lib_test_assert(!dll_raidenii_product_config_parse(&request, &config));
     ++request.count;
-    pairs[0].section = "myraidenii.machine";
-    lib_test_assert(!dll_raidenii_product_config_parse(&request, &config));
-    pairs[0].section = "machine";
+    pairs[0] = (nxvm_backend_pair){"other", "ignored", "invalid"};
+    lib_test_assert(dll_raidenii_product_config_parse(&request, &config));
+    pairs[0] = (nxvm_backend_pair){"raidenii", LIB_NULL, LIB_NULL};
     pairs[1].key = "display";
     lib_test_assert(!dll_raidenii_product_config_parse(&request, &config));
     pairs[1].key = "program_even";

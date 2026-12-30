@@ -205,7 +205,7 @@ lib_i32 dll_raidenii_product_run(const dll_raidenii_product_config *config, cons
 
     if (config == LIB_NULL) return 1;
     if (config->display != KVM_TYPES_SESSION_WINDOW) {
-        lib_c_fprintf(lib_c_stderr, "Console display is not supported; set display=window in nxvm.ini [vm].\n");
+        lib_c_fprintf(lib_c_stderr, "Console display is not supported; set display=window in nxvm.ini [common].\n");
         return 1;
     }
     composition = lib_allocate_zero(1u, sizeof(*composition));
