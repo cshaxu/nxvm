@@ -1234,6 +1234,35 @@ static void app_runos_test_machine_gpu_refresh(app_runos_machine_engine *engine,
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 18);
     lib_test_assert(engine->gpu.input[0].view == original && pixels[18] == pixels[21]);
+
+    /* The box starts at (2,1), including the entire changed texel. */
+    control->render.source_width = control->render.source_height = 4;
+    control->render.source_pitch = 16;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 19);
+    pixels[26] ^= 0x00000100u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 20);
+    lib_test_assert(pixels[7] == pixels[26]);
+
+    /* Distant changes on the next row expand both sides. */
+    pixels[26] ^= 0x00000100u;
+    pixels[28] ^= 0x00010000u;
+    pixels[31] ^= 0x00000001u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 21);
+    lib_test_assert(pixels[7] == pixels[26] && pixels[10] == pixels[28] && pixels[13] == pixels[31]);
+
+    /* A packed L8 texel at (2,2) requires both byte and row offsets. */
+    app_runos_test_machine_gpu_sample(control, 4, 4, 0.625f);
+    control->strip.state.source_xrgb = APP_RUNOS_BOARD_L8;
+    pixels[22] = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 22);
+    pixels[22] = 0x00550000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 23);
+    lib_test_assert(pixels[6] == 0xff555555u);
 }
 
 static void app_runos_test_machine_gpu_batch(app_runos_machine_engine *engine, lib_u32 *pixels)
@@ -1567,6 +1596,35 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
     app_runos_test_machine_gpu_finish(engine, before + 4);
     lib_test_assert(pixels[7] == 0xffffffu);
 
+    /* A posted sampler needs the first DMA's white texel before Map.
+     * With a clipped first pass it must wait for guest publication. */
+    for (unsigned clipped = 0; clipped < 2; ++clipped) {
+        const lib_u32 serial = control->completed;
+        app_runos_test_machine_gpu_sample(control, 4, 16, 0.375f);
+        const app_runos_board_packet sample = {1, 36, APP_RUNOS_BOARD_DRAW,
+            0, 64, (4u << 16) | 16, (4u << 16) | 4, 16, 16};
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x40000, &second, sizeof(second)) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x40000 + sizeof(second), &sample,
+            sizeof(sample)) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x40000 + sizeof(second) + sizeof(sample),
+            &control->strip, APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
+        control->render = (app_runos_board_render){.pitch = 16, .rows = 4};
+        control->packets = length;
+        control->strip = strip;
+        control->strip.state.clip = clipped;
+        control->strip.state.write_mask = 15;
+        pixels[5] = pixels[22] = 0;
+        app_runos_test_machine_gpu_submit(engine);
+        control->accepted = control->offered = 1;
+        control->next_descriptor = 0x40000;
+        control->next_packets = 1 + length;
+        control->posted = LIB_TRUE;
+        app_runos_test_machine_gpu_finish(engine, serial + 1);
+        lib_test_assert((control->prepared.bytes != 0) == !clipped && !pixels[22]);
+        app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
+        app_runos_test_machine_gpu_finish(engine, serial + 2);
+        lib_test_assert(pixels[22] == pixels[5] && pixels[5] == (clipped ? 0 : 0xffffffffu));
+    }
     /* Two padded L8 rows end at byte 64 or cross the pending target.
      * The latter must wait even though its first row is disjoint. */
     for (unsigned overlap = 0; overlap < 2; ++overlap) {

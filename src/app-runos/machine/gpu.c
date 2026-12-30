@@ -764,6 +764,34 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     return S_OK;
 }
 
+static D3D11_BOX app_runos_machine_changed_box(const lib_u8 *copy, const lib_u8 *pixels,
+    UINT width, UINT height, UINT step)
+{
+    const UINT pitch = width * step;
+    /* Direct CPU and DMA stores can touch any row. Trim only proven
+     * identical edges, keeping a single transfer for disjoint changes. */
+    UINT top = 0, bottom = height;
+    while (top < bottom && !lib_memory_compare(copy + top * pitch, pixels + top * pitch, pitch)) ++top;
+    if (top == bottom) return (D3D11_BOX){0};
+    while (bottom > top + 1 && !lib_memory_compare(copy + (bottom - 1) * pitch,
+        pixels + (bottom - 1) * pitch, pitch)) --bottom;
+    /* The first changed row contains at least one differing byte.
+     * Shrink its clean margins across the rest of the box. Halving
+     * bounds failed comparisons logarithmically over the entire box. */
+    UINT left = top * pitch, right = left + pitch;
+    while (copy[left] == pixels[left]) ++left;
+    while (copy[right - 1] == pixels[right - 1]) --right;
+    left = (left - top * pitch) / step;
+    right = ((top + 1) * pitch - right) / step;
+    for (UINT y = top + 1; y < bottom && (left || right); ++y) {
+        const UINT start = y * pitch, end = start + pitch;
+        while (left && lib_memory_compare(copy + start, pixels + start, left * step)) left /= 2;
+        while (right && lib_memory_compare(copy + end - right * step,
+            pixels + end - right * step, right * step)) right /= 2;
+    }
+    return (D3D11_BOX){left, top, 0, width - right, bottom, 1};
+}
+
 /* The first view often supplies the same desktop image to many draws.
  * Its lifetime fixes size and format. Compare the pixels themselves:
  * guest stores and DMA do not have to pass through this renderer. */
@@ -771,7 +799,8 @@ static lib_bool app_runos_machine_same_source(app_runos_machine_gpu *gpu,
     const app_runos_board_texture *tex, const lib_u8 *base, D3D11_BOX *rows)
 {
     if (!app_runos_machine_retain_view(tex->width, tex->height, tex->xrgb)) return LIB_FALSE;
-    const UINT pitch = app_runos_board_level_pitch(tex->width, tex->xrgb);
+    const UINT step = app_runos_board_sample_bytes(tex->xrgb);
+    const UINT pitch = tex->width * step;
     const UINT bytes = pitch * tex->height;
     const lib_u8 *pixels = base + tex->offset;
     if (tex->pitch != pitch) {
@@ -787,19 +816,14 @@ static lib_bool app_runos_machine_same_source(app_runos_machine_gpu *gpu,
         lib_memory_copy(copy, pixels, bytes);
         return LIB_FALSE;
     }
-    /* Direct CPU and DMA stores can touch any row. Trim only proven
-     * identical edges, keeping a single transfer for disjoint changes. */
-    UINT top = 0, bottom = tex->height;
-    while (top < bottom && !lib_memory_compare(copy + top * pitch, pixels + top * pitch, pitch)) ++top;
-    if (top == bottom) return LIB_TRUE;
-    while (bottom > top + 1 && !lib_memory_compare(copy + (bottom - 1) * pitch,
-        pixels + (bottom - 1) * pitch, pitch)) --bottom;
-    lib_memory_copy(copy + top * pitch, pixels + top * pitch, (bottom - top) * pitch);
-    *rows = (D3D11_BOX){0, top, 0, tex->width, bottom, 1};
+    *rows = app_runos_machine_changed_box(copy, pixels, tex->width, tex->height, step);
+    if (!rows->bottom) return LIB_TRUE;
+    const UINT offset = rows->top * pitch;
+    lib_memory_copy(copy + offset, pixels + offset, (rows->bottom - rows->top) * pitch);
     return LIB_FALSE;
 }
 
-/* Only a single-level 2D view can supply a restricted row range. */
+/* Only a single-level 2D view can supply a restricted rectangle. */
 static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *source,
     ID3D11ShaderResourceView *view, const app_runos_board_texture *tex, const lib_u8 *base,
     const D3D11_BOX *rows)
@@ -812,11 +836,12 @@ static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *s
     UINT depth = app_runos_board_sample_depth(tex->xrgb);
     const UINT stride = faces > 1 ? app_runos_board_chain_bytes(width, height, format, levels) : 0;
     const lib_u8 *data = base + tex->offset;
+    if (rows) data += rows->top * pitch + rows->left * app_runos_board_sample_bytes(format);
     for (UINT level = 0; ; ++level) {
         const UINT slice = pitch * app_runos_board_level_rows(height, format);
         for (UINT face = 0; face < faces; ++face)
             ID3D11DeviceContext_UpdateSubresource(ctx, source, face * host_levels + level,
-                rows, data + face * stride + (rows ? rows->top * pitch : 0), pitch, slice);
+                rows, data + face * stride, pitch, slice);
         if (level + 1 == levels) break;
         data += slice * (depth ? depth : 1);
         if (depth > 1) depth >>= 1;
@@ -1220,7 +1245,8 @@ static void app_runos_machine_filters(app_runos_machine_gpu *gpu, app_runos_boar
     control->render = gpu->filters[0];
 }
 
-static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runos_board_display *display, lib_bool inherit)
+static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runos_board_display *display,
+    lib_bool inherit, app_runos_board_texture resident)
 {
     const app_runos_board_render *job = &display->control.render;
     if (!gpu->device) {
@@ -1238,7 +1264,6 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
     gpu->read_depth = LIB_FALSE;
     if (job->source_width || display->control.strip.count) {
         app_runos_board_control *control = &display->control;
-        app_runos_board_texture resident = {0};
         const lib_u8 *base = (const lib_u8 *)display->chip.pixels;
         hr = app_runos_machine_stretch(gpu, control, base, &box, &resident, LIB_NULL, inherit);
         if (hr == S_FALSE) return S_OK; /* Empty clip, nothing to collect. */
@@ -1355,9 +1380,35 @@ static void app_runos_machine_exchange(app_runos_machine_gpu *gpu)
     gpu->back = result;
 }
 
+/* The previous full ARGB surface is still authoritative. Queue the
+ * dependency on the immediate context without reading stale guest RAM.
+ * Both DMA completions still publish their own pixels in order. */
+static lib_bool app_runos_machine_forward(app_runos_machine_gpu *gpu,
+    const app_runos_board_control *control, const app_runos_board_render *first,
+    app_runos_board_texture *resident)
+{
+    if (control->strip.state.depth_func || app_runos_machine_extended(control)) return LIB_FALSE;
+    const app_runos_board_texture tex = app_runos_machine_texture(control, 0);
+    if (tex.xrgb != APP_RUNOS_BOARD_ARGB || (tex.address_v & APP_RUNOS_BOARD_AUTOGEN) ||
+        tex.offset != first->offset || tex.pitch != first->pitch ||
+        tex.width != gpu->target.width || tex.height != gpu->target.height ||
+        tex.width != gpu->front.read_width || tex.height != gpu->front.read_rows)
+        return LIB_FALSE;
+    if (FAILED(app_runos_machine_texture_view(gpu, 0, &tex))) return LIB_FALSE;
+    app_runos_machine_input *input = &gpu->input[0];
+    ID3D11Resource *source;
+    ID3D11ShaderResourceView_GetResource(input->view, &source);
+    ID3D11DeviceContext_CopyResource(gpu->context, source, (ID3D11Resource *)gpu->target.surface);
+    ID3D11Resource_Release(source);
+    lib_release(input->pixels);
+    input->pixels = LIB_NULL;
+    *resident = tex;
+    return LIB_TRUE;
+}
+
 /* Only an already issued, final colour pass can overlap another DMA.
  * Both staging resources and queries remain live through ordered ACK.
- * Neither a guest write nor a sampler may depend on uncollected colour. */
+ * Pending colour is readable only through a proven GPU dependency. */
 static void app_runos_machine_issue_second(app_runos_machine_gpu *gpu, app_runos_board_display *display)
 {
     app_runos_board_control *control = &display->control;
@@ -1370,16 +1421,18 @@ static void app_runos_machine_issue_second(app_runos_machine_gpu *gpu, app_runos
         const app_runos_board_render *next = &control->render;
         const lib_bool same = first.offset == next->offset && first.pitch == next->pitch &&
             first.bytes == next->bytes && first.rows == next->rows;
+        app_runos_board_texture resident = {0};
         if ((same || next->offset >= first.offset + (first.rows - 1u) * first.pitch + first.bytes ||
             first.offset >= next->offset + (next->rows - 1u) * next->pitch + next->bytes) &&
-            app_runos_machine_source_clear(control, &first)) {
+            (app_runos_machine_source_clear(control, &first) ||
+                (!same && app_runos_machine_forward(gpu, control, &first, &resident)))) {
             app_runos_machine_exchange(gpu);
             /* With identical targets each following source check also
              * covers the pending target. Otherwise only issue the head. */
             app_runos_board_display_accept(control);
             control->prepared_count = (lib_u16)control->offered;
             if (!same) control->offered = 1;
-            HRESULT hr = app_runos_machine_gpu_submit(gpu, display, same);
+            HRESULT hr = app_runos_machine_gpu_submit(gpu, display, same, resident);
             if (hr == S_FALSE) {
                 control->prepared = *next;
                 control->prepared_accepted = (lib_u16)control->accepted;
@@ -1403,7 +1456,7 @@ void app_runos_machine_gpu_service(app_runos_machine_engine *engine)
     if (job->bytes) {
         if (gpu->submitted) app_runos_machine_issue_second(gpu, display);
         HRESULT hr = gpu->submitted ? app_runos_machine_gpu_collect(gpu, display)
-                                    : app_runos_machine_gpu_submit(gpu, display, LIB_FALSE);
+                                    : app_runos_machine_gpu_submit(gpu, display, LIB_FALSE, (app_runos_board_texture){0});
         if (hr == S_FALSE) return;
         if (hr == APP_RUNOS_MACHINE_BAD_DRAW) ID3D11DeviceContext_ClearState(gpu->context);
         else if (FAILED(hr)) app_runos_machine_gpu_destroy(gpu);
