@@ -341,6 +341,13 @@ lib_status x86_core_base_machine_bind_execution_provider(x86_core_base_machine_c
     const x86_core_base_machine_execution_provider *provider, void *context);
 lib_status x86_core_base_machine_freeze_execution_providers(x86_core_base_machine_context *machine);
 
+/* One owner, between runs. Consume direct CPU writes to a page-aligned
+ * tracked RAM overlay. True only for the same GPA, backing and byte span
+ * observed without writes since the previous take. On false compare the
+ * contents. Callback, DMA and owner writes require separate observation. */
+lib_bool x86_core_base_machine_take_clean(x86_core_base_machine_context *machine,
+    lib_u32 address, lib_uptr backing, lib_size bytes);
+
 /* Quiesce the run owner first. Null succeeds. Construction and reset before
  * first execution acquire no resources requiring fallible release. On teardown
  * failure keep the Machine and its borrowed backing live for a destroy retry. */

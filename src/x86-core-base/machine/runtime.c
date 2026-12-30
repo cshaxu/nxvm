@@ -438,6 +438,14 @@ lib_status x86_core_base_machine_stop_run(x86_core_base_machine_context *machine
     return LIB_STATUS_OK;
 }
 
+lib_bool x86_core_base_machine_take_clean(x86_core_base_machine_context *machine,
+    lib_u32 address, lib_uptr backing, lib_size bytes)
+{
+    return x86_core_base_machine_mutable_operation_is_allowed(machine) &&
+        x86_core_base_machine_processor.take_clean &&
+        x86_core_base_machine_processor.take_clean(machine->executor_cpu_execution, address, backing, bytes);
+}
+
 lib_status x86_core_base_machine_set_session_active(x86_core_base_machine_context *machine, lib_bool active)
 {
     if (!x86_core_base_machine_mutable_operation_is_allowed(machine)) return LIB_STATUS_INVALID_STATE;

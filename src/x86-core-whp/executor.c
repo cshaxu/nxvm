@@ -60,6 +60,8 @@ struct x86_core_base_executor {
     lib_size count;
     lib_size capacity;
     lib_size first_parity;
+    x86_core_base_region observed;
+    lib_bool tracking_unavailable;
     lib_bool created;
     x86_core_whp_readiness readiness;
     x86_core_base_cpu_state cursor;
@@ -95,8 +97,15 @@ static lib_status x86_core_whp_map(x86_core_base_executor *executor,
 {
     WHV_MAP_GPA_RANGE_FLAGS flags = WHvMapGpaRangeFlagRead | WHvMapGpaRangeFlagExecute;
 
-    if (region->parity_map != LIB_NULL) flags |= WHvMapGpaRangeFlagTrackDirtyPages;
     if (region->writable) flags |= WHvMapGpaRangeFlagWrite;
+    if (region->track_dirty && !executor->tracking_unavailable) {
+        if (SUCCEEDED(WHvMapGpaRange(executor->partition, lib_uptr_to_pointer(region->backing),
+                region->address, region->bytes, flags | WHvMapGpaRangeFlagTrackDirtyPages)))
+            return LIB_STATUS_OK;
+        /* Optional observation must never prevent an ordinary RAM loan. */
+        executor->tracking_unavailable = LIB_TRUE;
+    }
+    if (region->parity_map != LIB_NULL) flags |= WHvMapGpaRangeFlagTrackDirtyPages;
     if (FAILED(WHvMapGpaRange(executor->partition, lib_uptr_to_pointer(region->backing),
         region->address, region->bytes, flags))) return LIB_STATUS_IO_ERROR;
     x86_core_whp_populate(executor, region);
@@ -157,7 +166,7 @@ static lib_status x86_core_whp_update(x86_core_base_executor *executor, lib_size
         if (covered) {
             if (old->bytes < part.bytes) part.bytes = old->bytes;
             if (old->backing != part.backing || old->writable != part.writable ||
-                old->parity_map != part.parity_map) {
+                old->parity_map != part.parity_map || old->track_dirty != part.track_dirty) {
                 const lib_status status = x86_core_whp_discard(executor, next, part.bytes);
                 if (status != LIB_STATUS_OK) return status;
                 continue;
@@ -210,6 +219,7 @@ static lib_status x86_core_whp_refresh(x86_core_base_executor *executor)
         if (changed) executor->revision = 0u;
     }
     if (executor->revision == revision) return LIB_STATUS_OK;
+    executor->observed.bytes = 0u;
     lib_memory_set(executor->store.proofs, 0, sizeof(executor->store.proofs));
     executor->store.remaining = 0u;
     for (lib_size index = 0u; ; ++index) {
@@ -222,7 +232,7 @@ static lib_status x86_core_whp_refresh(x86_core_base_executor *executor)
             if (region.bytes == 0u || region.address > window->address)
                 return LIB_STATUS_UNSUPPORTED;
             if (region.address == window->address) {
-                if (!region.writable || region.parity_map != LIB_NULL || region.bytes < window->bytes)
+                if (!region.writable || region.parity_map || region.track_dirty || region.bytes < window->bytes)
                     return LIB_STATUS_UNSUPPORTED;
                 region = *window;
             } else if (region.address + region.bytes > window->address) {
@@ -270,6 +280,7 @@ lib_status x86_core_base_executor_reset(x86_core_base_executor *executor)
     lib_status status;
 
     if (executor == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    executor->observed.bytes = 0u;
     /* Recreate all architectural and hidden state, including the x87 stack. */
     status = x86_core_whp_remove_processor(executor);
     if (status != LIB_STATUS_OK) return status;
@@ -694,10 +705,12 @@ static lib_status x86_core_whp_transfer(x86_core_base_executor *executor, const 
     return result.EmulationSuccessful ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-/* Never query dirty bits across an unmapped hole. */
-static lib_status x86_core_whp_sync_parity(x86_core_base_executor *executor, const x86_core_base_region *bank)
+/* Never query across a hole. Consume every word, even on the first
+ * observation. Parity and optional owner observation use disjoint pages. */
+static lib_status x86_core_whp_consume_dirty(x86_core_base_executor *executor,
+    const x86_core_base_region *bank, lib_bool *clean)
 {
-    lib_u64 bitmap[4];
+    lib_u64 bitmap[32];
     const lib_u64 page = 4096u;
     const lib_u64 capacity = sizeof(bitmap) * 8u * page;
 
@@ -706,9 +719,17 @@ static lib_status x86_core_whp_sync_parity(x86_core_base_executor *executor, con
         const lib_u64 left = bank->bytes - offset;
         const lib_u64 bytes = left < capacity ? left : capacity;
         const lib_u32 words = (lib_u32)((bytes / page + 63u) / 64u);
+        /* A partial final word may receive only its low DWORD. */
+        bitmap[words - 1u] = 0u;
         if (FAILED(WHvQueryGpaRangeDirtyBitmap(executor->partition, start, bytes,
                 bitmap, words * sizeof(*bitmap)))) return LIB_STATUS_IO_ERROR;
+        const lib_u32 tail = (lib_u32)(bytes / page % 64u);
+        if (tail) bitmap[words - 1u] &= ((lib_u64)1u << tail) - 1u;
         for (lib_u32 i = 0u; i < words; ++i) {
+            if (clean) {
+                if (bitmap[i]) *clean = LIB_FALSE;
+                continue;
+            }
             lib_u64 address = start + i * 64u * page;
             for (lib_u64 bits = bitmap[i]; bits != 0u; bits >>= 1u, address += page)
                 if ((bits & 1u) != 0u)
@@ -717,6 +738,39 @@ static lib_status x86_core_whp_sync_parity(x86_core_base_executor *executor, con
         }
     }
     return LIB_STATUS_OK;
+}
+
+/* A second writable GPA would have its own dirty bit for the same byte.
+ * Require exactly one writable loan covering the complete observation. */
+static lib_bool x86_core_whp_unique_loan(const x86_core_base_executor *executor,
+    const x86_core_base_region *span)
+{
+    lib_bool found = LIB_FALSE;
+    for (lib_size i = 0u; i < executor->count; ++i) {
+        const x86_core_base_region *run = &executor->regions[i];
+        if (!run->writable || run->backing + (run->bytes - 1u) < span->backing ||
+            span->backing + (span->bytes - 1u) < run->backing) continue;
+        if (found || !run->track_dirty || span->address < run->address ||
+            span->address + span->bytes > run->address + run->bytes ||
+            run->backing + (span->address - run->address) != span->backing) return LIB_FALSE;
+        found = LIB_TRUE;
+    }
+    return found;
+}
+
+lib_bool x86_core_whp_take_clean(x86_core_base_executor *executor,
+    lib_u32 address, lib_uptr backing, lib_size bytes)
+{
+    const x86_core_base_region span = {address, bytes, backing, LIB_TRUE, LIB_NULL, LIB_TRUE};
+    lib_bool clean = executor->observed.bytes == bytes && executor->observed.address == address &&
+        executor->observed.backing == backing;
+    executor->observed.bytes = 0u;
+    if (executor->tracking_unavailable || executor->readiness == X86_CORE_WHP_UNAVAILABLE ||
+        executor->revision != x86_core_base_machine_memory_map_revision(executor->memory) ||
+        !x86_core_base_region_valid(&span) || !x86_core_whp_unique_loan(executor, &span) ||
+        x86_core_whp_consume_dirty(executor, &span, &clean) != LIB_STATUS_OK) return LIB_FALSE;
+    executor->observed = span;
+    return clean;
 }
 
 /* A pending wake is a chance to check the live deadline, never a
@@ -1048,7 +1102,7 @@ static lib_status x86_core_whp_enter(x86_core_base_executor *executor, lib_u32 b
     for (lib_size i = executor->first_parity; i < executor->count; ++i) {
         const x86_core_base_region *region = &executor->regions[i];
         if (region->parity_map == LIB_NULL) continue;
-        lib_status status = x86_core_whp_sync_parity(executor, region);
+        lib_status status = x86_core_whp_consume_dirty(executor, region, LIB_NULL);
         if (status != LIB_STATUS_OK) return status;
     }
     return LIB_STATUS_OK;

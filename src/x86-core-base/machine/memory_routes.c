@@ -41,9 +41,10 @@ static lib_status x86_core_base_machine_memory_register_device_route(x86_core_ba
     if (route->bytes == 0u ||
         route->callbacks.read == LIB_NULL || route->callbacks.write == LIB_NULL ||
         route->callbacks.query == LIB_NULL || ram->connect.mappings_frozen ||
-        (lib_u32)route->mode > X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY)
+        (lib_u32)route->mode > X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_TRACKED_RAM_OVERLAY)
         return LIB_STATUS_INVALID_ARGUMENT;
-    const lib_bool ram_overlay = route->mode == X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY;
+    const lib_bool tracked = route->mode == X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_TRACKED_RAM_OVERLAY;
+    const lib_bool ram_overlay = tracked || route->mode == X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY;
     const lib_bool paged = ram_overlay || route->mode == X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_PAGE_OVERLAY;
     if (paged && (route->physical_start % X86_CORE_BASE_MACHINE_MEMORY_PAGE_BYTES != 0u ||
             route->bytes % X86_CORE_BASE_MACHINE_MEMORY_PAGE_BYTES != 0u))
@@ -82,6 +83,7 @@ static lib_status x86_core_base_machine_memory_register_device_route(x86_core_ba
         .overlay = overlay,
         .page_overlay = paged,
         .ram_overlay = ram_overlay,
+        .track_dirty = tracked,
         .raw_decode = paged || route->mode == X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY ||
             route->mode == X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY,
         .cpu_only = paged || route->mode == X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY,

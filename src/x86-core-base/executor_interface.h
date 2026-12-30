@@ -16,6 +16,7 @@ typedef struct x86_core_base_region {
     /* Only direct, checked parity pages may borrow this owner. Keep the
      * backing and parity configuration fixed while the VP owns them. */
     struct x86_core_base_machine_memory_map *parity_map;
+    lib_bool track_dirty;
 } x86_core_base_region;
 
 typedef struct x86_core_base_devices {

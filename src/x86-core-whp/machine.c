@@ -98,7 +98,14 @@ static lib_status x86_core_whp_set_session_active(x86_core_base_machine_cpu_exec
     return LIB_STATUS_OK;
 }
 
+static lib_bool x86_core_whp_machine_take_clean(x86_core_base_machine_cpu_execution_context *cpu,
+    lib_u32 address, lib_uptr backing, lib_size bytes)
+{
+    return cpu->vp && x86_core_whp_take_clean(cpu->vp, address, backing, bytes);
+}
+
 const x86_core_base_machine_processor_operations x86_core_base_machine_processor = {
+    .take_clean = x86_core_whp_machine_take_clean,
     .set_session_active = x86_core_whp_set_session_active,
     .wake = x86_core_whp_wake,
     .set_stop_clock = x86_core_whp_set_stop_clock,
@@ -257,7 +264,7 @@ static lib_bool x86_core_whp_input_words(void *owner, lib_u16 port, lib_u32 addr
         !x86_core_base_machine_transaction_available(state, X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU))
         return LIB_FALSE;
     const x86_core_base_region page = x86_core_base_machine_memory_map_page(machine->executor_memory, address - offset);
-    if (!page.backing || !page.writable || page.parity_map ||
+    if (!page.backing || !page.writable || page.parity_map || page.track_dirty ||
         page.backing != x86_core_base_machine_memory_map_storage(machine->executor_memory).backing + address - offset)
         return LIB_FALSE;
     lib_u8 *destination = (lib_u8 *)lib_uptr_to_pointer(page.backing) + offset;

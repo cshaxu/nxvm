@@ -638,7 +638,7 @@ static x86_core_base_region x86_core_base_machine_rom_page(
     const lib_uptr backing = lib_pointer_to_uptr(rom->image) + (start - rom->physical_start);
     const lib_size bytes = X86_CORE_BASE_MACHINE_MEMORY_PAGE_BYTES;
     return (x86_core_base_region){start, bytes, backing % bytes == 0u ? backing : 0u,
-        LIB_FALSE, LIB_NULL};
+        LIB_FALSE, LIB_NULL, LIB_FALSE};
 }
 
 static lib_bool x86_core_base_machine_memory_watch_overlaps(const x86_core_base_machine_memory_watch *watch,
@@ -661,7 +661,7 @@ static x86_core_base_region x86_core_base_machine_memory_borrow_page(
     const x86_core_base_machine_memory_device_provider *provider, lib_u32 start)
 {
     const lib_size bytes = X86_CORE_BASE_MACHINE_MEMORY_PAGE_BYTES;
-    x86_core_base_region page = {start, bytes, 0u, LIB_FALSE, LIB_NULL};
+    x86_core_base_region page = {start, bytes, 0u, LIB_FALSE, LIB_NULL, LIB_FALSE};
     if (provider->read_span == LIB_NULL ||
         provider->read_instruction != LIB_NULL || start < provider->physical_start ||
         (lib_u64)start + bytes - provider->physical_start > provider->bytes) return page;
@@ -678,7 +678,7 @@ static x86_core_base_region x86_core_base_machine_memory_overlay_page(const x86_
 {
     const lib_size bytes = X86_CORE_BASE_MACHINE_MEMORY_PAGE_BYTES;
     const lib_u64 end = (lib_u64)start + bytes;
-    const x86_core_base_region hole = {start, bytes, 0u, LIB_FALSE, LIB_NULL};
+    const x86_core_base_region hole = {start, bytes, 0u, LIB_FALSE, LIB_NULL, LIB_FALSE};
     if (!provider->page_overlay || provider->read_instruction != LIB_NULL ||
         start < provider->physical_start || end - provider->physical_start > provider->bytes)
         return hole;
@@ -692,6 +692,7 @@ static x86_core_base_region x86_core_base_machine_memory_overlay_page(const x86_
             x86_core_base_machine_memory_direct_write(map, start, bytes) &&
             provider->query(provider->owner, start, bytes,
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) == LIB_STATUS_OK;
+        page.track_dirty = page.writable && provider->track_dirty;
         return page;
     }
     if (read != LIB_STATUS_UNSUPPORTED || start < map->connect.parity_bytes ||
@@ -708,14 +709,14 @@ static x86_core_base_region x86_core_base_machine_memory_overlay_page(const x86_
     const lib_bool writable = x86_core_base_machine_memory_direct_write(map, start, bytes) &&
         provider->query(provider->owner, start, bytes,
             X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) == LIB_STATUS_UNSUPPORTED;
-    return (x86_core_base_region){start, bytes, map->connect.backing + start, writable, LIB_NULL};
+    return (x86_core_base_region){start, bytes, map->connect.backing + start, writable, LIB_NULL, LIB_FALSE};
 }
 
 x86_core_base_region x86_core_base_machine_memory_map_page(x86_core_base_machine_memory_map *map, lib_u32 start)
 {
     const lib_size bytes = X86_CORE_BASE_MACHINE_MEMORY_PAGE_BYTES;
     const lib_u64 end = (lib_u64)start + bytes;
-    const x86_core_base_region hole = {start, bytes, 0u, LIB_FALSE, LIB_NULL};
+    const x86_core_base_region hole = {start, bytes, 0u, LIB_FALSE, LIB_NULL, LIB_FALSE};
 
     /* Raw windows and RAM aliases inspect the original address before
      * normal device selection. Only translate a contiguous whole page. */
@@ -747,7 +748,7 @@ x86_core_base_region x86_core_base_machine_memory_map_page(x86_core_base_machine
     if (route == X86_CORE_BASE_MACHINE_MEMORY_PAGE_ROUTE_RAM) {
         const lib_bool writable = x86_core_base_machine_memory_direct_write(map, start, bytes);
         x86_core_base_region region = {start, bytes, map->connect.backing + decoded,
-            writable, LIB_NULL};
+            writable, LIB_NULL, LIB_FALSE};
         if (decoded >= map->connect.parity_bytes) return region;
         if (!writable || decoded != start || end > map->connect.parity_bytes)
             return hole;
@@ -829,7 +830,8 @@ x86_core_base_region x86_core_base_machine_memory_map_next(x86_core_base_machine
             if (page.backing != 0u) run = page;
         } else {
             if (run.address + run.bytes != cursor || run.backing + run.bytes != page.backing ||
-                run.writable != page.writable || run.parity_map != page.parity_map) break;
+                run.writable != page.writable || run.parity_map != page.parity_map ||
+                run.track_dirty != page.track_dirty) break;
             run.bytes += page.bytes;
         }
         cursor += page.bytes;
@@ -1259,7 +1261,7 @@ x86_core_base_region x86_core_base_machine_memory_map_storage(x86_core_base_mach
 {
     ram->data.fresh_backing = LIB_FALSE;
     return (x86_core_base_region){0u, ram->connect.installed_bytes,
-        ram->connect.backing, LIB_TRUE, LIB_NULL};
+        ram->connect.backing, LIB_TRUE, LIB_NULL, LIB_FALSE};
 }
 
 lib_size x86_core_base_machine_memory_map_rom_count(const x86_core_base_machine_memory_map *ram)

@@ -56,6 +56,7 @@ typedef struct {
     lib_bool cpu_only;
     lib_bool page_overlay;
     lib_bool ram_overlay;
+    lib_bool track_dirty;
     /* A selected board decode that replaces an otherwise valid lower route. */
     lib_bool replacement;
     lib_bool partial_claim;

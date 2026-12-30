@@ -445,7 +445,7 @@ static lib_bool x86_core_whp_prove_spill(x86_core_whp_store *s, WHV_PARTITION_HA
     if ((address & 3u) || !x86_core_whp_prove(s, &s->source, partition, map, root, address,
             WHvTranslateGvaFlagValidateWrite)) return LIB_FALSE;
     const x86_core_base_region page = x86_core_base_machine_memory_map_page(map, s->source.physical & ~4095u);
-    if (!page.backing || !page.writable || page.parity_map ||
+    if (!page.backing || !page.writable || page.parity_map || page.track_dirty ||
         lib_pointer_to_uptr(x86_core_whp_plain(map, s->code.physical)) - page.backing < 4096u ||
         !x86_core_whp_separate(&s->source, page.backing) || !x86_core_whp_separate(&s->target, page.backing) ||
         !x86_core_whp_separate(&s->code, page.backing)) return LIB_FALSE;
@@ -999,7 +999,7 @@ static lib_bool x86_core_whp_distinct(const x86_core_whp_pending_update *update,
 static lib_bool x86_core_whp_stage(x86_core_whp_store *s, x86_core_base_machine_memory_map *map, const x86_core_whp_operand *op,
     x86_core_base_region page)
 {
-    if (!page.backing || !page.writable || page.parity_map ||
+    if (!page.backing || !page.writable || page.parity_map || page.track_dirty ||
         page.backing != x86_core_base_machine_memory_map_storage(map).backing + (op->address & ~4095u) ||
         lib_pointer_to_uptr(s->first_code) - page.backing < 4096u)
         return LIB_FALSE;
@@ -1055,7 +1055,7 @@ static lib_bool x86_core_whp_ram_operand(x86_core_whp_store *s, WHV_PARTITION_HA
     if (!page.backing || page.parity_map) return LIB_FALSE;
     lib_u8 *data = lib_uptr_to_pointer(page.backing + x86_core_base_cpu_address_offset(physical));
     if (op->to_ram) {
-        if (count || !page.writable || !x86_core_whp_separate(&s->source, page.backing) ||
+        if (count || !page.writable || page.track_dirty || !x86_core_whp_separate(&s->source, page.backing) ||
             !x86_core_whp_separate(&s->code, page.backing) ||
             lib_pointer_to_uptr(x86_core_whp_plain(map, s->code.physical)) - page.backing < 4096u)
             return LIB_FALSE;

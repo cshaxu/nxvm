@@ -3,7 +3,7 @@
 
 int main(void)
 {
-    x86_core_base_region page = {0xfffff000u, 4096u, 8192u, LIB_FALSE, LIB_NULL};
+    x86_core_base_region page = {0xfffff000u, 4096u, 8192u, LIB_FALSE, LIB_NULL, LIB_FALSE};
     x86_core_base_plan plan = {0};
     lib_test_assert(!x86_core_base_plan_valid(&plan));
     plan.memory = x86_core_base_machine_memory_map_create(8192u,
@@ -24,8 +24,16 @@ int main(void)
     const x86_core_base_region range = x86_core_base_machine_memory_map_next(plan.memory, 0u);
     lib_test_assert(range.bytes == 8192u && range.writable &&
         x86_core_base_machine_memory_map_next(plan.memory, range.bytes).bytes == 0u);
-    x86_core_base_machine_memory_map_destroy(plan.memory);
     lib_test_assert(x86_core_base_region_valid(&page));
+    page.track_dirty = LIB_TRUE;
+    lib_test_assert(!x86_core_base_region_valid(&page));
+    page.writable = LIB_TRUE;
+    lib_test_assert(x86_core_base_region_valid(&page));
+    page.parity_map = plan.memory;
+    lib_test_assert(!x86_core_base_region_valid(&page));
+    page.parity_map = LIB_NULL;
+    page.writable = LIB_FALSE;
+    page.track_dirty = LIB_FALSE;
     page.bytes = 8192u;
     lib_test_assert(!x86_core_base_region_valid(&page));
     page.bytes = 4096u;
@@ -35,5 +43,6 @@ int main(void)
     lib_test_assert(x86_core_base_region_valid(&page));
     page.writable = LIB_TRUE;
     lib_test_assert(!x86_core_base_region_valid(&page));
+    x86_core_base_machine_memory_map_destroy(plan.memory);
     return 0;
 }

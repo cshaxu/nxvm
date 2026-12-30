@@ -19,6 +19,8 @@ void x86_core_whp_connect_interrupts(x86_core_base_executor *executor,
 lib_status x86_core_whp_partition_time(x86_core_base_executor *executor, lib_bool running);
 
 /* Stopped observation only. Keep debug traffic off the VP run path. */
+lib_bool x86_core_whp_take_clean(x86_core_base_executor *executor,
+    lib_u32 address, lib_uptr backing, lib_size bytes);
 lib_status x86_core_whp_read_ds(const x86_core_base_executor *executor, lib_u32 *out);
 
 #endif

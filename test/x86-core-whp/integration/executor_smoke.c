@@ -6,6 +6,7 @@
 #include "lib/types/win32/memory_interface.h"
 #include "x86-core-base/executor_interface.h"
 #include "x86-core-base/machine/port_map_interface.h"
+#include "x86-core-whp/observation.h"
 
 typedef struct x86_core_whp_test_integration_fixture {
     x86_core_base_executor *executor;
@@ -432,6 +433,62 @@ static void x86_core_whp_test_integration_check_cpu_window(lib_bool ram)
         test.ram[0x5020] == 2u && test.ram[0x2020] == 3u);
     lib_test_assert(x86_core_base_executor_destroy(test.executor) == LIB_STATUS_OK);
     x86_core_base_machine_memory_map_destroy(test.map);
+}
+
+static void x86_core_whp_test_integration_check_tracked_window(void)
+{
+    /* Stop on the watch before the store. A native write to the last
+     * byte must invalidate the next observation, but only once. */
+    static const lib_u8 code[] = {0xc6,0x06,0,0x86,1, 0xc6,0x06,0xff,0x2f,2, 0xf4};
+    const lib_u32 start = 0x2000u, bytes = 4096u;
+    x86_core_whp_test_integration_fixture test = {0};
+    const x86_core_base_machine_memory_device_route window = {
+        start, bytes, {x86_core_whp_test_integration_window_read,
+            x86_core_whp_test_integration_window_write, x86_core_whp_test_integration_window_query},
+        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_TRACKED_RAM_OVERLAY, LIB_NULL};
+    const x86_core_base_machine_memory_watch watch = {0x8600u, 0x8600u, x86_core_whp_test_integration_observe_write};
+    test.map = x86_core_base_machine_memory_map_create(0x10000u,
+        (x86_core_base_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+    lib_test_assert(test.map != LIB_NULL);
+    test.ram = (lib_u8 *)x86_core_base_machine_memory_map_storage(test.map).backing;
+    lib_memory_copy(test.ram, code, sizeof(code));
+    lib_u8 *bank = lib_win32_virtual_alloc(LIB_NULL, bytes,
+        LIB_WIN32_MEM_RESERVE | LIB_WIN32_MEM_COMMIT, LIB_WIN32_PAGE_READWRITE);
+    lib_test_assert(bank != LIB_NULL);
+    test.bank = bank;
+    const lib_uptr backing = lib_pointer_to_uptr(bank);
+    const x86_core_base_plan plan = {.memory = test.map, .owner = &test,
+        .devices = {.memory = x86_core_whp_test_integration_memory}, .ticks_per_second = 10000000u};
+    lib_test_assert(x86_core_base_machine_memory_map_install(test.map, &window, 1u, &watch,
+        LIB_NULL, &test) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_map_bind(test.map, &test, LIB_NULL, LIB_NULL,
+        x86_core_whp_test_integration_read_bank) == LIB_STATUS_OK);
+    x86_core_base_machine_memory_freeze_mappings(test.map);
+    lib_test_assert(x86_core_base_executor_create(&plan, &test.executor) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+    lib_test_assert(!x86_core_whp_take_clean(test.executor, start, backing, bytes));
+    lib_test_assert(x86_core_whp_take_clean(test.executor, start, backing, bytes));
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(bank[bytes - 1u] == 2u && !test.writes);
+    lib_test_assert(!x86_core_whp_take_clean(test.executor, start, backing, bytes));
+    lib_test_assert(x86_core_whp_take_clean(test.executor, start, backing, bytes));
+    lib_test_assert(!x86_core_whp_take_clean(test.executor, start, backing, bytes - 1u));
+    lib_test_assert(!x86_core_whp_take_clean(test.executor, start, backing, bytes * 2u));
+    lib_test_assert(!x86_core_whp_take_clean(test.executor, start, backing + bytes, bytes));
+    lib_test_assert(!x86_core_whp_take_clean(test.executor, start, backing, bytes));
+    lib_test_assert(x86_core_whp_take_clean(test.executor, start, backing, bytes));
+    x86_core_base_machine_memory_map_invalidate(test.map);
+    lib_test_assert(!x86_core_whp_take_clean(test.executor, start, backing, bytes));
+    /* The replacement bank also has an ordinary writable RAM alias. */
+    test.bank = test.ram + 0x5000u;
+    lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+    const lib_uptr alias = lib_pointer_to_uptr(test.bank);
+    lib_test_assert(!x86_core_whp_take_clean(test.executor, start, alias, bytes));
+    lib_test_assert(!x86_core_whp_take_clean(test.executor, start, alias, bytes));
+    lib_test_assert(x86_core_base_executor_destroy(test.executor) == LIB_STATUS_OK);
+    x86_core_base_machine_memory_map_destroy(test.map);
+    lib_test_assert(lib_win32_virtual_free(bank, 0u, LIB_WIN32_MEM_RELEASE));
 }
 
 static void x86_core_whp_test_integration_check_high_memory(void)
@@ -995,6 +1052,7 @@ int main(void)
     x86_core_whp_test_integration_check_high_memory();
     x86_core_whp_test_integration_check_cpu_window(LIB_FALSE);
     x86_core_whp_test_integration_check_cpu_window(LIB_TRUE);
+    x86_core_whp_test_integration_check_tracked_window();
     x86_core_base_machine_port_map_destroy(test.ports);
     x86_core_base_machine_memory_map_destroy(map);
     x86_core_whp_test_integration_check_parity();

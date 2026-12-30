@@ -511,12 +511,12 @@ static lib_i32 x86_core_base_test_machine_mapping_runs(void)
      * mapped read-only. The last incomplete page has no direct mapping. */
     const lib_uptr base = map->connect.backing;
     const x86_core_base_region runs[] = {
-        {0u, 0x1000u, base, LIB_TRUE, map},
-        {0x1000u, 0x62000u, base + 0x1000u, LIB_TRUE, LIB_NULL},
-        {0x64000u, 0x2e000u, base + 0x64000u, LIB_TRUE, LIB_NULL},
-        {0x93000u, 0x4c000u, base + 0x93000u, LIB_TRUE, LIB_NULL},
-        {0xdf000u, 0x1000u, base + 0xdf000u, LIB_FALSE, LIB_NULL},
-        {0xe0000u, 0x6a000u, base + 0xe0000u, LIB_TRUE, LIB_NULL}
+        {0u, 0x1000u, base, LIB_TRUE, map, LIB_FALSE},
+        {0x1000u, 0x62000u, base + 0x1000u, LIB_TRUE, LIB_NULL, LIB_FALSE},
+        {0x64000u, 0x2e000u, base + 0x64000u, LIB_TRUE, LIB_NULL, LIB_FALSE},
+        {0x93000u, 0x4c000u, base + 0x93000u, LIB_TRUE, LIB_NULL, LIB_FALSE},
+        {0xdf000u, 0x1000u, base + 0xdf000u, LIB_FALSE, LIB_NULL, LIB_FALSE},
+        {0xe0000u, 0x6a000u, base + 0xe0000u, LIB_TRUE, LIB_NULL, LIB_FALSE}
     };
     lib_u64 cursor = 0u;
     for (lib_size i = 0u; i < sizeof(runs) / sizeof(runs[0]); ++i) {

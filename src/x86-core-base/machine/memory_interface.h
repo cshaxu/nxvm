@@ -136,7 +136,10 @@ typedef enum x86_core_base_machine_memory_provider_mode {
      * queries succeed, the owner guarantees the lent span is also the
      * entire write view. Stores cannot fail or have other effects.
      * Revoke before changing that guarantee. DMA keeps its own route. */
-    X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY
+    X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY,
+    /* Same private RAM contract, with optional direct CPU write tracking.
+     * The owner observes callback writes and every non-CPU writer itself. */
+    X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_TRACKED_RAM_OVERLAY
 } x86_core_base_machine_memory_provider_mode;
 
 typedef struct x86_core_base_machine_memory_device_route {
@@ -164,7 +167,7 @@ lib_status x86_core_base_machine_install_memory_device_routes(x86_core_base_mach
     const x86_core_base_machine_memory_watch *observer,
     const x86_core_base_machine_memory_parity_config *parity, void *owner);
 /* Owning execution thread: move or disable an owner's single decoded
- * overlay or CPU_RAM_OVERLAY. The latter must stay page aligned. Zero
+ * overlay or CPU RAM overlay. Both RAM variants stay page aligned. Zero
  * bytes disables it. Both old and new CPU memory views are invalidated. */
 lib_status x86_core_base_machine_set_memory_device_range(x86_core_base_machine_context *machine,
     const void *owner, lib_u32 physical_start, lib_size bytes);
