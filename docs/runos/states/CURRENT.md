@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S23 GPU content reuse
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S22 P2 1ee0242dcb. S17 evidence retained with open gates. |
+| Admission And Approval | Owner resumed T44 and extended S18 through S27, parallel research and one joint delivery. |
+| Original Owner Request | Smooth native 1080p 60 Hz hardware Glass on both guests. Measure each S. |
+| Objective | Reuse valid GPU content and trim verified unchanged texture margins. Preserve pending pacing, input and redraw work. |
+| Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
+| Reference Baseline | [S17 release](../history/M2-T44-glass.md#s17-joint-release-qualification). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS WDDM, board, GPU, probes and tests. Owner defers frozen presentation changes. S26 remains open. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
+| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S27 joint delivery. |
+| Expected Markers | Pass counts, transfer bytes, content owner and invalidation boundaries. |
+| Asset Needs | Installed guest disks, temp.ini staging and archived T44 evidence. |
+| Reporting Requirements | Per-stage measurements, attribution, quality and code size. Preserve missing evidence. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Exit Criteria | Measure transfer reductions and verify both reuse and fallback pixels. |
+| Similar-Issue Sweep | CPU maps, aliasing, eviction, DMA, locks, depth, reset and ordered completion. |
+
 ### M2 T44 S22 Resource ownership and pass attribution
 
 | Field | Required record |
