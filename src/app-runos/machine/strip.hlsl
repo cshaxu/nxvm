@@ -231,7 +231,7 @@ float4 ps(V v) : SV_Target {
     float d;
     return shade(v, d);
 }
-/* Full-mask TEXLD, optional modulation and MOV, without depth or fog. */
+/* Full-mask TEXLD, optional modulation or alpha replacement, then MOV. */
 float4 psImage(V v) : SV_Target {
     if ((psCode[0].y & 255) == 12) {
         float4 diffuse = image[0].SampleBias(smp[0], v.link[0].xy, 0) * v.link[8];
@@ -239,7 +239,8 @@ float4 psImage(V v) : SV_Target {
         return diffuse * (psCode[2].z >> 24 ? v.link[1] : pc[0].wwww);
     }
     float4 c = image[0].SampleBias(smp[0], v.link[1].xy, 0);
-    return len2.y == 3 ? c * v.link[2] : c;
+    if (len2.y == 2) return c;
+    return (psCode[1].x & 255) == 1 ? float4(c.rgb, pc[0].x) : c * v.link[2];
 }
 /* Each pair contains the positive and negative coordinates of a tap.
  * Accumulate in program order, including its optional colour transform. */

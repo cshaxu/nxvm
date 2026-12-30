@@ -1037,6 +1037,7 @@ static lib_bool app_runos_machine_image_program(const app_runos_board_program *p
 {
     static const app_runos_board_instruction sample = {66, 0, 15, 0, {{16, 0xe4, 0, 1}}};
     static const app_runos_board_instruction multiply = {5, 0, 15, 0, {{0, 0xe4, 0, 0}, {17, 0xe4, 0, 1}}};
+    static const app_runos_board_instruction alpha = {1, 0, 8, 0, {{16, 0, 0, 0}}};
     static const app_runos_board_instruction output = {1, 48, 15, 0, {{0, 0xe4, 0, 0}}};
     static const app_runos_board_instruction diffuse = {66, 0, 15, 0, {{12, 0xe4, 0, 0}}};
     static const app_runos_board_instruction color = {5, 0, 15, 0, {{0, 0xe4, 0, 0}, {23, 0xe4, 0, 1}}};
@@ -1046,7 +1047,8 @@ static lib_bool app_runos_machine_image_program(const app_runos_board_program *p
     const app_runos_board_instruction *ops = program->code;
     if (n < 2 || n > 4 || lib_memory_compare(ops + n - 1, &output, sizeof(output))) return LIB_FALSE;
     if (!lib_memory_compare(ops, &sample, sizeof(sample)))
-        return n == 2 || (n == 3 && !lib_memory_compare(ops + 1, &multiply, sizeof(multiply)));
+        return n == 2 || (n == 3 && (!lib_memory_compare(ops + 1, &multiply, sizeof(multiply)) ||
+            !lib_memory_compare(ops + 1, &alpha, sizeof(alpha))));
     return n >= 3 && !lib_memory_compare(ops, &diffuse, sizeof(diffuse)) &&
         !lib_memory_compare(ops + 1, &color, sizeof(color)) &&
         (n == 3 || !lib_memory_compare(ops + 2, &modulation, sizeof(modulation)) ||
@@ -1157,7 +1159,7 @@ static void app_runos_machine_inherit(app_runos_machine_gpu *gpu,
     app_runos_machine_extend(gpu, job, base, &overlap, &box);
 }
 
-/* Dense projected quads can pass one image coordinate or eight filter
+/* Projected triangles can pass one image coordinate or eight filter
  * taps straight through. Check the complete set of varying writes. */
 static lib_bool app_runos_machine_direct_uv(const app_runos_board_strip *strip, unsigned taps)
 {
@@ -1181,19 +1183,21 @@ static lib_bool app_runos_machine_sample_box(const app_runos_board_control *cont
 {
     const app_runos_board_strip *strip = &control->strip;
     const app_runos_board_texture tex = app_runos_machine_texture(control, 0);
-    if (width != 2 + taps || strip->count != 4 || tex.address_u != D3D11_TEXTURE_ADDRESS_CLAMP ||
+    if ((width && width != 2 + taps) || strip->count < 3 || tex.address_u != D3D11_TEXTURE_ADDRESS_CLAMP ||
         (tex.address_v & 15u) != D3D11_TEXTURE_ADDRESS_CLAMP || (tex.address_v & APP_RUNOS_BOARD_AUTOGEN) ||
         (tex.min_filter & 15u) > 2 || (tex.mag_filter & 15u) > 2 ||
         !app_runos_machine_direct_uv(strip, taps)) return LIB_FALSE;
     const lib_u8 *data = control->draw_data + APP_RUNOS_BOARD_COMPACT_BYTES;
     UINT l = tex.width, t = tex.height, r = 0, b = 0;
-    for (unsigned i = 0; i < strip->inputs[0][0][0] * strip->count; ++i, data += width * 16) {
+    const UINT vertices = strip->count * (width ? strip->inputs[0][0][0] : 1);
+    for (unsigned i = 0; i < vertices; ++i, data += width * 16) {
         float pos[4];
-        lib_memory_copy(pos, data, sizeof(pos));
+        const lib_u8 *coords = width ? data + 32 : (const lib_u8 *)strip->extra_inputs[i];
+        lib_memory_copy(pos, width ? data : (const lib_u8 *)strip->inputs[i], sizeof(pos));
         if (pos[3] != 1) return LIB_FALSE;
         for (unsigned j = 0; j < taps; ++j) {
             float uv[2];
-            lib_memory_copy(uv, data + (2 + j) * 16, sizeof(uv));
+            lib_memory_copy(uv, coords + j * 16, sizeof(uv));
             if (!(uv[0] >= -1 && uv[0] <= 2 && uv[1] >= -1 && uv[1] <= 2)) return LIB_FALSE;
             const UINT x = (UINT)(min(1.f, max(0.f, uv[0])) * tex.width);
             const UINT y = (UINT)(min(1.f, max(0.f, uv[1])) * tex.height);
@@ -1272,7 +1276,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     D3D11_BOX area;
     const unsigned taps = pixel == gpu->filter_pixel ? 8 :
         pixel == gpu->image_pixel && strip->pixel.code[0].source[0].slot_hi ? 1 : 0;
-    const lib_bool bounded = mesh && taps && app_runos_machine_sample_box(control, width, taps, &area);
+    const lib_bool bounded = taps && (mesh || !groups) && app_runos_machine_sample_box(control, width, taps, &area);
     HRESULT inputs = app_runos_machine_inputs(gpu, control, base, sampled, resident, bounded ? &area : LIB_NULL);
     if (FAILED(inputs)) return inputs;
     ID3D11DeviceContext_RSSetViewports(ctx, 1, &viewport);

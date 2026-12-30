@@ -1533,6 +1533,29 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 12);
     lib_test_assert(pixels[24] == pixels[127] && pixels[40] == pixels[127]);
+
+    /* A single wide quad reads UV from the separate input array. */
+    control->packets = 1 + APP_RUNOS_BOARD_WIDE_BYTES / sizeof(app_runos_board_packet);
+    strip->vertex.count = 9;
+    strip->pixel = (app_runos_board_program){.count = 3, .code = {
+        {66,0,15,0,{{16,0xe4,0,1}}}, {1,0,8,0,{{16,0,0,0}}}, {1,48,15,0,{{0,0xe4,0,0}}}
+    }};
+    strip->constants[1][0][0] = 0;
+    for (unsigned i = 0; i < 4; ++i) {
+        lib_memory_copy(strip->inputs[i][0], mesh[i][0], sizeof(mesh[i][0]));
+        lib_memory_set(strip->extra_inputs[i][0], 0, sizeof(strip->extra_inputs[i][0]));
+    }
+    pixels[127] = 0xffffffffu;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 13);
+    lib_test_assert(pixels[24] == (pixels[64] & 0xffffffu));
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
+    strip->count = 3;
+    pixels[64] = 0xff102030u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 14);
+    lib_test_assert(pixels[24] == 0x102030u && pixels[31] == 0xffu);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
 }
 
 static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, lib_u32 *pixels)

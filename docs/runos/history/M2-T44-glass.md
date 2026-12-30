@@ -2011,3 +2011,58 @@ forward its undefined margins. In tim21v linear filter lists
 reuse parts of the preceding surface with strided input.
 Neither queue capacity nor posted counts prove that those
 commands can safely run concurrently. No frozen changes.
+
+S25 P23. Extend the exact image shader match to replacing
+alpha from the constant register. Bound direct UV sampling
+for a single projected primitive and three-vertex batches.
+Retain clamp, mip, varying, W and rounding checks. Hardware
+scanout test checks the sampled result and unsampled shadow
+after alpha replacement and triangle coverage.
+
+Win7 SP1 candidate 1.16, hardware Glass, two overlapping
+windows on the full native 1920x1080 desktop. In wide23w the
+single-primitive change bounded 1980 of 1981 desktop inputs.
+The 1920x490 and 1920x567 inputs still compared whole images
+in 3961 and 1981 calls. Paints 1932 in 60 s, issue to flip
+18.907/21.984 ms median/p95. QPC +0.356 percent. Keep this
+failed sample. In wide24w the two inputs used triangles.
+All 6569 and 3285 comparisons were bounded to 6.39 and 8.49
+percent of aggregate area. Their combined wall time fell
+from 4191 to 440 ms despite more work. The unchanged
+1357x780 input still cost 1834 ms without an upload.
+
+In wide24w, 4560 moves and no DWM query failures. Central
+60 s, 3285 flips, 16424 staging groups, 3270 changed scans
+and paints, 3269 external motion-region changes. Paint
+interval p50/p95/p99/max 16.738/33.277/34.552/67.382 ms,
+156 over 33.3 and 23 over 50. Issue to flip 10.159/12.291
+ms median/p95. QPC +0.030 percent. Aligned DWM frame and
+refresh deltas both 3599. Counter increments can exceed one
+between moves. They do not count distinct visible images.
+Of 330 unchanged scans, 254 saw no new issue since the
+previous scan, 61 had work without a flip, 15 had a flip.
+Total compare and Flush call wall times 2.799 and 8.212 s,
+process CPU 54.828 s. No sustained half rate observed here.
+Still short of the effective cadence and tail targets.
+
+Vista SP2 wide24v used the same candidate and scene. Another
+host analysis ran during the latter portion. DWM delta 2350
+per 3603, QPC -0.0025 percent. Under a 24-move rolling
+ratio below 0.55 and recovery above 0.91 with at least
+20 refreshes, first low ratio at move 512, well before that
+overlap. Recoveries at 810, 1777 and 2364. Last low run
+from 2873. At moves 1200 through 1499, 151 frames per 302
+refreshes without a late counter increment. A past missed
+deadline and continued half cadence are distinct questions.
+No claim about DWM internal scheduling policy.
+
+Central 60 s, 2115 flips, 10591 staging groups, 2049
+changed scans, paints and motion-region samples. Issue to
+flip 12.444/21.383 ms. Paint p50/p95/p99/max
+32.673/50.632/82.684/283.477 ms. 731 over 33.3, 211 over
+50. Process CPU 57.125 s. None of 8470 desktop texture
+uses qualified for this fast path. Their comparisons cost
+3.557 s. Total compare and Flush call walls 5.515 and
+5.016 s, not GPU busy. Keep Vista open. Both runs were
+temporary instrumented Overlays, no installation or release
+change. Hardware GPU unit, documentation and diff checked.
