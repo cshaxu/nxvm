@@ -1938,3 +1938,55 @@ full command buffer. Extended GPU tests cover nonzero source
 origin, later visibility, wrapping and the last packed filter tap.
 Corrected test helper definition order after a compile failure.
 Hardware GPU test passed. No guest driver or frozen changes.
+
+S25 P21. Ordered completion and delayed timestamps. Development
+1.16, native overlapping windows, installed disk Overlays, no
+timing query failures. Sample every 17 eligible submissions.
+Read timestamp and disjoint queries on later submissions with
+DONOTFLUSH. Reject disjoint periods. The first boundary precedes
+stretch, the next precedes Draw, then staging begins and ends.
+These intervals can include GPU starvation and driver scheduling.
+They are not utilization or pure shader costs. No extra flush.
+No production code, unit, media or release change in this record.
+
+| Central 60 s | Win7 SP1 tim21w | Vista SP2 tim21v |
+| --- | ---: | ---: |
+| DWM frame / refresh delta, aligned TSC | 1799 / 3598 | 1801 / 3602 |
+| QPC rate error percent | +0.0323 | +0.0133 |
+| Scans / flips / paints | 3598 / 1792 / 1748 | 3600 / 1777 / 1702 |
+| Paint p50 / p95 / p99 / max ms | 33.365 / 51.490 / 67.398 / 116.718 | 33.366 / 51.444 / 83.293 / 267.853 |
+| Over 33.3 / 50 ms | 927 / 240 | 920 / 227 |
+| Board issue to flip p50 / p95 ms | 13.283 / 21.442 | 11.943 / 21.398 |
+| GPU groups / sampled | 8964 / 527 | 8897 / 524 |
+| Sample group GPU p50 / p95 ms | 0.206 / 0.742 | 0.069 / 0.874 |
+| Fifth group GPU p50 / p95 ms | 0.687 / 0.801 | 0.374 / 1.025 |
+| Fifth host pre-flush / flush call p50 ms | 1.574 / 0.653 | 2.293 / 0.510 |
+| Compare and shadow / flush wall seconds | 5.178 / 4.674 | 4.919 / 4.101 |
+| Machine CPU / VP runtime seconds | 33.578 / 11.292 | 35.938 / 12.172 |
+
+For intervals with five staging copies, split at a scan between
+first board submission and flip. This is a measured boundary,
+not a claim of a DWM miss. Count the first CPU copy after the
+fourth staging operation, not one per subrectangle. Win7 had
+1037 before and 754 crossing. Vista had 1283 and 488. Median
+fourth completion ACK to next board submission rose from 0.376
+to 7.487 ms and from 0.456 to 9.246 respectively. Within that
+gap the median VP wall / runtime / HLT count for crossing frames
+was 5.731 / 1.268 ms / 6 and 7.468 / 1.597 ms / 7. Both groups
+without crossing had zero median HLT. Do not sum medians.
+
+Separate earlier scene25w and scene25v UMD records with matching
+five-group boundaries. Of 388 and 400 crossing frames, 247 and
+163 had over 5 ms between last packed draw and flush. Only 1 of
+1380 and 5 of 1383 non-crossing frames did. Crossing median
+flush to board receipt was 0.103 and 0.129 ms. This implicates
+pre-flush waiting in a subset. No inference of a universal cause.
+
+The longest Vista gap overlaps a 262.48 ms SetWindowPos.
+The surrounding 270.17 ms VP counter interval contains 13043
+PM exits and 265.625 ms Machine CPU. Scans and ACKs continued.
+Only one of 26 paint gaps above 80 ms exceeded 30 PM exits per
+ms in the corresponding sampled interval. Keep this outlier
+separate from recurring half rate. No evidence of a uniform
+timer explanation. Hardware activity outside the measured GPU
+intervals and exact guest wait owners remain open.
