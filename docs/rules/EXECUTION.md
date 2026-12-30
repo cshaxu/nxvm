@@ -833,6 +833,9 @@ configuration evidence. A missing prerequisite blocks that run.
 Use the actual change since the accepted baseline, including staged,
 unstaged, untracked, deleted and renamed inputs. Use the cumulative diff
 for S and T closure. Record the baseline and affected set in the evidence.
+Exclude assets from test scope. Verify installed images independently.
+An assets-only change does not require a product delivery. App test-only
+changes qualify candidates without replacing installed images.
 When every changed input is private to one App, build its complete cached
 graph, publish only its required variants, and run its full units and
 mandatory checks. For example, private RunOS changes select only the

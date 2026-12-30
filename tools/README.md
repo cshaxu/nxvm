@@ -87,6 +87,10 @@ Testing needs Node, Git, NASM, WHP, native audio, desktop, owner ROMs and
 [verified headless-run](nxvm/README.md). Use the [RunOS media inventory](../docs/runos/etc/operations/policy/source-policy.md#local-test-disks) under assets/runos.
 No guest assets are downloaded.
 
+Installed assets never select consumers. Changes to App tests alone
+qualify private candidates and leave installed images untouched.
+A modified release image needs matching publication evidence.
+
 For a complete single App use delivery.cmd app NAME. A trusted baseline
 and an isolated impact set are required. Only the selected App is built,
 published and tested.

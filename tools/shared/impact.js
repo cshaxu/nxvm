@@ -56,24 +56,24 @@ function impact(base, delivery, from, requested) {
         ...split(git('diff', '--no-renames', '--name-only', '--cached', '-z', baseline)),
         ...inventory.filter(f => f[0] === '?').map(f => f.slice(2))
     ])].sort();
-    let scope = receivers(changed, all, delivery, baseProof.reliable, from);
-    const assets = changed.filter(f => all.includes(f));
-    if (delivery && baseProof.reliable && assets.length) {
-        const candidate = receivers(changed.filter(f => !assets.includes(f)), all, true, true);
-        const pending = require('./baseline.js').pendingOutputs(baseline, candidate.outputs);
-        if (candidate.layers.length && assets.every(f => pending.includes(f))) {
-            scope = { ...candidate, pending };
-            console.log('Rebuilding matching pending outputs', pending);
-        } else {
-            console.log('Pending output proof missing or changed. Checking full repository.');
-            scope = receivers([], all, true, false);
+    // Installed files are never consumers. Verify changed PE files separately.
+    const inputs = changed.filter(f => !f.startsWith('assets/') && !f.startsWith('docs/'));
+    let scope = receivers(inputs, all, delivery, baseProof.reliable, from);
+    const images = changed.filter(f => all.includes(f));
+    if (delivery && images.length) {
+        const pending = require('./baseline.js').pendingOutputs(baseline, scope.outputs);
+        for (const file of images) {
+            if (!pending.includes(file) && (!fs.existsSync(file) ||
+                git('hash-object', file) !== git('rev-parse', 'HEAD:' + file)))
+                throw Error('Unverified release change: ' + file);
         }
+        if (pending.length) scope.pending = pending;
     }
     if (requested) {
         const { apps } = require('./layers.js');
         const privateChange = scope.product === requested && scope.layers.length === 1;
         if (!apps.has(requested) || !baseProof.reliable ||
-            (!privateChange && changed.some(file => !file.startsWith('docs/'))))
+            (!privateChange && inputs.length))
             throw Error('Cannot isolate ' + requested + '. Use delivery.cmd full. ' + baseProof.reason);
         if (!privateChange) scope = receivers([], all, true, true, requested);
     }
@@ -86,9 +86,14 @@ function impact(base, delivery, from, requested) {
         for (const [index, dir] of dirs.entries())
             if (hashes[index] !== trees[dir]) throw new Error('Changed frozen tree: ' + dir);
     }
-    const excluded = all.filter(f => !outputs.includes(f));
+    if (delivery && baseProof.reliable && inputs.length && layers.length &&
+        inputs.every(f => /^test\/app-[^/]+\//.test(f))) scope.testOnly = true;
+    if (delivery && !requested && !from && baseProof.reliable && !inputs.length &&
+        changed.some(f => f.startsWith('assets/')) && !images.length) scope.assetsOnly = true;
+    const excluded = all.filter(f => scope.testOnly || !outputs.includes(f));
     const preserved = Object.fromEntries(excluded.map(f => [f, fs.existsSync(f) ? hash(f) : null]));
-    return { baseline: baseProof.baseline, baseProof, changed, ...scope, preserved };
+    const times = Object.fromEntries(excluded.map(f => [f, fs.existsSync(f) ? fs.statSync(f).mtimeMs : null]));
+    return { times, baseline: baseProof.baseline, baseProof, changed, ...scope, preserved };
 }
 
 // Reject stale changed entries before assembling receivers. The full
@@ -112,7 +117,8 @@ function preflight(changed) {
 
 function protect(state) {
     for (const [file, before] of Object.entries(state.preserved))
-        if ((fs.existsSync(file) ? hash(file) : null) !== before)
+        if ((fs.existsSync(file) ? hash(file) : null) !== before ||
+            (state.times && (fs.existsSync(file) ? fs.statSync(file).mtimeMs : null) !== state.times[file]))
             throw new Error('Unrelated release changed: ' + file);
 }
 

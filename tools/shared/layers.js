@@ -32,17 +32,17 @@ function roots(files) {
     const owners = new Set();
     for (const file of files) {
         const path = file.split('/');
-        if (path[0] === 'docs') continue;
-        if (path[0] === 'assets' && path[1] !== 'runos') return [];
-        if (/^(src|test)\/app-(nxvm|my5160|my5170)\/(CMakeLists\.txt|firmware\/|integration\/)/.test(file))
-            for (const pc of ['nxvm', 'my5160', 'my5170']) owners.add(pc);
-        if (file === 'test/app-myob300/integration/desktop_native.c') owners.add('mypc110');
+        if (path[0] === 'docs' || path[0] === 'assets') continue;
+        // The desktop reader and its JS driver serve both portable machines.
+        if (/^test\/app-myob300\/integration\/desktop_(native\.c|probe\.js)$/.test(file))
+            owners.add('mypc110');
+        if (/^test\/app-nxvm\/diagnostic\/product\//.test(file))
+            for (const pc of ['my5160', 'my5170']) owners.add(pc);
         if (['src', 'test'].includes(path[0])) {
             if (Object.hasOwn(consumers, path[1])) owners.add(path[1]);
             else if (path[1].startsWith('app-') && apps.has(path[1].slice(4))) owners.add(path[1].slice(4));
             else return [];
         } else if (['cmake', 'tools'].includes(path[0]) && path[1] === 'runos') owners.add('runos');
-        else if (path[0] === 'assets' && apps.has(path[1])) owners.add(path[1]);
         else return [];
     }
     return [...owners];
@@ -71,7 +71,7 @@ const hardware = [
 ];
 
 function changes(files) {
-    const paths = files.filter(file => !file.startsWith('docs/') &&
+    const paths = files.filter(file => !file.startsWith('docs/') && !file.startsWith('assets/') &&
         file !== 'src/nxvm-hardware/MANIFEST.sha256');
     const apps = new Set();
     for (const path of paths) {

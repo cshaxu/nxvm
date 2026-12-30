@@ -75,7 +75,7 @@ async function check(state, recovery) {
     if (recovery) await bindTests(state, recovery);
     if (head() !== state.head || branch() !== state.ref || (!recovery && await inputs(state.outputs) !== state.inputs))
         throw new Error('Git baseline or build inputs changed');
-    verify(state.rows, state.phase !== 'build' && delivery);
+    verify(state.rows, state.phase !== 'build' && delivery && !state.testOnly);
     checkGraph(state);
 }
 
@@ -114,7 +114,7 @@ function assemble(cmake, supervisor, product, output = dir, component, layers = 
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', ...driver,
         '-DWHP_ONLY=' + whpOnly.join(';'), '-DSOFT_ONLY=' + softOnly.join(';'),
-        '-DPC_UNITS_ONLY=' + (pcUnitsOnly ? 'ON' : 'OFF'), '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-DCOMPONENT=' + (component || ''), '-DQUALIFY=ON', '-DDELIVERY=' + (delivery ? 'ON' : 'OFF'),
+        '-DPC_UNITS_ONLY=' + (pcUnitsOnly ? 'ON' : 'OFF'), '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-DCOMPONENT=' + (component || ''), '-DQUALIFY=ON', '-DDELIVERY=' + (delivery && !variants.testOnly ? 'ON' : 'OFF'),
         '-P', 'cmake/BuildProducts.cmake']);
 }
 
@@ -131,11 +131,22 @@ async function common(dir, cmake, supervisor, scope, component) {
 
 async function build(cmake, supervisor, app, from, selection) {
     const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery, from, delivery && app);
+    if (scope.assetsOnly) {
+        console.log('Only asset or documentation edits. No product build, publication or tests.');
+        return { ...scope, phase: 'assets' };
+    }
     if (app && !delivery) {
         scope.product = app;
+        scope.layers = [app];
         scope.outputs = scope.outputs.filter(f => receiverOwner(f) === app);
     }
     const { outputs, product, layers } = scope;
+    if (!delivery && app) {
+        for (const file of receiverFiles().filter(name => !outputs.includes(name))) {
+            scope.preserved[file] = fs.existsSync(file) ? hash(file) : null;
+            scope.times[file] = fs.existsSync(file) ? fs.statSync(file).mtimeMs : null;
+        }
+    }
     if (layers.length === 1) app = product;
     if (!outputs.some(file => receiverOwner(file) === 'host')) {
         for (const width of ['32', '64']) {
@@ -160,7 +171,7 @@ async function build(cmake, supervisor, app, from, selection) {
     mark('prepare');
     assemble(cmake, supervisor, product, dir, undefined, layers, state.pcUnitsOnly, scope);
     mark('build');
-    state.rows = matrix(dir, delivery, outputs);
+    state.rows = matrix(dir, delivery && !scope.testOnly, outputs);
     state.graph = graphFiles(dir, state.rows);
     for (const row of state.rows) {
         const cache = fs.readFileSync(path.join(row.tree, 'CMakeCache.txt'), 'utf8');
@@ -288,7 +299,7 @@ async function main() {
     const state = staged && action !== 'build' ? prior(id, [action === 'test' ? 'publish' : 'build']) :
         await build(cmake, supervisor, app, from ? id : undefined,
             staged && rest.length ? scopeOf(rest) : scope);
-    if (action === 'build') return state;
+    if (action === 'build' || state.phase === 'assets') return state;
     if (state.pcUnitsOnly && scope && (scope.name === 'full' ||
         scope.names.some(n => !n.startsWith('runos.'))))
         throw Error('Build omitted PC integrations. Build the requested support before testing.');
@@ -303,7 +314,8 @@ async function main() {
     }
     if (delivery && action !== 'test') {
         const transaction = path.join(dir, 'release');
-        publish(transaction, state.rows);
+        if (state.testOnly) console.log('Test inputs only. Preserving all installed images.');
+        else publish(transaction, state.rows);
         state.phase = 'publish';
         mark('publication');
         if (action === 'publish') {

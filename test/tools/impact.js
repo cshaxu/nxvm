@@ -23,9 +23,14 @@ const native = [...pc.map(k => 'assets/' + k + 'whp.dll'), products[0]];
 const soft = [...pc, 'my5160', 'my5170', 'myraidenii'].flatMap(k =>
     ['32', '64'].map(a => 'assets/' + k + a + '.dll'));
 const roster = [...native, ...soft, 'assets/mynes64.dll', 'assets/mynes32.dll', 'assets/nxvm64.exe', 'assets/nxvm32.exe'];
-assert.deepEqual(receiverFiles(), [...roster].sort());
-const whp = ['src/x86-core-whp/executor.c', 'test/x86-core-whp/integration/machine_smoke.c'];
 const selected = paths => receivers(paths, roster, true, true).outputs;
+assert.deepEqual(receiverFiles(), [...roster].sort());
+assert.deepEqual(selected(['assets/nxvm.ini', 'assets/runos/data', 'src/app-mynes/a.c']),
+    selected(['src/app-mynes/a.c']));
+assert.deepEqual(selected(['src/app-my5160/CMakeLists.txt']), selected(['src/app-my5160/main.c']));
+assert.deepEqual(selected(['test/app-myob300/integration/desktop_probe.js']),
+    selected(['test/app-myob300/integration/desktop_native.c']));
+const whp = ['src/x86-core-whp/executor.c', 'test/x86-core-whp/integration/machine_smoke.c'];
 assert.deepEqual(selected(['src/app-host/main.c']), roster);
 assert.deepEqual(selected(['src/app-mynes/product/main.c']), ['assets/mynes64.dll', 'assets/mynes32.dll']);
 assert.deepEqual(selected(whp), native);
@@ -93,6 +98,14 @@ try {
     assert.equal(selectBase(undefined, 'changed').reliable, false);
     assert.deepEqual(impact(undefined, true, undefined, 'runos').outputs, [products[0]]);
     assert.throws(() => impact(undefined, true, undefined, 'lib'), /Cannot isolate/);
+    write('assets/nxvm.ini', '[vm]');
+    assert(impact(undefined, true).assetsOnly);
+    assert.deepEqual(impact(undefined, true, undefined, 'runos').outputs, [products[0]]);
+    fs.mkdirSync('test/app-runos', { recursive: true });
+    write('test/app-runos/example.c', 'test');
+    assert(impact(undefined, true).testOnly);
+    fs.unlinkSync('test/app-runos/example.c');
+    fs.unlinkSync('assets/nxvm.ini');
     write('src/app-runos/probe.c', 'new');
     assert.throws(() => impact(undefined, true, undefined, 'nxvm'), /Cannot isolate/);
     const scoped = impact(undefined, true);
@@ -111,11 +124,13 @@ try {
     assert.deepEqual(impact(undefined, true).pending, [target]);
     assert.deepEqual(pendingOutputs(base, []), []);
     write(target, 'external');
-    assert.equal(impact(undefined, true).product, 'all');
+    assert.throws(() => impact(undefined, true), /Unverified release change/);
     write(target, 'staged');
     fs.appendFileSync(journal, ' ');
     assert.deepEqual(pendingOutputs(base, [target]), []);
     write(target, 'runos');
+    fs.utimesSync('assets/nxvm64.exe', 1, 1);
+    assert.throws(() => protect(scoped), /Unrelated/);
     write('assets/nxvm64.exe', 'changed');
     assert.throws(() => protect(scoped), /Unrelated/);
     write('assets/nxvm64.exe', 'other');

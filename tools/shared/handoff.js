@@ -97,7 +97,7 @@ async function handoff(state, action, args, saveCommit) {
     const { head: parent, ref, rows, outputs, review, pending } = state;
     if (head() !== parent || branch() !== ref || await inputs(outputs) !== state.inputs)
         throw new Error('Checkout or inputs changed');
-    verify(rows, true);
+    verify(rows, !state.testOnly);
     if (action === 'push') {
         if (args.length !== 1 || args[0] !== parent || !pending || remote(ref) !== pending)
             throw new Error('Unexpected commit or remote baseline');
