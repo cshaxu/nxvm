@@ -1,3 +1,4 @@
+#include "nxvm_storage_interface.h"
 #include "lib/types/memory_interface.h"
 #include "firmware_interface.h"
 #include "fwcfg_interface.h"
@@ -56,7 +57,7 @@ static lib_bool dll_runos_firmware_load(const char *name, lib_u8 *bytes, lib_u32
     if (lib_base_process_adjacent(path, sizeof(path), name) != LIB_STATUS_OK ||
         lib_storage_file_read_owned(path, size, &data, &count) != LIB_STATUS_OK) return LIB_FALSE;
     if (count == size) lib_memory_copy(bytes, data, size);
-    lib_release(data);
+    exe_nxvm_storage_release(data);
     if (count != size) return LIB_FALSE;
 
     lib_base_sha256 *hash;

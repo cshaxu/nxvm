@@ -119,7 +119,7 @@ if(TARGET dll-runos)
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
     x86_core_select_machine(dll-runos-test-memory-check x86-core-whp)
     target_link_libraries(dll-runos-test-memory-check PRIVATE x86-core-machine-api ibmpc-hardware-board-base
-        ibmpc-hardware-chip-uart16550 lib-storage)
+        ibmpc-hardware-chip-uart16550 lib-storage exe-nxvm-storage)
     add_test(NAME runos.memory COMMAND dll-runos-test-memory-check)
     add_test(NAME runos.acpi COMMAND dll-runos-test-memory-check acpi)
     add_test(NAME runos.acpi-4g COMMAND dll-runos-test-memory-check acpi 4096)
@@ -225,7 +225,7 @@ if(TARGET dll-runos)
             target_sources(${probe} PRIVATE integration/product/main.c ../../src/exe-nxvm/config.c ../../src/exe-nxvm/product.c)
             target_link_libraries(${probe} PRIVATE d3d11 cfgmgr32 ibmpc-hardware-chip-optical
                 ibmpc-hardware-chip-svga ibmpc-hardware-ata-dma ibmpc-hardware-chip-uart16550
-                lib-storage lib-ini lib-base x86-core-machine-api emulator-product ibmpc-product-hotkey
+                lib-storage exe-nxvm-storage lib-ini lib-base x86-core-machine-api emulator-product ibmpc-product-hotkey
                 ibmpc-hardware-board-base ibmpc-hardware-adapter)
         endif()
     endforeach()

@@ -1,3 +1,4 @@
+#include "nxvm_storage_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/storage/mode_interface.h"
@@ -131,7 +132,7 @@ lib_status dll_runos_product_config_kit(lib_u8 **out)
     status = lib_storage_file_read_owned(name, DLL_RUNOS_BOARD_KIT_BYTES, &kit, &size);
     if (status != LIB_STATUS_OK) return status;
     if (size != DLL_RUNOS_BOARD_KIT_BYTES) {
-        lib_release(kit);
+        exe_nxvm_storage_release(kit);
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     *out = kit;

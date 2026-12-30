@@ -1,6 +1,7 @@
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0a00
 #endif
+#include "nxvm_storage_interface.h"
 #include "host_ports.h"
 #include "lib/types/win32/memory_interface.h"
 #include "lib/types/memory_interface.h"
@@ -100,7 +101,7 @@ static lib_status dll_runos_product_start(const char *path, const dll_runos_prod
         }
         status = dll_runos_board_media_create(&disk, kit, &media);
         if (status != LIB_STATUS_OK) {
-            lib_release(kit);
+            exe_nxvm_storage_release(kit);
             return status;
         }
     }
@@ -168,7 +169,7 @@ static lib_status dll_runos_product_start(const char *path, const dll_runos_prod
     for (lib_size i = 0; i < optical.units; ++i) dll_runos_storage_optical_close(&optical.drives[i]);
     for (lib_size i = 0; i < scsi.units; ++i) dll_runos_storage_optical_close(&scsi.drives[i]);
     if (media) ibmpc_hardware_board_base_media_registry_destroy(media);
-    lib_release(kit);
+    exe_nxvm_storage_release(kit);
     if (disk.medium) {
         const lib_status closed = dll_runos_storage_vhd_close(&disk);
         if (closed != LIB_STATUS_OK) return closed;
