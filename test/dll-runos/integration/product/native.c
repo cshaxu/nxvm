@@ -314,7 +314,7 @@ static DWORD dll_runos_test_integration_product_switch_view(HANDLE input, HANDLE
 {
     const COORD prompt_end = dll_runos_test_integration_product_cursor;
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
-    const char *status[] = {"Neko's x86 Virtual Machine [0.5.0600]",
+    const char *status[] = {"Neko's x86 Virtual Machine [0.5.621.1.1]",
         "Copyright (c) 2012-2026 Xu Ha.", "Built on ", "Current Machine: RunOS (x64, WHP)",
         "Neko's x86 Virtual Machine is running in the window.",
         "While the machine is running:", "Ctrl+Alt+I", "Ctrl+Alt+F",
@@ -324,7 +324,7 @@ static DWORD dll_runos_test_integration_product_switch_view(HANDLE input, HANDLE
     if (error) return error;
     /* The banner and window status each contain "Machine ". Reject extra lifecycle output. */
     const char *screen = dll_runos_test_integration_product_screen;
-    const char *banner = lib_text_find_substring(screen, "Machine [0.5.0600]");
+    const char *banner = lib_text_find_substring(screen, "Machine [0.5.621.1.1]");
     const char *window = lib_text_find_substring(screen, "Machine is running in the window.");
     if (lib_text_find_substring(screen, "Machine ") != banner ||
         lib_text_find_substring(banner + 1, "Machine ") != window ||
@@ -609,7 +609,7 @@ static DWORD dll_runos_test_integration_product_interact(HANDLE input, HANDLE pr
         if (dll_runos_test_integration_product_sp2)
             error = dll_runos_test_integration_product_boot_sp2(input, process);
         else {
-            const char *status[] = {"Neko's x86 Virtual Machine [0.5.0600]",
+            const char *status[] = {"Neko's x86 Virtual Machine [0.5.621.1.1]",
                 "Copyright (c) 2012-2026 Xu Ha.", "Built on ", "Current Machine: RunOS (x64, WHP)",
                 "Neko's x86 Virtual Machine is running in the window.",
                 "While the machine is running:", "Ctrl+Alt+I", NULL};
