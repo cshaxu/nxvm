@@ -76,11 +76,11 @@ lib_status app_runos_machine_settle(app_runos_machine_engine *engine)
     if (status != LIB_STATUS_OK) return status;
     if (app_runos_machine_deadline_crossed(clock, time.elapsed_ticks)) {
         engine->halted = LIB_FALSE;
-    } else if (time.next_deadline_valid && time.next_deadline_tick <= clock->target_ticks) {
-        lib_u8 advanced;
-        status = x86_core_base_machine_advance_to_next_deadline(engine->core, &advanced);
+    } else if (time.next_deadline_valid && time.elapsed_ticks < clock->target_ticks) {
+        lib_u8 reached;
+        status = x86_core_base_machine_settle_host_time(engine->core, clock->target_ticks, &reached);
         if (status != LIB_STATUS_OK) return status;
-        if (advanced) engine->halted = LIB_FALSE;
+        if (reached) engine->halted = LIB_FALSE;
 
         /* The serviced edge may have armed a much closer successor. */
         status = x86_core_base_machine_capture_time_observation(engine->core, &time);

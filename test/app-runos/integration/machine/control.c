@@ -335,6 +335,12 @@ static void app_runos_test_integration_machine_exercise(lib_bool halt, lib_bool 
         /* Several elapsed periods must leave an IRQ service opportunity
          * between edges and a short wake for the outstanding one. */
         lib_test_assert(x86_core_base_machine_reset(engine.core) == LIB_STATUS_OK);
+        const lib_u64 partial = APP_RUNOS_TEST_INTEGRATION_MACHINE_HEARTBEAT_TICKS / 2u;
+        lib_u8 reached;
+        lib_test_assert(x86_core_base_machine_settle_host_time(engine.core, partial, &reached) == LIB_STATUS_OK);
+        lib_test_assert(!reached && app_runos_test_integration_machine_guest_ticks(&engine) == partial);
+        lib_test_assert(x86_core_base_machine_settle_host_time(engine.core, partial, &reached) == LIB_STATUS_OK);
+        lib_test_assert(!reached && app_runos_test_integration_machine_guest_ticks(&engine) == partial);
         app_runos_machine_heartbeat_set(&engine.clock, LIB_TRUE);
         engine.clock.active_counts = engine.clock.frequency / 20u;
         lib_test_assert(!app_runos_test_integration_machine_beats);
