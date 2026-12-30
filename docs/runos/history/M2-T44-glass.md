@@ -2795,3 +2795,29 @@ to Flip median/p95 8.288/9.907 ms. ROI p95/p99/max 32.959/34.376/
 66.812 ms, 121 above 33.3 and eight above 50. 925 RTC periods
 coalesced. Shorter issue path than P48 did not improve visible
 pacing. No adoption, release, installed change or code delta.
+
+S25 P51. Win7 SP1 edge53w, 1.16 diagnostic Overlay. Native
+1080p overlapping pair. An earlier device deadline serviced
+before a due display edge deferred capture until the next turn
+1414 times. Remaining delay request median 208 us. Rejected,
+including the risk of added display latency under backlog.
+Normal shutdown, 4560 moves, no DWM timing errors. QPF 1946904,
+QPC +0.130% vs calibrated TSC. 3599/3599 frames/refreshes.
+Central 60 s 3382 Flips, 16908 staging groups, 3371 paints,
+3369 changed ROI samples (56.15/s), 51.141 CPU seconds.
+Issue to Flip median/p95 9.135/10.765 ms. ROI p95/p99/max
+32.574/34.193/68.435 ms, 102 over 33.3 and five above 50.
+
+Independent completion audit found that promoting a prepared
+colour surface from the spare slot can change dimensions without
+allocating. A subsequent same-format depth draw could reuse an
+old-size depth, upload and staging set. Drop that set at successful
+promotion if either dimension changes. Keep same-size reuse,
+the normal allocation path, ordered colour and depth publication,
+and separate completion acknowledgements. No extra state, API,
+thread or allocation. Existing source_clear rejects full strips
+before additional source forwarding, no duplicate check needed.
+Windows hardware scanout-check gpu passed with 4x4 D16, cached
+4x5 colour, two submitted draws, ordered ACKs, pixel check and
+depth invalidation. Production +4 lines, tests +16. No performance
+claim from the independent fix. Joint release still pending.

@@ -1610,6 +1610,10 @@ void app_runos_machine_gpu_service(app_runos_machine_engine *engine)
         else if (FAILED(hr)) app_runos_machine_gpu_destroy(gpu);
         gpu->examined = LIB_FALSE;
         if (hr == S_OK && display->control.prepared.bytes) {
+            /* Promoting a cached colour target can change the extent
+             * without allocating. Depth belongs to the old extent. */
+            if (gpu->target.width != gpu->spare.width || gpu->target.height != gpu->spare.height)
+                app_runos_machine_release_depth(gpu);
             app_runos_machine_exchange(gpu);
             gpu->submitted = LIB_TRUE;
         }

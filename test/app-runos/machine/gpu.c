@@ -1755,12 +1755,26 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         strip.state.scissor[0] = 3;
         strip.state.scissor[2] = 4;
     }
+    /* Keep a 4x5 spare while a 4x4 draw owns the D16 cache. */
+    control->render = (app_runos_board_render){.pitch = 16, .rows = 5};
+    control->packets = length;
+    control->strip = strip;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, control->completed + 1);
+    control->render.rows = 4;
+    control->strip.state.depth_func = 8;
+    control->strip.state.depth_pitch = 8;
+    control->strip.state.depth_offset = 256;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, control->completed + 1);
+    lib_test_assert(engine->gpu.depth && engine->gpu.target.height == 4 && engine->gpu.spare.height == 5);
     /* The following DMA owns another surface. Both are submitted
      * before the first Map. The second result waits for its own ACK. */
     const lib_u32 before = control->completed;
     const app_runos_board_list second = {1, 36, APP_RUNOS_BOARD_DRAW_LIST, {length}};
     app_runos_board_packet other = draw;
     other.offset = 64;
+    other.rows = 5;
     lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000, &second, sizeof(second)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000 + sizeof(second), &other, sizeof(other)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x30000 + sizeof(second) + sizeof(other),
@@ -1780,6 +1794,8 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
     app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
     app_runos_test_machine_gpu_finish(engine, before + 2);
     lib_test_assert(!control->posted && pixels[23] == 0xff00u);
+    lib_test_assert(engine->gpu.target.height == 5 && !engine->gpu.depth);
+    other.rows = draw.rows;
 
     /* Both contained draws inherit red before either result is visible. */
     const app_runos_board_list pair = {1, 36, APP_RUNOS_BOARD_DRAW_LIST, {length, length}};
