@@ -2686,3 +2686,27 @@ cost or prove that moving disk work off-thread would recover those gaps.
 The extra console changes the deadline distribution. Of 1354 intervals
 without Flip, 734 had outstanding work. Both cadence gates remain open.
 No frozen or guest source change. No release or qualification claim.
+
+S25 P47. Same P43/P44 instrumented binary, Win7 SP1 dual48w
+Overlay. Installed 1.16, restarted, full native 1920x1080 with
+overlapping windows, no console behind. 4560 moves with composition
+and zero timing query errors. Normal guest shutdown and process exit.
+3600 DWM frames and 3600 refreshes across the aligned move endpoints.
+Central 60 s 3400 Flips, 17000 staging groups, 3392 paint returns
+and 3392 changed ROI samples (56.53/s). Process CPU 48.047 s.
+Issue to Flip median/p95/p99/max 8.647/10.300/11.963/33.008 ms.
+ROI intervals 16.731/32.345/34.035/83.817 ms. 97 over 33.3 and
+eight over 50 ms. Cold Flush 301.81 ms before central capture.
+Guest QPC 59917.75 vs calibrated TSC 59986.95 ms (-0.11536 percent).
+QPF 1951679. Outside 0.1 percent. No claim of clock closure.
+
+200 scan intervals without Flip. Eight had work outstanding,
+one was in a move, 112 between moves, 79 had a completed move in
+the preceding ACK interval. Of those with a DWM frame delta over
+one between successive move samples, 160 of 201 spent at least one
+refresh interval inside Sleep calls. Zero had a move that long.
+For Vista dual48v the corresponding counts are 120 and 67 of 281.
+Sleep spans include ready time and preemption. Counter increments
+alone do not prove a changed surface or a lost draw. Preserve the
+existing workloads. Both meet the internal median and p95 issue
+targets here but fail visible pacing. No release or installed change.
