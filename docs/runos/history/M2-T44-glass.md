@@ -2710,3 +2710,26 @@ Sleep spans include ready time and preemption. Counter increments
 alone do not prove a changed surface or a lost draw. Preserve the
 existing workloads. Both meet the internal median and p95 issue
 targets here but fail visible pacing. No release or installed change.
+
+S25 P48. Win7 SP1 rtc49w, disposable Overlay diagnostic at native
+1920x1080, overlapping pair, WDDM 1.16. No installed change. 4560
+moves and no DWM timing errors. QPF 1948486, inferred +0.0483%
+against the earlier 1949428 rate, not a guarantee across boots.
+3598 frames per 3598 refreshes over aligned guest endpoints. Host
+central 60 s, 3406 Flips, 17035 staging groups, 3394 paint returns
+and changed ROI samples (56.57/s). Issue to Flip median/p95
+8.830/10.144 ms. ROI interval p95/p99/max 32.160/34.360/67.417 ms,
+97 above 33.3 and ten above 50. Process CPU 51.891 s.
+
+61440 RTC periodic deadlines, 60906 PF acknowledgements. 534
+coalesced. 409 in host settlement after both a GPU wake marker and
+a native 70h exit since the unlatched edge. 293 had settlement,
+Flush begin/end, GPU wake, 70h exit and another periodic edge in
+that order among selected marks. The native index exit alone does
+not identify the selected register. GPU notification is concurrent.
+From fresh PF to C read median/p95/p99/max 0.0749/1.4051/1.6816/
+5.5594 ms. Of 210 intervals spanning multiple composition frames,
+66 overlapped a merge. 168 spent at least a refresh interval in
+Sleep calls, only 56 of those had a merge. 457 merges in 3173
+single-frame intervals. Treat missed multimedia ticks separately
+from the remainder of wake latency. No rate change or IRQ replay.
