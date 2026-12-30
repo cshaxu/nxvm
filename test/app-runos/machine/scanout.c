@@ -81,6 +81,16 @@ static void app_runos_test_machine_deadline(void)
     lib_test_assert(app_runos_machine_deadline_crossed(&clock, 1200u));
     clock.device_deadline = 2000u;
     lib_test_assert(!app_runos_machine_deadline_crossed(&clock, 1200u));
+    clock.wait_us = 100u;
+    clock.device_budget_us = 977u;
+    lib_test_assert(app_runos_machine_budget_us(&clock, 100u, LIB_TRUE, LIB_FALSE) == 977u);
+    lib_test_assert(app_runos_machine_budget_us(&clock, 80u, LIB_TRUE, LIB_FALSE) == 80u);
+    lib_test_assert(app_runos_machine_budget_us(&clock, 100u, LIB_TRUE, LIB_TRUE) == 100u);
+    lib_test_assert(app_runos_machine_budget_us(&clock, 100u, LIB_FALSE, LIB_FALSE) == 1000u);
+    clock.device_budget_us = 5000u;
+    lib_test_assert(app_runos_machine_budget_us(&clock, 100u, LIB_TRUE, LIB_FALSE) == 4000u);
+    clock.device_budget_us = 0u;
+    lib_test_assert(app_runos_machine_budget_us(&clock, 100u, LIB_TRUE, LIB_FALSE) == 100u);
 }
 
 static void app_runos_test_machine_pacing(void)

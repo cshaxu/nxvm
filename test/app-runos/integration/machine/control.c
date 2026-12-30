@@ -341,6 +341,7 @@ static void app_runos_test_integration_machine_exercise(lib_bool halt, lib_bool 
         engine.halted = LIB_TRUE;
         lib_test_assert(app_runos_machine_settle(&engine) == LIB_STATUS_OK);
         lib_test_assert(app_runos_test_integration_machine_beats == 1u && !engine.halted && engine.clock.wait_us == 100u);
+        lib_test_assert(engine.clock.device_budget_us == APP_RUNOS_TEST_INTEGRATION_MACHINE_HEARTBEAT_TICKS / 1000u);
         app_runos_machine_heartbeat_set(&engine.clock, LIB_FALSE);
     }
     emulator_machine_driver driver = app_runos_machine_driver(&engine);

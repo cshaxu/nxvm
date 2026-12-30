@@ -55,6 +55,13 @@ void app_runos_machine_heartbeat_set(app_runos_machine_heartbeat *clock, lib_boo
     clock->enabled = enabled;
 }
 
+static lib_u32 app_runos_machine_delay_us(lib_u64 ticks)
+{
+    if (ticks >= APP_RUNOS_MACHINE_MAX_WAIT_MS * APP_RUNOS_MACHINE_TICKS_PER_MS)
+        return APP_RUNOS_MACHINE_MAX_WAIT_MS * 1000u;
+    return (lib_u32)((ticks + 999u) / 1000u);
+}
+
 /* Re-enter the VP between due edges so the guest can acknowledge an IRQ
  * before a second edge arrives. Never advance beyond unpaused host time. */
 lib_status app_runos_machine_settle(app_runos_machine_engine *engine)
@@ -81,15 +88,16 @@ lib_status app_runos_machine_settle(app_runos_machine_engine *engine)
     }
 
     clock->device_deadline = time.next_deadline_valid ? time.next_deadline_tick : 0u;
+    clock->device_budget_us = 0u;
     clock->wait_us = APP_RUNOS_MACHINE_MAX_WAIT_MS * 1000u;
     if (!time.next_deadline_valid) return LIB_STATUS_OK;
+    if (time.next_deadline_tick > time.elapsed_ticks)
+        clock->device_budget_us = app_runos_machine_delay_us(time.next_deadline_tick - time.elapsed_ticks);
     if (time.next_deadline_tick <= clock->target_ticks) {
         /* One short VP opportunity before servicing the overdue edge. */
         clock->wait_us = 100u;
         return LIB_STATUS_OK;
     }
-    const lib_u64 delay = time.next_deadline_tick - clock->target_ticks;
-    if (delay < APP_RUNOS_MACHINE_MAX_WAIT_MS * APP_RUNOS_MACHINE_TICKS_PER_MS)
-        clock->wait_us = (lib_u32)((delay + 999u) / 1000u);
+    clock->wait_us = app_runos_machine_delay_us(time.next_deadline_tick - clock->target_ticks);
     return LIB_STATUS_OK;
 }

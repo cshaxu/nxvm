@@ -991,3 +991,52 @@ CPU 16.484 s. Discarded. Retain the real periodic deadline.
 Across 74.950 multimedia seconds the host advanced 213.687517 s and
 PM QPC 213.687449 s. The heartbeat target advanced 213.687518 s.
 Normal X exit. This separates guest tick loss from QPC oscillator error.
+
+Vista ack14v restored the original scheduler and sampled VP returns
+between D1 requests and register C reads. At 64 Hz from 10500 to 10520
+host seconds all 1280 edges were acknowledged. Median/p99 request to
+read 92.7/250.5 us. At 1024 Hz from 10675.491286 s, 61440 edges,
+59068 requests, 59068 reads with PF, latency 78.9/324.2 us. Of 2372
+overlaps, 1736 occurred during owner settlement, 636 on VP publication.
+1695 of 1736 owner overlaps followed port 70h access without a C read
+yet. At 10676.0287185 D1 was requested, VP returned at 70h at
+10676.0287811, settlement advanced the next period at 10676.0288074,
+C returned C0h at 10676.0288603. A single native return need not
+finish the acknowledgement. The 60 s sample produced 54 changes/s,
+p95/99 33.356/35.152 ms and 45.328 process CPU seconds. Guest sample
+span 74.985 multimedia seconds versus host 77.906579 and QPC 77.906920.
+These instrumented samples establish ordering, not release performance.
+
+grace14v limited an already overdue successor to one extra VP turn
+before forced settlement, leaving the periodic deadline active. From
+11017.469084 s it saw 61440 edges, 60184 requests, 1256 overlaps.
+Request to C median/p99 74.4/252.9 us. Host 76.605930, QPC 76.605560
+and multimedia 74.942 s. This still lost more than a second and
+delivered 3166 changed scans in 60 s (p95/99 33.424/49.932 ms),
+2570 sampled changes and CPU 45.109 s. Rejected the extra turn.
+The I/O APIC pin trace on the next original-scheduler Overlay boot
+confirmed pin 14 to vector 61h and pin 8 to D1h. 8286 of 9969 vector
+61h requests in grace14v were in the first ten seconds, but the slowest
+two five-second scan intervals were at seconds 15 to 25. IDE activity
+is a confounder. No evidence it explains those intervals. Both exited
+normally via X.
+
+Vista budget14v diagnostic. Keep the original wait timer, give the
+running VP the remaining virtual device budget when the device sets
+that timer. Host 75.864967 s, heartbeat target 75.864965 s, multimedia
+74.969 s. In 60 s from 11492.512094 the trace had 60778 requests,
+60778 C reads and 662 coalesced periods. This includes an already set
+flag at the window boundary. The owner overlap class after port 70h
+without intervening wake fell from 1344 to 20. Another 361 followed
+GPU wake after that port. CPU 48.188 s. 3164 changed scans with
+p95/99 33.419/50.086 ms, 3108 changes sampled at the host. Successive
+ten-second IDE counts 9213/1256/138/139/137/337 and changed scans
+522/511/450/554/574/553. The improvement in tick delivery does not
+establish a frame or CPU improvement. Normal X exit.
+
+Machine candidate reuses the existing observation, rounds to us and
+keeps the existing 4 ms cap. DMA write, earlier frame wake, timerless
+and no-device budgets covered. Local Windows incremental compile,
+scanout, GPU and control tests passed. Candidate under review for
+both guests in S15/S16. No release claim. Keep the timer wake cost,
+remaining overlaps, calibration and pause evidence open.

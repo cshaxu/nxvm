@@ -27,6 +27,7 @@ typedef struct app_runos_machine_heartbeat {
     lib_u64 vga_retry;
     lib_u64 next_key_frame, key_until;
     lib_u8 motion_frames;
+    lib_u32 device_budget_us;
     lib_u64 cpu_anchor;
     lib_u64 cpu_active;
     lib_bool cpu_unavailable;
@@ -34,6 +35,19 @@ typedef struct app_runos_machine_heartbeat {
     lib_bool enabled;
     lib_status status;
 } app_runos_machine_heartbeat;
+
+/* A short host wait can expire between the index and data accesses
+ * of an interrupt handler. Charge execution against device time while
+ * leaving the host timer and earlier display or DMA deadlines intact. */
+static inline lib_u32 app_runos_machine_budget_us(const app_runos_machine_heartbeat *clock,
+    lib_u32 delay, lib_bool armed, lib_bool writing)
+{
+    if (writing) return delay;
+    if (!armed) return 1000u;
+    if (delay == clock->wait_us && delay < clock->device_budget_us)
+        delay = clock->device_budget_us;
+    return delay > 4000u ? 4000u : delay;
+}
 
 /* A slice can publish an edge before host settlement. Leave its
  * successor for the next slice so the guest can acknowledge the IRQ. */

@@ -212,7 +212,7 @@ static lib_bool app_runos_machine_run(void *context)
          * Core still caps individual VP entries at 1 ms. DMA, input
          * and stop yield early. Retain polling without a wake timer. */
         const lib_bool armed = engine->timer && delay;
-        const lib_u32 budget_us = armed || writing ? (delay > 4000u ? 4000u : delay) : 1000u;
+        const lib_u32 budget_us = app_runos_machine_budget_us(&engine->clock, delay, armed, writing);
         const x86_core_base_machine_run_budget slice = {
             .ticks = budget_us * (APP_RUNOS_BOARD_TICKS_PER_SECOND / 1000000u)
         };
