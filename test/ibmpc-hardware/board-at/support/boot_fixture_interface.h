@@ -1,0 +1,7 @@
+#ifndef IBMPC_HARDWARE_TEST_BOARD_AT_SUPPORT_BOOT_FIXTURE_INTERFACE_H
+#define IBMPC_HARDWARE_TEST_BOARD_AT_SUPPORT_BOOT_FIXTURE_INTERFACE_H
+#include "ibmpc-hardware/board-at/kbc_interface.h"
+
+lib_bool ibmpc_hardware_test_board_at_support_at_boot_bat_ready(const ibmpc_hardware_board_at_kbc *kbc);
+lib_status ibmpc_hardware_test_board_at_support_at_boot_keyboard_repeat(const ibmpc_hardware_board_at_kbc *kbc, lib_u64 *ticks);
+#endif

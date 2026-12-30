@@ -5,7 +5,7 @@
 
 /* Native C ABI. Change the revision with any incompatible A or launch layout.
  * The host owns every borrowed string until synchronous launch returns. */
-#define NXVM_BACKEND_ABI 1u
+#define NXVM_BACKEND_ABI 2u
 
 typedef struct nxvm_backend_pair {
     const char *section;
@@ -13,7 +13,18 @@ typedef struct nxvm_backend_pair {
     const char *value;
 } nxvm_backend_pair;
 
+/* Immutable UI identity supplied by the executable for one launch. */
+typedef struct nxvm_backend_product {
+    const char *name;
+    const char *banner;
+    const char *build_timestamp;
+    const char *machine;
+    void (*show_banner)(const struct nxvm_backend_product *product, lib_bool whp);
+    void (*show_machine)(const char *machine, lib_bool whp);
+} nxvm_backend_product;
+
 typedef struct nxvm_backend_request {
+    const nxvm_backend_product *product;
     lib_i32 argc;
     char **argv;
     const char *directory; /* Absolute, with trailing separator. */
@@ -30,6 +41,7 @@ typedef struct nxvm_backend_descriptor {
     lib_u32 size;
     lib_u32 abi;
     const char *identity;
+    const char *build_timestamp; /* DLL provenance, never the product release. */
     lib_i32 (*launch)(const nxvm_backend_request *request);
 } nxvm_backend_descriptor;
 
@@ -42,7 +54,7 @@ const nxvm_backend_descriptor *nxvm_backend_query(void);
     const nxvm_backend_descriptor *nxvm_backend_query(void) \
     { \
         static const nxvm_backend_descriptor descriptor = { \
-            sizeof(nxvm_backend_descriptor), NXVM_BACKEND_ABI, (id), (fn) \
+            sizeof(nxvm_backend_descriptor), NXVM_BACKEND_ABI, (id), __DATE__ " " __TIME__, (fn) \
         }; \
         return &descriptor; \
     }

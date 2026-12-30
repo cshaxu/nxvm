@@ -36,8 +36,8 @@ try {
     assert.throws(() => temp.checkCache(scratch), /Non-cache/);
     fs.unlinkSync(ordinary);
     const tree = path.join(build, '.ninja', name);
-    const testDir = path.join(tree, 'test-app-example-unit');
-    const sample = '.ninja/' + name + '/test-app-example-unit/fixture.nes';
+    const testDir = path.join(tree, 'test-dll-example-unit');
+    const sample = '.ninja/' + name + '/test-dll-example-unit/fixture.nes';
     run(['run-example'], 'receipts');
     fs.mkdirSync(path.dirname(tree));
     fs.mkdirSync(tree);

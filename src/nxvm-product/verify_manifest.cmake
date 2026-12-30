@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.23)
-if(NOT DEFINED CORPUS_ROOT)
-    set(CORPUS_ROOT "${CMAKE_CURRENT_LIST_DIR}")
-endif()
-set(LIBRARY_ROOT "${CORPUS_ROOT}")
-include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_manifest.cmake")

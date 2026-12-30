@@ -31,7 +31,11 @@ async function exercise() {
     const act = (action, ...args) => handoff(state, action, args);
     await assert.rejects(() => act('review', 'new'), /paths/);
     await assert.rejects(() => act('commit', git('write-tree'), 'bad'), /Review/);
+    await assert.rejects(() => act('review', '--paths-sha256=bad'), /digest mismatch/);
+    const paths = require('node:crypto').createHash('sha256').update('new\0old\0').digest('hex');
+    const checked = await act('review', '--paths-sha256=' + paths);
     state = await act('review', 'new', 'old');
+    assert.deepEqual(checked.review, state.review);
     const tree = state.review.tree;
     await assert.rejects(() => act('commit', 'wrong', 'bad'), /Review/);
     fs.writeFileSync('new', 'edit');

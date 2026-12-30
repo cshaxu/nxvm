@@ -76,8 +76,8 @@ function checkLink(file, item, checked) {
 // build output by digest. Every selected file also needs byte review.
 function runtimeFile(name) {
     const file = name.replace(/^\.ninja\/[^/]+\//, '');
-    return /^test-app-[\w-]+\/[\w-]+\.(nes|mns)$/.test(file) ||
-        /^app-[\w-]+\/test\/lease-[\da-zA-Z]{6}\/(test disk\.vhd|[\w-]+\.(bin|ini|exe))$/.test(file) ||
+    return /^test-dll-[\w-]+\/[\w-]+\.(nes|mns)$/.test(file) ||
+        /^dll-[\w-]+\/test\/lease-[\da-zA-Z]{6}\/(test disk\.vhd|[\w-]+\.(bin|ini|exe))$/.test(file) ||
         /^test\/[\w-]+-firmware-(build|embedding)\/(invalid\/[\w-]+\.asm|[\w-]+\.(rom|c))$/.test(file) ||
         /^(?:[\w.-]+\/)*Testing\/Temporary\/LastTests?(Failed)?\.log(?:\.tmp[\da-f]+)?$/.test(file);
 }

@@ -1,0 +1,16 @@
+#ifndef IBMPC_HARDWARE_TEST_BOARD_XT_CONTROLLER_FIXTURE_INTERFACE_H
+#define IBMPC_HARDWARE_TEST_BOARD_XT_CONTROLLER_FIXTURE_INTERFACE_H
+#include "ibmpc-hardware/board-xt/xt_ppi_keyboard_interface.h"
+
+lib_status ibmpc_hardware_test_board_xt_xt_ppi_initialize(ibmpc_hardware_board_xt_ppi_keyboard *keyboard,
+    const ibmpc_hardware_board_xt_ppi_keyboard_config *config, x86_core_base_machine_context *machine);
+void ibmpc_hardware_test_board_xt_xt_ppi_finalize(ibmpc_hardware_board_xt_ppi_keyboard *keyboard);
+lib_bool ibmpc_hardware_test_board_xt_xt_ppi_unpublished(const ibmpc_hardware_board_xt_ppi_keyboard *keyboard);
+lib_bool ibmpc_hardware_test_board_xt_xt_ppi_expect_byte_ready(const ibmpc_hardware_board_xt_ppi_keyboard *keyboard,
+    lib_bool expected);
+lib_bool ibmpc_hardware_test_board_xt_xt_ppi_expect_irq1(const ibmpc_hardware_board_xt_ppi_keyboard *keyboard,
+    lib_bool expected);
+lib_bool ibmpc_hardware_test_board_xt_xt_ppi_expect_nmi(const ibmpc_hardware_board_xt_ppi_keyboard *keyboard,
+    lib_bool expected);
+lib_bool ibmpc_hardware_test_board_xt_xt_construction_rollback(void);
+#endif

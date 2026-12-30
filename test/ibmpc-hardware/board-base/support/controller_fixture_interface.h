@@ -1,0 +1,36 @@
+#ifndef IBMPC_HARDWARE_TEST_BOARD_BASE_SUPPORT_CONTROLLER_FIXTURE_INTERFACE_H
+#define IBMPC_HARDWARE_TEST_BOARD_BASE_SUPPORT_CONTROLLER_FIXTURE_INTERFACE_H
+#include "ibmpc-hardware/board-base/machine_board_interface.h"
+#include "ibmpc-hardware/board-base/hdc_config_interface.h"
+#include "ibmpc-hardware/board-base/fdc_config_interface.h"
+#include "ibmpc-hardware/chips/fdc8272/fdc8272_interface.h"
+#include "ibmpc-hardware/chips/hdc/hdc_interface.h"
+#include "../fdc_values.h"
+
+lib_bool ibmpc_hardware_test_board_base_support_fdc_binding_matches(const ibmpc_hardware_board_base_state *board,
+    const x86_core_base_machine_context *machine, ibmpc_hardware_board_base_media_id media_id, lib_u8 dma_channel);
+ibmpc_hardware_board_base_fdc_config ibmpc_hardware_test_board_base_support_fdc_connection_config(
+    const ibmpc_hardware_board_base_state *board);
+ibmpc_hardware_board_base_fdc_drive_bindings ibmpc_hardware_test_board_base_support_fdc_drive_bindings(
+    const ibmpc_hardware_board_base_state *board);
+lib_bool ibmpc_hardware_test_board_base_support_fdc_advance_ticks(ibmpc_hardware_board_base_state *board, lib_u64 ticks);
+void ibmpc_hardware_test_board_base_support_fdc_reset(ibmpc_hardware_board_base_state *board);
+void ibmpc_hardware_test_board_base_support_dma_transfers(ibmpc_hardware_board_base_state *board, x86_core_base_machine_context *machine,
+    lib_u64 transfers, lib_u8 controllers);
+void ibmpc_hardware_test_board_base_support_fdc_advance(ibmpc_hardware_board_base_state *board);
+void ibmpc_hardware_test_board_base_support_fdc_refresh(ibmpc_hardware_board_base_state *board);
+lib_bool ibmpc_hardware_test_board_base_support_fdc_interrupt_matches(const ibmpc_hardware_board_base_state *board,
+    lib_bool asserted);
+lib_status ibmpc_hardware_test_board_base_support_fdc_capture(const ibmpc_hardware_board_base_state *board,
+    ibmpc_hardware_chips_fdc8272_observation *observation);
+lib_u8 ibmpc_hardware_test_board_base_support_controller_scan_interrupt(ibmpc_hardware_board_base_state *board);
+lib_bool ibmpc_hardware_test_board_base_support_hdc_binding_is_present(const ibmpc_hardware_board_base_state *board);
+void ibmpc_hardware_test_board_base_support_hdc_service(ibmpc_hardware_board_base_state *board);
+ibmpc_hardware_chips_hdc_observation ibmpc_hardware_test_board_base_support_hdc_observe(const ibmpc_hardware_board_base_state *board);
+lib_u8 ibmpc_hardware_test_board_base_support_hdc_irq_pending(const ibmpc_hardware_board_base_state *board);
+ibmpc_hardware_board_base_media_id ibmpc_hardware_test_board_base_support_hdc_slave_media_id(const ibmpc_hardware_board_base_state *board);
+ibmpc_hardware_board_base_hdc_config ibmpc_hardware_test_board_base_support_hdc_connection_config(const ibmpc_hardware_board_base_state *board);
+lib_bool ibmpc_hardware_test_board_base_support_fdc_advance_due(ibmpc_hardware_board_base_state *board);
+lib_bool ibmpc_hardware_test_board_base_support_fdc_finish_command_wait(ibmpc_hardware_board_base_state *board);
+lib_bool ibmpc_hardware_test_board_base_support_fdc_irq_source_is_asserted(const ibmpc_hardware_board_base_state *board);
+#endif

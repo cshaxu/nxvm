@@ -9,7 +9,7 @@ const { impact, protect, preflight, receivers, receiverFiles } = require('../../
 // the real index, ancestry and worktree transitions below.
 const products = ['assets/runoswhp.dll', 'assets/nxvm64.exe'];
 assert.deepEqual(receivers([], products, true, true).outputs, products);
-for (const dir of ['src/app-runos', 'test/app-runos', 'cmake/runos', 'tools/runos']) {
+for (const dir of ['src/dll-runos', 'test/dll-runos', 'cmake/runos', 'tools/runos']) {
     const paths = [dir + '/probe'];
     assert.deepEqual(receivers(paths, products, true, true), {
         product: 'runos', layers: ['runos'], outputs: [products[0]]
@@ -18,25 +18,25 @@ for (const dir of ['src/app-runos', 'test/app-runos', 'cmake/runos', 'tools/runo
     assert.deepEqual(receivers(paths, products, true, false).outputs, products);
 }
 // Private backend edits, mixed roots, common ABI and missing baseline.
-const pc = ['nxvm', 'myob300', 'mypc110'];
+const pc = ['nxvm', 'ob300', 'pc110'];
 const native = [...pc.map(k => 'assets/' + k + 'whp.dll'), products[0]];
-const soft = [...pc, 'my5160', 'my5170', 'myraidenii'].flatMap(k =>
+const soft = [...pc, '5160', '5170', 'raidenii'].flatMap(k =>
     ['32', '64'].map(a => 'assets/' + k + a + '.dll'));
-const roster = [...native, ...soft, 'assets/mynes64.dll', 'assets/mynes32.dll', 'assets/nxvm64.exe', 'assets/nxvm32.exe'];
+const roster = [...native, ...soft, 'assets/nes64.dll', 'assets/nes32.dll', 'assets/nxvm64.exe', 'assets/nxvm32.exe'];
 const selected = paths => receivers(paths, roster, true, true).outputs;
 assert.deepEqual(receiverFiles(), [...roster].sort());
-assert.deepEqual(selected(['assets/nxvm.ini', 'assets/runos/data', 'src/app-mynes/a.c']),
-    selected(['src/app-mynes/a.c']));
-assert.deepEqual(selected(['src/app-my5160/CMakeLists.txt']), selected(['src/app-my5160/main.c']));
-assert.deepEqual(selected(['test/app-myob300/integration/desktop_probe.js']),
-    selected(['test/app-myob300/integration/desktop_native.c']));
+assert.deepEqual(selected(['assets/nxvm.ini', 'assets/runos/data', 'src/dll-nes/a.c']),
+    selected(['src/dll-nes/a.c']));
+assert.deepEqual(selected(['src/dll-5160/CMakeLists.txt']), selected(['src/dll-5160/main.c']));
+assert.deepEqual(selected(['test/dll-ob300/integration/desktop_probe.js']),
+    selected(['test/dll-ob300/integration/desktop_native.c']));
 const whp = ['src/x86-core-whp/executor.c', 'test/x86-core-whp/integration/machine_smoke.c'];
-assert.deepEqual(selected(['src/app-host/main.c']), roster);
-assert.deepEqual(selected(['src/app-mynes/product/main.c']), ['assets/mynes64.dll', 'assets/mynes32.dll']);
+assert.deepEqual(selected(['src/exe-nxvm/main.c']), roster);
+assert.deepEqual(selected(['src/dll-nes/product/main.c']), ['assets/nes64.dll', 'assets/nes32.dll']);
 assert.deepEqual(selected(whp), native);
 assert.deepEqual(receivers([], roster, false, false, 'x86-core-whp').outputs, native);
 assert.deepEqual(selected(['src/x86-core-soft/core.c']), soft);
-assert.deepEqual(selected([...whp, 'src/app-mypc110/main.c']), [...native, ...soft.filter(f => f.includes('mypc110'))]);
+assert.deepEqual(selected([...whp, 'src/dll-pc110/main.c']), [...native, ...soft.filter(f => f.includes('pc110'))]);
 assert.deepEqual(selected(['src/x86-core-base/machine.h']), [...native, ...soft]);
 assert.deepEqual(receivers(whp, roster, true, false).outputs, roster);
 
@@ -50,14 +50,14 @@ try {
         '[commit]', 'gpgsign = false', '[core]', 'hooksPath = no-hooks',
         '[remote "origin"]', 'url = .', ''
     ].join('\n'));
-    for (const dir of ['src/app-runos', 'src/lib', 'tools/nxvm', 'assets/runos', 'assets/other'])
+    for (const dir of ['src/dll-runos', 'src/lib', 'tools/nxvm', 'assets/runos', 'assets/other'])
         fs.mkdirSync(dir, { recursive: true });
     const write = (f, data) => fs.writeFileSync(f, data);
     write('src/lib/common.c', 'original');
-    write('src/app-runos/main.c', 'preview');
+    write('src/dll-runos/main.c', 'preview');
     write('assets/runoswhp.dll', 'runos');
     write('assets/nxvm64.exe', 'other');
-    git('add', '--', 'src/lib/common.c', 'src/app-runos/main.c', 'assets/runoswhp.dll', 'assets/nxvm64.exe');
+    git('add', '--', 'src/lib/common.c', 'src/dll-runos/main.c', 'assets/runoswhp.dll', 'assets/nxvm64.exe');
     const tree = git('rev-parse', git('write-tree') + ':src/lib');
     write('tools/nxvm/shared_baseline.json', JSON.stringify({ trees: { 'src/lib': tree } }));
     git('add', '--', 'tools/nxvm/shared_baseline.json');
@@ -101,16 +101,16 @@ try {
     write('assets/nxvm.ini', '[vm]');
     assert(impact(undefined, true).assetsOnly);
     assert.deepEqual(impact(undefined, true, undefined, 'runos').outputs, [products[0]]);
-    fs.mkdirSync('test/app-runos', { recursive: true });
-    write('test/app-runos/example.c', 'test');
+    fs.mkdirSync('test/dll-runos', { recursive: true });
+    write('test/dll-runos/example.c', 'test');
     assert(impact(undefined, true).testOnly);
-    fs.unlinkSync('test/app-runos/example.c');
+    fs.unlinkSync('test/dll-runos/example.c');
     fs.unlinkSync('assets/nxvm.ini');
-    write('src/app-runos/probe.c', 'new');
+    write('src/dll-runos/probe.c', 'new');
     assert.throws(() => impact(undefined, true, undefined, 'nxvm'), /Cannot isolate/);
     const scoped = impact(undefined, true);
     assert.deepEqual(scoped.outputs, ['assets/runoswhp.dll']);
-    assert.deepEqual(scoped.changed, ['src/app-runos/probe.c']);
+    assert.deepEqual(scoped.changed, ['src/dll-runos/probe.c']);
     protect(scoped);
     const { pendingOutputs, recordPublication } = require('../../tools/shared/baseline.js');
     const journal = path.resolve('build/publication.json');
@@ -121,7 +121,9 @@ try {
         rows, baseline: base, baseProof: { reliable: true } } };
     write(journal, JSON.stringify(publication));
     recordPublication(journal, publication);
-    assert.deepEqual(impact(undefined, true).pending, [target]);
+    const retry = impact(undefined, true);
+    assert.deepEqual(retry.pendingOutputs, [target]);
+    assert.equal(retry.pending, undefined, 'Receiver evidence cannot block Git review');
     assert.deepEqual(pendingOutputs(base, []), []);
     write(target, 'external');
     assert.throws(() => impact(undefined, true), /Unverified release change/);
@@ -134,16 +136,16 @@ try {
     write('assets/nxvm64.exe', 'changed');
     assert.throws(() => protect(scoped), /Unrelated/);
     write('assets/nxvm64.exe', 'other');
-    git('add', '--', 'src/app-runos/probe.c');
+    git('add', '--', 'src/dll-runos/probe.c');
     git('commit', '-m', 'private');
-    write('src/app-runos/main.c', 'second edit');
+    write('src/dll-runos/main.c', 'second edit');
     const pending = impact(undefined, true);
-    assert.deepEqual(pending.changed, ['src/app-runos/main.c', 'src/app-runos/probe.c']);
+    assert.deepEqual(pending.changed, ['src/dll-runos/main.c', 'src/dll-runos/probe.c']);
     assert.equal(pending.baseline, base);
     assert.equal(pending.product, 'runos');
-    git('mv', 'src/lib/common.c', 'src/app-runos/common.c');
+    git('mv', 'src/lib/common.c', 'src/dll-runos/common.c');
     const moved = impact(base, true);
-    assert(moved.changed.includes('src/lib/common.c') && moved.changed.includes('src/app-runos/common.c'));
+    assert(moved.changed.includes('src/lib/common.c') && moved.changed.includes('src/dll-runos/common.c'));
     assert.equal(moved.product, 'all');
     fs.appendFileSync(proof, ' ');
     assert.equal(selectBase().reliable, false);

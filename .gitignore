@@ -5,20 +5,20 @@
 *.exe
 *.dll
 # Flat release inventory. Keep runtime state private.
-!/assets/my516032.dll
-!/assets/my516064.dll
-!/assets/my517032.dll
-!/assets/my517064.dll
-!/assets/mynes32.dll
-!/assets/mynes64.dll
-!/assets/myob30032.dll
-!/assets/myob30064.dll
-!/assets/myob300whp.dll
-!/assets/mypc11032.dll
-!/assets/mypc11064.dll
-!/assets/mypc110whp.dll
-!/assets/myraidenii32.dll
-!/assets/myraidenii64.dll
+!/assets/516032.dll
+!/assets/516064.dll
+!/assets/517032.dll
+!/assets/517064.dll
+!/assets/nes32.dll
+!/assets/nes64.dll
+!/assets/ob30032.dll
+!/assets/ob30064.dll
+!/assets/ob300whp.dll
+!/assets/pc11032.dll
+!/assets/pc11064.dll
+!/assets/pc110whp.dll
+!/assets/raidenii32.dll
+!/assets/raidenii64.dll
 !/assets/nxvm32.dll
 !/assets/nxvm32.exe
 !/assets/nxvm64.dll
@@ -29,7 +29,7 @@
 
 # MyNES integration ROM fixtures are owner-local BYOROM inputs.  Tests may
 # discover them locally, but no ROM bytes are repository artifacts.
-/test/app-mynes/roms/*.nes
+/test/dll-nes/roms/*.nes
 
 # PC110 runtime CMOS is user-owned machine state, never a release artifact.
 /assets/mypc110/mypc110-dstn.cmos

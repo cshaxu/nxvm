@@ -25,7 +25,7 @@ async function readInput(file) {
 
 // Only these runtime test inputs have audited consumers. A rename,
 // new file, or anything outside this list still changes the build key.
-const leaf = /^test\/(?:tools\/(?:(?:owners|coverage|partial|impact|application|handoff|publication)\.js|verify_automation\.cmake)|(?:x86-core-(?:base|soft|whp)|nxvm-hardware|nxvm-machine|nxvm-product)\/MANIFEST\.sha256)$/;
+const leaf = /^test\/(?:tools\/(?:(?:owners|coverage|partial|impact|application|handoff|publication)\.js|verify_automation\.cmake)|(?:x86-core-(?:base|soft|whp)|ibmpc-hardware|ibmpc-machine)\/MANIFEST\.sha256)$/;
 
 function testInputs(row, leaves) {
     if (row.owner === 'repository' || row.group === 'checks') {
@@ -81,7 +81,8 @@ function reviewed(files) {
     if (!files.length || files.length !== actual.length || new Set(files).size !== files.length ||
         files.some(file => !actual.includes(file)))
         throw new Error('Explicit paths must exactly match the staged diff');
-    git('diff', '--exit-code', '--quiet', '--', ...files);
+    const dirty = new Set(git('diff', '--name-only', '--no-renames', '-z').split('\0'));
+    if (files.some(file => dirty.has(file))) throw new Error('Unstaged change to a reviewed path');
     git('diff', '--cached', '--check');
     return git('write-tree');
 }
@@ -105,6 +106,14 @@ async function handoff(state, action, args, saveCommit) {
     }
     if (pending) throw new Error('Push the preceding owner first');
     if (action === 'review') {
+        // A large rename exceeds CMD's argument limit. Bind the caller's
+        // independently selected, NUL-delimited list to the exact index.
+        if (args.length === 1 && args[0].startsWith('--paths-sha256=')) {
+            const paths = git('diff', '--cached', '--name-only', '--no-renames', '-z');
+            if (args[0] !== '--paths-sha256=' + createHash('sha256').update(paths).digest('hex'))
+                throw new Error('Explicit paths digest mismatch');
+            args = paths.split('\0').filter(Boolean);
+        }
         const tree = reviewed(args);
         console.log(git('diff', '--cached', '--no-ext-diff', '--no-textconv', '--stat', '-p'));
         console.log('Reviewed tree', tree);

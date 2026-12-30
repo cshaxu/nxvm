@@ -11,7 +11,7 @@ const [app, mode, prefix, binary, probe, helper, host, consoleProbe] = process.a
 const work = require('../../tools/shared/workspace.js').fixture(path.basename(prefix));
 const media = path.resolve('../nxvm-assets');
 const owner = app.replace(/-whp$/, '');
-const fixture = 'test/app-' + owner + '/integration/nxvm.ini';
+const fixture = 'test/' + require('../../tools/shared/layers.js').component(owner) + '/integration/nxvm.ini';
 const base = 'assets/' + owner + '/' + owner;
 const run = (program, ...args) => execFileSync(program, args, {
     cwd: work, windowsHide: true, encoding: 'utf8', timeout: 300000
@@ -29,7 +29,7 @@ function nesProduct(file) {
         fs.writeFileSync(config, vm + body);
         const result = spawnSync(exe, [], { cwd: work, windowsHide: true, timeout: 15000, encoding: 'utf8' });
         assert.equal(result.status, code, result.stderr);
-        if (code === 2) assert.match(result.stderr, /MyNES: invalid arguments/);
+        if (code === 2) assert.match(result.stderr, /NES: invalid arguments/);
     }
     // A cartridge can create a .sav file. Keep every write in the private root.
     const cart = path.join(work, 'fixture game.nes');
@@ -72,7 +72,7 @@ function desktop() {
         const card = pc ? 'pc110/pc110-personaware-slave.img' : 'ob300/system10-aba-common.bin';
         const disk = pc ? 'pc110/pc110-personaware-master-derived.img' : 'ob300/ob300-c.img';
         const crc = pc ? '68a22286' : '302f07c5';
-        execFileSync(process.execPath, ['test/app-myob300/integration/desktop_probe.js',
+        execFileSync(process.execPath, ['test/dll-ob300/integration/desktop_probe.js',
             '--exe', host, '--dll', binary, '--ini', fixture, '--card', path.join(media, 'media-nxvm', card),
             '--disk', path.join(media, 'media-nxvm', disk), '--cmos', seed, '--native-probe', probe,
             '--complete-crc', crc, '--work', dir, '--seconds', '235', '--standard',

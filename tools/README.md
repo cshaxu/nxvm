@@ -121,6 +121,7 @@ tools\delivery.cmd publish BUILD_ID
 tools\delivery.cmd test PUBLISH_ID full
 git add -- EXACT_PATHS
 tools\delivery.cmd review TEST_ID EXACT_PATHS
+tools\delivery.cmd review TEST_ID --paths-sha256=SHA256_OF_EXACT_NUL_DELIMITED_GIT_PATHS
 tools\delivery.cmd commit REVIEW_ID TREE "MESSAGE"
 tools\delivery.cmd push COMMIT_RUN_ID FULL_COMMIT
 ```
@@ -226,14 +227,13 @@ delivery or prove that unrelated changes are safe to omit.
 | Compile one public component | `tools\build.cmd component x86-core-base --no-pause` |
 | Check that component's canonical units | `tools\test.cmd component x86-core-base unit` |
 | Include its integrations | `tools\test.cmd component lib full` |
-| Compile a component and outward consumers | `tools\build.cmd --from nxvm-hardware --no-pause` |
+| Compile a component and outward consumers | `tools\build.cmd --from ibmpc-hardware --no-pause` |
 | Run outward tests | `tools\test.cmd --from x86-core-soft full` |
 | Build one App | `tools\build.cmd --from runos --no-pause` |
 | Test only one App | `tools\test.cmd app mynes unit` |
 
 Use lib, kvm, emulator, x86-debug, ibmpc-product, x86-core-base,
-x86-core-soft, x86-core-whp (x64 only), nxvm-hardware, nxvm-machine
-or nxvm-product. The last six live outside the
+x86-core-soft, x86-core-whp (x64 only), ibmpc-hardware or ibmpc-machine. The last five live outside the
 SoftPC sync. Test defaults to full for component, app and --from.
 An integration-only selection requires runnable cases. --from follows
 [consumer edges](shared/layers.js) including test links, never a list

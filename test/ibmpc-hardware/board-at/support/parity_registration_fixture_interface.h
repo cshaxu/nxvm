@@ -1,0 +1,7 @@
+#ifndef IBMPC_HARDWARE_TEST_BOARD_AT_SUPPORT_PARITY_REGISTRATION_FIXTURE_INTERFACE_H
+#define IBMPC_HARDWARE_TEST_BOARD_AT_SUPPORT_PARITY_REGISTRATION_FIXTURE_INTERFACE_H
+#include "lib/types/scalar_interface.h"
+
+void ibmpc_hardware_test_board_at_support_at_parity_reject_ports(lib_bool reject);
+lib_bool ibmpc_hardware_test_board_at_support_at_parity_rejection_reached(void);
+#endif

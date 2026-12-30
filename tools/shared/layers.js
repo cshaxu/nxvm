@@ -4,20 +4,24 @@
 // Test-only edges (notably the PC110 desktop probe) never propagate back
 // through the package graph.
 const consumers = {
-    lib: ['kvm', 'x86-core-base', 'nxvm-product', 'mynes', 'myraidenii'],
-    kvm: ['emulator', 'nxvm-hardware'],
-    emulator: ['nxvm-machine', 'nxvm-product', 'x86-debug', 'mynes', 'myraidenii'],
-    'x86-debug': ['ibmpc-product', 'nxvm-machine'],
-    'ibmpc-product': ['nxvm-product', 'runos'],
+    lib: ['kvm', 'x86-core-base', 'ibmpc-machine', 'mynes', 'myraidenii'],
+    kvm: ['emulator', 'ibmpc-hardware'],
+    emulator: ['ibmpc-machine', 'x86-debug', 'mynes', 'myraidenii'],
+    'x86-debug': ['ibmpc-product', 'ibmpc-machine'],
+    'ibmpc-product': ['ibmpc-machine', 'runos'],
     'x86-core-base': ['x86-core-soft', 'x86-core-whp'],
-    'x86-core-soft': ['nxvm-hardware', 'myraidenii'],
+    'x86-core-soft': ['ibmpc-hardware', 'myraidenii'],
     'x86-core-whp': ['nxvm', 'myob300', 'mypc110', 'runos'],
-    'nxvm-hardware': ['nxvm-machine', 'runos'],
-    'nxvm-machine': ['nxvm-product'],
-    'nxvm-product': ['nxvm', 'my5160', 'my5170', 'myob300', 'mypc110']
+    'ibmpc-hardware': ['ibmpc-machine', 'runos'],
+    'ibmpc-machine': ['nxvm', 'my5160', 'my5170', 'myob300', 'mypc110']
 };
 const apps = new Set(Object.values(consumers).flat().filter(k => !Object.hasOwn(consumers, k)));
 
+// Profiles and ownership records retain their independent product IDs.
+const stem = app => app.replace(/^my/, '');
+const component = app => app === 'host' ? 'exe-nxvm' : 'dll-' + stem(app);
+const byStem = new Map([...apps].map(app => [stem(app), app]));
+const backend = name => byStem.get(name);
 function outward(roots) {
     const selected = new Set(roots);
     for (const owner of selected) {
@@ -34,13 +38,13 @@ function roots(files) {
         const path = file.split('/');
         if (path[0] === 'docs' || path[0] === 'assets') continue;
         // The desktop reader and its JS driver serve both portable machines.
-        if (/^test\/app-myob300\/integration\/desktop_(native\.c|probe\.js)$/.test(file))
+        if (/^test\/dll-ob300\/integration\/desktop_(native\.c|probe\.js)$/.test(file))
             owners.add('mypc110');
-        if (/^test\/app-nxvm\/diagnostic\/product\//.test(file))
+        if (/^test\/dll-nxvm\/diagnostic\/product\//.test(file))
             for (const pc of ['my5160', 'my5170']) owners.add(pc);
         if (['src', 'test'].includes(path[0])) {
             if (Object.hasOwn(consumers, path[1])) owners.add(path[1]);
-            else if (path[1].startsWith('app-') && apps.has(path[1].slice(4))) owners.add(path[1].slice(4));
+            else if (path[1].startsWith('dll-') && backend(path[1].slice(4))) owners.add(backend(path[1].slice(4)));
             else return [];
         } else if (['cmake', 'tools'].includes(path[0]) && path[1] === 'runos') owners.add('runos');
         else return [];
@@ -72,19 +76,19 @@ const hardware = [
 
 function changes(files) {
     const paths = files.filter(file => !file.startsWith('docs/') && !file.startsWith('assets/') &&
-        file !== 'src/nxvm-hardware/MANIFEST.sha256');
+        file !== 'src/ibmpc-hardware/MANIFEST.sha256');
     const apps = new Set();
     for (const path of paths) {
-        if (!path.startsWith('src/nxvm-hardware/')) return selection(roots(files));
-        const match = hardware.find(([pattern]) => pattern.test(path.slice('src/nxvm-hardware/'.length)));
+        if (!path.startsWith('src/ibmpc-hardware/')) return selection(roots(files));
+        const match = hardware.find(([pattern]) => pattern.test(path.slice('src/ibmpc-hardware/'.length)));
         if (!match) return selection(roots(files));
         for (const app of match[1]) apps.add(app);
     }
-    return apps.size ? { layers: ['nxvm-hardware', ...apps] } : selection(roots(files));
+    return apps.size ? { layers: ['ibmpc-hardware', ...apps] } : selection(roots(files));
 }
 
 const affected = files => changes(files).layers;
-module.exports = { changes, outward, affected, apps, roots, selection };
+module.exports = { changes, outward, affected, apps, roots, selection, stem, component, backend };
 
 if (require.main === module) {
     const { cmake } = require('./cmake.js');

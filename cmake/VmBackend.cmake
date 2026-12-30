@@ -18,7 +18,7 @@ function(repository_bind_services directory)
                 set(leaf "${CMAKE_MATCH_2}")
                 if(NOT leaf MATCHES "^(lib|kvm)-types$")
                     string(REPLACE "${leaf}"
-                        "$<IF:$<BOOL:$<TARGET_PROPERTY:NXVM_BACKEND>>,app-host-services,${leaf}>"
+                        "$<IF:$<BOOL:$<TARGET_PROPERTY:NXVM_BACKEND>>,exe-nxvm-services,${leaf}>"
                         link "${link}")
                 endif()
             endif()
@@ -30,7 +30,7 @@ function(repository_bind_services directory)
     endforeach()
     get_property(children DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
     foreach(child IN LISTS children)
-        if(child MATCHES "/src/" AND NOT child MATCHES "/src/(app-host|lib|kvm|emulator)(/|$)")
+        if(child MATCHES "/src/" AND NOT child MATCHES "/src/(exe-nxvm|lib|kvm|emulator)(/|$)")
             repository_bind_services("${child}")
         endif()
     endforeach()

@@ -41,10 +41,10 @@ function(x86_core_soft_test_expect_rejected marker)
         message(FATAL_ERROR "Expected ${marker}: ${output}${error}")
     endif()
 endfunction()
-file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "target_link_libraries(x86-core-soft-cpu PRIVATE app-probe)\n")
+file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "target_link_libraries(x86-core-soft-cpu PRIVATE dll-probe)\n")
 x86_core_soft_test_expect_rejected("Forbidden x86-core-soft build dependency")
 foreach(link IN ITEMS
-        "target_link_libraries\n(x86-core-soft-cpu PRIVATE app-probe)"
+        "target_link_libraries\n(x86-core-soft-cpu PRIVATE dll-probe)"
         "target_link_libraries(x86-core-soft-fpu PRIVATE x86-core-soft-cpu)"
         "TARGET_LINK_LIBRARIES(x86-core-soft-cpu PRIVATE base)")
     file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "${link}\n")

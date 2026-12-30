@@ -3,9 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { hash } = require('./publication.js');
-const { apps } = require('./layers.js');
+const { apps, backend } = require('./layers.js');
 const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product',
-    'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'nxvm-hardware', 'nxvm-machine', 'nxvm-product'];
+    'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'ibmpc-hardware', 'ibmpc-machine'];
 const profiles = { xt: 'my5160', at: 'my5170', runos: 'runos' };
 
 function owner(id, name, labels) {
@@ -13,12 +13,12 @@ function owner(id, name, labels) {
     if (Object.hasOwn(profiles, key)) return profiles[key];
     if (packages.includes(key)) return key;
     if (name === 'repository.myob300-desktop-data') return 'myob300';
-    if (name === 'nxvm-machine.integration/backend_contract_whp') return 'nxvm-machine';
+    if (name === 'ibmpc-machine.integration/backend_contract_whp') return 'ibmpc-machine';
     if (name.startsWith('integration.')) return 'nxvm';
     if (labels.includes('nxvm-whp')) return 'nxvm';
     if (labels.includes('host')) return 'host';
     if (labels.includes('repository')) return 'repository';
-    const owners = labels.map(l => packages.includes(l) ? l : l.replace(/^app-/, '')).filter(l => apps.has(l) || packages.includes(l));
+    const owners = labels.map(l => l.startsWith('dll-') ? backend(l.slice(4)) : l).filter(l => apps.has(l) || packages.includes(l));
     if (owners.length !== 1) throw Error('Unassigned or ambiguous test: ' + id + '/' + name);
     return owners[0];
 }
@@ -55,10 +55,10 @@ const sources = new Set([
     'x86-core-base.src-manifest', 'x86-core-soft.source-manifest',
     'lib.linux-build-contract', 'lib.component-dag', 'kvm.naming',
     'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
-    'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'nxvm-machine.corpus', 'nxvm-product.corpus', 'nxvm-hardware.corpus', 'x86-core-soft.corpus',
+    'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'ibmpc-machine.corpus', 'ibmpc-hardware.corpus', 'x86-core-soft.corpus',
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
-    'nxvm-machine.test-ownership', 'nxvm-product.test-ownership',
-    'nxvm-hardware.test-ownership', 'nxvm-hardware.app-test-support-boundary',
+    'ibmpc-machine.test-ownership',
+    'ibmpc-hardware.test-ownership', 'ibmpc-hardware.app-test-support-boundary',
     'x86-core-soft.cpu/address-span-boundary', 'x86-core-soft.cpu/decode-admission-boundary',
     'x86-core-soft.cpu/host-arithmetic-boundary', 'x86-core-soft.cpu/stack-frame-boundary',
     'x86-core-soft.machine/chip-boundary'
@@ -79,10 +79,10 @@ const fixtureDirs = new Map([
 
 const workDirs = new Map([
     ['unit.nxvm-firmware-embedding', 'test/nxvm-firmware-embedding'],
-    ['nxvm-hardware.cpu-bus-boundary-negative', 'cpu-bus-boundary-negative'],
+    ['ibmpc-hardware.cpu-bus-boundary-negative', 'cpu-bus-boundary-negative'],
     ['unit.fdc-boundary-negative', 'fdc-boundary-negative'],
-    ['nxvm-hardware.test-route-partition-negative', 'route-partition-probe'],
-    ['nxvm-hardware.dependency-dag-negative', 'dependency-dag-negative']
+    ['ibmpc-hardware.test-route-partition-negative', 'route-partition-probe'],
+    ['ibmpc-hardware.dependency-dag-negative', 'dependency-dag-negative']
 ]);
 const probeDirs = new Map([
     ['ibmpc-product.corpus-negative', 'corpus-negative'],
@@ -90,7 +90,7 @@ const probeDirs = new Map([
     ['x86-core-soft.cpu/stack-frame-verifier-negative', 'stack-frame-negative'],
     ['emulator.verifier-negative', 'verifier-probe'],
     ['x86-debug.corpus-negative', 'corpus-negative'],
-    ['nxvm-hardware.verifier-negative', 'verifier-probe'],
+    ['ibmpc-hardware.verifier-negative', 'verifier-probe'],
     ['x86-core-soft.verifier-negative', 'verifier-probe']
 ]);
 
@@ -140,7 +140,7 @@ function lane(target, name) {
     if (target === 'mypc110' && /^mypc110\.integration\/real-firmware-(fdc-reset|resume-boot-handoff|cold-boot-handoff)$/.test(name))
         return '-firmware';
     if (target === 'mynes' && name.startsWith('mynes.integration/')) return '-rom';
-    if (target === 'nxvm' && (name.startsWith('integration.app-nxvm-test-integration-') ||
+    if (target === 'nxvm' && (name.startsWith('integration.dll-nxvm-test-integration-') ||
         name.startsWith('integration.vm-profile-floppy-boot-matrix.'))) return '-media';
     return '';
 }

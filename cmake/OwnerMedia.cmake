@@ -18,21 +18,22 @@ function(owner_media app mode target probe helper deadline)
 endfunction()
 
 if(REPOSITORY_BUILD_MYNES)
-    owner_media(mynes NROM app-mynes app-mynes-test-diagnostic-owner-rom-probe
-        app-mynes-test-diagnostic-controller-input-probe 600 "$<TARGET_FILE:app-mynes-test-integration-product-console>")
+    owner_media(mynes NROM dll-nes dll-nes-test-diagnostic-owner-rom-probe
+        dll-nes-test-diagnostic-controller-input-probe 600 "$<TARGET_FILE:dll-nes-test-integration-product-console>")
     foreach(cart IN ITEMS MMC1 UXROM MMC3 MMC3_SMB3 MMC3_TMNT3)
-        owner_media(mynes ${cart} app-mynes
-            app-mynes-test-diagnostic-owner-rom-probe app-mynes-test-diagnostic-controller-input-probe 600)
+        owner_media(mynes ${cart} dll-nes
+            dll-nes-test-diagnostic-owner-rom-probe dll-nes-test-diagnostic-controller-input-probe 600)
     endforeach()
 endif()
 if(REPOSITORY_BUILD_MYRAIDENII)
-    owner_media(myraidenii window app-myraidenii app-myraidenii-test-integration-selected-set-startup-probe
-        app-myraidenii-test-integration-selected-set-product-console 300)
+    owner_media(myraidenii window dll-raidenii dll-raidenii-test-integration-selected-set-startup-probe
+        dll-raidenii-test-integration-selected-set-product-console 300)
 endif()
 if(REPOSITORY_BUILD_WHP)
     foreach(app IN ITEMS mypc110 myob300)
-        if(TARGET app-${app}-whp)
-            owner_media(${app} desktop app-${app}-whp app-myob300-test-integration-desktop-native app-myob300-test-integration-desktop-native 1620)
+        string(REGEX REPLACE "^my" "" stem "${app}")
+        if(TARGET dll-${stem}-whp)
+            owner_media(${app} desktop dll-${stem}-whp dll-ob300-test-integration-desktop-native dll-ob300-test-integration-desktop-native 1620)
         endif()
     endforeach()
 endif()
@@ -41,16 +42,16 @@ function(pc_profile_media)
         return()
     endif()
     owner_media(${NXVM_PRODUCT_ARTIFACT_NAME} setup ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}
-        app-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe app-nxvm-test-diagnostic-product-private-desktop 202)
+        dll-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe dll-nxvm-test-diagnostic-product-private-desktop 202)
 endfunction()
 
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
     owner_media(nxvm window ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}
-        app-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe app-nxvm-test-diagnostic-product-private-desktop 202)
+        dll-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe dll-nxvm-test-diagnostic-product-private-desktop 202)
     if(REPOSITORY_BUILD_WHP)
         foreach(mode IN ITEMS window dos)
             owner_media(nxvm-whp ${mode} ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}-whp
-                app-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe app-nxvm-test-diagnostic-product-private-desktop 202)
+                dll-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe dll-nxvm-test-diagnostic-product-private-desktop 202)
         endforeach()
     endif()
 else()

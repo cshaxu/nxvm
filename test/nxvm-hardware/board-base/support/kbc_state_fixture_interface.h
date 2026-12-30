@@ -1,9 +1,0 @@
-#ifndef NXVM_HARDWARE_TEST_BOARD_BASE_SUPPORT_KBC_STATE_FIXTURE_INTERFACE_H
-#define NXVM_HARDWARE_TEST_BOARD_BASE_SUPPORT_KBC_STATE_FIXTURE_INTERFACE_H
-#include "nxvm-hardware/board-base/machine_board_interface.h"
-
-lib_bool nxvm_hardware_test_board_base_support_kbc_aux_enabled(const nxvm_hardware_board_base_state *board);
-lib_bool nxvm_hardware_test_board_base_support_keyboard_scanning(const nxvm_hardware_board_base_state *board);
-lib_i32 nxvm_hardware_test_board_base_support_keyboard_repeat_cadence(nxvm_hardware_board_base_state *board,
-    lib_u64 initial_ticks, lib_u64 repeat_ticks);
-#endif

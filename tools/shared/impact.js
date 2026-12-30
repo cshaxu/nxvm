@@ -3,6 +3,7 @@
 // HEAD only inventories pending edits when no receipt exists. This forces full coverage.
 // Use --no-renames so moves across an ownership boundary expand the scope.
 const { git, head } = require('./handoff.js');
+const { stem, backend } = require('./layers.js');
 const { hash } = require('./publication.js');
 const fs = require('node:fs');
 const split = value => value.split('\0').filter(Boolean);
@@ -15,12 +16,12 @@ function receiverFiles() {
     return ['assets/nxvm32.exe', 'assets/nxvm64.exe', ...[...apps].flatMap(app => [
         ...(app === 'runos' ? [] : ['32', '64']),
         ...(hardware.includes(app) ? ['whp'] : [])
-    ].map(suffix => 'assets/' + app + suffix + '.dll'))].sort();
+    ].map(suffix => 'assets/' + stem(app) + suffix + '.dll'))].sort();
 }
 
 function receiverOwner(file) {
     if (/^assets\/nxvm(32|64)\.exe$/.test(file)) return 'host';
-    return /^assets\/([a-z0-9]+?)(?:32|64|whp)\.dll$/.exec(file)?.[1];
+    return backend(/^assets\/([a-z0-9]+?)(?:32|64|whp)\.dll$/.exec(file)?.[1]);
 }
 
 function receivers(changed, all, delivery, reliable, from) {
@@ -67,7 +68,7 @@ function impact(base, delivery, from, requested) {
                 git('hash-object', file) !== git('rev-parse', 'HEAD:' + file)))
                 throw Error('Unverified release change: ' + file);
         }
-        if (pending.length) scope.pending = pending;
+        if (pending.length) scope.pendingOutputs = pending;
     }
     if (requested) {
         const { apps } = require('./layers.js');
@@ -87,7 +88,7 @@ function impact(base, delivery, from, requested) {
             if (hashes[index] !== trees[dir]) throw new Error('Changed frozen tree: ' + dir);
     }
     if (delivery && baseProof.reliable && inputs.length && layers.length &&
-        inputs.every(f => /^test\/app-[^/]+\//.test(f))) scope.testOnly = true;
+        inputs.every(f => /^test\/dll-[^/]+\//.test(f))) scope.testOnly = true;
     if (delivery && !requested && !from && baseProof.reliable && !inputs.length &&
         changed.some(f => f.startsWith('assets/')) && !images.length) scope.assetsOnly = true;
     const excluded = all.filter(f => scope.testOnly || !outputs.includes(f));

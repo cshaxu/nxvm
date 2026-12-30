@@ -1,0 +1,11 @@
+#ifndef IBMPC_HARDWARE_TEST_BOARD_BASE_SUPPORT_CMOS_FIXTURE_INTERFACE_H
+#define IBMPC_HARDWARE_TEST_BOARD_BASE_SUPPORT_CMOS_FIXTURE_INTERFACE_H
+#include "ibmpc-hardware/board-base/machine_board_interface.h"
+
+void ibmpc_hardware_test_board_base_support_cmos_advance(ibmpc_hardware_board_base_state *board, lib_u64 ticks);
+lib_u8 ibmpc_hardware_test_board_base_support_cmos_scan_interrupt(ibmpc_hardware_board_base_state *board);
+lib_u8 ibmpc_hardware_test_board_base_support_cmos_get_interrupt(ibmpc_hardware_board_base_state *board);
+void ibmpc_hardware_test_board_base_support_cmos_reset(ibmpc_hardware_board_base_state *board);
+lib_u8 ibmpc_hardware_test_board_base_support_cmos_read_register(const ibmpc_hardware_board_base_state *board, lib_u8 index);
+void ibmpc_hardware_test_board_base_support_cmos_report_failure(ibmpc_hardware_board_base_state *board, lib_i32 failed);
+#endif

@@ -1,0 +1,9 @@
+#ifndef IBMPC_HARDWARE_TEST_BOARD_AT_SUPPORT_STATE_FIXTURE_INTERFACE_H
+#define IBMPC_HARDWARE_TEST_BOARD_AT_SUPPORT_STATE_FIXTURE_INTERFACE_H
+#include "ibmpc-hardware/board-at/kbc_interface.h"
+
+lib_bool ibmpc_hardware_test_board_at_support_kbc_aux_enabled(const ibmpc_hardware_board_at_kbc *kbc);
+lib_bool ibmpc_hardware_test_board_at_support_keyboard_scanning(const ibmpc_hardware_board_at_kbc *kbc);
+lib_i32 ibmpc_hardware_test_board_at_support_keyboard_repeat_cadence(ibmpc_hardware_board_at_kbc *kbc, lib_u64 initial_ticks,
+    lib_u64 repeat_ticks);
+#endif

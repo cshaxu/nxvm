@@ -81,7 +81,7 @@ to the selected product's `etc/operations/policy/source-policy.md`.
 
 ## Windows VM bootstrap
 
-T618 permits only app-host bootstrap to use native Windows module
+T618 permits only exe-nxvm bootstrap to use native Windows module
 validation, restricted loading and export lookup for the selected DLL.
 Keep general platform services in Lib. The shared launch header at
 src/nxvm_backend_interface.h is the only composition ABI between host

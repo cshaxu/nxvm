@@ -1,19 +1,13 @@
 # NXVM
 
-Neko's x86 Virtual Machine is a portable x86 PC emulator with an integrated
-debugger. NXVM is the repository's current, bootable whole-machine product.
-The approved direction is one build-fixed executable per machine: IBM 5160 XT,
-IBM 5170 AT, default PC/AT, and later IBM Palm Top PC 110.
-They share an extensible architecture and one NXVM.ini configuration format.
-CPU-family implementations remain reusable. This is the target, not a claim
-that the INI/fixed-build cutover is implemented. All implemented machines remain
-supported; the former NXVDM plan is withdrawn.
+Neko's x86 Virtual Machine has one Windows frontend per bitness.
+Choose a backend DLL by filename in `assets/nxvm.ini`. The frontend
+displays the NXVM version and its build time followed by the current
+machine and execution mode. The backend owns machine-specific settings.
 
-## runos
-
-[runos](docs/runos/README.md) is an independent Windows x64 App under
-[RunOS](docs/runos/README.md#app-checks). It targets full-speed firmware boot from a
-single fixed VHD. The current scaffold provides design and governance only.
+The available backends include five PC models, [RunOS](docs/runos/README.md),
+[NES](docs/mynes/README.md) and [Raiden II](docs/myraidenii/README.md).
+RunOS uses the 64-bit frontend and WHP.
 
 ## Introduction
 
@@ -92,10 +86,10 @@ manual-project, Autotools, and Makefile instructions are retired.
    Keep console_control, display and initial_full_screen in [vm].
    Supply the selected backend's [machine] settings in the same file.
    See the [release matrix](docs/rules/EXECUTION.md#required-release-variants).
-   For MyNES select mynes64.dll and replace [machine] with a single
+   For MyNES select nes64.dll and replace [machine] with a single
    `rom=../../nxvm-assets/roms-mynes/tmnt3.nes` entry for your own ROM.
    Resolve paths relative to the installed INI, including when adapting
-   examples from test/app-*/integration.
+   examples from test/dll-*/integration.
 3. In the NXVM Console, use `help` to inspect available commands.
 4. Supply only your own legally obtained boot media when experimenting with a
    guest; the repository does not provide or distribute guest media.

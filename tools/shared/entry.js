@@ -178,7 +178,7 @@ async function build(cmake, supervisor, app, from, selection) {
         const tool = key => cache.match(new RegExp('^CMAKE_' + key + ':FILEPATH=(.+)$', 'm'))[1];
         execute(dir, path.basename(row.target) + '-services', [cmake, '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DIMAGE=' + row.binary, '-DWIDTH=' + (row.arch === 'x64' ? 64 : 32),
-            '-P', 'test/app-host/verify_services.cmake']);
+            '-P', 'test/exe-nxvm/verify_services.cmake']);
         if (!row.whp) continue;
         execute(dir, row.app + '-links', [cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DBINARY=' + row.source, '-DOWNER=x86-core-whp', '-P', 'test/verify_machine_links.cmake']);

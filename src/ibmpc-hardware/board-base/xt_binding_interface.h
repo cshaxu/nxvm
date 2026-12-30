@@ -1,0 +1,9 @@
+#ifndef IBMPC_HARDWARE_BOARD_BASE_XT_BINDING_INTERFACE_H
+#define IBMPC_HARDWARE_BOARD_BASE_XT_BINDING_INTERFACE_H
+#include "ibmpc-hardware/board-base/machine_board_interface.h"
+#include "ibmpc-hardware/board-xt/xt_ppi_keyboard_interface.h"
+
+extern const ibmpc_hardware_board_base_keyboard_binding ibmpc_hardware_board_base_xt_binding;
+lib_status ibmpc_hardware_board_base_set_xt_ppi_fault_input(ibmpc_hardware_board_base_state *board,
+    ibmpc_hardware_board_xt_ppi_fault_input input, lib_i32 asserted);
+#endif

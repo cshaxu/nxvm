@@ -1,0 +1,5 @@
+if(NOT DEFINED CORPUS_ROOT)
+    set(CORPUS_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+endif()
+set(NXVM_CHECK_PACKAGE ibmpc-machine)
+include("${CMAKE_CURRENT_LIST_DIR}/../ibmpc-hardware/verify_corpus.cmake")

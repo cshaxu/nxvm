@@ -5,20 +5,25 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { hash, inspect } = require('./publication.js');
 const read = file => fs.readFileSync(file, 'utf8');
-const banners = { nxvm: "Neko's x86 Virtual Machine",
-    mypc110: 'MyPC110', myob300: 'MyOB300', mynes: 'MyNES', myraidenii: 'MyRaidenII', runos: 'RunOS' };
+const { apps, component, stem } = require('./layers.js');
+
+function entryFile(app) {
+    const product = ['runos', 'myraidenii', 'mynes'].includes(app) ? '/product' : '';
+    return 'src/' + component(app) + product + '/main.c';
+}
 
 function identity(app) {
-    if (app === 'host') return { banner: 'nxvm:', revision: 'nxvm_backend_query' };
-    const banner = banners[app] || 'My' + app.slice(2);
-    const separate = ['mynes', 'myraidenii'].includes(app);
-    const header = app === 'runos' ? 'src/app-runos/product/main.c' : separate ?
-        'src/app-' + app + '/product/version_interface.h' : 'src/nxvm-product/composition/version.h';
-    const version = app === 'runos' ? /\.banner = "RunOS ([\d.]+)"/ : separate ? /_PRODUCT_VERSION "([\d.]+)"/ :
-        /^#define NXVM_PRODUCT_COMPOSITION_VERSION "([\d.]+)"$/m;
-    const match = read(header).match(version);
-    if (!match) throw new Error('Missing release version in ' + header);
-    return { banner, revision: match[1] };
+    if (app === 'host') {
+        const source = read('src/exe-nxvm/version.h');
+        const name = source.match(/^#define EXE_NXVM_PRODUCT_NAME "([^"]+)"$/m);
+        const version = source.match(/^#define EXE_NXVM_PRODUCT_VERSION "([\d.]+)"$/m);
+        if (!name || !version) throw Error('Missing frontend release identity');
+        return { banner: name[1], revision: version[1] };
+    }
+    if (!apps.has(app)) throw Error('Unknown backend: ' + app);
+    const label = read(entryFile(app)).match(/^NXVM_BACKEND_DEFINE\("([^"]+)",/m);
+    if (!label) throw Error('Missing machine label in ' + entryFile(app));
+    return { machine: label[1] };
 }
 
 function candidates(dir, phase) {
@@ -27,9 +32,9 @@ function candidates(dir, phase) {
         const [id, tree, profile, app, binary, filename, from, to, digest] = line.split('|');
         const [arch] = id.split('-');
         const whp = filename.endsWith('whp.dll');
-        const { banner, revision } = identity(app);
+        const product = identity(app);
         const width = arch === 'x86' ? '32' : '64';
-        const expected = app === 'host' ? 'nxvm' + width + '.exe' : app + (whp ? 'whp' : width) + '.dll';
+        const expected = app === 'host' ? 'nxvm' + width + '.exe' : stem(app) + (whp ? 'whp' : width) + '.dll';
         if ((whp && (arch !== 'x64' || !['nxvm', 'mypc110', 'myob300', 'runos'].includes(app))) ||
             (app === 'runos' && !whp) || !/^[a-z0-9]+$/.test(app) || filename !== expected ||
             !tree.startsWith(path.resolve('build/.ninja').replaceAll('\\', '/') + '/') ||
@@ -40,10 +45,9 @@ function candidates(dir, phase) {
         if (phase !== 'initial' && hash(binary) !== digest) throw Error('Changed linked candidate: ' + binary);
         const info = inspect(source, arch, whp, Number(from) * 1000, Number(to) * 1000 + 999);
         const data = fs.readFileSync(source);
-        if (info.digest !== digest || ![revision, banner].every(s =>
-            data.includes(s) || data.includes(Buffer.from(s, 'utf16le'))))
+        if (info.digest !== digest || !Object.values(product).every(s => data.includes(s)))
             throw new Error('Release identity mismatch: ' + source);
-        return { id, tree, profile, app, binary, arch, whp, banner, revision, source,
+        return { id, tree, profile, app, binary, arch, whp, ...product, source,
             target: 'assets/' + filename, ...info };
     });
 }
@@ -60,8 +64,8 @@ function stampMechanism(tree, ninja, tools, ...products) {
         inspector: hash(require.resolve('./publication.js')), epoch: process.env.SOURCE_DATE_EPOCH };
     const variants = products.flatMap(product => {
         const [id, profile, app] = product.split('|');
-        const declaration = hash(app === 'host' ? 'src/app-host/CMakeLists.txt' : 'cmake/PublishProducts.cmake');
-        const source = 'src/app-' + app + (['runos', 'myraidenii', 'mynes'].includes(app) ? '/product' : '') + '/main.c';
+        const declaration = hash(app === 'host' ? 'src/exe-nxvm/CMakeLists.txt' : 'cmake/PublishProducts.cmake');
+        const source = entryFile(app);
         const entry = edges.find(line => line.includes('/' + source + ' | ') && line.includes(app + '.stamp '));
         const match = entry?.match(/^build (.+?): C_COMPILER__\S+_Release .+? \| (\S+\.stamp) /);
         if (!match) throw Error('Missing Release stamp dependency: ' + id + '/' + app);
@@ -71,7 +75,7 @@ function stampMechanism(tree, ninja, tools, ...products) {
             const target = path.relative(tree, binary).replaceAll('\\', '/');
             const wiring = edges.filter(line => {
                 const lhs = line.slice(6, line.indexOf(': ')).split(' | ')[0];
-                return lhs === object || lhs.split(' ').includes(target) || lhs.endsWith(app + '-build-stamp') ||
+                return lhs === object || lhs.split(' ').includes(target) || lhs.endsWith(component(app) + '-build-stamp') ||
                     lhs.endsWith(' ' + stamp);
             });
             return { ...common, declaration, id, profile, app, source, digest: hash(source), filename, target,

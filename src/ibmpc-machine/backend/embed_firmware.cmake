@@ -1,0 +1,31 @@
+# Build-only byte conversion: no raw firmware or input paths enter tracked source.
+if(NOT APP_OWNER MATCHES "^dll_[a-z0-9_]+$")
+    message(FATAL_ERROR "Expected App firmware owner")
+endif()
+set(source "#include \"ibmpc-machine/runtime/input_interface.h\"\n\n")
+foreach(role IN ITEMS BIOS_0 BIOS_1 VIDEO CMOS FONT)
+    set(path "${INPUT_${role}}")
+    if(path STREQUAL "LIB_NULL")
+        set(view_${role} "{LIB_NULL, 0u}")
+        continue()
+    endif()
+    if(NOT EXISTS "${path}")
+        message(FATAL_ERROR "Missing firmware build input: ${role}")
+    endif()
+    file(READ "${path}" bytes HEX)
+    if(bytes STREQUAL "")
+        message(FATAL_ERROR "Empty firmware build input: ${role}")
+    endif()
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${bytes}")
+    string(REPEAT "0x[0-9a-f][0-9a-f]," 16 line_pattern)
+    string(REGEX REPLACE "(${line_pattern})" "\\1\n" bytes "${bytes}")
+    string(TOLOWER "${role}" field)
+    string(APPEND source "static const lib_u8 ${APP_OWNER}_firmware_${field}[] = {\n${bytes}\n};\n\n")
+    set(view_${role} "{${APP_OWNER}_firmware_${field}, sizeof(${APP_OWNER}_firmware_${field})}")
+endforeach()
+string(APPEND source "const ibmpc_machine_runtime_assets ${APP_OWNER}_firmware_assets = {\n"
+    "    .bios = {${view_BIOS_0}, ${view_BIOS_1}},\n"
+    "    .video = ${view_VIDEO},\n"
+    "    .cmos_seed = ${view_CMOS},\n"
+    "    .font = ${view_FONT}\n};\n")
+file(WRITE "${OUTPUT}" "${source}")

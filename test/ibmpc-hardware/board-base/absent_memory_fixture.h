@@ -1,0 +1,8 @@
+#ifndef IBMPC_HARDWARE_TEST_BOARD_BASE_ABSENT_MEMORY_FIXTURE_H
+#define IBMPC_HARDWARE_TEST_BOARD_BASE_ABSENT_MEMORY_FIXTURE_H
+#include "ibmpc-hardware/board-base/machine_board_interface.h"
+
+lib_bool ibmpc_hardware_test_board_base_absent_memory_is_configured(ibmpc_hardware_board_base_state *board);
+lib_status ibmpc_hardware_test_board_base_absent_memory_registration_failure(ibmpc_hardware_board_base_state *board,
+    const ibmpc_hardware_board_base_absent_memory_config *config, lib_size *out_attempts);
+#endif

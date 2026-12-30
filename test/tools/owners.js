@@ -60,11 +60,11 @@ function checkGenerated() {
 {
     const graph = 'x64-default.nxvm';
     const media = ['integration.vm-profile-floppy-boot-matrix.example.ini',
-        'integration.app-nxvm-test-integration-dos-nxvm-dos-prompt'];
-    const linear = 'integration.app-nxvm-test-diagnostic-linear-hardware';
+        'integration.dll-nxvm-test-integration-dos-nxvm-dos-prompt'];
+    const linear = 'integration.dll-nxvm-test-diagnostic-linear-hardware';
     const cases = [...media, linear];
     const tests = new Map(cases.map(name => [name, { name, command: ['example'],
-        properties: [{ name: 'LABELS', value: ['integration', 'app-nxvm'] }] }]));
+        properties: [{ name: 'LABELS', value: ['integration', 'dll-nxvm'] }] }]));
     const rows = partition(cases.map(name => ({ id: graph, name, group: 'integration' })),
         new Map([[graph, tests]]));
     assert.deepEqual(rows.find(row => row.task.endsWith('-media')).expected, media);
@@ -122,7 +122,7 @@ async function check() {
         events.push(row.task);
     });
     assert.deepEqual(events, [gate.task, work[0].task, component.task]);
-    for (const owner of ['x86-core-soft', 'nxvm-hardware']) {
+    for (const owner of ['x86-core-soft', 'ibmpc-hardware']) {
         const scan = owner + '.test-types-boundary';
         const vectors = Array.from({ length: 97 }, (_, i) => owner + '.vector-' + i);
         const expected = [...vectors, scan];

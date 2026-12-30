@@ -12,10 +12,10 @@ const { hash } = require('./publication.js');
 // These integrations consume native binaries under the App or Board label.
 // The remaining product tests use the software variant.
 const nativeTests = new Map([
-    ['nxvm-machine.integration/backend_contract_whp', 'x86-core-whp'],
-    ['integration.app-nxvm-test-integration-dos-nxvm-control-lifecycle-whp', 'nxvm'],
-    ['integration.app-nxvm-test-integration-hdd-nxvm-int13-pio-whp', 'nxvm'],
-    ['integration.app-nxvm-test-diagnostic-linear-hardware', 'nxvm'],
+    ['ibmpc-machine.integration/backend_contract_whp', 'x86-core-whp'],
+    ['integration.dll-nxvm-test-integration-dos-nxvm-control-lifecycle-whp', 'nxvm'],
+    ['integration.dll-nxvm-test-integration-hdd-nxvm-int13-pio-whp', 'nxvm'],
+    ['integration.dll-nxvm-test-diagnostic-linear-hardware', 'nxvm'],
     ['nxvm-whp.integration/window', 'nxvm'],
     ['nxvm-whp.integration/dos', 'nxvm'],
     ['myob300.integration/desktop', 'myob300'],
@@ -33,13 +33,13 @@ function graphs(dir, rows, component, layers) {
             applies: component ? (_, props) => props.find(p => p.name === 'LABELS').value.includes(component) : undefined });
         else if (id.endsWith('-default')) result.set(id, { tree, required: ['unit', 'integration', 'checks'] });
         else if (id.endsWith('-runos')) result.set(id, { tree, required: ['unit', 'integration', 'checks'],
-            applies: name => name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === 'x86-core-soft.links/app-runos-test-soft-check' });
+            applies: name => name.startsWith('runos.') || name === 'x86-core-whp.links/dll-runos' || name === 'x86-core-soft.links/dll-runos-test-soft-check' });
         else result.set(id, { tree, required: id.startsWith('x64-') ? ['unit', 'integration'] : ['unit'] });
     }
     const softCheck = path.join(dir, 'soft-check.txt');
     if (fs.existsSync(softCheck)) result.set('x64-runos', {
         tree: fs.readFileSync(softCheck, 'utf8').trim(), required: ['unit', 'integration'],
-        applies: name => name === 'runos.soft' || name === 'x86-core-soft.links/app-runos-test-soft-check'
+        applies: name => name === 'runos.soft' || name === 'x86-core-soft.links/dll-runos-test-soft-check'
     });
     if (layers.length) {
         const { owns } = require('./application.js');
@@ -54,9 +54,9 @@ function graphs(dir, rows, component, layers) {
                 const labels = properties.find(p => p.name === 'LABELS').value;
                 if (labels.includes('host')) return available.has('host');
                 const native = nativeTests.get(name);
-                if (native === 'x86-core-whp') return layers.includes(native) || layers.includes('nxvm-machine');
+                if (native === 'x86-core-whp') return layers.includes(native) || layers.includes('ibmpc-machine');
                 if (native) return variants.some(row => row.whp && row.app === native);
-                if (name === 'x86-core-soft.links/nxvm-machine-test-runtime-backend-contract-soft' && layers.includes('x86-core-whp')) return true;
+                if (name === 'x86-core-soft.links/ibmpc-machine-test-runtime-backend-contract-soft' && layers.includes('x86-core-whp')) return true;
                 return selected.some(layer => labels.includes(layer) ||
                     owns(layer, id.slice(0, 3), name, labels));
             };
@@ -138,7 +138,7 @@ function receivers(id, app, component, layers, rows) {
         variants.some(v => v.app === layer));
     if (variants.some(v => v.app === 'host')) selected.push('host');
     if (arch === 'x64' && layers.includes('x86-core-whp'))
-        selected.push('nxvm-machine', 'x86-core-soft');
+        selected.push('ibmpc-machine', 'x86-core-soft');
     return [...new Set(selected)];
 }
 
@@ -150,7 +150,7 @@ function ownerTrees(id, graph, targets, layers = []) {
         // WHP reaches the Board contract and its peer link check, not
         // the software CPU corpus or the whole Board package.
         const contract = layers.includes('x86-core-whp') && !layers.includes(receiver) &&
-            (receiver === 'x86-core-soft' || receiver === 'nxvm-machine');
+            (receiver === 'x86-core-soft' || receiver === 'ibmpc-machine');
         const leaves = entries.filter(([key, leaf]) => key === receiver &&
             (!contract || leaf === 'owners/' + receiver));
         if (!leaves.length) throw Error('Missing registration directory: ' + id + '/' + receiver);

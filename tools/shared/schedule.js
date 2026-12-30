@@ -15,7 +15,7 @@ function resources(row, test) {
         locks.add(key === 'native_desktop' ? 'desktop' : key);
     // The portable probes, NXVM private desktop helper and RunOS
     // use distinct CreateDesktop names. Only shared native UI needs a lease.
-    if (/native-(window|console)-smoke|app-nxvm-test-nxvm-runner-display-cadence/.test(name) ||
+    if (/native-(window|console)-smoke|dll-nxvm-test-nxvm-runner-display-cadence/.test(name) ||
         name === 'myraidenii.integration/window') locks.add('desktop');
     if ((row.owner === 'lib' && /console/.test(name)) ||
         (row.owner === 'kvm' && /window|console/.test(name))) locks.add('desktop');
@@ -23,11 +23,11 @@ function resources(row, test) {
     if (name.includes('/real-firmware-')) locks.add('pc110-firmware');
     if (name.includes('dstn-cmos') || name.endsWith('/service-resume')) locks.add('pc110-cmos');
     if (name.startsWith('mynes.integration.')) locks.add(row.id + ':nes-work');
-    if (name.includes('app-my5170-test-integration-ini-cmos-seed') || /session-ini-status|nxvm-product-test-integration-product-ini-identity/.test(name))
+    if (name.includes('dll-5170-test-integration-ini-cmos-seed') || /session-ini-status|ibmpc-machine-test-backend-integration-product-ini-identity/.test(name))
         locks.add(row.id + ':ini');
     // Private owner sessions use their own desktop and overlay. Only
     // registrations sharing a writable profile need a profile lease.
-    if (name.includes('app-nxvm-test-diagnostic-linear-')) locks.add('linear-display');
+    if (name.includes('dll-nxvm-test-diagnostic-linear-')) locks.add('linear-display');
     // RunOS pipe probes and service machines have private process state.
     if (row.owner === 'runos' || name.endsWith('/desktop') || name.endsWith('/window')) return [...locks].sort();
     if (row.owner === 'my5160' || row.owner === 'my5170') locks.add(row.owner + ':profile');
@@ -41,16 +41,16 @@ function resources(row, test) {
 function laneKey(row, name, locks) {
     if (row.group === 'unit') {
         if (mutations.has(name)) return name;
-        if (name === 'x86-core-soft.test-types-boundary' || name === 'nxvm-hardware.test-types-boundary')
+        if (name === 'x86-core-soft.test-types-boundary' || name === 'ibmpc-hardware.test-types-boundary')
             return name;
         return 'unit:' + locks.join(',');
     }
     if (row.group === 'integration' && !locks.length &&
-        /^(runos\.(service|bar|memory|acpi|machine|soft|rom|cleanup\.)|mypc110\.integration\/(dstn-firmware|service-admission|product-composition|artifact-)|integration\.app-nxvm-test-integration-dos-nxvm-(timer-firmware|dos-|fdc-read-track))/.test(name))
+        /^(runos\.(service|bar|memory|acpi|machine|soft|rom|cleanup\.)|mypc110\.integration\/(dstn-firmware|service-admission|product-composition|artifact-)|integration\.dll-nxvm-test-integration-dos-nxvm-(timer-firmware|dos-|fdc-read-track))/.test(name))
         return 'short';
     if (row.group === 'integration' && !locks.includes('desktop') &&
         (/^mynes\.integration\./.test(name) || /^x86-core-whp\.integration\//.test(name) ||
-        /^integration\.app-nxvm-test-integration-(dos|hdd)-nxvm-(debug-pause|unified-debug|cga-|no-media-video|ega-|mouse-driver|hdc-hdd|default-profile|full-pc|int13-|ata-pio)/.test(name)))
+        /^integration\.dll-nxvm-test-integration-(dos|hdd)-nxvm-(debug-pause|unified-debug|cga-|no-media-video|ega-|mouse-driver|hdc-hdd|default-profile|full-pc|int13-|ata-pio)/.test(name)))
         return 'short:' + locks.join(',');
     return name;
 }
@@ -82,7 +82,7 @@ function split(requests, registrations, isolated = false) {
             // Distribute independent cases across the same number of leases.
             const count = Math.ceil(names.length / size);
             const spread = count > 1 && key === 'unit:' &&
-                (row.owner === 'x86-core-soft' || row.owner === 'nxvm-hardware') &&
+                (row.owner === 'x86-core-soft' || row.owner === 'ibmpc-hardware') &&
                 independent({ ...row, expected: names }, tests);
             const batches = Array.from({ length: count }, () => []);
             names.forEach((name, i) => batches[spread ? i % count : Math.floor(i / size)].push(name));
@@ -108,7 +108,7 @@ function priority(row) {
     if (row.group === 'checks') return 4;
     // Release both widths before the long profile and guest chains queue up.
     if (row.group === 'unit' && ['mypc110', 'myob300', 'my5160', 'my5170', 'runos'].includes(row.owner)) return 5;
-    if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'nxvm-hardware' ? 2 : 1;
+    if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'ibmpc-hardware' ? 2 : 1;
     const name = row.expected[0];
     if (name.endsWith('/desktop') || row.locks.includes('pc110-firmware')) return 7;
     if (/\/setup|boot-matrix|guest-sp2|mynes\.integration\//.test(name)) return 6;

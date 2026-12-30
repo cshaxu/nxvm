@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { hash, inspect, verify, publish, rollback } = require('../../tools/shared/publication.js');
 const { proofKey } = require('../../tools/shared/candidates.js');
-const recipe = { id: 'x64-default', filename: 'mypc110whp.dll', digest: 'entry',
+const recipe = { id: 'x64-default', filename: 'pc110whp.dll', digest: 'entry',
     commands: 'compile and link', wiring: ['stamp'], tools: 'compiler', verifier: 'verifier' };
 const key = proofKey(recipe);
 for (const field of Object.keys(recipe))

@@ -11,13 +11,13 @@ Independent package instances retain their own graph identity.
 | [emulator](emulator/README.md) | Independently reusable neutral Emulator tests and fake machine. |
 | [x86-debug](x86-debug/) | Independently reusable x86 debugger and assembler tests. |
 | [ibmpc-product](ibmpc-product/) | Shared PC command, keyboard and process-entry tests. |
-| [nxvm-hardware](nxvm-hardware/) | Chips, boards and optional KVM conversion. |
-| [nxvm-machine](nxvm-machine/) | PC runtime, media and execution contracts. |
-| [nxvm-product](nxvm-product/) | PC composition, configuration and extensions. |
+| [ibmpc-hardware](ibmpc-hardware/) | Chips, boards and optional KVM conversion. |
+| [ibmpc-machine](ibmpc-machine/) | PC runtime, media and execution contracts. |
+| [ibmpc-machine/backend](ibmpc-machine/backend/) | PC composition, configuration and extensions. |
 | [kvm](kvm/) | Host input and display coordination. |
 | x86-core-base, x86-core-soft, x86-core-whp | CPU contracts and execution backends. |
-| app-my5160, app-my5170, app-nxvm | Fixed-App assertions and App-owned integration/diagnostic cases. |
-| [app-mynes](app-mynes/) | MyNES unit, integration and diagnostic cases; no PC-package dependency. |
+| dll-5160, dll-5170, dll-nxvm | Fixed-App assertions and App-owned integration/diagnostic cases. |
+| [dll-nes](dll-nes/) | MyNES unit, integration and diagnostic cases; no PC-package dependency. |
 
 Each shared package owns an independent CMake registration and its own
 fixtures. Tests may consume inward production APIs and the common registration,
