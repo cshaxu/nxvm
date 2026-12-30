@@ -2887,3 +2887,56 @@ pixel checks, DMA timing and POSITIONT evidence above feed the
 joint gate. Coverage is conditional, not general GPU residency.
 S26 remains open by owner decision on frozen presentation.
 Proceed to S27 without releasing or signing off the open gates.
+
+## S27 GPU execution and scheduling
+
+P1 980075963c. Development 1.16 Overlay, native 1920x1080
+overlapping windows, Glass on. Original timed motion, 4560 calls
+each, zero timing query errors and normal shutdown. P2 uses
+existing asynchronous timestamp/disjoint sampling and host PDH
+GPU Engine utilization. Include only complete consecutive counter
+intervals inside central 60 host seconds. Weight by actual elapsed
+time and separate RunOS PID from other clients of the same engine.
+No extra Flush or blocking timestamp collection. No release claim.
+
+| Metric | Win7 SP1 eng27w | Vista SP2 eng27v |
+| --- | ---: | ---: |
+| Counter intervals / seconds | 59 / 59.445 | 58 / 58.482 |
+| Process 3D engine mean / peak interval % | 3.763 / 4.154 | 4.468 / 4.887 |
+| Other clients same engine mean % | 2.623 | 3.322 |
+| Median GPU spans by group, us | 199/61/134/52/193 | 114/22/273/27/351 |
+| Valid sampled groups by position | 198/202/198/200/201 | 194/191/194/192/192 |
+| Flips with five groups / all | 3396/3397 | 3276/3284 |
+| Staging groups / Flush wall s | 16989/7.502 | 16428/7.383 |
+| Shadow checks / upload calls wall s | 1.423/0.699 | 2.210/0.900 |
+| Scan / paint calls wall s | 3.562/0.901 | 3.490/4.314 |
+| Machine / process CPU s | 36.781/48.297 | 48.109/59.094 |
+| VP wall / runtime / hypervisor s | 31.417/12.949/4.661 | 28.560/17.094/6.851 |
+| Native PM reads / I/O | 24/149393 | 377780/754591 |
+| QPC vs calibrated TSC % | +0.0559 | -0.0022 |
+| DWM frame / refresh delta between move endpoints | 3598/3598 | 3600/3600 |
+| Issue to Flip median / p95 ms | 8.100/9.027 | 8.559/9.888 |
+| Paint returns / changed ROI | 3392/3392 | 3271/2822 |
+| ROI changes per second | 56.53 | 47.03 |
+| ROI p95 / p99 / max ms | 32.339/34.139/51.201 | 33.984/64.517/200.895 |
+| Gaps above 33.3 / 50 ms | 94/4 | 263/53 |
+
+GPU spans include commands around Draw and staging, not entire
+frame utilization. Positions are independently sampled. No sign
+of sustained 3D engine saturation. One-second intervals cannot
+exclude short scheduling stalls. CPU, VP and call intervals overlap.
+S8 fence notification and S25 worker alternatives did not justify
+new synchronization. Retain P52 and ordered completion.
+
+255 Vista intervals between ROI capture starts contain two paint
+returns, only 20 between capture ends. No such start intervals
+on Win7. External sampling and window painting interact, so do
+not claim that every missing sample was a lost guest frame.
+Vista nevertheless has a real 198.178 ms Flip gap beginning
+at +46.077 s. Twelve scans, first board submission +189.21 ms,
+first move start in the gap +182.50 ms. Surrounding 207.002 ms
+counter window includes 12649 PM reads at one HAL IP, 13278 I/O,
+149.415 ms VP residence, 86.966 ms runtime including 48.161 ms
+hypervisor and two HLT. Not exclusive timer cost. Separately 43
+Vista moves exceeded 30 ms vs none Win7. Continue S28 attribution.
+No production, test or installed asset delta for this measurement.
