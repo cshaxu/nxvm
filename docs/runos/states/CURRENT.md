@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S15 Frame deadlines
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S14 P4 d9f07eb290. S14 candidate and clock gaps remain under joint review. |
+| Admission And Approval | Owner requested attribution of the remaining missed updates on each system. |
+| Original Owner Request | Hardware Aero Glass at 60 distinct frames per second. |
+| Objective | Align actual window moves, composition progress, GPU, notifications, flip, scan and paint. |
+| Non-goals | No duplicate frames, time manipulation, guest policy edits or claimed physical output from clipped captures. |
+| Reference Baseline | [S14 clocks](../history/M2-T44-glass.md#s14-host-aligned-clocks). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS Machine, display, add-on and corresponding tests. No frozen edits. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | Host-aligned motion on Vista SP2 and Win7 SP1, distinguish native 1080p from visible coverage. |
+| Expected Markers | Per-cycle classifications, frame intervals, p95/p99, actual GPU completions and CPU. |
+| Asset Needs | Serial Overlay, S8 staging within temp.ini. |
+| Reporting Requirements | Identify first observed delay, unknowns and perturbation separately for each guest. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Exit Criteria | Account for missing changes, retain proven gains only, hold outstanding gates through S17. |
+| Similar-Issue Sweep | Sampling phase, DPI, clipping, display transitions, IRQ, wake and synchronization. |
+
 ### M2 T44 S14 Clock consistency
 
 | Field | Required record |
