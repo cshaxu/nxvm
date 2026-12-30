@@ -2149,3 +2149,33 @@ multiple refreshes. Check application wake and movement
 before further submission changes. Win7 P23 data predates
 these changes. Hardware GPU, documentation and diff checks
 only. T44 remains open.
+
+S25 P26. Win7 SP1 scale25w using P25 in the same 1.16
+instrumented Overlay and native full 1080p hardware Glass
+scene. All 4560 moves retained. The rolling DWM ratio first
+fell below 0.55 at move 195 and rose above 0.91 at 481.
+This overlaps the start of the central 60 seconds. No
+late increment across moves 600 through 899, while their frame and refresh deltas were both 301.
+Recovery does not establish that every motion was presented.
+
+Central DWM delta 3527 per 3599 refreshes. QPC +0.217
+percent, outside tolerance. 3342 flips, 16710 staging
+groups, 3332 changed scans, paints and motion samples.
+Process CPU 48.281 s. Compare wall 2.527 s, Flush 6.962 s.
+The unchanged 1357x780 atlas still accounted for 1.626 s.
+Issue to flip 8.691/10.180/19.771 ms p50/p95/p99.
+Paint p50/p95/p99/max 16.704/33.228/34.394/85.840 ms.
+150 intervals over 33.3 ms and eight over 50. 178 unchanged
+scans with no new work, 81 busy, nine following a flip.
+External ROI 55.53 changes/s, intervals 16.726/33.084/34.626/
+66.243 ms. Vista scale25v ROI 53.63/s, intervals
+16.778/33.472/51.555/234.126 ms. Samples near 60 Hz
+can alias. Do not infer physical presentation deadlines.
+
+On Vista 42 window moves exceeded 30 ms in the central
+interval. Median call 54.37 ms, four refresh ACKs, two
+flips. Nearby VP counter samples span 65.37 ms median
+with zero median HLT increments. Samples overlap other work.
+The equivalent Win7 interval had no call above 30 ms.
+Keep application scheduling and late input open. No new
+qualification, release or frozen component changes.
