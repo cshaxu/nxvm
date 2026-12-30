@@ -90,6 +90,11 @@ static int app_runos_addon_wddm_pixel_input(UINT type, UINT index)
     return index ? APP_RUNOS_ADDON_WDDM_EXTRA + index - 1 : APP_RUNOS_ADDON_WDDM_INPUT;
 }
 
+static int app_runos_addon_wddm_vertex_input(UINT index)
+{
+    return index < 2 ? APP_RUNOS_ADDON_WDDM_INPUT + index : APP_RUNOS_ADDON_WDDM_EXTRA + index - 2;
+}
+
 static int app_runos_addon_wddm_slot(app_runos_addon_wddm_program_data *program,
     UINT word, BOOL pixel, BOOL write)
 {
@@ -105,7 +110,7 @@ static int app_runos_addon_wddm_slot(app_runos_addon_wddm_program_data *program,
     if (type != D3DSPR_INPUT || index >= ARRAYSIZE(program->semantics)) return -1;
     if (program->declared ? !program->semantics[index] : index >= 2) return -1;
     program->input_mask |= 1u << index;
-    return index < 2 ? APP_RUNOS_ADDON_WDDM_INPUT + index : APP_RUNOS_ADDON_WDDM_EXTRA + index - 2;
+    return app_runos_addon_wddm_vertex_input(index);
 }
 
 /* Operand count includes the destination. Matrix rows, definitions

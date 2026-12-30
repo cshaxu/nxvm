@@ -1798,3 +1798,29 @@ of application activity, not of DWM readiness. Distinguish
 first draw capture, scene completion and runtime Flush before
 changing queue policy. No additional guest test, code change
 or released performance result in this step.
+
+S25 P16, pretransformed vertices. The Win7 Solitaire trace from the
+independent probe found D3DERR_INVALIDCALL without a VS and then
+a missing POSITION0 with a VS. Per [Microsoft's declaration rules](https://learn.microsoft.com/en-us/windows/win32/direct3d9/mapping-fvf-codes-to-a-directx-9-declaration),
+POSITIONT0 bypasses the bound program. Compile the screen layout
+once into the existing instruction format. Use stream zero in byte
+order, independent semantic indices, optional diffuse (white if
+absent), specular and up to eight texture coordinates within the
+existing input limits. Invert the viewport with reciprocal W, keep
+screen Z and leave the one half-pixel correction in the host VS.
+No replacement of bound shader state, new DMA format, game check,
+frozen change or new per-draw allocation.
+
+Both WDK runtime suites passed after correcting the test's packet
+size on return to the ordinary VS (first failure line 74). Check
+indexed and plain draws, declaration switching, offsets, depth,
+RHW, colour and UV order, rejection before submission for zero RHW
+and malformed declarations. Win7 SP1 Overlay, diagnostic host,
+RunWDM and RunUMD 1.16, DWM enabled, 1920 by 1080. Candidate
+DLL SHA-256 20d30768d23b132d8c41c77797126171e830a35f7d59bfb8305ebcc329a1496a.
+Original Solitaire drew seven columns and animated F2. First key
+sequence showed no turn. A new deal with extended Home and Enter
+showed three face-up stock cards. Normal shutdown, no disk writes
+retained. Visual and test callback evidence only, no claim about
+every in-game HRESULT, Vista game coverage or frame rate. Keep
+pacing, latency, CPU and direct presentation gates open.

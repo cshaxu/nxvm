@@ -285,12 +285,12 @@ static UINT app_runos_addon_wddm_group_limit(const app_runos_addon_wddm_client *
 {
     packet->vector_width = 0;
     if (device->abi < APP_RUNOS_ADDON_WDDM_BATCH_ABI || packet->depth ||
-        packet->bytes == sizeof(app_runos_board_strip) || app_runos_addon_wddm_long_program(device) ||
+        packet->bytes == sizeof(app_runos_board_strip) || app_runos_addon_wddm_long_program(device, packet->program) ||
         (device->abi < APP_RUNOS_ADDON_WDDM_MESH_FACTOR_ABI && app_runos_addon_wddm_uses_factor(device)) ||
-        device->vertex->loops || device->vertex->calls ||
+        packet->program->loops || packet->program->calls ||
         (packet->sources && device->texture[0]->volume_depth)) return 1;
     if (device->abi < APP_RUNOS_ADDON_WDDM_MESH_ABI)
-        return device->vertex->input_mask & ~7u ? 1 : APP_RUNOS_BOARD_BATCH_LIMIT;
+        return packet->program->input_mask & ~7u ? 1 : APP_RUNOS_BOARD_BATCH_LIMIT;
     /* Inputs were resolved in ascending register order, including holes. */
     packet->vector_width = packet->fields ? packet->input[packet->fields - 1].slot + 1 : 1;
     return min(APP_RUNOS_BOARD_MESH_LIMIT, APP_RUNOS_BOARD_MESH_VECTORS / (4 * packet->vector_width));
@@ -314,7 +314,7 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     span = topology[shape].size + (count - 1) * topology[shape].advance;
     if (!app_runos_addon_wddm_span(device, indexed, start, span) ||
         !app_runos_addon_wddm_inputs(device, &packet)) return D3DERR_INVALIDCALL;
-    packet.bytes = app_runos_addon_wddm_strip_bytes(device);
+    packet.bytes = app_runos_addon_wddm_strip_bytes(device, packet.program);
     command.width = device->target->width;
     command.height = device->target->height;
     packet.depth = device->depth && (device->depth_enabled ||

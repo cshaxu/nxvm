@@ -36,6 +36,11 @@ typedef struct app_runos_addon_wddm_stream {
     UINT available, stride;
 } app_runos_addon_wddm_stream;
 
+typedef struct app_runos_addon_wddm_layout_data {
+    D3DDDIVERTEXELEMENT fields[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS + 1];
+    app_runos_addon_wddm_program_data *screen;
+} app_runos_addon_wddm_layout_data;
+
 typedef struct app_runos_addon_wddm_client {
     HANDLE runtime;
     D3DDDI_DEVICECALLBACKS callbacks;
@@ -51,7 +56,7 @@ typedef struct app_runos_addon_wddm_client {
     app_runos_board_texture sampler[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_addon_wddm_program_data *vertex, *pixel;
     BYTE stage[APP_RUNOS_ADDON_WDDM_STAGES][D3DDDITSS_ALPHAARG2 + 1];
-    const D3DDDIVERTEXELEMENT *declaration;
+    const app_runos_addon_wddm_layout_data *declaration;
     app_runos_addon_wddm_stream stream[APP_RUNOS_ADDON_WDDM_STREAMS];
     const BYTE *indices;
     const app_runos_addon_wddm_resource *index_buffer;

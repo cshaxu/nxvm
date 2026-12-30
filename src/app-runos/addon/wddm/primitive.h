@@ -85,11 +85,74 @@ static UINT app_runos_addon_wddm_semantic(const D3DDDIVERTEXELEMENT *field)
     return 0x80000000u | field->Usage | ((UINT)field->UsageIndex << D3DSP_DCL_USAGEINDEX_SHIFT);
 }
 
+static UINT app_runos_addon_wddm_field_bytes(UINT type)
+{
+    if (type <= D3DDECLTYPE_FLOAT4) return (type + 1u) * sizeof(FLOAT);
+    return type == D3DDECLTYPE_SHORT4 || type == D3DDECLTYPE_SHORT4N ? 8 : 4;
+}
+
+static void app_runos_addon_wddm_move(app_runos_board_instruction *op, UINT dest, UINT input)
+{
+    op->opcode = D3DSIO_MOV;
+    op->destination = (BYTE)dest;
+    op->mask = D3DSP_WRITEMASK_ALL >> 16;
+    op->source[0].slot = (BYTE)input;
+    op->source[0].slot_hi = (BYTE)(input >> 8);
+    op->source[0].swizzle = D3DSP_NOSWIZZLE >> D3DSP_SWIZZLE_SHIFT;
+}
+
+/* POSITIONT bypasses the bound VS. Compile a pass-through once, reserving
+ * input zero for XYZRHW regardless of the byte order in stream zero. */
+static BOOL app_runos_addon_wddm_screen(app_runos_addon_wddm_program_data *vs,
+    const D3DDDIVERTEXELEMENT *fields, UINT count)
+{
+    static const FLOAT white[] = {1, 1, 1, 1};
+    UINT i, end = 0, next = 1;
+    BOOL diffuse = FALSE;
+    for (i = 0; i < count; ++i) {
+        const D3DDDIVERTEXELEMENT *field = fields + i;
+        UINT index = field->UsageIndex, slot = next;
+        int dest;
+        if (field->Stream || field->Offset % sizeof(DWORD) || field->Offset < end) return FALSE;
+        end = field->Offset + app_runos_addon_wddm_field_bytes(field->Type);
+        switch (field->Usage) {
+        case D3DDECLUSAGE_POSITIONT:
+            if (index || field->Type != D3DDECLTYPE_FLOAT4) return FALSE;
+            slot = 0;
+            dest = APP_RUNOS_ADDON_WDDM_OUTPUT;
+            break;
+        case D3DDECLUSAGE_COLOR:
+            dest = app_runos_addon_wddm_output(D3DSPR_ATTROUT, index, FALSE);
+            if (!index) diffuse = TRUE;
+            break;
+        case D3DDECLUSAGE_TEXCOORD:
+            dest = app_runos_addon_wddm_output(D3DSPR_TEXCRDOUT, index, FALSE);
+            break;
+        default: return FALSE;
+        }
+        if (dest < 0) return FALSE;
+        if (slot) ++next;
+        vs->semantics[slot] = app_runos_addon_wddm_semantic(field);
+        vs->input_mask |= 1u << slot;
+        app_runos_addon_wddm_move(vs->code + slot, dest, app_runos_addon_wddm_vertex_input(slot));
+    }
+    vs->count = count;
+    if (!diffuse) {
+        vs->used = 1;
+        vs->defined[0] = 1;
+        CopyMemory(vs->literals[0], white, sizeof(white));
+        app_runos_addon_wddm_move(vs->code + vs->count++,
+            app_runos_addon_wddm_output(D3DSPR_ATTROUT, 0, FALSE), APP_RUNOS_ADDON_WDDM_CONSTANT);
+    }
+    return TRUE;
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_layout(HANDLE handle,
     D3DDDIARG_CREATEVERTEXSHADERDECL *args, const D3DDDIVERTEXELEMENT *elements)
 {
     UINT i, j;
-    D3DDDIVERTEXELEMENT *layout;
+    app_runos_addon_wddm_layout_data *layout;
+    BOOL screen = FALSE;
     UNREFERENCED_PARAMETER(handle);
     if (!args->NumVertexElements || args->NumVertexElements > APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS)
         return D3DERR_INVALIDCALL;
@@ -98,14 +161,23 @@ static HRESULT APIENTRY app_runos_addon_wddm_layout(HANDLE handle,
         if (field->Stream >= APP_RUNOS_ADDON_WDDM_STREAMS || field->Method || field->UsageIndex > MAXD3DDECLUSAGEINDEX ||
             field->Usage > MAXD3DDECLUSAGE || field->Type > D3DDECLTYPE_SHORT4N)
             return D3DERR_INVALIDCALL;
+        if (field->Usage == D3DDECLUSAGE_POSITIONT) screen = TRUE;
         for (j = 0; j < i; ++j)
             if (app_runos_addon_wddm_semantic(elements + j) == app_runos_addon_wddm_semantic(field))
                 return D3DERR_INVALIDCALL;
     }
-    layout = HeapAlloc(GetProcessHeap(), 0, sizeof(*layout) * (args->NumVertexElements + 1));
+    layout = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
+        sizeof(*layout) + (screen ? sizeof(*layout->screen) : 0));
     if (!layout) return E_OUTOFMEMORY;
-    __movsb((BYTE *)layout, (const BYTE *)elements, sizeof(*layout) * args->NumVertexElements);
-    layout[args->NumVertexElements].Type = D3DDECLTYPE_UNUSED;
+    __movsb((BYTE *)layout->fields, (const BYTE *)elements, sizeof(*elements) * args->NumVertexElements);
+    layout->fields[args->NumVertexElements].Type = D3DDECLTYPE_UNUSED;
+    if (screen) {
+        layout->screen = (app_runos_addon_wddm_program_data *)(layout + 1);
+        if (!app_runos_addon_wddm_screen(layout->screen, elements, args->NumVertexElements)) {
+            HeapFree(GetProcessHeap(), 0, layout);
+            return D3DERR_INVALIDCALL;
+        }
+    }
     args->ShaderHandle = layout;
     return S_OK;
 }
@@ -142,6 +214,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_ps_const(HANDLE handle,
 }
 
 typedef struct app_runos_addon_wddm_vertices {
+    const app_runos_addon_wddm_program_data *program;
     UINT vertex[APP_RUNOS_BOARD_MESH_LIMIT * 4], count, groups, vector_width;
     UINT bytes, last_vertex, fields;
     UINT sources;
@@ -225,16 +298,18 @@ static BOOL app_runos_addon_wddm_uses_factor(const app_runos_addon_wddm_client *
         (device->alpha_source >= D3DBLEND_BLENDFACTOR || device->alpha_destination >= D3DBLEND_BLENDFACTOR);
 }
 
-static BOOL app_runos_addon_wddm_long_program(const app_runos_addon_wddm_client *device)
+static BOOL app_runos_addon_wddm_long_program(const app_runos_addon_wddm_client *device,
+    const app_runos_addon_wddm_program_data *vs)
 {
-    return device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
-        (device->pixel && device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS) || device->vertex->used > 32;
+    return vs->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
+        (device->pixel && device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS) || vs->used > 32;
 }
 
-static UINT app_runos_addon_wddm_strip_bytes(const app_runos_addon_wddm_client *device)
+static UINT app_runos_addon_wddm_strip_bytes(const app_runos_addon_wddm_client *device,
+    const app_runos_addon_wddm_program_data *vs)
 {
-    if (device->vertex->input_mask & ~3u) return APP_RUNOS_BOARD_WIDE_BYTES;
-    if (app_runos_addon_wddm_long_program(device) || app_runos_addon_wddm_uses_factor(device))
+    if (vs->input_mask & ~3u) return APP_RUNOS_BOARD_WIDE_BYTES;
+    if (app_runos_addon_wddm_long_program(device, vs) || app_runos_addon_wddm_uses_factor(device))
         return APP_RUNOS_BOARD_EXTENDED_BYTES;
     return APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
 }
@@ -246,11 +321,14 @@ static BOOL app_runos_addon_wddm_inputs(const app_runos_addon_wddm_client *devic
 {
     const app_runos_addon_wddm_program_data *vs = device->vertex;
     UINT i;
-    if (!vs || !device->declaration) return FALSE;
+    if (!device->declaration) return FALSE;
+    if (device->declaration->screen) vs = device->declaration->screen;
+    if (!vs) return FALSE;
+    packet->program = vs;
     packet->fields = 0;
     packet->last_vertex = MAXDWORD;
     for (i = 0; i < ARRAYSIZE(vs->semantics); ++i) {
-        const D3DDDIVERTEXELEMENT *field = device->declaration;
+        const D3DDDIVERTEXELEMENT *field = device->declaration->fields;
         const app_runos_addon_wddm_stream *stream;
         UINT semantic = vs->semantics[i], index, bytes, end;
         if (!(vs->input_mask & (1u << i))) continue;
@@ -262,8 +340,7 @@ static BOOL app_runos_addon_wddm_inputs(const app_runos_addon_wddm_client *devic
         index = packet->fields++;
         packet->input[index].slot = i;
         packet->input[index].type = field->Type;
-        if (field->Type <= D3DDECLTYPE_FLOAT4) bytes = (field->Type + 1u) * sizeof(FLOAT);
-        else bytes = field->Type == D3DDECLTYPE_SHORT4 || field->Type == D3DDECLTYPE_SHORT4N ? 8 : 4;
+        bytes = app_runos_addon_wddm_field_bytes(field->Type);
         end = field->Offset + bytes;
         if (!stream->data || end > stream->available) return FALSE;
         if (stream->stride) {
@@ -436,13 +513,29 @@ static UINT *app_runos_addon_wddm_vector(app_runos_board_strip *strip,
     return tail + (i / 4) * (APP_RUNOS_BOARD_BATCH_STRIDE / sizeof(UINT)) + ((i % 4) * 3 + slot) * 4;
 }
 
+/* Undo only the viewport. The host VS applies the D3D9 half-pixel
+ * correction and the rasterizer uses clip W for perspective interpolation. */
+static BOOL app_runos_addon_wddm_clip_position(UINT *out, const app_runos_board_draw_state *state)
+{
+    FLOAT v[4], w;
+    CopyMemory(v, out, sizeof(v));
+    if (!(v[3] > 0)) return FALSE;
+    w = 1.0f / v[3];
+    v[0] = ((v[0] - state->x) * 2 / state->width - 1) * w;
+    v[1] = (1 - (v[1] - state->y) * 2 / state->height) * w;
+    v[2] *= w;
+    v[3] = w;
+    CopyMemory(out, v, sizeof(v));
+    return TRUE;
+}
+
 static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices)
 {
     UINT i, j;
     SecureZeroMemory(strip, vertices->bytes);
     for (i = 0; i < 2; ++i) {
-        const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
+        const app_runos_addon_wddm_program_data *program = i ? device->pixel : vertices->program;
         app_runos_board_program *out = i ? &strip->pixel : &strip->vertex;
         const UINT (*values)[4] = i ? device->ps_constants : device->vs_constants;
         if (!program) {
@@ -515,6 +608,10 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         strip->state.width = device->target->width;
         strip->state.height = device->target->height;
     }
+    if (device->declaration->screen) {
+        strip->state.near_z = 0;
+        strip->state.far_z = 1;
+    }
     for (j = 0; j < vertices->fields; ++j) {
         UINT slot = vertices->input[j].slot;
         for (i = 0; i < strip->count * vertices->groups; ++i) {
@@ -525,6 +622,8 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
             else {
                 out[3] = 0x3f800000u; /* float 1.0 */
                 __movsb((BYTE *)out, data, vertices->input[j].bytes);
+                if (!slot && device->declaration->screen &&
+                    !app_runos_addon_wddm_clip_position(out, &strip->state)) return FALSE;
             }
         }
     }

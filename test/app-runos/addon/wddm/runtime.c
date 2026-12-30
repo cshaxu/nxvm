@@ -1402,9 +1402,94 @@ static void app_runos_test_addon_wddm_stencil(HANDLE device, const D3DDDI_DEVICE
     app_runos_test_addon_wddm_bytes = ordinary;
 }
 
+static void app_runos_test_addon_wddm_invalid_positiont(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    static const D3DDDIVERTEXELEMENT invalid[] = {
+        {1, 20, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0},
+        {0, 22, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0},
+        {0, 0, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 0},
+        {0, 20, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0}
+    };
+    D3DDDIVERTEXELEMENT fields[2] = {{0, 4, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_POSITIONT, 0}};
+    D3DDDIARG_CREATEVERTEXSHADERDECL layout = {2};
+    UINT i;
+    for (i = 0; i < ARRAYSIZE(invalid); ++i) {
+        fields[1] = invalid[i];
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields) == D3DERR_INVALIDCALL);
+    }
+    layout.NumVertexElements = 1;
+    fields[0].Type = D3DDECLTYPE_FLOAT3;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields) == D3DERR_INVALIDCALL);
+}
+
+static void app_runos_test_addon_wddm_positiont(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    HANDLE vertex, const app_runos_board_strip *strip)
+{
+    static const D3DDDIVERTEXELEMENT fields[] = {
+        {0, 0, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 0},
+        {0, 4, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_POSITIONT, 0},
+        {0, 20, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 1},
+        {0, 28, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0}
+    };
+    struct { DWORD color; FLOAT x, y, z, rhw, u1, v1, u0, v0; } points[] = {
+        {0xffff0000u, 16, 8, 0.375f, 0.5f, 1, 0, 0, 1},
+        {0xff00ff00u, 32, 8, 0.5f, 1},
+        {0xff0000ffu, 16, 16, 0.5f, 2}
+    };
+    D3DDDIARG_CREATEVERTEXSHADERDECL layout = {1};
+    D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(points[0])};
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLELIST, 0, 1};
+    D3DDDIARG_DRAWINDEXEDPRIMITIVE indexed = {D3DPT_TRIANGLELIST, -1, 1, 3, 0, 1};
+    D3DDDIARG_VIEWPORTINFO viewport = {8, 4, 32, 16}, reset = {0};
+    D3DDDIARG_ZRANGE range = {0.25f, 0.75f}, normal = {0, 1};
+    UINT before = app_runos_test_addon_wddm_submitted;
+    app_runos_test_addon_wddm_invalid_positiont(device, ops);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_COMPACT_BYTES;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields + 1) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+    points[2].rhw = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before);
+    points[2].rhw = 2;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    /* Target-sized viewport, no declaration color. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.width == 64 && strip->state.height == 32);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[1].destination == 58 &&
+        strip->vertex.code[1].source[0].slot == 16);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->constants[0][0][0] == 0x3f800000u &&
+        strip->constants[0][0][3] == 0x3f800000u);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+
+    /* Bypass the bound VS. The caller next draws with that same VS. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex) == S_OK);
+    layout.NumVertexElements = ARRAYSIZE(fields);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetViewport(device, &viewport) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetZRange(device, &range) == S_OK);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_WIDE_BYTES;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &indexed) == S_OK);
+    /* Screen (16,8,3/8) at RHW 1/2 maps to clip (-1,1,3/4,2). */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[0][0][0] == 0xbf800000u &&
+        strip->inputs[0][0][1] == 0x3f800000u && strip->inputs[0][0][2] == 0x3f400000u &&
+        strip->inputs[0][0][3] == 0x40000000u && strip->inputs[2][0][3] == 0x3f000000u);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.near_z == 0 && strip->state.far_z == 1);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[1].destination == 58 &&
+        strip->inputs[0][1][0] == 0x3f800000u && !strip->inputs[0][1][2]);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[2].destination == 51 &&
+        strip->vertex.code[3].destination == 49);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->extra_inputs[0][0][0] == 0x3f800000u &&
+        strip->extra_inputs[0][1][1] == 0x3f800000u);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetViewport(device, &reset) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetZRange(device, &normal) == S_OK);
+}
+
 static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
-    UINT before = app_runos_test_addon_wddm_submitted;
+    UINT before;
     static const D3DDDIVERTEXELEMENT position = {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_POSITION, 0};
     static const FLOAT points[3][2] = {{-1, -1}, {0, 1}, {1, -1}};
     static const UINT transform[] = {
@@ -1438,7 +1523,11 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
     high.Count = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderConst(device, &high, scale) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, transform) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    app_runos_test_addon_wddm_positiont(device, ops, vertex.ShaderHandle, strip);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
+    before = app_runos_test_addon_wddm_submitted;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!cmd->source_width && app_runos_test_addon_wddm_submitted == before + 1);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->constants[0][0][0] == 0x3f800000u &&
