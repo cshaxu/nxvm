@@ -108,19 +108,19 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T619 S1 Freeze ABI and ownership, include owner asset edits
+### M5 T619 S2 Remove cross-App packet restrictions
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New T after T618. |
+| Identifier Mode | Continuation after T619 S1. |
 | Admission And Approval | Owner approved the seven-stage independent delivery plan, excluding assets from test scope and including the five pending asset edits. |
-| Objective | Freeze ABI and ownership, include owner asset edits. |
+| Objective | Remove cross-App packet restrictions. |
 | Non-goals | No user-state edits, Linux builds or A changes. |
 | Reference Baseline | d7d3ceb23d plus preceding T619 deliveries. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Shared INI and NXVM and MyRaidenII asset notes. Freeze A and ABI v1. |
+| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Freeze A and ABI v1. |
 | Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Inspect maps, PE and owner edits. Documentation gates and remote checks. |
+| Verification | Mixed and scoped coverage, old receipt rejection. Documentation gates and remote checks. |
 | Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
 | Asset Needs | Tracked inputs and existing owner-local verification media. |
 | Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
