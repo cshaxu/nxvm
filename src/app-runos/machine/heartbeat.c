@@ -1,4 +1,5 @@
 #include "driver_interface.h"
+#include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "lib/types/win32/clock_interface.h"
 
 #define APP_RUNOS_MACHINE_TICKS_PER_SECOND 1000000000u
@@ -74,17 +75,23 @@ lib_status app_runos_machine_settle(app_runos_machine_engine *engine)
     x86_core_base_machine_time_observation time;
     lib_status status = x86_core_base_machine_capture_time_observation(engine->core, &time);
     if (status != LIB_STATUS_OK) return status;
-    if (app_runos_machine_deadline_crossed(clock, time.elapsed_ticks)) {
-        engine->halted = LIB_FALSE;
-    } else if (time.next_deadline_valid && time.elapsed_ticks < clock->target_ticks) {
+    lib_bool serviced = app_runos_machine_deadline_crossed(clock, time.elapsed_ticks);
+    if (serviced) engine->halted = LIB_FALSE;
+    while (time.next_deadline_valid && time.elapsed_ticks < clock->target_ticks) {
+        /* Once an edge was serviced, only settle isolated floppy byte transfers.
+         * Recheck the live deadline after each arbitration or transfer. */
+        const lib_u64 due = time.next_deadline_tick;
+        if (serviced && (due > clock->target_ticks ||
+            !nxvm_hardware_board_base_isolated_floppy_dma(engine->board, time.elapsed_ticks, due))) break;
         lib_u8 reached;
-        status = x86_core_base_machine_settle_host_time(engine->core, clock->target_ticks, &reached);
+        status = x86_core_base_machine_settle_host_time(engine->core,
+            serviced ? due : clock->target_ticks, &reached);
         if (status != LIB_STATUS_OK) return status;
         if (reached) engine->halted = LIB_FALSE;
-
-        /* The serviced edge may have armed a much closer successor. */
         status = x86_core_base_machine_capture_time_observation(engine->core, &time);
         if (status != LIB_STATUS_OK) return status;
+        if (!reached) break;
+        serviced = LIB_TRUE;
     }
 
     clock->device_deadline = time.next_deadline_valid ? time.next_deadline_tick : 0u;

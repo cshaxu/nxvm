@@ -2625,3 +2625,20 @@ actual DMA channel ownership, tied deadline exclusion and
 terminal, reset, interrupt and no-progress tests before
 production. Preserve normal VP turns for unrelated devices.
 No provisional global or diagnostic capture as control API.
+
+S25 P42 through P44. Scope e0d4382e13, Shared bf3a4ff072.
+RunOS opts into extra bounded settlement only for an overdue
+floppy transfer with positive progress, no competing DMA
+channel and no other device deadline through that tick.
+Reobserve after every step. No change to clock rates or VP
+turns for unrelated deadlines. No frozen component changes.
+
+Focused x64 development build in temporary storage. First
+standalone test mistakenly omitted the test graph's -UNDEBUG.
+The fixture was already failing before the new checks with
+NDMA selected and DRQ absent. Restoring the registered test
+flag passed all eleven markers including DMA and NDMA cadence,
+reset and service. Strict compile and diagnostic link passed.
+Integrated deadline tie and progress tests, guest verification
+of this implementation and joint qualification remain open.
+No new FPS claim.
