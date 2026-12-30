@@ -152,7 +152,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation after S20 P3 88901bbae8. S17 evidence retained with open gates. |
-| Admission And Approval | Owner resumed T44 and approved S18 through S22, parallel research and one joint delivery. |
+| Admission And Approval | Owner resumed T44 and extended S18 through S27, parallel research and one joint delivery. |
 | Original Owner Request | Smooth native 1080p 60 Hz hardware Glass on both guests. Measure each S. |
 | Objective | Attribute idle CPU by wake source, host processing and guest runtime. Preserve pending pacing, input and redraw work. |
 | Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
@@ -160,7 +160,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
 | Files And ABI Surface | RunOS Product, display, Machine, probes and tests. Review any shared change separately. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
-| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S22 joint delivery. |
+| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S27 joint delivery. |
 | Expected Markers | Idle CPU, VP and wake attribution, active display tails and direct-write visibility. |
 | Asset Needs | Installed guest disks, temp.ini staging and archived T44 evidence. |
 | Reporting Requirements | Per-stage measurements, attribution, quality and code size. Preserve missing evidence. |
@@ -173,7 +173,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation after S19 P3 24226ac718. S17 evidence retained with open gates. |
-| Admission And Approval | Owner resumed T44 and approved S18 through S22, parallel research and one joint delivery. |
+| Admission And Approval | Owner resumed T44 and extended S18 through S27, parallel research and one joint delivery. |
 | Original Owner Request | Smooth native 1080p 60 Hz hardware Glass on both guests. Measure each S. |
 | Objective | Identify input-to-visible delays and isolate resize from first complete redraw. Carry forward S19 motion tracing. |
 | Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
@@ -181,7 +181,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
 | Files And ABI Surface | RunOS Product, display, Machine, probes and tests. Review any shared change separately. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
-| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S22 joint delivery. |
+| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S27 joint delivery. |
 | Expected Markers | First and steady input p95/p99, scan and paint, four corners, guest mode and viewport changes. |
 | Asset Needs | Installed guest disks, temp.ini staging and archived T44 evidence. |
 | Reporting Requirements | Per-stage measurements, attribution, quality and code size. Preserve missing evidence. |
@@ -194,7 +194,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation after S18 P4 70e7340a42. S17 evidence retained with open gates. |
-| Admission And Approval | Owner resumed T44 and approved S18 through S22, parallel research and one joint delivery. |
+| Admission And Approval | Owner resumed T44 and extended S18 through S27, parallel research and one joint delivery. |
 | Original Owner Request | Smooth native 1080p 60 Hz hardware Glass on both guests. Measure each S. |
 | Objective | Deliver native display geometry and attribute uneven updates across the presentation path. |
 | Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
@@ -202,7 +202,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
 | Files And ABI Surface | RunOS Product, display, Machine, probes and tests. Review any shared change separately. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
-| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S22 joint delivery. |
+| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S27 joint delivery. |
 | Expected Markers | Physical geometry, content changes, p95/p99, producer, flip, scan and paint timestamps. |
 | Asset Needs | Installed guest disks, temp.ini staging and archived T44 evidence. |
 | Reporting Requirements | Per-stage measurements, attribution, quality and code size. Preserve missing evidence. |
@@ -215,7 +215,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation after S17 P7 04ac16f744. S17 evidence retained with open gates. |
-| Admission And Approval | Owner resumed T44 and approved S18 through S22, parallel research and one joint delivery. |
+| Admission And Approval | Owner resumed T44 and extended S18 through S27, parallel research and one joint delivery. |
 | Original Owner Request | Smooth native 1080p 60 Hz hardware Glass on both guests. Measure each S. |
 | Objective | Separate calibrated frequency, real VP service, host waits, delayed device edges and guest work. Correct proven scheduling defects. |
 | Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
@@ -223,7 +223,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
 | Files And ABI Surface | RunOS Machine, timing probes and tests. Review any shared change separately. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
-| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S22 joint delivery. |
+| Verification | Serial Vista SP2 and Win7 SP1 Overlay. Correlate QPC, VP, DWM and timer events with host time. S27 joint delivery. |
 | Expected Markers | QPF, clock slope, wake sources, latency tails, device deadlines and pause semantics. |
 | Asset Needs | Installed guest disks, temp.ini staging and archived T44 evidence. |
 | Reporting Requirements | Per-stage measurements, attribution, quality and code size. Preserve missing evidence. |

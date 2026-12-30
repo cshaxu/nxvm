@@ -76,9 +76,27 @@ Do not extrapolate across drivers, service packs or editions.
     Keep the 200 ms full redraw target and separate cold transitions.
 21. S21 remove redundant idle work. Attribute VP runtime, cancellations,
     host threads, timers and PM reads. Target at most 2 percent of a core.
-22. S22 one joint release after implementation. Test fully visible native
+22. S22 trace allocation identity and lifetime through command, pass,
+    DMA, fence and flip. Distinguish authoritative guest or GPU content
+    from synchronized copies. Prove invalidation for aliases, CPU/DMA
+    access, locks, eviction, paging, reset, destruction and reuse.
+23. S23 bind retained GPU outputs as later inputs where ownership permits.
+    Count upload, seed and comparison bytes per resource generation.
+24. S24 synchronize at visibility boundaries. Record reason and region
+    for every readback. Preserve required visibility before completion.
+25. S25 submit ordered GPU dependencies without redundant CPU waits.
+    Demonstrate multiple outstanding submissions, ordered fences, bounded
+    age, preemption, cancellation, fault handling and recovery.
+26. S26 present eligible textures directly on the host GPU. Preserve
+    VGA, RunVBE, direct stores, capture, resize, fullscreen and fallback.
+    Require explicit authorization before changing frozen components.
+    Target zero avoidable uploads, intermediate readbacks, CPU copies,
+    waits and repeated static image transfers. Disclose exceptions.
+27. S27 one joint release after implementation. Test fully visible native
     1920 by 1080 Glass at 60 Hz on both guests. Include dragging, scrolling,
-    Start, maximize and restore, and Flip 3D. During sustained motion
+    Start, maximize and restore, Flip 3D, single and overlapping windows,
+    multi-window animation and idle. Report actual bytes, reuse, outstanding
+    work and waiting per flip. During sustained motion
     target at least 59.5 distinct updates/s, p95/p99 at most 18/22 ms,
     fewer than 0.1 percent over 33.3 ms and none over 50 ms in steady
     state. Report bursts, worst gaps, queue age and measurement limits.
