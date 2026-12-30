@@ -130,11 +130,8 @@ if(TARGET app-runos)
     target_include_directories(app-runos-test-monitor-check PRIVATE ../../src/app-runos)
     target_compile_options(app-runos-test-monitor-check PRIVATE "$<TARGET_PROPERTY:app-runos-product-objects,COMPILE_OPTIONS>")
     x86_core_select_machine(app-runos-test-monitor-check x86-core-whp)
-    target_link_libraries(app-runos-test-monitor-check PRIVATE d3d11 cfgmgr32 nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey
-        nxvm-hardware-board-base nxvm-hardware-adapter)
     add_executable(app-runos-test-soft-check ${runos_all_objects} $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)
     x86_core_select_machine(app-runos-test-soft-check x86-core-soft)
-    target_link_libraries(app-runos-test-soft-check PRIVATE d3d11 cfgmgr32 nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
     # Keep provider symbols inspectable when the native test aggregate is absent.
     if(repository_core_ipo)
         target_link_options(app-runos-test-soft-check PRIVATE "$<$<CONFIG:Release>:-fno-lto>")
@@ -208,10 +205,6 @@ if(TARGET app-runos)
         add_executable(app-runos-test-post-check ${runos_all_objects}
             $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)
         x86_core_select_machine(app-runos-test-post-check x86-core-whp)
-        target_link_libraries(app-runos-test-post-check PRIVATE d3d11 cfgmgr32 nxvm-hardware-chip-optical
-            nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550
-            lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey
-            nxvm-hardware-board-base nxvm-hardware-adapter)
         set(post_program app-runos-test-post-check)
         set(post_host "")
         set_target_properties(${post_program} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<TARGET_FILE_DIR:app-runos>")
@@ -226,7 +219,10 @@ if(TARGET app-runos)
     foreach(probe IN ITEMS app-runos-test-monitor-check app-runos-test-soft-check app-runos-test-post-check)
         if(TARGET ${probe})
             target_sources(${probe} PRIVATE integration/product/main.c ../../src/app-host/config.c)
-            target_link_libraries(${probe} PRIVATE lib-ini lib-base lib-storage)
+            target_link_libraries(${probe} PRIVATE d3d11 cfgmgr32 nxvm-hardware-chip-optical
+                nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550
+                lib-storage lib-ini lib-base x86-core-machine-api emulator-product ibmpc-product-hotkey
+                nxvm-hardware-board-base nxvm-hardware-adapter)
         endif()
     endforeach()
     add_test(NAME runos.post COMMAND "${runos_node}"
