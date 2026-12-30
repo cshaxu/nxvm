@@ -1,8 +1,8 @@
 # MyOB300 external inputs
 
-Select `myob30032.dll` or `myob30064.dll` or `myob300whp.dll` in [vm] of `assets/nxvm.ini`.
+Select `ob30064.dll` or `ob300whp.dll` in [common] of `assets/nxvm.ini`.
 Use the matching width of the [frontend](../../README.md#quick-start).
-Adapt the [sample](../../test/app-myob300/integration/nxvm.ini) to the installed INI directory.
+Adapt the [sample](../../test/dll-ob300/integration/nxvm.ini) to the installed INI directory.
 
 Build candidates with `tools/build.cmd myob300`. Use `tools/delivery.cmd` for publication.
 The x64 WHP engineering preview uses the

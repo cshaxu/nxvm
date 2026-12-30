@@ -82,10 +82,14 @@ foreach(app IN ITEMS my5160 my5170 nxvm)
         message(FATAL_ERROR "Retired product configuration remains: ${retired}")
     endif()
     set(session_document "${PROJECT_SOURCE_DIR}/test/dll-${stem}/integration/nxvm.ini")
+    set(section "${stem}")
+    if(stem STREQUAL "nxvm")
+        set(section default)
+    endif()
     file(READ "${session_document}" text)
     if(text MATCHES "(bios|video|cmos|font|profile|cpu|firmware)[ \t]*=" OR
-       NOT text MATCHES "\\[vm\\]" OR NOT text MATCHES "backend=${stem}64[.]dll" OR
-       NOT text MATCHES "\\[machine\\]" OR NOT text MATCHES "floppy_disk0=" OR
+       NOT text MATCHES "\\[common\\]" OR NOT text MATCHES "backend=${section}64[.]dll" OR
+       NOT text MATCHES "\\[${section}\\]" OR NOT text MATCHES "floppy_disk0=" OR
        text MATCHES "\\[(media|presentation)\\]")
         message(FATAL_ERROR "Expected host and machine fields in ${session_document}")
     endif()

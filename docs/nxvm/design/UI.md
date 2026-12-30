@@ -5,8 +5,8 @@ interaction model. At T618 cutover all use the same adjacent nxvm.ini and host p
 
 ## NXVM
 
-Only [vm] selects a literal backend DLL and sets console_control, display
-and initial_full_screen. The PC DLL reads [machine] and supplies startup memory, floppy/hard-disk paths and their independent
+Only [common] selects a literal backend DLL and sets console_control, display
+and initial_full_screen. Each PC DLL reads only its own section ([default], [5160], [5170], [pc110] or [ob300]) and supplies startup memory, floppy/hard-disk paths and their independent
 readonly/direct/overlay modes, using separate path and mode keys. Firmware,
 CMOS seed, video ROM and font derive only from the build-fixed Profile and its
 build-provided BYOB asset root. Lib INI reads section names and key/value pairs. Start comments
@@ -19,11 +19,11 @@ PC settings cannot override profile, startup action or boot order. BIOS/CMOS rem
 responsible for boot. CPU tables remain a Core capability, not an unrestricted
 replacement menu. Preserve physical media-slot order, not DOS drive letters.
 
-Only default NXVM, MyOB300 and MyPC110 have a planned hardware
+Among the five traditional PCs, Default, MyOB300 and MyPC110 have a hardware
 variant. My5160 and My5170 use their software builds.
 
 The default AT hardware build uses the same nxvm.ini and controls.
-Select nxvmwhp.dll with nxvm64.exe. The info command reports
+Select defaultwhp.dll with nxvm64.exe. The info command reports
 host ISA and x87 compatibility separately from the configured 80386.
 The original software configuration has no coprocessor. On the host
 variant x87 instructions can detect one even though the firmware
@@ -75,7 +75,7 @@ real-driver calibration and desktop interaction remain to be validated.
 
 ## OmniBook 300
 
-MyOB300 consumes the same [machine] settings. Its fixed profile uses
+MyOB300 consumes [ob300] settings. Its fixed profile uses
 2 MiB and the original System 1.0 ABA System Card. The raw System Card and
 C medium stay external. The [asset guide](../../../assets/myob300/README.md)
 specifies their identity and placement, including the original ROM's first

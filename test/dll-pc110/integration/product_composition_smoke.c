@@ -327,9 +327,9 @@ static void dll_pc110_test_integration_uart_guest_loopback(emulator_machine *mac
 
 int main(void)
 {
-    lib_u8 document[] = "[vm]\n"
+    lib_u8 document[] = "[common]\n"
         "console_control=0\n"
-        "[machine]\nmemory_kib=20480\nfixed_disk0=pc110-dstn-direct.img\nfixed_disk0_mode=direct\n";
+        "[pc110]\nmemory_kib=20480\nfixed_disk0=pc110-dstn-direct.img\nfixed_disk0_mode=direct\n";
     ibmpc_machine_backend_request request = {0};
     ibmpc_machine_backend_machine machine = {0};
     ibmpc_machine_backend_information information = {0};

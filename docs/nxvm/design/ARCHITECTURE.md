@@ -2,7 +2,7 @@
 
 Each top-level component owns the build target with its directory name.
 The exe-nxvm frontend owns the product name, version, build timestamp,
-machine display format, configuration and DLL loading. ABI v2 passes the
+machine display format, configuration and DLL loading. The launch ABI passes the
 selected machine label and synchronous presentation services into launch.
 Each dll-* backend owns its label, guest properties and policy. Build IDs
 remain independent of the user-visible product version.
@@ -20,8 +20,8 @@ from this approved target.
 ## Product Shape
 
 At Windows cutover exe-nxvm owns Lib, KVM and Emulator. A single DLL
-selected by literal [vm] backend owns every required B/C/D implementation
-and App policy. Only the DLL interprets non-vm sections. No host App list.
+selected by literal [common] backend owns every required B/C/D implementation
+and App policy. Each DLL selects its own section and ignores other products. All widths share one section. No host App list.
 Use src/nxvm_backend_interface.h, the native C calling convention and
 matching host imports. Query is side-effect free. Require compatible ABI,
 size and width before launch. Pin until process exit, drain callbacks before

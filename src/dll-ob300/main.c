@@ -120,7 +120,7 @@ static lib_i32 dll_ob300_launch(const nxvm_backend_request *request)
         .configure_extensions = dll_ob300_product_configure_extensions
     };
 
-    return ibmpc_machine_backend_pc_run(request, &binding);
+    return ibmpc_machine_backend_pc_run(request, "ob300", &binding);
 }
 
 NXVM_BACKEND_DEFINE("HP OmniBook 300", dll_ob300_launch)

@@ -72,10 +72,10 @@ function stagedIni(text) {
         check(!section.has(key), `Duplicate INI option: ${key}`);
         section.set(key, option[2]);
     }
-    check(sections.has('vm') && sections.has('machine'), 'INI requires vm and machine sections');
-    sections.get('vm').set('console_control', '1');
-    sections.get('machine').set('fixed_disk0', '../../nxvm-assets/media-nxvm/ob300/ob300-c.img');
-    sections.get('machine').set('fixed_disk0_mode', 'overlay');
+    check(sections.has('common') && sections.has('ob300'), 'INI requires common and ob300 sections');
+    sections.get('common').set('console_control', '1');
+    sections.get('ob300').set('fixed_disk0', '../../nxvm-assets/media-nxvm/ob300/ob300-c.img');
+    sections.get('ob300').set('fixed_disk0_mode', 'overlay');
     const ordered = [...sections].filter(([name]) => name !== 'DEFAULT');
     if (sections.get('DEFAULT')?.size) ordered.unshift(['DEFAULT', sections.get('DEFAULT')]);
     return ordered.map(([name, fields]) => `[${name}]\n` + [...fields]

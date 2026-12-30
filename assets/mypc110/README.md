@@ -1,8 +1,8 @@
 # MyPC110 artifacts
 
-Select `mypc11032.dll` or `mypc11064.dll` or `mypc110whp.dll` in [vm] of `assets/nxvm.ini`.
+Select `pc11064.dll` or `pc110whp.dll` in [common] of `assets/nxvm.ini`.
 Use the matching width of the [frontend](../../README.md#quick-start).
-Adapt the [sample](../../test/app-mypc110/integration/nxvm.ini) to the installed INI directory.
+Adapt the [sample](../../test/dll-pc110/integration/nxvm.ini) to the installed INI directory.
 
 The current source builds
 only the derived DSTN BIOS with the Kanji font. On first use, complete

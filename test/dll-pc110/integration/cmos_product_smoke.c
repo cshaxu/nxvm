@@ -20,7 +20,7 @@ static lib_status dll_pc110_test_integration_write_bytes(const char *path, const
 
 int main(int argc, char **argv)
 {
-    static const char ini[] = "[vm]\nbackend=board.dll\nconsole_control=1\n[machine]\n";
+    static const char ini[] = "[common]\nbackend=board.dll\nconsole_control=1\n[pc110]\n";
     static const char *const commands[] = {"reset\r", "exit\r"};
     static const char *const markers[] = {"Machine reset and paused.", ""};
     static const char *const lifecycle_commands[] = {
