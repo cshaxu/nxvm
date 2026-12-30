@@ -2642,3 +2642,47 @@ reset and service. Strict compile and diagnostic link passed.
 Integrated deadline tie and progress tests, guest verification
 of this implementation and joint qualification remain open.
 No new FPS claim.
+
+S25 P45 51af406c1e passed the stationary, isolated and tied byte
+checks in the standalone fixture with assertions enabled.
+
+S25 P46. Owner removed the O free-space threshold. Retain temp.ini
+limits and the existing media policy. Development Vista SP2 Overlay,
+production P43/P44 paths with timing markers, UMD 1.16. First launch
+without a live console stopped in firmware. Both subsequent interactive
+runs installed, rebooted, completed 4560 movements with composition on
+and zero timing-query failures, and powered off normally. No disk edits.
+
+| Central 60 s, 1920x1080 | dual48v | prod48v with console behind |
+| --- | ---: | ---: |
+| DWM frames / refreshes between in-window move endpoints | 3599 / 3599 | 2416 / 3599 |
+| Host scans / Flip requests / paint returns | 3600 / 3298 / 3291 | 3600 / 2246 / 2194 |
+| Changed ROI / s | 54.83 | 36.57 |
+| Issue to Flip median / p95 ms | 8.176 / 9.870 | 11.229 / 19.992 |
+| ROI p95 / p99 / max ms | 32.947 / 49.723 / 68.060 | 50.780 / 67.792 / 100.102 |
+| ROI over 33.3 / 50 ms | 129 / 26 | 642 / 170 |
+| Machine process CPU seconds | 59.578 | 54.594 |
+| QPC vs calibrated TSC percent | +0.00159 | -0.00062 |
+| Staging groups / Flush wall seconds | 16510 / 6.927 | 13408 / 5.718 |
+| Compare wall / scan wall seconds | 3.269 / 3.513 | 2.945 / 3.083 |
+
+The console remained under both windows in prod48v. Separate workload,
+not a paired driver comparison. DWM counters include unchanged frames.
+60 Hz host ROI samples can miss or combine paints. Call times include
+scheduling. Peak lag during the later floppy burst was 2.512 ms
+in prod48v and 2.103 ms in dual48v. First long Flush before central capture
+took 206.71 and 243.39 ms respectively. Keep these cold stalls separate
+from steady lag peaks of 51.90 and 17.66 ms.
+
+Of 302 dual48v scan intervals without Flip, 13 had outstanding
+submissions and 78 had a movement finish between the two preceding
+VSync ACKs. Of the remainder, at last ACK 122 were inside 71 distinct
+moves, 89 between moves. The 71 calls took 2703 ms total, with only
+213 ms in 2994 completed primary IDE read service intervals. In hb41v,
+136 such intervals corresponded to 72 distinct calls, median 48.72 ms
+per call vs 53.93 weighted by missed intervals. Their 2931 ms included
+207 ms in 3533 read services. This does not establish exclusive CPU
+cost or prove that moving disk work off-thread would recover those gaps.
+The extra console changes the deadline distribution. Of 1354 intervals
+without Flip, 734 had outstanding work. Both cadence gates remain open.
+No frozen or guest source change. No release or qualification claim.

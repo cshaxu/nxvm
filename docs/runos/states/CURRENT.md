@@ -164,7 +164,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Expected Markers | Pass counts, transfer bytes, content owner and invalidation boundaries. |
 | Asset Needs | Installed guest disks, temp.ini staging and archived T44 evidence. |
 | Reporting Requirements | Per-stage measurements, attribution, quality and code size. Preserve missing evidence. |
-| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Stop Conditions | Lost ownership, temp.ini limit (owner withdrew the O volume minimum), guest error or five minutes without progress. |
 | Exit Criteria | Measure outstanding depth and wait intervals, preserve recovery, order and pixel checks. |
 | Similar-Issue Sweep | CPU maps, aliasing, eviction, DMA, locks, depth, reset and ordered completion. |
 
