@@ -95,6 +95,8 @@ static lib_i32 x86_core_soft_test_machine_scheduler_attachment_before_fpu(void)
             fpu_due <= 1u ||
             x86_core_base_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
             !time.next_deadline_valid || time.next_deadline_tick != 1u ||
+            x86_core_base_machine_settle_host_time(machine, 1u, &advanced) != LIB_STATUS_INVALID_STATE ||
+            machine->elapsed_ticks != 0u ||
             x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
             !advanced || machine->elapsed_ticks != 1u ||
             x86_core_soft_fpu_ticks_until_completion(machine->fpu, &remaining) != LIB_STATUS_OK ||

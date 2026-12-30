@@ -286,28 +286,45 @@ lib_status x86_core_base_machine_capture_time_observation(const x86_core_base_ma
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_base_machine_advance_to_next_deadline(x86_core_base_machine_context *machine,
-    lib_u8 *out_advanced)
+static lib_status x86_core_base_machine_advance_bounded(x86_core_base_machine_context *machine,
+    lib_u64 limit, lib_u8 *out_reached)
 {
     x86_core_base_machine_time_observation observation;
     lib_status status;
 
-    if (out_advanced == LIB_NULL || !x86_core_base_machine_mutable_operation_is_allowed(machine) ||
+    if (out_reached == LIB_NULL || !x86_core_base_machine_mutable_operation_is_allowed(machine) ||
         !x86_core_base_machine_is_stopped_or_paused(machine)) {
         return LIB_STATUS_INVALID_STATE;
     }
-    *out_advanced = LIB_FALSE;
+    *out_reached = LIB_FALSE;
     x86_core_base_machine_capture_time_observation_private(machine, &observation);
-    if (!observation.next_deadline_valid ||
+    if (!observation.next_deadline_valid || limit <= observation.elapsed_ticks ||
         observation.next_deadline_tick <= observation.elapsed_ticks) {
         return LIB_STATUS_OK;
     }
+    if (limit < observation.next_deadline_tick)
+        return x86_core_base_machine_publish_elapsed_ticks(machine, limit - observation.elapsed_ticks,
+            X86_CORE_BASE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT);
     status = x86_core_base_machine_publish_elapsed_ticks(machine,
         observation.next_deadline_tick - observation.elapsed_ticks,
         X86_CORE_BASE_MACHINE_TIME_PUBLICATION_DEADLINE);
     if (status != LIB_STATUS_OK) return status;
-    *out_advanced = LIB_TRUE;
+    *out_reached = LIB_TRUE;
     return LIB_STATUS_OK;
+}
+
+lib_status x86_core_base_machine_advance_to_next_deadline(x86_core_base_machine_context *machine,
+    lib_u8 *out_advanced)
+{
+    return x86_core_base_machine_advance_bounded(machine, LIB_UINT64_MAX, out_advanced);
+}
+
+lib_status x86_core_base_machine_settle_host_time(x86_core_base_machine_context *machine,
+    lib_u64 target, lib_u8 *out_reached)
+{
+    if (!machine || machine->retirement_time_contract != X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE)
+        return LIB_STATUS_INVALID_STATE;
+    return x86_core_base_machine_advance_bounded(machine, target, out_reached);
 }
 
 lib_status x86_core_base_machine_advance_l1_compatibility(x86_core_base_machine_context *machine,

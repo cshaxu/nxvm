@@ -276,6 +276,10 @@ lib_status x86_core_base_machine_capture_time_observation(const x86_core_base_ma
  * A false result means an unqualified owner blocks safe fast advance. */
 lib_status x86_core_base_machine_advance_to_next_deadline(x86_core_base_machine_context *machine,
     lib_u8 *out_advanced);
+/* Absolute unpaused HOST_SERVICE time, including service already published.
+ * Stop at the first qualified deadline. Partial progress does not signal it. */
+lib_status x86_core_base_machine_settle_host_time(x86_core_base_machine_context *machine,
+    lib_u64 target, lib_u8 *out_reached);
 /* Turbo may request one bounded, Core-owned escape from a copied L1 state.
  * The caller supplies neither a tick count nor a controller selection. */
 lib_status x86_core_base_machine_advance_l1_compatibility(x86_core_base_machine_context *machine,
