@@ -169,3 +169,32 @@ Eight Windows app full tests used installed hosts without relinking them. Select
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
 | Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S7 closure
+
+Windows Large run run-caa08c06-f706-4f7b-8c75-4020edbf42a5 passed in 241.654 s including build 32.805 s and tests 189.674 s, excluding Git delivery. Compared all 1641 planned identities (171 integration) with 1551 executions and 90 equivalence records across 194 groups. Both frontends and eighteen DLLs matched the receipt and Git tree after 1ed43062ef, 9fafefa1d7, 020f267e58, 140b783ac4 and fc9356d1e6. Actual 64-bit host with the owner's 32-bit selection reported error 193 and exit 3. Copied release MyOB300 WHP diagnosed absent floppy drives, orphaned disk mode, invalid memory and unsupported keys. No manual Explorer visibility test. No Linux build. Archived 26 receipts and checked current empty. Final scratch check flagged only pre-existing rc232-m0, left intact.
+
+Eight-point review: independent builds avoid host relinks. Startup error decisions stay outside hot paths. Host owns VM settings and backends own machine keys. Removed packet-based restrictions and duplicate host builds. DLLs import the stable host service contract. Both widths exercise configuration rejection and product integration. Scope and receiver isolation were measured separately from full qualification. Shared naming and ABI remain consistent. Frozen ten directories and RunOS records unchanged from T618.
+
+## S7 brief
+
+### M5 T619 S7 Qualify integrated Windows release and close
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T619 S6. |
+| Admission And Approval | Owner approved the seven-stage independent delivery plan, excluding assets from test scope and including the five pending asset edits. |
+| Objective | Qualify integrated Windows release and close. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | d7d3ceb23d plus preceding T619 deliveries. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Shared and product images by owner. Freeze A and ABI v1. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Windows Large with all integrations, publication and receipt audit. Documentation gates and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
+| Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |

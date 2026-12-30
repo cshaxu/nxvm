@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T619 S7 Qualify integrated Windows release and close
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after T619 S6. |
-| Admission And Approval | Owner approved the seven-stage independent delivery plan, excluding assets from test scope and including the five pending asset edits. |
-| Objective | Qualify integrated Windows release and close. |
-| Non-goals | No user-state edits, Linux builds or A changes. |
-| Reference Baseline | d7d3ceb23d plus preceding T619 deliveries. |
-| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Shared and product images by owner. Freeze A and ABI v1. |
-| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Windows Large with all integrations, publication and receipt audit. Documentation gates and remote checks. |
-| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
-| Asset Needs | Tracked inputs and existing owner-local verification media. |
-| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
-| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
-| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
-| Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
-| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+No active NXVM product task.
 
 ### M5 Td S213 temporary output policy
 
@@ -172,6 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
 | T617 S35 through S40 | [Windows test image and scheduling review](../history/M5-T617-shared.md#s40-closure). |
