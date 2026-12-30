@@ -605,3 +605,90 @@ Review covers no runtime cost or control flow, clear configuration ownership, re
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
 | Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S15 closure
+
+T618 completed the Windows cutover. The host consumes [vm] and loads
+a literal adjacent DLL of matching width. All eight Apps own their
+machine settings and policies. Only assets/nxvm.ini is tracked as startup
+configuration. Preserve any private legacy RunOS settings as user data.
+No automatic conversion of private settings or media was attempted.
+
+The approved joint Large included all RunOS cases without editing RunOS
+documents. The earlier S6–S8 scope oversight recorded above was covered
+by the integrated rerun. Six A trees and RunOS documents matched 6ab87cca5d.
+No Linux products were built.
+
+Initial build and candidate checks took 467.751 s. Automatic approval
+declined removing the previous releases before validation. After checking
+all twenty candidates and the original Git blobs, the coordinator preserved
+the eighteen prior images in the local evidence archive and verified them
+by SHA-256. The old files left Git in the matching release commits.
+
+First full attempt stopped at the automation helper prefix. Corrected
+the frontend test function name. The next attempt exposed three overlapping
+RunOS native probes and a PC110 restart timeout. The independent and
+official RunOS probe, host and backend code sections matched. Applied
+the existing native desktop lock to graphics, linear, native and SP2.
+Wait for the new Monitor prompt after reset or stop before sending
+the next command and report status and console on failure. No timeout
+extension or removed pixel, power or guest expectation. The old PC110
+trace lacked sufficient information to prove the precise race.
+
+Full run run-d64deb31-d6d5-47c0-856e-05c427ee353f on d174e8ae84 plus the
+reviewed test changes passed in 254.822 s including cached build 24.390 s,
+publication 0.526 s and tests 210.524 s. The 194 batches produced 1551
+executed cases and 90 equivalent registrations. The exact multiset matched
+1432 units, 171 integrations and 38 checks. No integration exclusion.
+All twenty service and four WHP link checks passed. The installed digest,
+committed blob and tested receipt agreed for every image.
+
+| P | Delivery | Commit |
+| --- | --- | --- |
+| 1 | Shared frontend pair and helper naming | f621ab3f3e |
+| 2 | Thirteen PC DLLs and Monitor synchronization | f22afc0845 |
+| 3 | MyNES pair | d0e8271c4d |
+| 4 | MyRaidenII pair | ec519277a3 |
+| 5 | RunOS WHP and native desktop lock | 90102f422b |
+
+P2's subject miscounts the DLLs as twelve. The actual inventory is
+three each for NXVM, MyOB300 and MyPC110 plus two each for My5160
+and My5170. All five reviewed trees were pushed and checked against master.
+
+Eight-point review covers no duplicate host A implementation, literal
+selection without product branching, host versus backend ownership,
+retired private launchers and settings, imports through the host service
+boundary, matched loader and guest tests, scoped App selection and cached
+verification, and consistent names and widths. Product preview limitations
+remain. This qualifies the registered suite, without a gameplay claim.
+
+All 22 receipts archived. The reviewed scratch graph contained 1675 files.
+The cleanup tool reported one unrelated pre-existing rc232-m0 directory
+at the shared root after archiving and removing owned outputs. Preserved
+that directory. The current scratch directory was empty on recheck,
+usage 8314553854 bytes under the 10240 MiB cap. The prior images and
+the tool-generated Git registration sentinel remain with local evidence.
+Keep caches and evidence per repository retention policy.
+
+## S15 brief
+
+### M5 T618 S15 Full Windows release and closure
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S14](../history/M5-T618-unified-frontend.md#s14-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | Full Windows release and closure. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | S14 accepted implementation recorded in history. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM task records. Shared EXEs and matching per-owner DLLs with retirement of superseded images. Correct qualification failures at their source. No edits to RunOS documents. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |

@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T618 S15 Full Windows release and closure
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation of T618 after [S14](../history/M5-T618-unified-frontend.md#s14-closure). |
-| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
-| Objective | Full Windows release and closure. |
-| Non-goals | No user-state edits, Linux builds or A changes. |
-| Reference Baseline | S14 accepted implementation recorded in history. |
-| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | NXVM task records. Shared EXEs and matching per-owner DLLs with retirement of superseded images. Correct qualification failures at their source. No edits to RunOS documents. |
-| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
-| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
-| Asset Needs | Tracked inputs and existing owner-local verification media. |
-| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
-| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
-| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
-| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
-| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+No active NXVM product task.
 
 ### M5 Td S213 temporary output policy
 
@@ -172,20 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
-| T618 S14 | [Approved batch](../history/M5-T618-unified-frontend.md#s14-closure). |
-| T618 S13 | [Approved batch](../history/M5-T618-unified-frontend.md#s13-closure). |
-| T618 S12 | [Approved batch](../history/M5-T618-unified-frontend.md#s12-closure). |
-| T618 S11 | [Approved batch](../history/M5-T618-unified-frontend.md#s11-closure). |
-| T618 S10 | [Approved batch](../history/M5-T618-unified-frontend.md#s10-closure). |
-| T618 S9 | [Approved batch](../history/M5-T618-unified-frontend.md#s9-closure). |
-| T618 S8 | [Approved batch](../history/M5-T618-unified-frontend.md#s8-closure). |
-| T618 S7 | [Approved batch](../history/M5-T618-unified-frontend.md#s7-closure). |
-| T618 S6 | [Approved batch](../history/M5-T618-unified-frontend.md#s6-closure). |
-| T618 S5 | [Windows backend contract](../history/M5-T618-unified-frontend.md#s5-closure). |
-| T618 S4 | [Single frontend section](../history/M5-T618-unified-frontend.md#s4-closure). Implementation pending. |
-| T618 S3 | [App-independent host and direct DLL selection](../history/M5-T618-unified-frontend.md#s3-closure). Implementation pending. |
-| T618 S2 | [Flat deployment and one INI](../history/M5-T618-unified-frontend.md#s2-closure). Implementation pending. |
-| T618 S1 | [Frontend design](../history/M5-T618-unified-frontend.md#s1-closure) reviewed and amended in S2. |
+| T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
 | T617 S35 through S40 | [Windows test image and scheduling review](../history/M5-T617-shared.md#s40-closure). |
 | T617 S24 through S34 | [Outer quality and Windows delivery](../history/M5-T617-shared.md#s34-closure). |
