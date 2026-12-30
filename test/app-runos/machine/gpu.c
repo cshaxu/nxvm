@@ -1805,7 +1805,7 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
     lib_test_assert(pixels[7] == 0xffffffu);
 
     /* A posted sampler needs the first DMA's white texel before Map.
-     * With a clipped first pass it must wait for guest publication. */
+     * Outside a clipped first pass it must see untouched guest pixels. */
     for (unsigned variant = 0; variant < 4; ++variant) {
         const lib_bool clipped = variant == 1;
         const lib_u32 serial = control->completed;
@@ -1829,15 +1829,16 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         control->strip = strip;
         control->strip.state.clip = clipped;
         control->strip.state.write_mask = 15;
-        pixels[5] = pixels[22] = 0;
+        pixels[5] = clipped ? 0xff1264adu : 0;
+        pixels[22] = 0;
         app_runos_test_machine_gpu_submit(engine);
         control->accepted = control->offered = 1;
         control->next_descriptor = 0x40000;
         control->next_packets = 1 + 2 * length;
         control->posted = LIB_TRUE;
         app_runos_test_machine_gpu_finish(engine, serial + 1);
-        lib_test_assert((control->prepared.bytes != 0) == !clipped && !pixels[22]);
-        if (!clipped) lib_test_assert(control->prepared_accepted == (variant == 2 ? 1 : 2));
+        lib_test_assert(control->prepared.bytes && !pixels[22]);
+        lib_test_assert(control->prepared_accepted == (variant == 2 ? 1 : 2));
         if (variant == 3) {
             /* BAR reset between publication and ACK drops the posted
              * list even when both GPU queries have already completed. */
@@ -1848,7 +1849,7 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         }
         app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
         app_runos_test_machine_gpu_finish(engine, serial + 2);
-        lib_test_assert(pixels[22] == pixels[5] && pixels[5] == (clipped ? 0 : 0xffffffffu));
+        lib_test_assert(pixels[22] == pixels[5] && pixels[5] == (clipped ? 0xff1264adu : 0xffffffffu));
     }
     /* Two padded L8 rows end at byte 64 or cross the pending target.
      * The latter must wait even though its first row is disjoint. */

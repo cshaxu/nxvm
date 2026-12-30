@@ -2224,3 +2224,59 @@ svchost.exe PID 992, 511 ms to another DWM thread and
 only 30 ms to the frequent first replacement. No service
 identity or causal claim from the process name alone.
 These are diagnostic traces, not acceptance measurements.
+
+S25 P28. In the Vista svc26v Overlay diagnostic, separate
+non-overlapping records for all 4560 movements, switch
+aggregates and service names. No reported event loss.
+All 66 calls over 30 ms by calibrated TSC had Ready as
+their longest absence state. Across calls over 30 ms by
+guest QPC the largest guest scheduling share was 2261 of
+3516 ms in TID 2816 of PID 996. This service host included
+SysMain and UxSms among ten services. No individual service
+attribution. DWM TID 1624 held 523 ms.
+
+Central 60 s, 3270 flips and 3261 paints. Board issue to
+flip median 9.139 ms, p95 10.493 ms. Longest paint gap
+216.789 ms. Count VP I/O returns only in complete counter
+intervals within slow moves (2312 ms) or outside (56483 ms).
+Leave 1205 ms of crossing intervals unassigned. Inside vs
+outside rates per second for C062 were 5095 vs 1338, 1F7
+3869 vs 1014, PM 8938 vs 7951. Zero HLT increments inside.
+The 811 ms VP runtime includes 408 ms hypervisor time there.
+This associates IDE load with scheduling pressure without
+identifying a requesting service or removable duration.
+
+Win7 SP1 Overlay fwd28w exposed the cost of filling every
+margin before forwarding a clipped pending ARGB surface.
+779 forwards at 940800 bytes per full copy, 655 flip
+intervals with forwarding. Mean upload plus seed in those
+intervals 3.256 MiB. Issue to flip 9.551/10.826 ms p50/p95.
+3414 flips and 3406 paints in 60 s. VP counters filled at
+41.45 s, not used as full-window evidence.
+
+Use the existing inherited-target rectangle operation on
+the sampler instead. Carry the exact pending source only
+through this synchronous submission. Recheck each draw's
+footprint. Preserve non-overlapping CPU pixels, invalidate
+the shadow and keep both staging copies and ACKs ordered.
+Different bindings end the proof. The GPU regression
+checks an unchanged coloured pixel outside the clip,
+the new GPU output, shorter view, delayed ACK and reset.
+
+Win7 bound29w, same 1080p overlap workload, 4560 moves,
+composition enabled, no DWM query errors. 800 posted
+overlaps across 673 flip intervals. 79584288 requested
+bytes, 29762788 guest margin bytes, 49821500 GPU copy
+bytes. Mean footprint 99480 bytes, 89.4 percent below
+a full copy. Mean upload plus seed on those intervals
+2.362 MiB. Different frames and workloads per interval,
+not a controlled speedup. Still 16974 staging groups and
+3775250076 logical readback bytes. 3395 flips, 3388
+paints, 3297 changed motion ROI samples in 60 s, process
+51.297 CPU seconds. Issue to flip p50/p95/p99 9.435/
+10.996/11.837 ms, max 21.259. ROI sample completion gaps
+16.745/33.300/34.708 ms, max 67.705. 164 above 33.3 ms,
+11 above 50. VP counter coverage allowed 58.883 s paired,
+QPC -0.049 percent, DWM 3522 frames for 3533 refreshes.
+No claim of sustained 60 Hz or universal clock stability.
+Keep cadence, CPU, full qualification and Vista open.
