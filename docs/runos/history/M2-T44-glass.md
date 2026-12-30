@@ -2858,3 +2858,32 @@ had no completed move since prior ACK and were between calls,
 intervals), 80/79 had observed a completed move. This distinguishes
 missing submissions from GPU latency, not the reason for a late
 application. Full pacing, input and idle goals remain open.
+
+S25 P53. Native Win7 SP1 sync59w diagnostic Overlay with all
+P52 guards. Same overlapping pair. For diagnosis only, use
+D3DKMTWaitForVerticalBlankEvent instead of multimedia pacing.
+4560 moves, no wait or DWM timing errors, composition active,
+normal shutdown. Not a replacement workload. Central 60 s,
+3585 application calls completed, 3599/3599 DWM increments
+between endpoints, 3139 Flips, 15699 staging groups, 3118
+paints, 3116 changed samples (51.93/s), process CPU 45.750 s.
+Issue to Flip median/p95 8.732/10.478 ms. ROI p95/p99/max
+33.725/35.135/67.131 ms. 240 over 33.3, 12 over 50.
+QPC +0.226% vs calibrated TSC. Atlas checks 0.527 s over
+6279 calls. No further code delta.
+
+Of 3597 VSync ACKs before 59.96 s, 459 lacked a following
+Flip within 16.667 ms. For 456 of these the next movement
+returned before any subsequent board submission. Median move
+start/end and submission relative to ACK in the 459 were
+0.12/0.80/17.41 ms. In the other 3138 median first submission
+was 0.36 ms, next move start 8.38 ms. ACK does not mark the
+instant DWM sampled updates. Changing the application wake
+source alone did not solve missed updates. Keep original
+workload, distinguish actual scan deadlines in S28.
+
+S25 development checkpoint. Ordered two-slot issue, recovery,
+pixel checks, DMA timing and POSITIONT evidence above feed the
+joint gate. Coverage is conditional, not general GPU residency.
+S26 remains open by owner decision on frozen presentation.
+Proceed to S27 without releasing or signing off the open gates.
