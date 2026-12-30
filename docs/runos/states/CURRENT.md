@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S16 Idle wake cost
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S15 P2 62758c8d61. Joint review in S17. |
+| Admission And Approval | Owner requested idle CPU, clock and scheduling root causes. |
+| Original Owner Request | Hardware Aero Glass at 60 FPS, no needless idle work. |
+| Objective | Attribute cancellations, PM reads, host work and VP runtime. Reduce proven redundant work. |
+| Non-goals | No ignored DMA, missed IRQs, changed frequencies or suppression of real desktop updates. |
+| Reference Baseline | [S15 deadlines](../history/M2-T44-glass.md#s15-frame-deadlines). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS Machine, display and tests. No frozen changes. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | Serial Overlay and existing traces, stable idle and active input on both guests. |
+| Expected Markers | VP runtime, HLT, PM and wake counts, thread CPU, actual changes and tail latencies. |
+| Asset Needs | Installed guest Overlay and S8 staging under temp.ini. |
+| Reporting Requirements | Explain overlaps, costs and unproven sources. Keep unresolved S14 and S15 evidence visible. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Exit Criteria | Eliminate proven unnecessary work and verify responsiveness before qualification. |
+| Similar-Issue Sweep | Display, input, GPU completion, device timers, stopped VP and recovery. |
+
 ### M2 T44 S15 Frame deadlines
 
 | Field | Required record |
