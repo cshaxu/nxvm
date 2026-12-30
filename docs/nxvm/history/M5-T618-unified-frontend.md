@@ -448,3 +448,44 @@ RunOS checks together with unrestricted Windows Large.
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
 | Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S10 closure
+
+P1 c8eceae3c4 and P2 ba79d5c3af verified on master. Both widths
+passed machine configuration, product configuration, composition and
+real Window integration (8/8). Verified twelve input digests, start,
+pause, resume, stop and exit. Both DLLs passed map, stamp, host
+imports and single export checks. Optional archive script syntax
+checked only. It now requires the matching backend for product runs.
+
+Performance and complexity. Borrow thirteen paths for synchronous
+launch. Reviewed C/H subset 397 to 337 lines, functions 13 to 11,
+static branch estimate 90 to 62 excluding generated query. Ownership
+and reduction. The machine resolves paths once. The host parses INI.
+Direction and tests. Window-only product still rejects Console and
+keeps its own control bindings. Negative tests cover foreign fields.
+Efficiency and symmetry. Stable host hashes and the same launch
+contract on both widths. No A changes.
+
+## S10 brief
+
+### M5 T618 S10 MyRaidenII backend
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S9](../history/M5-T618-unified-frontend.md#s9-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | MyRaidenII backend. |
+| Non-goals | No installed file changes, Linux builds or A changes. |
+| Reference Baseline | S9 accepted implementation recorded in history. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM task records. MyRaidenII source, tests, launch probe and fixtures. Shared test ownership and owner media. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Exercise both DLLs, actual image set, Window, input, PE and negative configuration. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |

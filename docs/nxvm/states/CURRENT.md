@@ -108,19 +108,19 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T618 S10 MyRaidenII backend
+### M5 T618 S11 RunOS WHP backend
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation of T618 after [S9](../history/M5-T618-unified-frontend.md#s9-closure). |
+| Identifier Mode | Continuation of T618 after [S10](../history/M5-T618-unified-frontend.md#s10-closure). |
 | Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
-| Objective | MyRaidenII backend. |
+| Objective | RunOS WHP backend. |
 | Non-goals | No installed file changes, Linux builds or A changes. |
-| Reference Baseline | S9 accepted implementation recorded in history. |
+| Reference Baseline | S10 accepted implementation recorded in history. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | NXVM task records. MyRaidenII source, tests, launch probe and fixtures. Shared test ownership and owner media. |
+| Files And ABI Surface | NXVM task records. runos product, unit and integration fixtures, private tools and CMake. Shared ABI and gates as needed. Retain T44 and user media without editing RunOS documents. |
 | Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Exercise both DLLs, actual image set, Window, input, PE and negative configuration. Four documentation gates, RunOS governance and remote checks. |
+| Verification | Exercise WHP link, console and pipe, power, post, display and storage contracts. Complete guest matrix at S15. Four documentation gates, RunOS governance and remote checks. |
 | Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
 | Asset Needs | Existing tracked settings and source only. |
 | Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
@@ -172,6 +172,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T618 S10 | [Approved batch](../history/M5-T618-unified-frontend.md#s10-closure). |
 | T618 S9 | [Approved batch](../history/M5-T618-unified-frontend.md#s9-closure). |
 | T618 S8 | [Approved batch](../history/M5-T618-unified-frontend.md#s8-closure). |
 | T618 S7 | [Approved batch](../history/M5-T618-unified-frontend.md#s7-closure). |
