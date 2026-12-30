@@ -122,6 +122,8 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+[T619](../history/M5-T619-independent-delivery.md) admitted for independent Windows delivery.
+
 [T618](../history/M5-T618-unified-frontend.md#s15-closure) delivered the [unified frontend](../proposals/m5-unified-frontend.md).
 
 [T614 S1](../history/M5-T614-softpc-refresh.md) delivered the [shared refresh](../proposals/m5-softpc-refresh.md).

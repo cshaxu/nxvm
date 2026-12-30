@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T619 S1 Freeze ABI and ownership, include owner asset edits
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New T after T618. |
+| Admission And Approval | Owner approved the seven-stage independent delivery plan, excluding assets from test scope and including the five pending asset edits. |
+| Objective | Freeze ABI and ownership, include owner asset edits. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | d7d3ceb23d plus preceding T619 deliveries. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Shared INI and NXVM and MyRaidenII asset notes. Freeze A and ABI v1. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Inspect maps, PE and owner edits. Documentation gates and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
+| Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
 
 ### M5 Td S213 temporary output policy
 
