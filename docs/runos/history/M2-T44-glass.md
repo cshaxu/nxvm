@@ -2280,3 +2280,34 @@ paints, 3297 changed motion ROI samples in 60 s, process
 QPC -0.049 percent, DWM 3522 frames for 3533 refreshes.
 No claim of sustained 60 Hz or universal clock stability.
 Keep cadence, CPU, full qualification and Vista open.
+
+S25 P29. Align the movement and stage traces without
+counting frame identifiers as displayed images. See
+[DWM timing](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ns-dwmapi-dwm_timing_info).
+Win7 bound29w paired 58.883 s. Of 3496 consecutive move
+observations, cFrame advanced once 3139 times, twice 184,
+three times five and did not advance 168 times. Its delta
+3522 is not a count of unique displayed updates. There
+were 3533 scan events, 3333 flip requests, 3326 paint
+returns and 3236 changed ROI samples. 93 sample intervals
+contained one paint return but no ROI change. Neither
+a paint return nor a sample proves physical scan time.
+
+Group completed moves between consecutive scan starts
+using paired guest TSC and host counters. In bound29w
+132 intervals had no move, 89 at least two. Of 200 no-flip
+intervals with a predecessor, 94 followed no move. None
+followed two or more. When the preceding interval ended
+14 to 16 ms after its last move, 45 of 95 successors
+lacked a flip. At 2 to 6 ms it was 37 of 2592. This can
+reflect content already submitted, not only late work.
+
+Vista scale25v 248 of 336 and svc26v 244 of 330 no-flip
+intervals followed one with no completed move. Same-cycle
+counts were only 93 of 337 and 96 of 331 including the
+first interval. This lag is association, not causation.
+Full motion multimedia vs TSC spans in ms were 76000
+vs 76858 Win7 bound29w, 76009 vs 77382 Vista scale25v
+and 76009 vs 76649 svc26v. Aligned QPC accuracy does not
+prove timely periodic IRQ service or application wake.
+Retain original motion test and all latency requirements.
