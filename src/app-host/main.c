@@ -26,8 +26,12 @@ static HMODULE app_host_module(const char *directory, const char *name)
         module = LoadLibraryExW(path, LIB_NULL,
             LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
     }
+    const DWORD error = GetLastError();
     CloseHandle(file);
-    if (!module) return LIB_NULL;
+    if (!module) {
+        SetLastError(error);
+        return LIB_NULL;
+    }
     const DWORD length = GetModuleFileNameW(module, actual, APP_HOST_WIDE_PATH_CAPACITY);
     if (!length || length >= APP_HOST_WIDE_PATH_CAPACITY ||
         CompareStringOrdinal(path, -1, actual, -1, TRUE) != CSTR_EQUAL) return LIB_NULL;
@@ -38,8 +42,12 @@ static lib_i32 app_host_launch(const app_host_config *config)
 {
     HMODULE module = app_host_module(config->directory, config->backend);
     if (!module) {
-        lib_c_fprintf(lib_c_stderr, "nxvm: cannot load %s (%s)\n",
-            config->backend, __DATE__ " " __TIME__);
+        const DWORD error = GetLastError();
+        lib_c_fprintf(lib_c_stderr, "nxvm: cannot load [vm] backend=%s (Win32 %lu, %u-bit host, %s).\n",
+            config->backend, (unsigned long)error, (unsigned)(8u * sizeof(void *)),
+            __DATE__ " " __TIME__);
+        if (error == ERROR_BAD_EXE_FORMAT)
+            lib_c_fprintf(lib_c_stderr, "Invalid image or bitness mismatch. Match the DLL to the EXE width.\n");
         return 3;
     }
     FARPROC entry = GetProcAddress(module, "nxvm_backend_query");
@@ -53,7 +61,11 @@ static lib_i32 app_host_launch(const app_host_config *config)
         return 4;
     }
     /* The process owns the module reference until exit, even on a failed join. */
-    return backend->launch(&config->request);
+    const lib_i32 result = backend->launch(&config->request);
+    if (result)
+        lib_c_fprintf(lib_c_stderr, "nxvm: %s returned exit code %d. Configuration: %s\n",
+            config->backend, (int)result, config->ini_path);
+    return result;
 }
 
 int main(int argc, char **argv)
@@ -64,5 +76,19 @@ int main(int argc, char **argv)
         result = app_host_launch(&config);
     else lib_c_fprintf(lib_c_stderr, "nxvm: invalid or unreadable nxvm.ini\n");
     lib_release(config.document);
+    /* Keep a private console visible on failure without blocking pipes or shells. */
+    if (result) {
+        DWORD pid, mode, count;
+        HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
+        if (GetConsoleProcessList(&pid, 1) == 1 && pid == GetCurrentProcessId() &&
+            GetConsoleMode(input, &mode) && (mode & ENABLE_LINE_INPUT) &&
+            GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode) &&
+            GetConsoleMode(GetStdHandle(STD_ERROR_HANDLE), &mode)) {
+            WCHAR line[2];
+            lib_c_fprintf(lib_c_stderr, "Press Enter to close.\n");
+            lib_c_fflush(lib_c_stderr);
+            (void)ReadConsoleW(input, line, 2, &count, LIB_NULL);
+        }
+    }
     return result;
 }

@@ -178,7 +178,12 @@ function(plan_profile arch key)
         endif()
         string(REPLACE ";" "," native_csv "${WHP_ONLY}")
         string(REPLACE ";" "," soft_csv "${SOFT_ONLY}")
+        set(installed OFF)
+        if(NOT refresh_host AND NOT common)
+            set(installed ON)
+        endif()
         configure_graph("${arch}" "${tree}" "${root}"
+            "-DREPOSITORY_INSTALLED_HOST=${installed}"
             "-DPROJECT_ARTIFACT_ARCHITECTURE=${arch}"
             "-DREPOSITORY_REFRESH_HOST=${refresh_host}"
             "-DREPOSITORY_CANONICAL=ON" "-DREPOSITORY_COMMON_ONLY=OFF"

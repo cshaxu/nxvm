@@ -137,6 +137,16 @@ async function build(cmake, supervisor, app, from, selection) {
     }
     const { outputs, product, layers } = scope;
     if (layers.length === 1) app = product;
+    if (!outputs.some(file => receiverOwner(file) === 'host')) {
+        for (const width of ['32', '64']) {
+            if (!outputs.some(file => file.endsWith(width + '.dll') ||
+                (width === '64' && file.endsWith('whp.dll')))) continue;
+            const file = 'assets/nxvm' + width + '.exe';
+            if (!fs.lstatSync(file).isFile() || git('hash-object', file) !== git('rev-parse', 'HEAD:' + file))
+                throw Error('Installed frontend differs from committed release: ' + file);
+            require('./publication.js').inspect(file, width === '64' ? 'x64' : 'x86', false, 0, Date.now());
+        }
+    }
     const binding = {};
     const state = { binding, phase: 'build', build: dir, app, ...scope, head: head(), ref: branch(), inputs: await inputs(outputs, binding) };
     console.log('Affected owners', layers.length ? layers.join(',') : product, 'base', scope.baseline);

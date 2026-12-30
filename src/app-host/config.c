@@ -1,3 +1,4 @@
+#include "lib/types/file_interface.h"
 #include "app-host/config_interface.h"
 #include "lib/base/process_interface.h"
 #include "lib/base/text_interface.h"
@@ -64,6 +65,15 @@ static lib_status app_host_append(app_host_config *config, nxvm_backend_pair pai
     return LIB_STATUS_OK;
 }
 
+static lib_status app_host_invalid(const char *section, const char *key,
+    const char *value, const char *reason)
+{
+    lib_c_fprintf(lib_c_stderr, "nxvm.ini: [%s] %s%s%.256s: %s\n",
+        section ? section : "missing section", key ? key : "",
+        value ? "=" : "", value ? value : "", reason);
+    return LIB_STATUS_INVALID_ARGUMENT;
+}
+
 static lib_status app_host_parse(app_host_config *config)
 {
     char *cursor = config->document;
@@ -75,23 +85,28 @@ static lib_status app_host_parse(app_host_config *config)
         const char *key, *value;
         const lib_ini_kind kind = lib_ini_next(&cursor, &key, &value);
         if (kind == LIB_INI_END)
-            return config->backend ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
-        if (kind == LIB_INI_INVALID) return LIB_STATUS_INVALID_ARGUMENT;
+            return config->backend ? LIB_STATUS_OK :
+                app_host_invalid("vm", "backend", LIB_NULL, "missing DLL filename");
+        if (kind == LIB_INI_INVALID)
+            return app_host_invalid(section, LIB_NULL, LIB_NULL, "malformed INI entry");
         if (kind == LIB_INI_SECTION) {
             section = key;
             host = !lib_text_compare(section, "vm");
             if (host) {
-                if (seen) return LIB_STATUS_INVALID_ARGUMENT;
+                if (seen) return app_host_invalid(section, LIB_NULL, LIB_NULL, "duplicate section");
                 seen = LIB_TRUE;
                 continue;
             }
             key = LIB_NULL;
-        } else if (!section) return LIB_STATUS_INVALID_ARGUMENT;
+        } else if (!section) return app_host_invalid(section, key, value, "expected section first");
         else if (host) {
-            if (!app_host_setting(config, key, value)) return LIB_STATUS_INVALID_ARGUMENT;
+            if (!app_host_setting(config, key, value))
+                return app_host_invalid(section, key, value, "unknown, duplicate or invalid option");
             continue;
         }
         lib_status status = app_host_append(config, (nxvm_backend_pair){section, key, value});
+        if (status == LIB_STATUS_INVALID_ARGUMENT)
+            return app_host_invalid(section, key, value, "duplicate entry");
         if (status != LIB_STATUS_OK) return status;
     }
 }

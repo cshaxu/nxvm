@@ -172,6 +172,11 @@ endif()
 if(WIN32 AND NOT REPOSITORY_COMMON_ONLY)
     math(EXPR repository_width "8 * ${CMAKE_SIZEOF_VOID_P}")
     add_subdirectory(src/app-host)
+    if(REPOSITORY_INSTALLED_HOST)
+        set(repository_test_host "${CMAKE_SOURCE_DIR}/assets/nxvm${repository_width}.exe")
+    else()
+        set(repository_test_host "$<TARGET_FILE:app-host>")
+    endif()
 endif()
 
 # Capture dependencies as each App registers them, before the next App.
