@@ -1533,3 +1533,17 @@ on change. KVM Window renders incoming pixels to lib_window_pixels
 before damage and Win32 paint. There is no shared GPU texture,
 ownership handoff or release callback. Direct presentation remains
 open. No bypass or local replacement. S27 is still pending.
+
+### Refresh and issue timing
+
+In pitch25v 1437 flip-to-next-submit intervals contained two VSYNC
+ACKs and 290 contained one. Median first scan duration 1.201/1.181
+ms respectively. First scan end to ACK 0.689/0.650 ms. First ACK
+to submit 16.248/0.467 ms. The second ACK therefore distinguishes
+a guest-side wait after the first interrupt was serviced. The
+first scan duration alone does not explain the extra cycle.
+Win7 pair24w has 689/1097 such intervals and 16.772/0.532 ms from
+first ACK to submit. DWM cadence selection, application scheduling
+and graphics kernel dependencies still need separation. Public
+source address handling requests only the next retrace. Do not
+synthesize extra refreshes or claim support for deeper flip queues.
