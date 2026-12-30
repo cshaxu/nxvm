@@ -14,6 +14,7 @@ typedef struct app_runos_addon_wddm_adapter {
     PULONG control, ports;
     ULONG mode, origin, interrupt_mask;
     volatile LONG viewport_pending;
+    volatile ULONG monitor_current, monitor_target;
     PHYSICAL_ADDRESS framebuffer;
     ULONG aperture, capacity, dma_bytes, draw_revision, queue_depth;
     app_runos_addon_wddm_queue queue;
@@ -74,6 +75,7 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
     if (!NT_SUCCESS(status)) return status;
     adapter->mode = adapter->origin = 0;
     adapter->viewport_pending = 0;
+    adapter->monitor_current = adapter->monitor_target = 0;
     adapter->aperture = 0;
     adapter->ports = NULL;
     for (i = 0; i < info.TranslatedResourceList->Count; ++i) {
@@ -265,10 +267,13 @@ static BOOLEAN app_runos_addon_wddm_interrupt(PVOID context, ULONG message)
     return TRUE;
 }
 
+#include "mode.h"
+
 static VOID app_runos_addon_wddm_dpc(PVOID context)
 {
     app_runos_addon_wddm_adapter *adapter = context;
-    if (InterlockedExchange(&adapter->viewport_pending, 0)) {
+    if (InterlockedExchange(&adapter->viewport_pending, 0) &&
+        !app_runos_addon_wddm_reuse_monitor(adapter)) {
         /* The host replaces the virtual monitor timing at the end of
          * a resize. Retire the cached mode list before notifying the
          * interactive session. Keep the adapter and source intact. */
@@ -297,8 +302,6 @@ static NTSTATUS app_runos_addon_wddm_restart(HANDLE context)
     WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_MASK, adapter->interrupt_mask);
     return STATUS_SUCCESS;
 }
-
-#include "mode.h"
 
 static NTSTATUS app_runos_addon_wddm_power(PVOID context, ULONG uid, DEVICE_POWER_STATE state, POWER_ACTION action)
 {

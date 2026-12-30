@@ -867,3 +867,36 @@ deadlines or suppress Vista sidebar paints. The old 40.016 CPU seconds
 did not recur here. Different startup activity and viewport prevent
 attributing the full difference to a code change. Retain final idle
 and wake-source checks for the published version.
+
+### S13 monitor mode reuse
+
+Win7 Overlay keys13w with 1.12. Viewport ACK usually arrived within
+3 to 7 ms of the host window request. In 19 of 20 trials the first
+observed DMA list arrived at 325 to 347 ms. Every change reported a
+monitor disconnect and reconnect. The monitor callback already offers
+the active and requested modes together. In 1.13 reuse that pair
+after successful enumeration, invalidate on a miss or restart of the
+adapter and use the normal notification worker. A new size retains the
+full enumeration path. No host or NT5 interface change. Both WDK
+builds and allocation, mode, runtime checks passed. Transfer compiled.
+
+20 X keys and 20 alternating maximize/restore requests per Overlay.
+Key marker and four corner colors observed via window DC. QPC start
+before posting input or requesting the window action. First new scan
+does not imply desktop readiness. Nearest rank, milliseconds.
+
+| Probe | Key p50/95/max | New size scan p50/95 | Four marks p50/95/max | First maximize |
+| --- | ---: | ---: | ---: | ---: |
+| Win7 keys13w | 29.385/34.188/43.950 | 401/427 | 668.656/754.416/849.338 | 849.338 |
+| Win7 pair13w | 29.009/30.957/38.460 | 52/82 | 250.589/373.575/880.754 | 880.754 |
+| Vista pair13v | 29.183/30.485/31.287 | 63/451 | 436.037/974.514/1070.786 | 813.790 |
+
+Both 1.13 modules and DWM on, USB serial absent, normal X exits.
+Win7 p95 fell 50.5 percent. Initial enumeration remains slow.
+Vista first four scans took 359 to 569 ms, subsequent scans 34 to
+93 ms. First flip at or after new geometry p95 253 ms Win7 and
+662 ms Vista. Retain both missed budgets. In the Vista capture the
+logical 664 by 521 frame ended before nonblack pixels through column
+671 in the 996 by 781 capture. Reconcile DPI and window DC bounds
+with actual visible pixels before accepting clean borders. Keep traces
+and screenshots in the T44 archive through S17. No release credit.

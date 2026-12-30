@@ -28,7 +28,7 @@ static void app_runos_addon_wddm_signal(D3DKMDT_VIDEO_SIGNAL_INFO *signal,
  * active size available while Windows validates the next one. */
 typedef struct app_runos_addon_wddm_modes {
     app_runos_addon_wddm_timing items[RTL_NUMBER_OF(app_runos_addon_wddm_timings) + 2];
-    ULONG count, preferred, viewport, format_count;
+    ULONG count, preferred, viewport, format_count, current;
 } app_runos_addon_wddm_modes;
 
 static const D3DDDIFORMAT app_runos_addon_wddm_scanout_formats[] = {
@@ -82,6 +82,7 @@ static void app_runos_addon_wddm_snapshot(app_runos_addon_wddm_adapter *adapter,
     ULONG hint = READ_PORT_ULONG(adapter->ports + 3);
     ULONG width = hint & 0xffff, height = (hint >> 16) & 0x3fff;
     ULONG current = adapter->mode, i;
+    list->current = (current & 4095) | (((current >> 12) & 4095) << 16);
     list->viewport = (hint & 0x80000000u) ? hint & 0x3fffffffu : 0;
     list->count = RTL_NUMBER_OF(app_runos_addon_wddm_timings);
     list->format_count = RTL_NUMBER_OF(app_runos_addon_wddm_scanout_formats);
@@ -101,14 +102,29 @@ static void app_runos_addon_wddm_snapshot(app_runos_addon_wddm_adapter *adapter,
     }
 }
 
+/* Both ends of a maximize/restore pair were offered to Windows.
+ * Only a new monitor mode needs a disconnect and re-enumeration. */
+static BOOLEAN app_runos_addon_wddm_reuse_monitor(app_runos_addon_wddm_adapter *adapter)
+{
+    ULONG hint = READ_PORT_ULONG(adapter->ports + 3);
+    ULONG size = hint & 0x3fffffffu;
+    if ((hint & 0x80000000u) && size &&
+        (size == adapter->monitor_current || size == adapter->monitor_target))
+        return app_runos_addon_winnt_notify(size) != 0;
+    adapter->monitor_current = adapter->monitor_target = 0;
+    return FALSE;
+}
+
 static NTSTATUS app_runos_addon_wddm_monitor(HANDLE context, const DXGKARG_RECOMMENDMONITORMODES *args)
 {
+    app_runos_addon_wddm_adapter *adapter = context;
     const DXGK_MONITORSOURCEMODESET_INTERFACE *api = args->pMonitorSourceModeSetInterface;
     D3DKMDT_HMONITORSOURCEMODESET set = args->hMonitorSourceModeSet;
     ULONG i;
     app_runos_addon_wddm_modes table;
     const app_runos_addon_wddm_modes *list = &table;
-    app_runos_addon_wddm_snapshot(context, &table);
+    adapter->monitor_current = adapter->monitor_target = 0;
+    app_runos_addon_wddm_snapshot(adapter, &table);
     for (i = 0; i < list->count; ++i) {
         D3DKMDT_MONITOR_SOURCE_MODE *item;
         NTSTATUS status = api->pfnCreateNewModeInfo(set, &item);
@@ -127,6 +143,8 @@ static NTSTATUS app_runos_addon_wddm_monitor(HANDLE context, const DXGKARG_RECOM
         if (status != STATUS_GRAPHICS_MODE_ALREADY_IN_MODESET) return status;
     }
     /* Publish only a size accepted by this monitor enumeration. */
+    adapter->monitor_current = table.current;
+    adapter->monitor_target = table.viewport;
     app_runos_addon_winnt_notify(table.viewport);
     return STATUS_SUCCESS;
 }

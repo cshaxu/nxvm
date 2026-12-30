@@ -11,6 +11,7 @@ typedef struct app_runos_addon_wddm_adapter {
     PULONG ports, control;
     ULONG capacity, draw_revision;
     ULONG mode, origin;
+    volatile ULONG monitor_current, monitor_target;
 } app_runos_addon_wddm_adapter;
 
 #undef READ_REGISTER_ULONG
@@ -236,7 +237,14 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     ports[3] = 0x80000000u | (649u << 16) | 1280;
     app_runos_test_addon_wddm_check_monitor(&adapter);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_published == ((649u << 16) | 1280));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_reuse_monitor(&adapter));
     ports[3] = 0x80000000u | (521u << 16) | 664;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_reuse_monitor(&adapter));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_published == ((521u << 16) | 664));
+    ports[3]++;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_reuse_monitor(&adapter));
+    ports[3]--;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_reuse_monitor(&adapter));
     app_runos_addon_wddm_snapshot(&adapter, &list);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.count == RTL_NUMBER_OF(app_runos_addon_wddm_timings) + 1);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.items[list.preferred].width == 664 && list.items[list.preferred].height == 521);
