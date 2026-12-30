@@ -80,13 +80,14 @@ manual-project, Autotools, and Makefile instructions are retired.
 ## Quick Start
 
 1. Build and publish NXVM using the commands above.
-2. In `assets/nxvm.ini` set `[vm]` → `backend=nxvm64.dll` and start
-   `assets/nxvm64.exe`. For x86 use `nxvm32.dll` with `nxvm32.exe`.
+2. In `assets/nxvm.ini` set `[common]` → `backend=default64.dll` and start
+   `assets/nxvm64.exe`. For x86 use `default32.dll` with `nxvm32.exe`.
    Choose a matching DLL by its complete filename. WHP requires x64.
-   Keep console_control, display and initial_full_screen in [vm].
-   Supply the selected backend's [machine] settings in the same file.
+   Keep console_control, display and initial_full_screen in [common].
+   Keep [default], [5160], [5170], [ob300], [pc110], [runos], [nes] and [raidenii] together.
+   Only the selected DLL reads its own section.
    See the [release matrix](docs/rules/EXECUTION.md#required-release-variants).
-   For MyNES select nes64.dll and replace [machine] with a single
+   For MyNES select nes64.dll and set [nes] with a single
    `rom=../../nxvm-assets/roms-mynes/tmnt3.nes` entry for your own ROM.
    Resolve paths relative to the installed INI, including when adapting
    examples from test/dll-*/integration.

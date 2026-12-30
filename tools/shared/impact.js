@@ -3,7 +3,7 @@
 // HEAD only inventories pending edits when no receipt exists. This forces full coverage.
 // Use --no-renames so moves across an ownership boundary expand the scope.
 const { git, head } = require('./handoff.js');
-const { stem, backend } = require('./layers.js');
+const { imageStem, apps } = require('./layers.js');
 const { hash } = require('./publication.js');
 const fs = require('node:fs');
 const split = value => value.split('\0').filter(Boolean);
@@ -11,18 +11,19 @@ const split = value => value.split('\0').filter(Boolean);
 // The build and delivery tools own the install matrix. Neither executable
 // links this inventory. Include newly admitted files before first publication.
 function receiverFiles() {
-    const { apps, outward } = require('./layers.js');
+    const { outward } = require('./layers.js');
     const hardware = outward(['x86-core-whp']);
     return ['assets/nxvm32.exe', 'assets/nxvm64.exe', ...[...apps].flatMap(app => [
         ...(['nxvm', 'mynes', 'myraidenii'].includes(app) ? ['32'] : []),
         ...(app === 'runos' ? [] : ['64']),
         ...(hardware.includes(app) ? ['whp'] : [])
-    ].map(suffix => 'assets/' + stem(app) + suffix + '.dll'))].sort();
+    ].map(suffix => 'assets/' + imageStem(app) + suffix + '.dll'))].sort();
 }
 
+const byImage = new Map([...apps].map(app => [imageStem(app), app]));
 function receiverOwner(file) {
     if (/^assets\/nxvm(32|64)\.exe$/.test(file)) return 'host';
-    return backend(/^assets\/([a-z0-9]+?)(?:32|64|whp)\.dll$/.exec(file)?.[1]);
+    return byImage.get(/^assets\/([a-z0-9]+?)(?:32|64|whp)\.dll$/.exec(file)?.[1]);
 }
 
 function receivers(changed, all, delivery, reliable, from) {

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { hash, inspect, abi } = require('./publication.js');
 const read = file => fs.readFileSync(file, 'utf8');
-const { apps, component, stem } = require('./layers.js');
+const { apps, component, imageStem } = require('./layers.js');
 
 function entryFile(app) {
     const product = ['runos', 'myraidenii', 'mynes'].includes(app) ? '/product' : '';
@@ -34,7 +34,7 @@ function candidates(dir, phase) {
         const whp = filename.endsWith('whp.dll');
         const product = identity(app);
         const width = arch === 'x86' ? '32' : '64';
-        const expected = app === 'host' ? 'nxvm' + width + '.exe' : stem(app) + (whp ? 'whp' : width) + '.dll';
+        const expected = app === 'host' ? 'nxvm' + width + '.exe' : imageStem(app) + (whp ? 'whp' : width) + '.dll';
         if ((whp && (arch !== 'x64' || !['nxvm', 'mypc110', 'myob300', 'runos'].includes(app))) ||
             (app === 'runos' && !whp) || !/^[a-z0-9]+$/.test(app) || filename !== expected ||
             !tree.startsWith(path.resolve('build/.ninja').replaceAll('\\', '/') + '/') ||

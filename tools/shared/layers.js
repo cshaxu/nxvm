@@ -19,6 +19,7 @@ const apps = new Set(Object.values(consumers).flat().filter(k => !Object.hasOwn(
 
 // Profiles and ownership records retain their independent product IDs.
 const stem = app => app.replace(/^my/, '');
+const imageStem = app => app === 'nxvm' ? 'default' : stem(app);
 const component = app => app === 'host' ? 'exe-nxvm' : 'dll-' + stem(app);
 const byStem = new Map([...apps].map(app => [stem(app), app]));
 const backend = name => byStem.get(name);
@@ -88,7 +89,7 @@ function changes(files) {
 }
 
 const affected = files => changes(files).layers;
-module.exports = { changes, outward, affected, apps, roots, selection, stem, component, backend };
+module.exports = { changes, outward, affected, apps, roots, selection, stem, imageStem, component, backend };
 
 if (require.main === module) {
     const { cmake } = require('./cmake.js');

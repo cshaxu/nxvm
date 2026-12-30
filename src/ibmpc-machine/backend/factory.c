@@ -102,7 +102,7 @@ lib_status ibmpc_machine_backend_compose_machine(const ibmpc_machine_backend_mac
             const char *key = fdd ? "floppy_disk" : "fixed_disk";
             const unsigned slot = fdd ? floppy : fixed;
             lib_c_fprintf(lib_c_stderr,
-                "%s: nxvm.ini [machine] %s%u=%.256s: only %u %s drive(s). Remove %s%u and %s%u_mode.\n",
+                "%s: nxvm.ini %s%u=%.256s: only %u %s drive(s). Remove %s%u and %s%u_mode.\n",
                 binding->name, key, slot, (const char *)(fdd ? request->floppy[slot] : request->fixed_disk[slot]),
                 slot, fdd ? "floppy" : "fixed", key, slot, key, slot);
         } else lib_c_fprintf(lib_c_stderr, "%s: machine creation failed (status %d).\n",

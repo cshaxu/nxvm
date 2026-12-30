@@ -18,10 +18,10 @@ for (const dir of ['src/dll-runos', 'test/dll-runos', 'cmake/runos', 'tools/runo
     assert.deepEqual(receivers(paths, products, true, false).outputs, products);
 }
 // Private backend edits, mixed roots, common ABI and missing baseline.
-const pc = ['nxvm', 'ob300', 'pc110'];
+const pc = ['default', 'ob300', 'pc110'];
 const native = [...pc.map(k => 'assets/' + k + 'whp.dll'), products[0]];
 const soft = [...pc, '5160', '5170', 'raidenii'].flatMap(k =>
-    (['nxvm', 'raidenii'].includes(k) ? ['32', '64'] : ['64']).map(a => 'assets/' + k + a + '.dll'));
+    (['default', 'raidenii'].includes(k) ? ['32', '64'] : ['64']).map(a => 'assets/' + k + a + '.dll'));
 const roster = [...native, ...soft, 'assets/nes64.dll', 'assets/nes32.dll', 'assets/nxvm64.exe', 'assets/nxvm32.exe'];
 const selected = paths => receivers(paths, roster, true, true).outputs;
 assert.deepEqual(receiverFiles(), [...roster].sort());
@@ -98,7 +98,7 @@ try {
     assert.equal(selectBase(undefined, 'changed').reliable, false);
     assert.deepEqual(impact(undefined, true, undefined, 'runos').outputs, [products[0]]);
     assert.throws(() => impact(undefined, true, undefined, 'lib'), /Cannot isolate/);
-    write('assets/nxvm.ini', '[vm]');
+    write('assets/nxvm.ini', '[common]');
     assert(impact(undefined, true).assetsOnly);
     assert.deepEqual(impact(undefined, true, undefined, 'runos').outputs, [products[0]]);
     fs.mkdirSync('test/dll-runos', { recursive: true });

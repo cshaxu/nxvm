@@ -73,8 +73,8 @@ lib_status ibmpc_machine_backend_ini_apply(const ibmpc_machine_backend_settings 
             (const lib_u8 *)name)) return LIB_STATUS_INVALID_ARGUMENT;
     if (settings->memory && !ibmpc_machine_backend_ini_memory((const lib_u8 *)settings->memory,
             &request.memory_bytes)) {
-        lib_c_fprintf(lib_c_stderr, "nxvm.ini [machine] memory_kib=%.256s: expected an unsigned KiB count.\n",
-            settings->memory);
+        lib_c_fprintf(lib_c_stderr, "nxvm.ini [%s] memory_kib=%.256s: expected an unsigned KiB count.\n",
+            settings->section, settings->memory);
         return LIB_STATUS_INVALID_ARGUMENT;
     }
 
@@ -89,8 +89,8 @@ lib_status ibmpc_machine_backend_ini_apply(const ibmpc_machine_backend_settings 
         const char *drive = floppy ? "floppy_disk" : "fixed_disk";
         if (!value) {
             if (settings->mode[i]) {
-                lib_c_fprintf(lib_c_stderr, "nxvm.ini [machine] %s%u_mode=%.256s requires %s%u.\n",
-                    drive, (unsigned)slot, settings->mode[i], drive, (unsigned)slot);
+                lib_c_fprintf(lib_c_stderr, "nxvm.ini [%s] %s%u_mode=%.256s requires %s%u.\n",
+                    settings->section, drive, (unsigned)slot, settings->mode[i], drive, (unsigned)slot);
                 return LIB_STATUS_INVALID_ARGUMENT;
             }
             continue;
@@ -100,13 +100,13 @@ lib_status ibmpc_machine_backend_ini_apply(const ibmpc_machine_backend_settings 
                 (const lib_u8 *)value) ||
             (value[1] == ':' && value[2] != '/' && value[2] != '\\') ||
             !lib_base_process_resolve((char *)path, IBMPC_MACHINE_BACKEND_REQUEST_PATH_MAX, anchor)) {
-            lib_c_fprintf(lib_c_stderr, "nxvm.ini [machine] %s%u=%.256s: invalid path or missing earlier drive.\n",
-                drive, (unsigned)slot, value);
+            lib_c_fprintf(lib_c_stderr, "nxvm.ini [%s] %s%u=%.256s: invalid path or missing earlier drive.\n",
+                settings->section, drive, (unsigned)slot, value);
             return LIB_STATUS_INVALID_ARGUMENT;
         }
         if (settings->mode[i] && !lib_storage_mode_parse(settings->mode[i], LIB_FALSE, mode)) {
-            lib_c_fprintf(lib_c_stderr, "nxvm.ini [machine] %s%u_mode=%.256s: invalid storage mode.\n",
-                drive, (unsigned)slot, settings->mode[i]);
+            lib_c_fprintf(lib_c_stderr, "nxvm.ini [%s] %s%u_mode=%.256s: invalid storage mode.\n",
+                settings->section, drive, (unsigned)slot, settings->mode[i]);
             return LIB_STATUS_INVALID_ARGUMENT;
         }
         ++*count;

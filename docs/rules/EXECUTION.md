@@ -588,7 +588,7 @@ Do not ship import libraries or overwrite user configuration.
 | Owner | Required images | Host PE |
 | --- | --- | --- |
 | Shared frontend | nxvm32.exe, nxvm64.exe | x86, x64 |
-| NXVM default AT | 32.dll, 64.dll, whp.dll after the App key | x86 software, x64 software, x64 WHP |
+| Default | default32.dll, default64.dll, defaultwhp.dll | x86 software, x64 software, x64 WHP |
 | MyOB300, MyPC110 | ob30064.dll, ob300whp.dll, pc11064.dll, pc110whp.dll | x64 software, x64 WHP |
 | My5160, My5170 | 516064.dll, 517064.dll | x64 software |
 | MyRaidenII, MyNES | 32.dll, 64.dll after the App key | x86 software, x64 software |
@@ -632,7 +632,9 @@ remove superseded EXEs and DLLs in the same product commit. Preserve configurati
 media, snapshots and all other unrelated files. Retain historical binaries
 only in Git history.
 
-Only the frontend consumes [vm]. Load the named adjacent backend literally.
+Only the frontend consumes [common]. Load the named adjacent backend literally.
+Each DLL reads its product section and ignores other products. Keep one
+section per family across all supported widths and execution variants.
 Each DLL fixes one profile and CPU backend. Share the release recipe and revision declaration.
 Build only implemented profiles admitted as runnable. The toolchain selects
 the host architecture. Task records map identifier to revision. Current alone

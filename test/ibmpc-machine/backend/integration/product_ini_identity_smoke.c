@@ -43,7 +43,8 @@ int main(int argc, char **argv)
 {
     static const char *const names[] = {"nxvm.ini", "my5160.ini", "my5170.ini"};
     static const char valid[] =
-        "[vm]\nbackend=extension.dll\nconsole_control=1\n[machine]\n";
+        "[common]\nbackend=extension.dll\nconsole_control=1\n[nes]\nrom=unused.nes\n[default]\n"
+        "[runos]\nfixed_disk0=ignored.vhd\n";
     static const char *const commands[] = {
         "info\r", "speed\r", "speed turbo\r", "speed standard\r", "help\r", "exit\r"};
     static const char *const markers[] = {
@@ -83,7 +84,7 @@ int main(int argc, char **argv)
     /* The file loader must resolve media against this INI, independently of CWD.
      * Parsing needs no disk image; the real process checks below are media-free. */
     if (!ibmpc_machine_test_backend_integration_write_ini(paths[0],
-            "[vm]\nbackend=extension.dll\n[machine]\nfloppy_disk0=probe.img\nfloppy_disk0_mode=readonly\n") ||
+            "[common]\nbackend=extension.dll\n[default]\nfloppy_disk0=probe.img\nfloppy_disk0_mode=readonly\n") ||
         ibmpc_machine_test_backend_setup_ini_load((const lib_u8 *)paths[0], &request) != LIB_STATUS_OK ||
         lib_text_compare((const char *)request.floppy[0], media) != 0) goto done;
     if (!ibmpc_machine_test_backend_integration_write_ini(paths[0], valid)) goto done;

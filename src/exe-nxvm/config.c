@@ -90,12 +90,12 @@ static lib_status exe_nxvm_parse(exe_nxvm_config *config)
         const lib_ini_kind kind = lib_ini_next(&cursor, &key, &value);
         if (kind == LIB_INI_END)
             return config->backend ? LIB_STATUS_OK :
-                exe_nxvm_invalid("vm", "backend", LIB_NULL, "missing DLL filename");
+                exe_nxvm_invalid("common", "backend", LIB_NULL, "missing DLL filename");
         if (kind == LIB_INI_INVALID)
             return exe_nxvm_invalid(section, LIB_NULL, LIB_NULL, "malformed INI entry");
         if (kind == LIB_INI_SECTION) {
             section = key;
-            host = !lib_text_compare(section, "vm");
+            host = !lib_text_compare(section, "common");
             if (host) {
                 if (seen) return exe_nxvm_invalid(section, LIB_NULL, LIB_NULL, "duplicate section");
                 seen = LIB_TRUE;

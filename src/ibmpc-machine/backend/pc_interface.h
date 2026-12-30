@@ -6,19 +6,18 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 
-static inline lib_i32 ibmpc_machine_backend_pc_run(const nxvm_backend_request *launch,
+static inline lib_i32 ibmpc_machine_backend_pc_run(const nxvm_backend_request *launch, const char *section,
     const ibmpc_machine_backend_machine_binding *binding)
 {
-    ibmpc_machine_backend_settings settings = {0};
+    ibmpc_machine_backend_settings settings = {.section = section};
     ibmpc_machine_backend_request request;
     if (launch->argc != 1) return 2;
     for (lib_size i = 0; i < launch->count; ++i) {
         const nxvm_backend_pair *pair = &launch->pairs[i];
-        if (lib_text_compare(pair->section, "machine") ||
-            (pair->key && ibmpc_machine_backend_ini_set(&settings, pair->key, pair->value))) {
-            lib_c_fprintf(lib_c_stderr, "%s: nxvm.ini [%s] %s%s%.256s is not supported.\n",
-                launch->product->machine, pair->section, pair->key ? pair->key : "",
-                pair->key ? "=" : "", pair->key ? pair->value : "");
+        if (!pair->key || lib_text_compare(pair->section, section)) continue;
+        if (ibmpc_machine_backend_ini_set(&settings, pair->key, pair->value) != LIB_STATUS_OK) {
+            lib_c_fprintf(lib_c_stderr, "%s: nxvm.ini [%s] %s=%.256s is not supported.\n",
+                launch->product->machine, pair->section, pair->key, pair->value);
             return 2;
         }
     }

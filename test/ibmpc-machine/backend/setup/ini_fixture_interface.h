@@ -21,6 +21,7 @@ static inline lib_status ibmpc_machine_test_backend_setup_document(const char *a
     while ((kind = lib_ini_next(&cursor, &key, &value)) != LIB_INI_END) {
         if (kind == LIB_INI_SECTION) {
             section = key;
+            count = 0;
             continue;
         }
         if (!section || kind != LIB_INI_PAIR || count == 16u)
@@ -28,15 +29,18 @@ static inline lib_status ibmpc_machine_test_backend_setup_document(const char *a
         for (lib_size i = 0; i < count; ++i)
             if (!lib_text_compare(key, keys[i])) return LIB_STATUS_INVALID_ARGUMENT;
         keys[count++] = key;
-        if (!lib_text_compare(section, "vm")) {
+        if (!lib_text_compare(section, "common")) {
             if (!lib_text_compare(key, "console_control")) {
                 if (lib_text_compare(value, "1") && lib_text_compare(value, "0"))
                     return LIB_STATUS_INVALID_ARGUMENT;
                 control = value[0] == '1';
             }
-        } else if (lib_text_compare(section, "machine") ||
-            ibmpc_machine_backend_ini_set(&settings, key, value) != LIB_STATUS_OK)
-            return LIB_STATUS_INVALID_ARGUMENT;
+        } else {
+            /* Standalone fixtures contain one backend section. */
+            settings.section = section;
+            if (ibmpc_machine_backend_ini_set(&settings, key, value) != LIB_STATUS_OK)
+                return LIB_STATUS_INVALID_ARGUMENT;
+        }
     }
     if (!section) return LIB_STATUS_INVALID_ARGUMENT;
     lib_status status = ibmpc_machine_backend_ini_apply(&settings, (const char *)name, anchor, out_request);

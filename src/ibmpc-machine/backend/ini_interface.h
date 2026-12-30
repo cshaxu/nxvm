@@ -10,6 +10,7 @@ lib_bool ibmpc_machine_backend_ini_join(lib_u8 *destination, lib_size capacity,
     const lib_u8 *directory, const lib_u8 *value);
 
 typedef struct ibmpc_machine_backend_settings {
+    const char *section;
     const char *memory;
     const char *path[2u * IBMPC_MACHINE_BACKEND_REQUEST_MEDIA_SLOT_COUNT];
     const char *mode[2u * IBMPC_MACHINE_BACKEND_REQUEST_MEDIA_SLOT_COUNT];

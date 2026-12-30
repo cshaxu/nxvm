@@ -23,9 +23,9 @@ function nesProduct(file) {
     const config = path.join(work, 'nxvm.ini');
     fs.copyFileSync(host, exe);
     fs.copyFileSync(binary, dll);
-    const vm = '[vm]\nbackend=' + path.basename(binary) + '\ndisplay=window\nconsole_control=1\n';
-    for (const [body, code] of [['[mynes.machine]\nrom=x.nes', 2],
-        ['[machine]\nrom=missing.nes', 1]]) {
+    const vm = '[common]\nbackend=' + path.basename(binary) + '\ndisplay=window\nconsole_control=1\n';
+    for (const [body, code] of [['[nes]\nunknown=x.nes', 2],
+        ['[nes]\nrom=missing.nes', 1]]) {
         fs.writeFileSync(config, vm + body);
         const result = spawnSync(exe, [], { cwd: work, windowsHide: true, timeout: 15000, encoding: 'utf8' });
         assert.equal(result.status, code, result.stderr);
@@ -34,7 +34,7 @@ function nesProduct(file) {
     // A cartridge can create a .sav file. Keep every write in the private root.
     const cart = path.join(work, 'fixture game.nes');
     fs.copyFileSync(file, cart);
-    const ini = vm + '[machine]\nrom="fixture game.nes"\n';
+    const ini = vm + '[runos]\nfixed_disk0=ignored\n[nes]\nrom="fixture game.nes"\n';
     fs.writeFileSync(config, ini);
     run(consoleProbe, exe, work);
     assert.equal(hash(cart), hash(file));

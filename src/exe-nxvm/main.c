@@ -44,7 +44,7 @@ static lib_i32 exe_nxvm_launch(exe_nxvm_config *config)
     HMODULE module = exe_nxvm_module(config->directory, config->backend);
     if (!module) {
         const DWORD error = GetLastError();
-        lib_c_fprintf(lib_c_stderr, "nxvm: cannot load [vm] backend=%s (Win32 %lu, %u-bit host, %s).\n",
+        lib_c_fprintf(lib_c_stderr, "nxvm: cannot load [common] backend=%s (Win32 %lu, %u-bit host, %s).\n",
             config->backend, (unsigned long)error, (unsigned)(8u * sizeof(void *)),
             __DATE__ " " __TIME__);
         if (error == ERROR_BAD_EXE_FORMAT)

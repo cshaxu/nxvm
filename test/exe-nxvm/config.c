@@ -49,7 +49,7 @@ static void exe_nxvm_test_valid(void)
     exe_nxvm_config config;
     char *argv[] = {"host", "opaque"};
     exe_nxvm_test_document =
-        "\xef\xbb\xbf; comment\r\n[empty]\n[vm]\nbackend = \"custom.DLL\"\n"
+        "\xef\xbb\xbf; comment\r\n[empty]\n[common]\nbackend = \"custom.DLL\"\n"
         "console_control=0\ndisplay=console\ninitial_full_screen=1\n"
         "[extension]\nbackend=\"custom # data\"\n[other]\nbackend=\n";
     for (lib_size i = 0; i < sizeof(roots) / sizeof(roots[0]); ++i) {
@@ -75,7 +75,7 @@ static void exe_nxvm_test_valid(void)
             !lib_text_compare(pairs[4].section, "other") && !pairs[4].value[0]);
         lib_release(config.document);
     }
-    exe_nxvm_test_document = "[vm]\nbackend=unlisted.dll";
+    exe_nxvm_test_document = "[common]\nbackend=unlisted.dll";
     lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_OK);
     lib_test_assert(!config.request.count && config.request.console_control == -1 &&
         config.request.display == -1 && config.request.initial_full_screen == -1);
@@ -85,16 +85,16 @@ static void exe_nxvm_test_valid(void)
 static void exe_nxvm_test_invalid(void)
 {
     static const char *const invalid[] = {
-        "", "backend=x.dll", "[vm]\n", "[vm]\nbackend=x", "[vm]\nbackend=.dll",
-        "[vm]\nbackend=../x.dll", "[vm]\nbackend=dir\\x.dll", "[vm]\nbackend=C:x.dll",
-        "[vm]\nbackend=x.dll\n[vm]", "[vm]\nbackend=x.dll\nbackend=x.dll",
-        "[vm]\nbackend=x.dll\nengine=auto", "[vm]\nbackend=x.dll\ndisplay=raster",
-        "[vm]\nbackend=x.dll\ndisplay=window\ndisplay=console",
-        "[vm]\nbackend=x.dll\nconsole_control=yes",
-        "[vm]\nbackend=x.dll\ninitial_full_screen=2",
-        "[vm]\nbackend=x.dll\n[extension]\n[a]\n[extension]",
-        "[vm]\nbackend=x.dll\n[a]\nk=1\nk=2", "[vm]\nbackend=x.dll\n[broken",
-        "[vm]\nbackend=x.dll\n[a]\nk=\xff"
+        "", "backend=x.dll", "[common]\n", "[common]\nbackend=x", "[common]\nbackend=.dll",
+        "[common]\nbackend=../x.dll", "[common]\nbackend=dir\\x.dll", "[common]\nbackend=C:x.dll",
+        "[common]\nbackend=x.dll\n[common]", "[common]\nbackend=x.dll\nbackend=x.dll",
+        "[common]\nbackend=x.dll\nengine=auto", "[common]\nbackend=x.dll\ndisplay=raster",
+        "[common]\nbackend=x.dll\ndisplay=window\ndisplay=console",
+        "[common]\nbackend=x.dll\nconsole_control=yes",
+        "[common]\nbackend=x.dll\ninitial_full_screen=2",
+        "[common]\nbackend=x.dll\n[extension]\n[a]\n[extension]",
+        "[common]\nbackend=x.dll\n[a]\nk=1\nk=2", "[common]\nbackend=x.dll\n[broken",
+        "[common]\nbackend=x.dll\n[a]\nk=\xff"
     };
     exe_nxvm_config config;
     char *argv[] = {"host"};
