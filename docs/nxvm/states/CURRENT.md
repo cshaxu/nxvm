@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T620 S5 Audit costs and deliver all Windows images
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after T620 S4. |
-| Admission And Approval | Owner approved four follow-ups at f33b76b702, reopened T620 after b8a57c33d7 and specified ABI 0.5.621.1.1. |
-| Objective | Audit costs and deliver all Windows images. |
-| Non-goals | No user-state edits, Linux builds or A changes. |
-| Reference Baseline | f33b76b702 unified frontend plus prior stages. |
-| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | Shared EXE, ABI, tools and gates. NXVM Machine and PC DLLs, MyNES, MyRaidenII and RunOS DLLs and matching tests. Freeze A and B src/test. |
-| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
-| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
-| Asset Needs | Tracked inputs and existing owner-local verification media. |
-| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
-| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
-| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S5. |
-| Original Owner Request | Reopen T620 for file ownership, ABI delivery, paths and lifecycle, Windows Large and remote checks. |
-| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+No active NXVM product task.
 
 ### M5 Td S213 temporary output policy
 
@@ -172,7 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
-| T620 S4 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s4-closure). |
+| T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s5-closure). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |

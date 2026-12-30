@@ -187,3 +187,36 @@ Eight checks. Constant-time path guard. No guest-loop branch changes. Resource c
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S5. |
 | Original Owner Request | Reopen T620 for file ownership, ABI delivery, paths and lifecycle, Windows Large and remote checks. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S5 closure
+
+Owner exceptions. Direct EXECUTION update under T620, without Td. One Shared release P including all replacement images and the four withdrawn files. Frozen A/B production and test trees and the installed user INI match f33b76b702. No Linux builds.
+
+The first PE gate missed the exe_nxvm import prefix. The next x86 automation gate mistook two unit owners for products. A stale publication was rejected after the HEAD changed. Matched all sixteen pending hashes before restoring only those generated images. P1-P3 through f86ca0f63e corrected these inputs and aligned the matrix. Windows Large run-8ed43711-1de4-429d-a310-67c4a5ba1b2f passed in 193.874 s including 12.650 s cached build, 0.441 s deployment and 164.269 s testing. Reconciled all 1611 selections against 185 batches including 84 covered entries. 1411 units, 163 integrations and 37 checks. Two hosts export 273 services each. Fourteen modules each export one query. P4 9fa98002ec matched the reviewed tree and remote. Review took 5.709 s and commit with push 14.663 s.
+
+P5-P6 through 4ae53be00e removed historical release blacklists and redundant exclusions at owner request. No production changes after Large. Reran automation, application, publication and impact on both widths (8/8), both selected target checks and the installed image matrix. Private My5160 run-a463655a-4e4c-45b8-9293-fd823456ef43 selected only 516064.dll and passed two units and four integrations in 79.031 s. No host relink. Temporary deployment verified. All installed digests and times unchanged. Ten receipts archived. Current cleared. Preserved unrelated pre-existing rc232-m0, reported by the cleanup tool.
+
+Eight checks. Private updates avoid unrelated links. One positive receiver matrix replaces historical exclusions. Host and guest ownership remain separate. Final gate cleanup removes 47 net lines. Both link widths verified. The two x86 machine unit groups still run without retired images. Aggregate and private timings above cover different scopes. Consistent version and naming verified. No forced join failure experiment. T620 closed.
+
+## S5 brief
+
+### M5 T620 S5 Audit costs and deliver all Windows images
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T620 S4. |
+| Admission And Approval | Owner approved four follow-ups at f33b76b702, reopened T620 after b8a57c33d7 and specified ABI 0.5.621.1.1. |
+| Objective | Audit costs and deliver all Windows images. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | f33b76b702 unified frontend plus prior stages. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | Shared EXE, ABI, tools and gates. NXVM Machine and PC DLLs, MyNES, MyRaidenII and RunOS DLLs and matching tests. Freeze A and B src/test. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S5. |
+| Original Owner Request | Reopen T620 for file ownership, ABI delivery, paths and lifecycle, Windows Large and remote checks. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
