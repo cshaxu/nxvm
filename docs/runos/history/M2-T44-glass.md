@@ -2311,3 +2311,35 @@ vs 76858 Win7 bound29w, 76009 vs 77382 Vista scale25v
 and 76009 vs 76649 svc26v. Aligned QPC accuracy does not
 prove timely periodic IRQ service or application wake.
 Retain original motion test and all latency requirements.
+
+S25 P30. Vista SP2 bound29v full 1080p dual windows with
+P28 in Overlay. No exact ARGB forward. 3266 flips and paint
+returns, 2526 changed ROI samples and 2527 whole captures.
+843 aligned intervals contained one return and no ROI change.
+Paint return does not establish scanout. Gaps p50/p95/p99/
+max 16.718/33.324/50.648/200.016 ms at return, 17.335/
+48.640/66.430/216.939 ms at ROI capture completion. 402 ROI
+intervals over 33.3 ms, 83 over 50. Issue to flip 9.098/
+10.829/11.933 ms p50/p95/p99. QPC -0.00092 percent.
+61.578 process CPU seconds, 241 of 334 no-flip intervals
+followed no completed move.
+
+Rejected sub30v candidate. Filter lists used strided source
+rectangles inside the previous target, with independent
+completion metadata and ordered ACK. Hardware scanout passed
+two offset samples mixing unchanged and newly drawn pixels.
+Under Vista, 4378 early DMA issues with 14360 forwarded
+samples, 392916912 bytes including 5650480 guest margin
+bytes. Upload plus seed 4.950 GB vs 15.934 GB in bound29v.
+Still 15631 readback groups over 3126 flips, 2766376576
+logical bytes. Issue to flip 8.970/10.272/11.462 ms.
+3125 paints, 3122 ROI changes. 61.281 process CPU seconds.
+QPC +0.001 percent. Multimedia 76.004 s took 80.262 s
+by calibrated TSC vs 76.747 s for bound29v. Of 473 no-flip
+intervals with a predecessor, 342 followed no move.
+Posted arrival to first row copy median 0.466 vs 0.199 ms.
+This includes host scheduling and GPU waits. No proof the
+candidate caused all tick loss. Do not retain an extra
+speculative pass on the critical thread without meeting
+the earlier completion and device deadlines. Preserved the
+experimental patch in temporary evidence. No release change.
