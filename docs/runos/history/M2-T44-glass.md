@@ -1101,3 +1101,47 @@ submissions and collections, 3840 RTC requests and acknowledgements,
 runtime, 12365 cancellations, 68275 PM reads. No confirmed pause
 transition from the keyboard probe. Normal X exit. Keep S14 clock
 and S15 full visibility and long-tail gates open.
+
+### S16 Idle wake cost
+
+Win7 SP1 idle16w, 1.13 Overlay, S14 budget plus stale budget invalidation
+after host input. In the 60 s beginning 13293.975783 s, 3600 scans,
+one flip, one changed scan, six GPU groups, 3840 RTC cycles acknowledged
+without overlap. Process CPU 4.234 s, about 7.06% of one core. Machine
+thread kernel/user 1.516/2.313 s over 59.983 s. VP wall 57.149 s,
+runtime 1.454 s including 0.826 s hypervisor. 12674 cancellations,
+7262 HLT intercepts and 24 PM reads. No inference of GPU utilization
+from wall time. Normal X exit.
+
+12171 VP slices. Classify the interval starting after a group of
+observed callbacks until the next group. In 11595 complete intervals,
+3561 had an earlier display or other shortened wait, 4989 an ordinary
+device wait, 896 an overdue successor and 2149 the 10 ms bound with a
+later device deadline. Of these respectively 203, 1264, 780 and 2010
+had no observed interrupt request, scan or GPU collection. Internal
+device transitions are still possible. Machine timer and WHP deadline
+can coincide, and an early return can precede the requested delay.
+No one-to-one attribution of CPU cost per callback.
+
+Rejected slot16w diagnostic, starting 13588.843637 s. Extending
+the scanout wake to the next known event past 10 ms gave 11358
+cancellations but 5.438 CPU seconds. Same 3600 scans, one change,
+six GPU groups and 3840 RTC acknowledgements. IDE IRQ counts differed
+(404 and 1753). Restricting each trace to seconds without IDE IRQs
+(43 and 38 seconds) gives 209.28 and 186.92 cancellations/s, 19.95
+and 19.72 ms VP runtime/s, 54.14 and 67.02 ms Machine CPU/s and
+59.23 and 72.37 ms process CPU/s. No demonstrated CPU gain. Normal
+X exit. Keep the original wake bound.
+
+Vista SP2 idle15v Machine kernel/user 1.453/3.141 s. Of 2.030 s VP
+runtime, 1.143 s was hypervisor time. 7280 HLT, 79056 I/O intercepts
+taking 443 ms combined, including PM reads. Machine timer callbacks
+10118, GPU 174, WHP deadlines 2613 with overlap. Gross process CPU per
+cancellation 334 us Win7 and 420 us Vista includes unrelated work.
+PM caller and isolated cost remain open. No evidence that removing
+scan visibility checks or delaying deadlines is safe.
+
+Invalidate the settled device execution budget on input because the
+board may schedule an earlier deadline. Functional Machine control
+and isolated busy/halted pause and resume qualification passed.
+No claimed CPU reduction from this correctness fix.

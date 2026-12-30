@@ -286,6 +286,8 @@ static lib_bool app_runos_machine_run(void *context)
 static void app_runos_machine_deliver(void *context, const kvm_types_input_event *event)
 {
     app_runos_machine_engine *engine = context;
+    /* Input can arm a new device deadline after heartbeat settlement. */
+    engine->clock.device_budget_us = 0u;
     if (engine->clock.status == LIB_STATUS_OK)
         engine->clock.status = app_runos_board_input(engine->board, event);
     if (event->type == KVM_TYPES_EVENT_KEY && app_runos_board_display_active(&engine->display))
