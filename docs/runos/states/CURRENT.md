@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S27 GPU execution and scheduling
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S25 P53 703ca38738. S26 remains deferred. S17 evidence retained with open gates. |
+| Admission And Approval | Owner extended T44 through S29 with GPU timing and half-rate diagnosis, parallel research and one joint delivery. |
+| Original Owner Request | Smooth native 1080p 60 Hz hardware Glass on both guests. Measure each S. |
+| Objective | Measure GPU command intervals, engine activity and gaps against host submission and collection. Account for unnecessary work without weakening visibility. |
+| Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
+| Reference Baseline | [S17 release](../history/M2-T44-glass.md#s17-joint-release-qualification). |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS GPU, Machine, WDDM and timing probes. No new public ABI or frozen changes. Retain S25 Shared coverage for S29. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
+| Verification | Serial Win7 SP1 and Vista SP2 Overlay native 1080p overlapping motion. Delayed timestamps and host engine counters. One joint delivery at S29. |
+| Expected Markers | Disjoint status, GPU spans, process engine activity, VP time, issue to Flip, intervals and tails. |
+| Asset Needs | Installed guest disks, temp.ini staging and archived T44 evidence. |
+| Reporting Requirements | Per-stage measurements, attribution, quality and code size. Preserve missing evidence. |
+| Stop Conditions | Lost ownership, temp.ini limit (owner withdrew the O volume minimum), guest error or five minutes without progress. |
+| Exit Criteria | Quantify per-stage hardware and host times, separate actual activity from queued waits, retain unresolved work for S28 and S29. |
+| Similar-Issue Sweep | CPU maps, aliasing, eviction, DMA, locks, depth, reset and ordered completion. |
+
 ### M2 T44 S25 Ordered asynchronous completion
 
 | Field | Required record |
