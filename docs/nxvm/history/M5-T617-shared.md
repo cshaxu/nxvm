@@ -2,7 +2,7 @@
 
 ## S1 closure
 
-P1 785daa10be admitted the [proposal](../proposals/m5-shared-import.md).
+P1 785daa10be admitted the [proposal](M5-T617-shared-proposal.md).
 P2 a9ef8d36d3 imported SoftPC ca831d44f1b8bfb5668b9240c80cb8cffe3a168e.
 All ten Git trees and 428 working files match, including 418 manifest
 entries. P3 95535b9f73 pinned the trees, fixed PC scratch registration
@@ -78,7 +78,7 @@ Earlier attempts retained by receipt prefix and corrected before acceptance.
 | Objective | Import five SoftPC src/test pairs and preserve repository integration coverage and isolation. |
 | Non-goals | No upstream edits, guest changes, Linux builds or version changes. |
 | Reference Baseline | SoftPC ca831d44 after S33, NXVM T616 and T41 acceptance. |
-| Candidate Proposal | [Shared import](../proposals/m5-shared-import.md). |
+| Candidate Proposal | [Shared import](M5-T617-shared-proposal.md). |
 | Files And ABI Surface | Shared packages, host tests, registration, tools, NXVM pin and all Windows releases. |
 | Applicable Rules | NXVM reading set, shared rules, source policy, T616 workspace and toolchain. |
 | Verification | Focused boundary and inventory checks then one Windows full delivery after code completion. |
@@ -99,7 +99,7 @@ Earlier attempts retained by receipt prefix and corrected before acceptance.
 | Objective | Deduplicate outer test policy and retain stronger NXVM negatives. |
 | Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
 | Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
-| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Candidate Proposal | [Scope, roles and ledger](M5-T617-shared-proposal.md#outer-cleanup). |
 | Files And ABI Surface | S2 assignment below the proposal heading. Preserve public semantics and ABI. |
 | Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
 | Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
@@ -120,7 +120,7 @@ Earlier attempts retained by receipt prefix and corrected before acceptance.
 | Objective | Consolidate MyNES protocol encoding and monitor composition. |
 | Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
 | Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
-| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Candidate Proposal | [Scope, roles and ledger](M5-T617-shared-proposal.md#outer-cleanup). |
 | Files And ABI Surface | S3 assignment below the proposal heading. Preserve public semantics and ABI. |
 | Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
 | Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
@@ -141,7 +141,7 @@ Earlier attempts retained by receipt prefix and corrected before acceptance.
 | Objective | Eliminate repeated MyRaidenII directory discovery. |
 | Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
 | Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
-| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Candidate Proposal | [Scope, roles and ledger](M5-T617-shared-proposal.md#outer-cleanup). |
 | Files And ABI Surface | S4 assignment below the proposal heading. Preserve public semantics and ABI. |
 | Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
 | Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
@@ -162,7 +162,7 @@ Earlier attempts retained by receipt prefix and corrected before acceptance.
 | Objective | Unify traditional PC INI media resolution with Lib where equivalent. |
 | Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
 | Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
-| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Candidate Proposal | [Scope, roles and ledger](M5-T617-shared-proposal.md#outer-cleanup). |
 | Files And ABI Surface | S5 assignment below the proposal heading. Preserve public semantics and ABI. |
 | Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
 | Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
@@ -178,7 +178,7 @@ Earlier attempts retained by receipt prefix and corrected before acceptance.
 
 S2 through S6 closed after one combined Windows full run. The owner
 approved a single acceptance point for parallel component work. See
-the [assignment ledger](../proposals/m5-shared-import.md#outer-cleanup).
+the [assignment ledger](M5-T617-shared-proposal.md#outer-cleanup).
 No outstanding implementation handoff in this batch.
 
 ### M5 T617 S6 Audit the combined changes and deliver all Windows receivers
@@ -190,7 +190,7 @@ No outstanding implementation handoff in this batch.
 | Objective | Audit the combined changes and deliver all Windows receivers. |
 | Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
 | Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
-| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Candidate Proposal | [Scope, roles and ledger](M5-T617-shared-proposal.md#outer-cleanup). |
 | Files And ABI Surface | S6 assignment below the proposal heading. Preserve public semantics and ABI. |
 | Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
 | Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
@@ -387,7 +387,7 @@ columns cover changed bodies only. A dash marks absence.
 ## S22 closure
 
 S7 through S22 delivered as one Windows qualification series. T617 remains
-open with no active S. See the [inventory and plan](../proposals/m5-shared-import.md#s8-baseline).
+open with no active S. See the [inventory and plan](M5-T617-shared-proposal.md#s8-baseline).
 S7 e0d4824f03 imported exactly seven changed files. S8 0f2b851562 pinned
 SoftPC b32db7db3e76b87efbec13643cc8ce8af94b5ae3 and recorded the baseline.
 All ten Git trees, 428 file contents and 418 listed hashes agree.
@@ -484,7 +484,7 @@ No broad rewrite of V30, FDC, cache providers or the scalar operand engine.
 | Objective | Joint Windows acceptance. Review against the S8 findings and preserve all applicable contracts. |
 | Non-goals | No changes to ten frozen trees, RunOS session or Linux products. |
 | Reference Baseline | NXVM 527b39eae1 plus the S7 SoftPC b32db7db import and S8 inventory. |
-| Candidate Proposal | [Delivery ledger](../proposals/m5-shared-import.md#s9-through-s22-delivery). |
+| Candidate Proposal | [Delivery ledger](M5-T617-shared-proposal.md#s9-through-s22-delivery). |
 | Files And ABI Surface | Six C and D pairs and local gates. Preserve external ABI, products and test semantics. |
 | Applicable Rules | NXVM reading set, shared coding, execution, architecture and documentation. |
 | Verification | Focused checks and independent review, then tools/delivery.cmd full at S22. |
@@ -641,7 +641,7 @@ No broad rewrite of V30, FDC, cache providers or the scalar operand engine.
 ## S23 closure
 
 Owner-approved Windows refresh after S22. T617 remains open. The
-[plan](../proposals/m5-shared-import.md#s23-acceptance) covers all Apps.
+[plan](M5-T617-shared-proposal.md#s23-acceptance) covers all Apps.
 Shared P1 218f0acfe7 imported SoftPC 07079726. NXVM P2 af63e21165 pinned
 the ten trees and delivered thirteen PC receivers. MyNES P3 1f68f3edf3,
 MyRaidenII P4 219c198de4 and runos P5 86a7f0910b delivered the remaining
@@ -726,7 +726,7 @@ hashes matched. No Linux products. RunOS packet unchanged.
 | Objective | Import the ten SoftPC trees verbatim and measure independent and joint Windows acceptance. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM 75a594a901 and SoftPC b32db7db to 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s23-acceptance). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s23-acceptance). |
 | Files And ABI Surface | Five src and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, dual-width component full, joint timing, tools/delivery.cmd full, review and verify pushes. |
@@ -740,7 +740,7 @@ hashes matched. No Linux products. RunOS packet unchanged.
 
 ## S34 closure
 
-S24 through S34 follow the [joint plan](../proposals/m5-shared-import.md#s24-through-s34).
+S24 through S34 follow the [joint plan](M5-T617-shared-proposal.md#s24-through-s34).
 The baseline is b4f39441fe. T617 remains open. Three parallel reviews
 covered Soft, native plus Base, and devices plus composition. Main reviewed
 contracts, scripts, manifests, changed files and delivery. No App sources,
@@ -897,7 +897,7 @@ Retained 2807169309 bytes within the T616 quota.
 | Objective | Joint Windows delivery. Execute the approved work packages in parallel with one S34 qualification. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM b4f39441fe with frozen ten AB trees at 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s24-through-s34). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s24-through-s34). |
 | Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
@@ -911,7 +911,7 @@ Retained 2807169309 bytes within the T616 quota.
 
 ## S40 closure
 
-S35 through S40 implement the [Windows test plan](../proposals/m5-shared-import.md#s35-through-s40)
+S35 through S40 implement the [Windows test plan](M5-T617-shared-proposal.md#s35-through-s40)
 on 5552db3875. T617 stays open. No production sources, AB files, Linux
 products or RunOS task records changed. The public pins remain at 07079726.
 
@@ -986,7 +986,7 @@ Technical commits 78e9e13abf, 7dce832cea, 31728db370, c3facee9dd and
 | Objective | Windows test costs within the shared Windows plan. One S40 qualification. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM 5552db3875 with frozen ten AB trees at 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s35-through-s40). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s35-through-s40). |
 | Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
@@ -1007,7 +1007,7 @@ Technical commits 78e9e13abf, 7dce832cea, 31728db370, c3facee9dd and
 | Objective | Soft image sharing within the shared Windows plan. One S40 qualification. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM 5552db3875 with frozen ten AB trees at 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s35-through-s40). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s35-through-s40). |
 | Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
@@ -1028,7 +1028,7 @@ Technical commits 78e9e13abf, 7dce832cea, 31728db370, c3facee9dd and
 | Objective | Hardware image sharing within the shared Windows plan. One S40 qualification. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM 5552db3875 with frozen ten AB trees at 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s35-through-s40). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s35-through-s40). |
 | Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
@@ -1049,7 +1049,7 @@ Technical commits 78e9e13abf, 7dce832cea, 31728db370, c3facee9dd and
 | Objective | Base and static checks within the shared Windows plan. One S40 qualification. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM 5552db3875 with frozen ten AB trees at 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s35-through-s40). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s35-through-s40). |
 | Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
@@ -1070,7 +1070,7 @@ Technical commits 78e9e13abf, 7dce832cea, 31728db370, c3facee9dd and
 | Objective | Guest readiness within the shared Windows plan. One S40 qualification. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM 5552db3875 with frozen ten AB trees at 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s35-through-s40). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s35-through-s40). |
 | Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
@@ -1091,7 +1091,7 @@ Technical commits 78e9e13abf, 7dce832cea, 31728db370, c3facee9dd and
 | Objective | Windows delivery within the shared Windows plan. One S40 qualification. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM 5552db3875 with frozen ten AB trees at 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s35-through-s40). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s35-through-s40). |
 | Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
@@ -1102,3 +1102,27 @@ Technical commits 78e9e13abf, 7dce832cea, 31728db370, c3facee9dd and
 | Exit Criteria | Verified Windows delivery, frozen AB trees, clean tree and remote parity. |
 | Original Owner Request | Complete S35 through S40 with independent goals and eight reviews per S. Freeze AB, preserve all coverage and RunOS isolation, Windows Large once and push. |
 | Similar-Issue Sweep | Check launcher arguments, isolated probes, resource locks and dependencies across all six pairs and consumers. |
+
+## Task closure
+
+Owner closed M5 T617 through S40 after eea60ed4fb. S40 P7 records
+acceptance of the delivered scope. The 42 commits from befaa9d094
+(exclusive) through eea60ed4fb changed 357 files including 131 source,
+192 test and 18 receiver files. All commits in that range belong to T617.
+Subsequent T44 work at facb3d3434 belongs to RunOS and retains separate
+qualification. This documentation review does not certify that later code.
+
+| Review gate | Verdict and basis |
+| --- | --- |
+| Performance | Accept the measured tool changes in [S40](#s40-closure). CD 314.899 to 178.852 cumulative seconds. Warm pair essentially flat. Single samples and different rebuild scopes cannot establish guest speed or steady full latency. |
+| Complexity | [S34](#s34-closure) reduced outer production lexical complexity by 199. Keep hardware and instruction branches with distinct semantics. No new production dispatch in S40. |
+| Boundaries | [S1](#s1-closure), [S6](#s6-closure) and [S23](#s23-closure) preserve shared ownership across eight consumers. All ten AB tree IDs rechecked against the 07079726 pin. |
+| Simplicity | [S22](#s22-closure) and S34 consolidate outer paths. S40 shares compatible links, retaining process isolation. |
+| Dependencies | Core, hardware and application tests preserve the link gates and negative probes at S34 and S40. No sibling runtime dependency. |
+| Test correspondence | Rechecked full receipt 1a342b08-dff9-4eda-a81b-54ad091e1b35 and 190 XML batches. 1548 direct and 89 equivalent, 1637 planned and covered, zero unresolved failures or skips. |
+| Execution | S40 reused 187 batches after a PC110 miss. 510.557 s including recovery exceeded the 480 s diagnostic goal. Transfer the intermittent checkpoint and timing follow-up to the [ledger](../states/TODO.md). |
+| Consistency | S40 checked 385 and 373 strict rows, 817 native launches and 18 Windows receivers across owner deliveries. No Linux build. |
+
+Acceptance covers the shared refresh and local quality work. The timing
+goals remain unproven as recorded above. No new code, asset or ABI at
+closure. Keep the [original plan](M5-T617-shared-proposal.md) as history.

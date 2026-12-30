@@ -361,12 +361,12 @@ in parallel, review in order. No intermediate official releases.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation of T617. [S7 handoff](../proposals/m5-shared-import.md#s7-handoff) suspended pending delivery. |
+| Identifier Mode | Continuation of T617. [S7 handoff](M5-T617-shared-proposal.md#s7-handoff) suspended pending delivery. |
 | Admission And Approval | Owner approved S8 from the six-component plan. |
 | Objective | Record C and D consumers, eight review gates, static hotspots and comparable baseline workloads. |
 | Non-goals | No production, test, tool, published artifact, Linux build or session changes. |
 | Reference Baseline | NXVM 527b39eae1 with the local S7 b32db7db pin. |
-| Candidate Proposal | [S8 baseline](../proposals/m5-shared-import.md#s8-baseline). |
+| Candidate Proposal | [S8 baseline](M5-T617-shared-proposal.md#s8-baseline). |
 | Files And ABI Surface | NXVM task records only. Inspect all six src/test pairs, no ABI changes. |
 | Applicable Rules | NXVM reading set, shared architecture, coding, documentation and execution rules. |
 | Verification | Inventory tracked files, trace callers, compare manifests, repeat CMake checks, verify docs and diff. |
@@ -392,7 +392,7 @@ Local reviews were accepted after S22 verification.
 | Objective | Shared verifier parity and reuse. Review against the S8 findings and preserve all applicable contracts. |
 | Non-goals | No changes to ten frozen trees, RunOS session or Linux products. |
 | Reference Baseline | NXVM 527b39eae1 plus the S7 SoftPC b32db7db import and S8 inventory. |
-| Candidate Proposal | [Delivery ledger](../proposals/m5-shared-import.md#s9-through-s22-delivery). |
+| Candidate Proposal | [Delivery ledger](M5-T617-shared-proposal.md#s9-through-s22-delivery). |
 | Files And ABI Surface | Six C and D pairs and local gates. Preserve external ABI, products and test semantics. |
 | Applicable Rules | NXVM reading set, shared coding, execution, architecture and documentation. |
 | Verification | Focused checks and independent review, then tools/delivery.cmd full at S22. |
@@ -452,7 +452,7 @@ Include the actual dispositions and eight findings per step at closure.
 | Objective | Measure C/D sources, tests and gates. Execute the approved work packages in parallel with one S34 qualification. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM b4f39441fe with frozen ten AB trees at 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s24-through-s34). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s24-through-s34). |
 | Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
@@ -486,7 +486,7 @@ Compare scheduling on identical inputs if necessary. Do not prewarm.
 | Objective | Reduce C/D test image count and long integration wait. One S40 qualification. |
 | Non-goals | No Linux products, RunOS session changes or public forks. |
 | Reference Baseline | NXVM 5552db3875 with frozen ten AB trees at 07079726. |
-| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s35-through-s40). |
+| Candidate Proposal | [Import plan](M5-T617-shared-proposal.md#s35-through-s40). |
 | Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
 | Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
 | Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |

@@ -81,3 +81,9 @@ dirty handoff with a real App. Diagnostic link observation stays test-only.
 - [ ] **Linux runtime verification (`TODO(Medium)`).** Portability source is
   not runtime support proof. Admit POSIX runtime validation when an approved
   environment exists; no WSL installation is implied.
+
+- [ ] **MyPC110 desktop and full timing (TODO(Medium)).** NXVM desktop
+  qualification owner. On the next controlled Windows performance review,
+  correlate the fresh boot stall at CRC 7c4464e6 with input and guest state,
+  retaining the original timeout and both prompts. Recheck 185 s tests
+  and 480 s technical delivery on matched links. See [T617](../history/M5-T617-shared.md#s40-closure).
