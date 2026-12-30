@@ -2602,3 +2602,26 @@ Central 60 s 3308 flips, 3301 paint returns and 3286 ROI
 changes. Issue to flip 8.989/10.800 ms median/p95. ROI
 p95/p99/max 33.231/49.715/85.285 ms, 29 over 50 ms.
 Process CPU 62.125 s. QPC -0.00078 percent. No release.
+
+S25 P41. Vista SP2 development hb41v. Continued the
+deadline walk across DMA controller activity while the
+FDC was waiting for its next DMA byte, including after
+DRQ dropped. Same stop conditions and original controller
+and byte timing as P40. No guessed microsecond threshold.
+Observed 96796 extra steps in 1649 batches, maximum 543.
+From capture +61.684 to +61.995 s, 1716 settlements and
+peak backlog 1.754 ms (rounded up). Peak in expanded
+trace 5.370 ms vs P39 184.087 ms. One paired guest QPC
+sample deviated by -10.55 ms, no sustained excursion.
+The P39 and P41 floppy transfers both occurred after the
+central 60 s. No steady frame rate claim from that fix.
+
+Central 60 s 3291 flips, 3283 paints and 3283 ROI changes.
+Issue to flip 9.244/10.738 ms median/p95. ROI intervals
+32.750/50.532/83.620 ms p95/p99/max, 39 over 50 ms.
+Process CPU 62.328 s. QPC +0.00046 percent. Development
+prototype only. Require per-machine source qualification,
+actual DMA channel ownership, tied deadline exclusion and
+terminal, reset, interrupt and no-progress tests before
+production. Preserve normal VP turns for unrelated devices.
+No provisional global or diagnostic capture as control API.
