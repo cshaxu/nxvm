@@ -27,9 +27,14 @@ lib_bool app_runos_machine_viewport_ready(app_runos_machine_heartbeat *clock, li
 
 /* Settlement precedes input. Revisit the new serial deadline and sample
  * the linear display for two frames without resetting the raster phase. */
-void app_runos_machine_key_activity(app_runos_machine_heartbeat *clock)
+void app_runos_machine_key_activity(app_runos_machine_heartbeat *clock, lib_bool vsync)
 {
     if (clock->wait_us > 1000u) clock->wait_us = 1000u;
+    /* A VSync client already wakes for every latch, including direct writes. */
+    if (vsync) {
+        clock->key_until = 0;
+        return;
+    }
     if (clock->target_ticks >= clock->key_until)
         clock->next_key_frame = clock->target_ticks + APP_RUNOS_MACHINE_KEY_SAMPLE_NS;
     clock->key_until = clock->target_ticks + APP_RUNOS_MACHINE_KEY_WINDOW_NS;

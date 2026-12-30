@@ -291,7 +291,8 @@ static void app_runos_machine_deliver(void *context, const kvm_types_input_event
     if (engine->clock.status == LIB_STATUS_OK)
         engine->clock.status = app_runos_board_input(engine->board, event);
     if (event->type == KVM_TYPES_EVENT_KEY && app_runos_board_display_active(&engine->display))
-        app_runos_machine_key_activity(&engine->clock);
+        app_runos_machine_key_activity(&engine->clock,
+            (engine->display.control.mask & APP_RUNOS_BOARD_VSYNC) != 0);
     /* The first capture may precede the guest processing IRQ12. */
     if (event->type == KVM_TYPES_EVENT_MOUSE && event->data.mouse.relative)
         engine->clock.motion_frames = 2u;

@@ -115,11 +115,11 @@ static void app_runos_test_machine_keyboard_pacing(void)
 {
     app_runos_machine_heartbeat clock = {.wait_us = 10000u};
     lib_test_assert(app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
-    app_runos_machine_key_activity(&clock);
+    app_runos_machine_key_activity(&clock, LIB_FALSE);
     lib_test_assert(clock.wait_us == 1000u);
     clock.wait_us = 10000u;
     clock.target_ticks = 3000000u;
-    app_runos_machine_key_activity(&clock);
+    app_runos_machine_key_activity(&clock, LIB_FALSE);
     lib_test_assert(!app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == 1000u);
     clock.wait_us = 10000u; /* Device deadline after the serial edge. */
     clock.target_ticks = 4000000u;
@@ -131,6 +131,13 @@ static void app_runos_test_machine_keyboard_pacing(void)
     lib_test_assert(app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == 10000u);
     clock.target_ticks = 40000000u;
     lib_test_assert(!app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
+    app_runos_machine_key_activity(&clock, LIB_FALSE);
+    app_runos_machine_key_activity(&clock, LIB_TRUE);
+    lib_test_assert(clock.wait_us == 1000u && !clock.key_until);
+    clock.wait_us = 10000u;
+    clock.target_ticks += 4000000u;
+    lib_test_assert(!app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
+    lib_test_assert(app_runos_machine_frame_wait_us(&clock, LIB_TRUE) == 6001u);
 }
 
 void app_runos_test_machine_window_roundtrip(lib_u32 *pixels);

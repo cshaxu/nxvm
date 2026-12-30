@@ -147,7 +147,7 @@ lib_status app_runos_machine_settle(app_runos_machine_engine *engine);
 emulator_machine_driver app_runos_machine_driver(app_runos_machine_engine *engine);
 
 lib_bool app_runos_machine_viewport_ready(app_runos_machine_heartbeat *clock, lib_bool changed);
-void app_runos_machine_key_activity(app_runos_machine_heartbeat *clock);
+void app_runos_machine_key_activity(app_runos_machine_heartbeat *clock, lib_bool vsync);
 lib_bool app_runos_machine_frame_due(app_runos_machine_heartbeat *clock, lib_u32 period);
 lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock, lib_bool vsync);
 lib_bool app_runos_machine_vga_transition(app_runos_machine_heartbeat *clock, lib_status capture);
