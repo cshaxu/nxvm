@@ -3044,3 +3044,57 @@ edge. The diagnostic charge tag overlapped GPU query numbering,
 so no summed savings from that tag. The independent RTC,
 refresh, timer wake and window counters are unaffected.
 Keep the S14 acknowledgement protection. No 60 Hz claim.
+
+S28 P3 19cc42defe. P4 joins recorded first issue, Flip request
+and retrace. Classify each central scan once. Flip means at least
+one request since the preceding scan. Pending means no Flip but
+a board submission more recent than the last Flip. Otherwise,
+classify by whether SetWindowPos returned between the last two
+VSync ACKs. ACK is not the exact DWM sampling instant. Positions
+use guest TSC against the host VP timeline. No new guest runs.
+
+| Diagnostic | Scans | Flip | Pending | No return | Return |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Win7 wrap28w before move 3368 | 3025 | 2804 | 52 | 95 | 74 |
+| Win7 wrap28w from move 3368 | 575 | 287 | 132 | 14 | 142 |
+| Win7 atlas56w | 3600 | 3436 | 4 | 80 | 80 |
+| Vista fin28v | 3591 | 3285 | 23 | 204 | 79 |
+| Vista atlas58v | 3600 | 3311 | 4 | 206 | 79 |
+
+During half cadence, 128 of the 142 returns were after the
+last Flip. Neither outstanding GPU work nor missing moves
+alone explains this. Before half cadence, for the 95 intervals
+without a return the next call began a median 0.17 ms after
+ACK, returned 1.15 ms after ACK, with the next board issue
+16.48 ms after ACK. In atlas56w these medians were 0.16,
+1.16 and 16.55 ms. Work near the edge can miss a composition
+cycle even with low board latency. No claim all moves must
+produce independent content.
+
+In Vista fin28v, 128 of the 204 no-return intervals straddled
+a move at ACK. In separate scheduler traces et26v, life26v
+and own26v, 130, 123 and 145 such intervals included 111,
+100 and 114 in calls over 30 ms with over 30 ms switched out
+Ready. Limit analysis to intact records before index 4402.
+One call can cover multiple ACKs. Scheduled time includes
+interrupts and host effects. The samples distinguish being
+ready from blocking on a graphics completion.
+
+Align primary read DMA command to service return spans in
+ide35v to the scan interval containing service return. 3285
+intervals with Flip contain 15077 reads. 213 no-return,
+96 return and six pending intervals contain 3586, 729 and
+39 respectively. Of these 315 intervals without Flip only
+19 reach 2 ms summed read spans, maximum 3.149 ms. These
+spans include host work before service and exclude interrupt
+delivery and subsequent guest execution. Keep immediate DMA
+read service. The P34 service thread and P35 short transfers
+support scheduling pressure, not a 30 ms host read.
+
+No product or test changes in P4. P2 RunOS production +51/-12
+and tests +22/-20. Only the incoming writer is modified.
+Existing colour comparison and conversion still own format
+semantics. Bounded private state, no new allocation or output
+ownership. Tests include sparse rows and pinned frames. Single
+owner and existing layer boundaries retained. No change to the
+guest driver, installed disks, shared components or release.
