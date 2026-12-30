@@ -5,9 +5,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { hash } = require('../../tools/shared/publication.js');
-const [app, mode, prefix, binary, probe, helper, host] = process.argv.slice(2);
+const [app, mode, prefix, binary, probe, helper, host, consoleProbe] = process.argv.slice(2);
 const work = require('../../tools/shared/workspace.js').fixture(path.basename(prefix));
 const media = path.resolve('../nxvm-assets');
 const owner = app.replace(/-whp$/, '');
@@ -16,6 +16,32 @@ const base = 'assets/' + owner + '/' + owner;
 const run = (program, ...args) => execFileSync(program, args, {
     cwd: work, windowsHide: true, encoding: 'utf8', timeout: 300000
 });
+
+function nesProduct(file) {
+    const exe = path.join(work, path.basename(host));
+    const dll = path.join(work, path.basename(binary));
+    const config = path.join(work, 'nxvm.ini');
+    fs.copyFileSync(host, exe);
+    fs.copyFileSync(binary, dll);
+    const vm = '[vm]\nbackend=' + path.basename(binary) + '\ndisplay=window\nconsole_control=1\n';
+    for (const [body, code] of [['[mynes.machine]\nrom=x.nes', 2],
+        ['[machine]\nrom=missing.nes', 1]]) {
+        fs.writeFileSync(config, vm + body);
+        const result = spawnSync(exe, [], { cwd: work, windowsHide: true, timeout: 15000, encoding: 'utf8' });
+        assert.equal(result.status, code, result.stderr);
+        if (code === 2) assert.match(result.stderr, /MyNES: invalid arguments/);
+    }
+    // A cartridge can create a .sav file. Keep every write in the private root.
+    const cart = path.join(work, 'fixture game.nes');
+    fs.copyFileSync(file, cart);
+    const ini = vm + '[machine]\nrom="fixture game.nes"\n';
+    fs.writeFileSync(config, ini);
+    run(consoleProbe, exe, work);
+    assert.equal(hash(cart), hash(file));
+    assert.equal(hash(exe), hash(host));
+    assert.equal(hash(dll), hash(binary));
+    assert.equal(fs.readFileSync(config, 'utf8'), ini);
+}
 
 function nes() {
     const [rom, mapper] = { NROM: ['smb1', 0], MMC1: ['drmario', 1], UXROM: ['jackal', 2],
@@ -31,7 +57,10 @@ function nes() {
     for (const frame of ['graphics', 'text'])
         assert(output.includes('mapper=' + mapper + ' frame=' + frame + ' slices=20000 '));
     assert.equal(output.match(/trap=0/g)?.length, 2);
-    if (mode === 'NROM') console.log(run(helper, file));
+    if (mode === 'NROM') {
+        console.log(run(helper, file));
+        nesProduct(file);
+    }
     assert.equal(hash(file), before);
 }
 

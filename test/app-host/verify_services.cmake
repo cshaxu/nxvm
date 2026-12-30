@@ -13,6 +13,9 @@ execute_process(COMMAND "${OBJDUMP}" -p "${IMAGE}"
 if(NOT pe MATCHES "file format ${format}[\r\n]")
     message(FATAL_ERROR "Wrong PE width: ${IMAGE}")
 endif()
+if(pe MATCHES "DLL Name: (libgcc_s_|libwinpthread-|libstdc)")
+    message(FATAL_ERROR "Unpackaged compiler runtime in ${IMAGE}")
+endif()
 file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/../../src/app-host/services.def" services
     REGEX "^[ \t]+(emulator|kvm|lib)_")
 list(TRANSFORM services STRIP)

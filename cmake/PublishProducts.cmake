@@ -13,7 +13,7 @@ function(repository_vm_image target name)
         PREFIX "" OUTPUT_NAME "${name}")
     target_link_libraries(${target} PRIVATE app-host)
     if(MINGW)
-        target_link_options(${target} PRIVATE "LINKER:-Map,$<TARGET_FILE:${target}>.map")
+        target_link_options(${target} PRIVATE -static-libgcc "LINKER:-Map,$<TARGET_FILE:${target}>.map")
     endif()
 endfunction()
 

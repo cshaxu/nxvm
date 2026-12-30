@@ -81,8 +81,6 @@
     "test/app-mynes/integration/app_debug_commands_smoke.c macro lib_text_compare",
     "test/app-mynes/product/battery_failure_smoke.c macro app_mynes_machine_driver_save_battery_ram",
     "test/app-mynes/product/battery_failure_smoke.c macro emulator_machine_set_removable_media",
-    "test/app-mynes/product/config_smoke.c function lib_base_process_executable_directory",
-    "test/app-mynes/product/config_smoke.c function lib_storage_file_read_text",
     "test/app-myob300/integration/desktop_native.c function wmain",
     "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_cancel_wait",
     "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_clear",

@@ -8,18 +8,21 @@ function(owner_media app mode target probe helper deadline)
         "${CMAKE_SOURCE_DIR}/test/tools/owner_media.js" "${app}" "${mode}"
         "${REPOSITORY_QUALIFICATION_DIR}/${PROJECT_ARTIFACT_ARCHITECTURE}-${work}"
         "$<TARGET_FILE:${target}>" "$<TARGET_FILE:${probe}>" "$<TARGET_FILE:${helper}>"
-        "$<TARGET_FILE:app-host>")
+        "$<TARGET_FILE:app-host>" ${ARGN})
     owner_properties("${name}" PROPERTIES LABELS "${app};integration"
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT "${deadline}")
     # Each cartridge reads its own ROM and uses an isolated workspace.
-    if(NOT app STREQUAL "mynes")
+    if(NOT app STREQUAL "mynes" OR mode STREQUAL "NROM")
         owner_properties("${name}" PROPERTIES RUN_SERIAL TRUE)
     endif()
 endfunction()
 
 if(REPOSITORY_BUILD_MYNES)
-    foreach(cart IN ITEMS NROM MMC1 UXROM MMC3 MMC3_SMB3 MMC3_TMNT3)
-        owner_media(mynes ${cart} app-mynes-test-diagnostic-owner-rom-probe
+    add_dependencies(app-mynes-test-diagnostic-owner-rom-probe app-mynes-test-integration-product-console)
+    owner_media(mynes NROM app-mynes app-mynes-test-diagnostic-owner-rom-probe
+        app-mynes-test-diagnostic-controller-input-probe 600 "$<TARGET_FILE:app-mynes-test-integration-product-console>")
+    foreach(cart IN ITEMS MMC1 UXROM MMC3 MMC3_SMB3 MMC3_TMNT3)
+        owner_media(mynes ${cart} app-mynes
             app-mynes-test-diagnostic-owner-rom-probe app-mynes-test-diagnostic-controller-input-probe 600)
     endforeach()
 endif()
