@@ -3098,3 +3098,33 @@ semantics. Bounded private state, no new allocation or output
 ownership. Tests include sparse rows and pinned frames. Single
 owner and existing layer boundaries retained. No change to the
 guest driver, installed disks, shared components or release.
+
+S28 P4 0ea02daedf. P5 measures the supply of distinct
+positions in the existing central 60 s. Model a consumer
+with fixed phase, one slot each 1000/60 ms, no backlog.
+Allow each move to supply one position anywhere between
+entry and return. Include partial slots at both edges.
+For each phase, assign each ordered call the first free
+overlapping slot. A later assignment cannot help a subsequent
+call because calls are serial. Evaluate between every pair
+of consecutive endpoint phases modulo the period including
+the wrap boundary. Maximize over phase separately per file.
+
+| Overlay | Max occupied slots | Per second |
+| --- | ---: | ---: |
+| Win7 atlas56w | 3552 | 59.20 |
+| Win7 eng27w | 3536 | 58.93 |
+| Win7 wrap28w | 3488 | 58.13 |
+| Vista atlas58v | 3447 | 57.45 |
+| Vista eng27v | 3420 | 57.00 |
+| Vista fin28v | 3402 | 56.70 |
+
+Even optimistic fixed-phase sampling of these call intervals
+misses 3570. This is not an upper bound on asynchronous DWM
+or on a different execution. The call interval need not
+contain compositor consumption. In particular do not subtract
+these estimates from a frame count to obtain lost frames.
+A stable remedy has to address guest scheduling as well as
+submission. Do not retime the workload, smooth by replay,
+adjust refresh or count duplicate positions. No new run,
+build, driver, disk, source or test change. S28 remains open.
