@@ -1433,10 +1433,20 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     lib_test_assert(engine->gpu.front.read_y == 5 && engine->gpu.front.read_rows == 9);
     for (unsigned i = 0; i < 64; ++i)
         lib_test_assert(pixels[i] == ((i >= 24 && i < 32) || (i >= 40 && i < 48) ? 0xffffffffu : i));
+    /* The filter places projection before its UV moves, using c2..c5. */
+    lib_memory_copy(strip->constants[0] + 2, screen + 4, 4 * sizeof(screen[0]));
+    lib_memory_copy(strip->vertex.code + 2, strip->vertex.code + 8, 5 * sizeof(strip->vertex.code[0]));
+    for (unsigned i = 2; i < 6; ++i) strip->vertex.code[i].source[1].slot -= 2;
+    strip->vertex.count = 8;
+    pixels[24] = pixels[40] = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 5);
+    lib_test_assert(engine->gpu.front.read_y == 5 && engine->gpu.front.read_rows == 9);
+    lib_test_assert(pixels[24] == 0xffffffffu && pixels[40] == pixels[24] && pixels[36] == 36);
     mesh[7][0][3] = 2.f;
     lib_memory_copy((lib_u8 *)strip + APP_RUNOS_BOARD_COMPACT_BYTES, mesh, sizeof(mesh));
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, before + 5);
+    app_runos_test_machine_gpu_finish(engine, before + 6);
     lib_test_assert(engine->gpu.front.read_rows == 16);
 }
 

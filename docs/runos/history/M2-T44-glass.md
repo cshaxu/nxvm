@@ -1889,3 +1889,24 @@ and 1.754 seconds of comparisons respectively, including
 scheduling. Consuming dirty bits for one independent observer
 can erase evidence needed by another. Keep pixel checks until
 all writers and overlapping observers are accounted for.
+
+S25 P19. Win7 SP1 1.16 development Overlay, full 1920 by 1080
+overlapping movement, 4560 moves over 76 s. The 16-instruction
+filter and 9-instruction copy project with c2 through c5 before
+their varying writes. Recognize the contiguous XYW sequence
+under the existing unit W, axis, vertex and margin checks. Keep
+the complete clip on ambiguity. Hardware scanout GPU tests passed
+including both instances, untouched pixels and invalid final W.
+
+Central 60 s uv19w to proj19w. Logical staging and seed each
+fell from 2.864 to 1.105 MiB per flip. The former contained
+3217 MiB of full 480 by 490 readbacks. Workload varied, including
+a 1920 by 803 source replacing 1920 by 567. Flips 1792 to 1791,
+paint calls 1754 to 1744. Candidate paint spacing p50, p95, p99
+and maximum 33.349, 50.969, 66.942 and 133.520 ms. The 3597
+scan samples include 882 quiet, 924 with work but no flip and
+47 unchanged after flip. First submission to flip p50 and p95
+14.326 and 21.360 ms. Compare and shadow wall 6.499 s, uploads
+0.344 s and flush 5.076 s. No claim of improved cadence or
+physical display timings. Continue with source and GPU cost.
+Owner extends the remaining plan through S29. S26 remains open.

@@ -94,7 +94,16 @@ Do not extrapolate across drivers, service packs or editions.
     Require explicit authorization before changing frozen components.
     Target zero avoidable uploads, intermediate readbacks, CPU copies,
     waits and repeated static image transfers. Disclose exceptions.
-27. S27 one joint release after implementation. Test fully visible native
+27. S27 measure GPU execution, staging and scheduling for both native
+    1080p overlapping desktops. Use delayed timestamp and disjoint
+    results without extra flushes or blocking. Separate GPU intervals,
+    host thread cost and actual engine activity. Reduce proven redundant
+    transfers and synchronization without weakening resource visibility.
+28. S28 isolate entry, persistence and exit of half-rate composition.
+    Join application and DWM timing with driver, VP, DMA, completion,
+    IRQ, flip, scan and visible changes. Test both guests and preserve
+    real refresh, ordering, clocks and workload.
+29. S29 one joint release after implementation. Test fully visible native
     1920 by 1080 Glass at 60 Hz on both guests. Include dragging, scrolling,
     Start, maximize and restore, Flip 3D, single and overlapping windows,
     multi-window animation and idle. Report actual bytes, reuse, outstanding

@@ -915,9 +915,14 @@ static unsigned app_runos_machine_projection(const app_runos_board_program *vs)
         {9,48,4,0,{{12,0xe4,0,0},{19,0xe4,0,0}}}, {9,48,8,0,{{12,0xe4,0,0},{20,0xe4,0,0}}}
     };
     static const app_runos_board_instruction expand = {4,0,15,0,{{12,0x24,0,0},{16,0x40,0,0},{16,0x15,0,0}}};
-    static const app_runos_board_instruction project[] = {
-        {9,1,1,0,{{0,0xe4,0,0},{20,0xe4,0,0}}}, {9,1,2,0,{{0,0xe4,0,0},{21,0xe4,0,0}}},
-        {9,0,1,0,{{0,0xe4,0,0},{22,0xe4,0,0}}}, {4,48,3,0,{{0,0,0,0},{23,0xe4,0,0},{1,0xe4,0,0}}},
+    /* UV arithmetic may precede projection or follow it. Only accept
+     * a complete contiguous XYW sequence with its matching constants. */
+    const unsigned start = vs->count >= 7 && vs->code[2].opcode == 9 &&
+        vs->code[2].source[1].slot == 18 ? 2 : 8;
+    const unsigned char col = start == 2 ? 18 : 20;
+    const app_runos_board_instruction project[] = {
+        {9,1,1,0,{{0,0xe4,0,0},{col,0xe4,0,0}}}, {9,1,2,0,{{0,0xe4,0,0},{col+1,0xe4,0,0}}},
+        {9,0,1,0,{{0,0xe4,0,0},{col+2,0xe4,0,0}}}, {4,48,3,0,{{0,0,0,0},{col+3,0xe4,0,0},{1,0xe4,0,0}}},
         {1,48,8,0,{{0,0,0,0}}}
     };
     if (vs->count > APP_RUNOS_BOARD_INSTRUCTIONS) return 0;
@@ -927,17 +932,17 @@ static unsigned app_runos_machine_projection(const app_runos_board_program *vs)
                 return 0;
         return 1;
     }
-    if (vs->count < 13 || lib_memory_compare(vs->code, &expand, sizeof(expand)) ||
-        lib_memory_compare(vs->code + 8, project, sizeof(project))) return 0;
+    if (vs->count < start + 5 || lib_memory_compare(vs->code, &expand, sizeof(expand)) ||
+        lib_memory_compare(vs->code + start, project, sizeof(project))) return 0;
     /* The other instructions write Z, varyings or temporaries, never
      * r0 or position XYW. r1.xy is fully overwritten by project. */
     for (unsigned i = 1; i < vs->count; ++i) {
-        if (i >= 8 && i < 13) continue;
+        if (i >= start && i < start + 5) continue;
         const app_runos_board_instruction *op = vs->code + i;
         if (!op->destination || op->opcode > 9 ||
             (op->destination == 48 && op->mask != 4)) return 0;
     }
-    return 4;
+    return col - 16;
 }
 
 /* Under these bounds the largest projected product is at most
@@ -950,7 +955,7 @@ static lib_bool app_runos_machine_pixel_origin(const app_runos_board_strip *stri
     float c[8][4];
     lib_memory_copy(c, strip->constants[0], sizeof(c));
     const float *x = c[first], *y = c[first + 1];
-    const float *w = c[first == 1 ? 4 : 6];
+    const float *w = c[first == 1 ? 4 : first + 2];
     static const float unit_w[] = {0,0,0,1};
     if (lib_memory_compare(w, unit_w, sizeof(unit_w))) return LIB_FALSE;
     const float width = (float)strip->state.width, height = (float)strip->state.height;
@@ -958,10 +963,10 @@ static lib_bool app_runos_machine_pixel_origin(const app_runos_board_strip *stri
     if (lib_memory_compare(x, axes[0], sizeof(axes[0])) ||
         lib_memory_compare(y, axes[1], sizeof(axes[1]))) return LIB_FALSE;
     double dx = x[3], dy = y[3];
-    if (first == 4) {
+    if (first != 1) {
         if (c[0][0] != 1 || c[0][1] != 0 || x[3] != -1 || y[3] != 1) return LIB_FALSE;
-        dx += c[7][0];
-        dy += c[7][1];
+        dx += c[first + 3][0];
+        dy += c[first + 3][1];
     }
     if (!(dx >= -2 && dx <= 2 && dy >= -2 && dy <= 2)) return LIB_FALSE;
     *ox = strip->state.x + (dx + 1) * width / 2 + 0.5;
