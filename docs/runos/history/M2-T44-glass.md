@@ -1386,3 +1386,33 @@ QPC/TSC elapsed 76.7314/76.6563 s. Vista 76.93174/76.93130.
 Keep 137 and 291 move gaps above 25 ms including a Win7 DWM query
 interval of 52.644 ms and Vista SetWindowPos of 76.04 ms with
 about 0.4 ms of thread cycles. No causal scheduling claim.
+
+## S22 Ownership and overlap
+
+Win7 SP1 1.14 development Overlay pair22w, native 1920x1080 at
+host 144 DPI, two explicit overlapping windows. Composition enabled,
+4560 moves in 76 s, no DWM query failure. Central 60 s, 3600 scans,
+1793 NEXT_SCANOUT requests, 1749 paints (29.15/s), 45.781 process
+CPU seconds. Paint gap p50/95/99/max 33.350/50.602/66.629/84.844 ms.
+Submit to flip request 20.271/25.582/29.318/36.677 ms. Verbose trace
+overhead included. 18914 board submissions, 11908 color regions,
+59664 input bindings (ARGB and L8), 8781 uploads. Source updates
+8410423680 bytes, destination seeds 5958555456, logical color
+readback 6487601456. Counts describe commands, not bus traffic.
+1055 complete groups with five reads, 737 with nine. Five-read
+example alternates a primary subrectangle with the same 480x490
+target twice. Each following primary pass samples that target.
+The other source is a distinct 1920x490 view. The address recurs
+8324 times within flip groups. Recurrence cannot prove allocation
+identity, content lifetime or whether a blur is required.
+
+UMD draw.h groups by operation and allocation. Adapter relocation
+leaves board/control.c byte ranges without allocation lifetime.
+A locked, paged, aliased or newly allocated resource may reuse an
+address. Treat guest RAM as authoritative at DMA entry unless a
+pending GPU predecessor owns the exact range. Within an ordered
+submission the GPU owns uncollected output until writeback. A
+shadow proves input equality only after comparing current bytes.
+Retain publication before completion and invalidate on destruction.
+No production delta. S23 onward must not skip unrelated CPU writes.
+Frozen KVM presentation stays open by owner decision.
