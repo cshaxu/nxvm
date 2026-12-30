@@ -157,3 +157,13 @@ No receiver or selection behavior has changed.
 | Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
 | Original Owner Request | Use nxvm32.exe and nxvm64.exe, flat DLL names with 32, 64 or whp suffixes, one grammar and meaning in nxvm.ini and isolated testing for private App changes. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S3 contract correction
+
+The owner superseded the S2 selection and namespace examples. See
+[selection](../proposals/m5-unified-frontend.md#selection-and-identity) and
+[configuration](../proposals/m5-unified-frontend.md#single-configuration).
+Keep package coverage outside the host graph. Both the configuration
+schema for guest settings and any optional helper belong to the DLL.
+An add, remove and reselect test with unchanged host bytes is required
+before implementation acceptance. No product changes in this step.

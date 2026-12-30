@@ -13,7 +13,7 @@ baseline until the replacement passes qualification.
 | --- | --- | --- |
 | Frontend, A | lib, kvm, emulator | One implementation per process. Own host services, INI mechanism, monitor I/O, presentation, input routing, session lifetime and teardown. |
 | VM DLL, B | x86-debug, ibmpc-product | Link as needed. Contribute PC commands, help and hotkeys without moving PC policy into the host. |
-| VM DLL, C | x86-core-base, x86-core-soft, x86-core-whp | Keep supported CPU and ABI combinations. CPU selection is separate from VM selection. |
+| VM DLL, C | x86-core-base, x86-core-soft, x86-core-whp | Keep supported CPU and ABI combinations. The selected binary fixes the CPU variant. |
 | VM DLL, D | nxvm-hardware, nxvm-machine, nxvm-product | Link only the hardware, machine and product facilities the App consumes. |
 | VM DLL, App | app-specific code and assets | Construct guest, provide configuration and extensions and select product-specific policies. |
 
@@ -40,7 +40,7 @@ to non-PC products. Inventory any separately admitted App before cutover.
    Distinguish headers and inline contracts from linked implementations.
    The standing rule reserves general loader services to Lib. Coordinate any new A
    capability upstream before changing frozen packages.
-4. Propose the backend key, stable IDs and trusted installation-relative
+4. Specify literal backend filenames and trusted installation-relative
    DLL resolution. Separate host settings from backend fields. Cover
    missing, unknown, incompatible and wrong-width selections without
    silently selecting a different guest. Decide configuration and asset
@@ -66,7 +66,8 @@ No live backend swapping or arbitrary plugin discovery is assumed.
 ## S1 recommended architecture
 
 S2 supersedes the S1 package layout and per-App INI proposal. The owner
-accepted the remaining direction. The following text contains that revision.
+accepted the remaining direction. S3 supersedes S2 selection and section
+syntax and requires an App-independent host throughout.
 
 This design is ready for owner review. No loader, new component, ABI,
 configuration or publication rule is in effect. Keep all A source, tests,
@@ -111,9 +112,18 @@ backend roots and named implementation variants. No third-party SDK.
 ### Selection and identity
 
 The approved destination is a single assets directory. Both Windows hosts
-read the same assets/nxvm.ini. Width belongs to the executable. The host
-selects one DLL from the deployment inventory by backend ID and engine.
-The default PC DLL shares a stem with its host. Only the EXEs load VMs.
+read the same assets/nxvm.ini. Use the exact DLL basename supplied by [vm] backend
+beside the running EXE. Reject missing names, paths, redirection, missing
+files and incompatible PE width. Never infer a suffix, probe alternatives,
+scan directories, select a default or translate an ID. The host treats
+even the WHP suffix as opaque. The DLL checks its runtime prerequisites.
+
+Adding or removing an App must require zero host edits, regeneration,
+recompilation or relinking. No embedded or generated guest catalogue,
+App-specific schema, menu, hotkey, resource, startup switch or policy
+branch in the EXE. The host consumes generic capabilities and callbacks.
+Descriptor identity is evidence only. The following table belongs to
+packaging and tests only and cannot be a host build or lookup input.
 
 | ID | nxvm32.exe | nxvm64.exe | nxvm64.exe with WHP |
 | --- | --- | --- | --- |
@@ -128,91 +138,81 @@ The default PC DLL shares a stem with its host. Only the EXEs load VMs.
 
 All listed binaries are direct children of assets. Keep the preview
 designation in metadata. No width, vm or product directory for installed
-programs. Resolve optional RunOS NAT separately by fixed trusted name
-beside the host. Preserve non-code resource and state directories where
+programs. Only the RunOS DLL requests its optional NAT helper
+by trusted name beside the host. Preserve non-code resource and state directories where
 required. The 18 VM count excludes ancillary dependencies. Intermediate
 objects, import libraries, tests and build tools stay outside assets.
 
 ### Single configuration
 
-Proposed syntax for one selected backend and retained settings for others.
-This is a schema example, not a bootable disk or ROM set.
+One assets/nxvm.ini describes one launch. These are alternative examples.
+Replace the machine settings when changing to an incompatible schema.
 
 ```ini
 [vm]
-backend=mypc110
-engine=auto
+backend=mypc110whp.dll
 
-[presentation]
-console_control=1
-display=window
-initial_full_screen=0
-
-[mypc110.machine]
+[machine]
 memory_kib=20480
-
-[mypc110.media]
 fixed_disk0=media/pc110.img
-fixed_disk0_mode=overlay
+floppy_disk0=media/boot.img
+```
 
-[mynes.media]
+```ini
+[vm]
+backend=mynes64.dll
+
+[machine]
 rom=media/game.nes
 ```
 
-- Require one known backend. Proposed auto selects the ordinary backend
-  for that width (32 or 64 suffix), or WHP for WHP-only RunOS on
-  x64. Explicit soft and whp must exist for that product and width. MyNES
-  has no x86 engine. Reject unsupported requests, including RunOS on x86,
-  before loading. Never reinterpret a missing or broken DLL as another
-  engine. Use a trusted absolute path from fixed inventory, never an INI
-  path or directory scan. Verify actual PE width, ID and engine.
-- Host owns the only file read and Lib INI traversal. Parse once into
-  bounded startup data, select the descriptor, validate the active view
-  before guest creation and pass borrowed read-only values for launch.
-  Never forward raw INI text for a second parser. No per-App startup INI
-  reader, fallback file, section-blind scan or persistent settings mirror.
-  Query exposes the backend's supported options and product-only validation.
-  Common types, units, defaults and meaning belong to the host contract.
-  Machine ranges, device availability, boot order, ROM identity and
-  guest-specific actions remain backend responsibilities.
-- Proposed namespaces are vm, presentation and ID-qualified machine,
-  media and presentation. A local presentation key overrides the global
-  value, then use the declared capability default if absent in both.
-  Explicit unsupported settings fail with section and key. Use one
-  lowercase key vocabulary, Lib syntax, 0/1 booleans and unsigned decimal
-  sizes in KiB. Reject duplicate sections or keys, invalid values, unknown
-  IDs, malformed syntax and unknown active keys. Check inactive section
-  syntax without loading other DLLs or opening their media. Validate every
-  profile with its own backend during package qualification.
-- Resolve all relative media paths from the nxvm.ini directory, without
-  chdir. Preserve absolute media paths. Use fixed_disk0 and fixed_disk0_mode
-  as separate keys, likewise for removable slots. Keep the common storage
-  mode vocabulary and preserve explicit effective write permissions.
-  Use one memory_kib field and vram_kib where applicable. Validate range
-  before conversion. A guest with fixed RAM can reject overrides.
-- Migrate the seven tracked App INIs and the local RunOS contract explicitly.
-  Convert RunOS MiB values exactly to KiB and split PC path|mode. Carry
-  existing display and console_control choices into scoped sections,
-  including MyRaidenII Window only. Rebase old relative paths by resolved
-  identity. Inventory CMOS, firmware, runvbe.img, snapshots, battery saves,
-  network helper and configuration writeback independently. No writes to
-  a second INI. Preserve comments, other profiles and concurrent edits on
-  any supported save. An App-only publish never overwrites nxvm.ini.
-  Keep the prior deployment intact until verified migration and cutover.
+- No section may carry an App prefix. Use [vm] for the literal backend
+  filename and optional [presentation] for common settings such as
+  console_control, display and initial_full_screen. No per-App overrides.
+- The host reads the file once with Lib INI. Reject malformed syntax,
+  duplicate sections or keys and unknown host fields. Pass a bounded,
+  borrowed read-only [machine] view to the chosen DLL before guest creation.
+  Only that DLL interprets its keys, validates ranges, supplies defaults and
+  rejects unknown or unsupported options with section and key diagnostics.
+  No second parser, per-App startup INI, inactive profiles or settings mirror.
+- Standardize semantics in backend contracts and fixtures. Use lowercase
+  keys, 0/1 booleans, unsigned decimal KiB and paths relative to the INI
+  directory without chdir. Preserve absolute media paths. PC backends use
+  memory_kib, fixed_disk0 and floppy_disk0 in [machine], with separate
+  fixed_disk0_mode and floppy_disk0_mode where needed. Keep device limits,
+  storage permissions, boot order and ROM checks in DLLs. MyNES accepts
+  only rom in [machine]. The EXE has no list of these machine fields.
+- Migrate the seven tracked settings files and local RunOS contract into
+  alternative test inputs for one installed file. Convert MiB exactly to
+  KiB, split path|mode, normalize floppy slot names and preserve resolved
+  paths, display choices and effective access. Check firmware, CMOS,
+  runvbe.img, snapshots, battery saves, network helper and writeback.
+  Preserve comments and concurrent edits on supported saves. Never
+  overwrite user settings on private publication. Keep the previous
+  installation intact until verified migration and cutover.
 
 ### App verification scope
+
+Build each host once. Record hashes and build graph inputs. Add a trusted
+ABI-compatible fixture DLL with an unfamiliar basename, new machine key
+and unique menu action after the build. Select it by filename, verify the
+action and remove it. The same selection must now fail without fallback.
+Select an existing DLL again and verify its own menu and schema. Assert
+unchanged EXE hashes, no host build steps, no App inputs in the host graph
+and no guest registry in host source or generated resources. Test wrong
+width, path input, obsolete selectors, prefixed sections and foreign keys.
 
 Preserve layered component tests, assertions and fault injection. Rework
 integration fixtures to run the real matching host in a T616 private root
 with the selected DLL, its declared dependencies, an isolated nxvm.ini and
 private mutable media. No edits to the live INI or global CWD. Assert actual
-module path, PE, digest, engine and guest checkpoint. Reject missing, swapped
+module path, PE, digest, variant and guest checkpoint. Reject missing, swapped
 and incompatible modules. Do not rely on the EXE stem for guest identity.
 
 | Change | Required verification after cutover |
 | --- | --- |
 | Private App only | Rebuild and publish its affected DLL set. Run that App's units, mandatory gates and its DLL integrations with a verified compatible host. Keep other receipts and artifacts unchanged. |
-| Variant only | Narrow to a single engine or width only with proof that no sibling consumes the input. Otherwise cover all App variants. |
+| Variant only | Narrow to a single variant or width only with proof that no sibling consumes the input. Otherwise cover all App variants. |
 | Private fixture | Exercise corresponding App paths, including any other owner sharing that fixture. |
 | B/C/D package | Run changed package tests and the union of real consumers, including test-only consumers. |
 | Host, A, ABI, common schema, shared loader or selection rules | Revalidate every affected pair. Full matrix for global or uncertain impact, explicit full acceptance and cutover. |
@@ -238,7 +238,7 @@ subject to compiler probes, with explicit cdecl on x86 and native x64 ABI.
 ```text
 query_v1(host_contract, out_descriptor) -> fixed-width status
 host_contract = size, ABI major/minor, machine width, contract fingerprint
-descriptor    = size, ABI major/minor, fingerprint, ID, engine, capabilities,
+descriptor    = size, ABI major/minor, fingerprint, identity, capabilities,
                 launch
 launch(request) -> signed 32-bit process result
 request       = size, configuration view, resource and state roots, argument views,
@@ -260,8 +260,8 @@ windows, initialize services or call the host during loader initialization.
 The existing public A interfaces form a second, **link-time** part of the
 same ABI. A small query alone cannot stabilize their structs. Start with
 a versioned, reviewed list of functions exported by the matching host and its build-only
-import library. Retain only public functions required by the selected set,
-including DLL-only references, and check the final PE after LTO and stripping.
+import library. Freeze the approved public A service surface independently of installed
+Apps, retain DLL-only references, and check the final PE after LTO and stripping.
 Keep an invariant export set for one ABI and width so installing a different
 backend does not require editing the EXE. A new required export changes
 the host contract. Check import descriptors against the actual EXE
@@ -357,12 +357,12 @@ startup and teardown failures. See [Windows loader behavior](https://learn.micro
 
 ### Proposed delivery ledger
 
-Each named App and engine below is a separate coverage unit on each
+Each named App and variant below is a separate coverage unit on each
 listed width. All consume A from the EXE. Listed B/C/D are private
 dependencies in the VM DLL. Each row is pending a real executable test.
 No second software CPU target is a substitute for WHP.
 
-| App ID | Engines and widths | B | C | D | Product regression owner and marker |
+| App ID | Variants and widths | B | C | D | Product regression owner and marker |
 | --- | --- | --- | --- | --- | --- |
 | nxvm | soft x86/x64, whp x64 | Debug and PC | Base plus selected CPU | All | NXVM default AT boot, monitor, floppy, INFO and SPEED |
 | my5160 | soft x86/x64 | Debug and PC | Base and Soft | All | XT 360K firmware and setup |
@@ -394,7 +394,7 @@ isolation and risks loading WHP on software-only hosts. Defer that choice.
   recovery and preserve other writers and user files. Only replace old
   receivers after owner approval and complete Windows Large acceptance.
 - For each unit check startup, valid and invalid config, missing DLL,
-  wrong arch, dependency absence, ABI mismatch, wrong ID, duplicate actions,
+  wrong arch, dependency absence, ABI mismatch, package identity mismatch, duplicate actions,
   bind/configure failure, input, pause/resume, reset, stop, clean exit and
   shutdown failure. Force a pending callback at teardown. Check absence of
   any second session and verify correct ownership of allocated buffers.
