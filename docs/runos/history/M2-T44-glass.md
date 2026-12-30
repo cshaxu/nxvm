@@ -2553,3 +2553,31 @@ ROI changes. Issue to flip median/p95 8.722/10.339 ms.
 ROI p95/p99/max 33.354/50.925/69.227 ms with 41 over
 50 ms. Process CPU 60.719 s. QPC endpoint -0.00026
 percent. No production or disk change.
+
+S25 P39. Vista hb39v, immediate reads and normal budgets.
+Temporary board diagnostic compared the minimum DMA and
+FDC deadline to all other board deadlines. Retained the
+minimum, ties classified as other. Pair each prior board
+selection with the next Machine settlement. Count signed
+phase change, not execution time spent inside a device.
+When prior lag was at least 10 ms, 1010 crossed FDC
+intervals accumulated 154.21 ms net lag, 1009 starting
+with at most 16 us device budget. 133 crossed DMA intervals
+added 25.60 ms, other crossed intervals 11.63 ms. 593
+non-crossing other intervals recovered 192.40 ms. These
+conditional sums can exceed the peak.
+
+Lag peaked at 184.087 ms at +62.094 s while movement was
+still running. Guest QPC lag peaked at 180.24 ms at move
+4085. The controller's MFM byte period is 16 us. Requiring
+a VP turn after every crossed internal transfer prevents
+the uncharged host intervals from being settled promptly.
+The probe disk was mounted. Do not extrapolate this cost
+to a guest without floppy traffic or treat it as explaining
+the central 60 s. Keep IRQ and terminal transfer boundaries.
+
+Central 60 s, peak lag 3.130 ms, QPC +0.00015 percent.
+3268 flips, 3261 paint returns and 3261 ROI changes.
+Issue to flip 9.009/10.467 ms median/p95. ROI p95/p99/max
+33.065/51.045/83.053 ms, 38 over 50 ms. No production,
+shared component, disk or release changes.
