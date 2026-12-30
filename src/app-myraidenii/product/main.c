@@ -2,17 +2,14 @@
 #include "app-myraidenii/product/config_interface.h"
 #include "lib/types/file_interface.h"
 
-int main(int argc, char **argv)
+static lib_i32 app_myraidenii_product_launch(const nxvm_backend_request *request)
 {
     app_myraidenii_product_config config;
-    lib_status status = app_myraidenii_product_config_load((lib_i32)argc, argv, &config);
-
-    if (status != LIB_STATUS_OK) {
-        if (status == LIB_STATUS_INVALID_ARGUMENT)
-            lib_c_fprintf(lib_c_stderr, "Invalid arguments or myraidenii.ini configuration.\n");
-        else
-            lib_c_fprintf(lib_c_stderr, "Cannot read myraidenii.ini (status %d).\n", (int)status);
+    if (!app_myraidenii_product_config_parse(request, &config)) {
+        lib_c_fprintf(lib_c_stderr, "MyRaidenII: invalid arguments or [machine] image paths in nxvm.ini.\n");
         return 2;
     }
-    return (int)app_myraidenii_product_run(&config, __DATE__ " " __TIME__);
+    return app_myraidenii_product_run(&config, __DATE__ " " __TIME__);
 }
+
+NXVM_BACKEND_DEFINE("myraidenii", app_myraidenii_product_launch)

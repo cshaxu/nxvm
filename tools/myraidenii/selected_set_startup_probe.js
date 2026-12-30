@@ -15,7 +15,7 @@ const controls = ['coin-start-held', 'coin-start-pulse', 'coin-start-sequence', 
 
 function options(args) {
     const values = new Map();
-    const keys = ['inventory', 'archive', 'probe', 'product', 'product-smoke',
+    const keys = ['inventory', 'archive', 'probe', 'product', 'backend', 'product-smoke',
         'temporary-root', 'instruction-budget', 'observe-seconds'];
     for (let i = 0; i < args.length; i++) {
         const key = args[i].startsWith('--') ? args[i].slice(2) : '';
@@ -36,7 +36,7 @@ function options(args) {
     const product = values.has('product');
     const smoke = values.has('product-smoke');
     const selected = controls.filter(key => values.has(key));
-    if (probe === product || (smoke && !product) || selected.length > 1 ||
+    if (probe === product || product !== values.has('backend') || (smoke && !product) || selected.length > 1 ||
         (!probe && (selected.length || values.has('instruction-budget'))) ||
         ((!product || smoke) && values.has('observe-seconds'))) throw new Error('Incompatible diagnostic options');
     function integer(key, low, high, fallback) {
@@ -84,15 +84,16 @@ async function observe(target, cwd, seconds) {
 
 async function main() {
     const { values, mode, selected, budget, seconds } = options(process.argv.slice(2));
-    const executable = key => {
+    const binary = (key, extension = '.exe') => {
         const file = path.resolve(values.get(key));
-        if (path.extname(file).toLowerCase() !== '.exe' || !fs.statSync(file).isFile()) {
-            throw new Error(`--${key} must identify a Windows executable`);
+        if (path.extname(file).toLowerCase() !== extension || !fs.statSync(file).isFile()) {
+            throw new Error(`--${key} must identify a Windows ${extension} file`);
         }
         return file;
     };
-    const target = executable(mode === 'probe' ? 'probe' : 'product');
-    const smoke = mode === 'smoke' ? executable('product-smoke') : null;
+    const target = binary(mode === 'probe' ? 'probe' : 'product');
+    const backend = mode === 'probe' ? null : binary('backend', '.dll');
+    const smoke = mode === 'smoke' ? binary('product-smoke') : null;
     const watchdog = mode === 'product' ? null : supervisor();
     const { inventory, contents } = verifyInventory(values.get('inventory'), values.get('archive'));
     const selectedImages = roles.map(role => {
@@ -116,9 +117,11 @@ async function main() {
                 `--instruction-budget=${budget}`], stage);
             return;
         }
-        const ini = ['display=window', 'console_control=0',
+        const name = path.basename(backend);
+        fs.copyFileSync(backend, path.join(stage, name), fs.constants.COPYFILE_EXCL);
+        const ini = ['[vm]', 'backend=' + name, 'display=window', 'console_control=0', '[machine]',
             ...roles.map((role, index) => `${role.replaceAll('-', '_')}=${selectedImages[index].name}`)];
-        write('myraidenii.ini', ini.join('\r\n') + '\r\n');
+        write('nxvm.ini', ini.join('\r\n') + '\r\n');
         const product = path.join(stage, path.basename(target));
         fs.copyFileSync(target, product, fs.constants.COPYFILE_EXCL);
         if (mode === 'smoke') runBounded(watchdog, smoke, [product, stage], stage);

@@ -18,7 +18,7 @@ enum {
 };
 
 typedef struct app_myraidenii_product_composition {
-    const app_myraidenii_product_config *config;
+    lib_bool console_control, initial_full_screen;
     app_myraidenii_core_board *board;
     app_myraidenii_machine_context *machine;
     lib_audio_pcm_stream *pending_stream;
@@ -119,17 +119,13 @@ static lib_status app_myraidenii_product_configure(void *opaque,
 {
     app_myraidenii_product_composition *composition = opaque;
 
-    if (composition == LIB_NULL || emulator == LIB_NULL || out_options == LIB_NULL ||
-        composition->config == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    if (composition->config->display != KVM_TYPES_SESSION_WINDOW)
-        return LIB_STATUS_UNSUPPORTED;
+    (void)emulator;
     composition->monitor = (emulator_product_monitor_provider){
         .context = composition,
         .hotkeys = {app_myraidenii_product_hotkeys,
             sizeof(app_myraidenii_product_hotkeys) / sizeof(app_myraidenii_product_hotkeys[0])}};
     *out_options = (emulator_session_options){
-        .console_control = composition->config->console_control,
+        .console_control = composition->console_control,
         .command = {
             .context = &composition->monitor,
             .open = emulator_product_monitor_provider_open,
@@ -157,24 +153,23 @@ static lib_status app_myraidenii_product_configure(void *opaque,
         &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
     out_options->presentation = (emulator_session_presentation_options){
-        .kvm = {.window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
+        .kvm = {.display = KVM_TYPES_SESSION_WINDOW,
+                .window.full_screen = composition->initial_full_screen,
+                .window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = composition->running_window_title,
         .paused_window_title = composition->paused_window_title,
         .graphics_console_status_text = composition->graphics_console_status};
     return LIB_STATUS_OK;
 }
 
-static lib_status app_myraidenii_product_construct(app_myraidenii_product_composition *composition)
+static lib_status app_myraidenii_product_construct(app_myraidenii_product_composition *composition,
+    const app_myraidenii_product_config *config)
 {
-    const char *paths[APP_MYRAIDENII_MACHINE_IMAGE_COUNT];
     app_myraidenii_machine_images *images = LIB_NULL;
     app_myraidenii_core_board_config board_config;
     lib_status status;
 
-    if (composition == LIB_NULL || composition->config == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    for (lib_size index = 0u; index < APP_MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
-        paths[index] = (const char *)composition->config->image_paths[index];
-    status = app_myraidenii_machine_images_load(composition->config->ini_path, paths, &images);
+    status = app_myraidenii_machine_images_load(config->ini_path, config->image_paths, &images);
     if (status == LIB_STATUS_OK)
         status = app_myraidenii_machine_images_board_config(images, &board_config);
     if (status == LIB_STATUS_OK)
@@ -209,7 +204,7 @@ lib_i32 app_myraidenii_product_run(const app_myraidenii_product_config *config, 
 
     if (config == LIB_NULL) return 1;
     if (config->display != KVM_TYPES_SESSION_WINDOW) {
-        lib_c_fprintf(lib_c_stderr, "Console display is not supported; set display=window in myraidenii.ini.\n");
+        lib_c_fprintf(lib_c_stderr, "Console display is not supported; set display=window in nxvm.ini [vm].\n");
         return 1;
     }
     composition = lib_allocate_zero(1u, sizeof(*composition));
@@ -217,8 +212,9 @@ lib_i32 app_myraidenii_product_run(const app_myraidenii_product_config *config, 
         lib_c_fprintf(lib_c_stderr, "Cannot allocate machine composition.\n");
         return 1;
     }
-    composition->config = config;
-    status = app_myraidenii_product_construct(composition);
+    composition->console_control = config->console_control;
+    composition->initial_full_screen = config->initial_full_screen;
+    status = app_myraidenii_product_construct(composition, config);
     if (status == LIB_STATUS_OK) {
         result = emulator_product_run(&(emulator_product_definition){
             .build_timestamp = build_timestamp,
