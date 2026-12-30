@@ -1,4 +1,6 @@
 #include "nxvm_backend_interface.h"
+#include "nxvm_storage_interface.h"
+#include "lib/storage/file_interface.h"
 #include "lib/types/text_interface.h"
 
 #if defined(EXE_NXVM_TEST_NO_QUERY)
@@ -19,6 +21,14 @@ static lib_i32 exe_nxvm_test_integration_launch(const nxvm_backend_request *requ
     const nxvm_backend_product *product = request->product;
     if (!product || lib_text_compare(product->machine, "fixture") ||
         !product->build_timestamp[0] || !product->banner[0]) return 1;
+#if !defined(EXE_NXVM_TEST_BAD_ABI)
+    void *bytes = LIB_NULL;
+    lib_size count = 0;
+    if (lib_storage_file_read_owned(request->ini_path, 65536u, &bytes, &count) != LIB_STATUS_OK)
+        return 1;
+    exe_nxvm_storage_release(bytes);
+    if (!count) return 1;
+#endif
     product->show_banner(product, LIB_FALSE);
     return 37;
 }

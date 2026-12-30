@@ -118,6 +118,7 @@ function verify(file, target) {
     if (file === 'test/dll-runos/integration/product/main.c' &&
         ['src/exe-nxvm/config_interface.h', 'src/exe-nxvm/product_interface.h'].includes(target)) return;
     if (from === 'exe-nxvm' && target !== 'src/nxvm_backend_interface.h' &&
+        target !== 'src/nxvm_storage_interface.h' &&
         !target.startsWith('src/lib/') && !target.startsWith('src/kvm/') && !target.startsWith('src/emulator/'))
         throw Error('host imports guest code');
     if (to === 'lib/ini' || to === 'emulator/snapshot') {

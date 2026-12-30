@@ -223,6 +223,7 @@ EXPORTS
     lib_console_write_text_frame
     lib_ini_next
     lib_ini_trim
+    exe_nxvm_storage_release
     lib_storage_file_read_owned
     lib_storage_file_read_text
     lib_storage_file_reader_close

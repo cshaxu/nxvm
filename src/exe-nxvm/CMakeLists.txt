@@ -1,6 +1,8 @@
 # This executable has a fixed import library per ABI and width. Do not derive
 # its exports, name or dependencies from the list of configured backends.
-add_executable(exe-nxvm main.c config.c product.c services.def)
+add_library(exe-nxvm-storage STATIC storage.c)
+target_link_libraries(exe-nxvm-storage PRIVATE lib-types)
+add_executable(exe-nxvm storage.c main.c config.c product.c services.def)
 set_target_properties(exe-nxvm PROPERTIES ENABLE_EXPORTS TRUE
     OUTPUT_NAME "nxvm${repository_width}")
 target_link_libraries(exe-nxvm PRIVATE lib-neutral-corpus emulator-product emulator-snapshot

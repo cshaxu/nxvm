@@ -16,6 +16,9 @@ function(repository_bind_services directory)
         foreach(link IN LISTS links)
             if(link MATCHES "^(\\$<LINK_ONLY:)?((lib|kvm|emulator)-[a-z-]+)>?$")
                 set(leaf "${CMAKE_MATCH_2}")
+                if(leaf STREQUAL "lib-storage")
+                    list(APPEND revised "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:NXVM_BACKEND>>>:exe-nxvm-storage>")
+                endif()
                 if(NOT leaf MATCHES "^(lib|kvm)-types$")
                     string(REPLACE "${leaf}"
                         "$<IF:$<BOOL:$<TARGET_PROPERTY:NXVM_BACKEND>>,exe-nxvm-services,${leaf}>"
