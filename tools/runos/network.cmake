@@ -10,7 +10,7 @@ set(work "${NXVM_TEMP}/current/runos/network")
 set(output "${root}/assets/runos/network")
 file(MAKE_DIRECTORY "${work}" "${output}")
 execute_process(COMMAND "${cc}" -std=c17 -O2 -Wall -Wextra -Werror -shared
-    "${root}/src/app-runos/network/nat.c" "-I${root}/src" "-I${SLIRP_ROOT}/include"
+    "${root}/src/dll-runos/network/nat.c" "-I${root}/src" "-I${SLIRP_ROOT}/include"
     "${SLIRP_ROOT}/lib/libslirp.dll.a" -lws2_32 -o runos-nat.dll
     WORKING_DIRECTORY "${work}" COMMAND_ERROR_IS_FATAL ANY)
 foreach(name libslirp-0 libglib-2.0-0 libintl-8 libiconv-2 libpcre2-8-0)

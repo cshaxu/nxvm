@@ -209,7 +209,7 @@ tools\test.cmd app runos
 For the documentation check alone use
 `cmake -P tools/runos/check.cmake`. No compiler or guest media is needed.
 
-For T2 qualification only, run build/.ninja/gcc-x64-release/test/app-runos/runos-control-check.exe --qualify in isolation. Routine tests use one functional pair.
+For T2 qualification only, run build/.ninja/gcc-x64-release/test/dll-runos/runos-control-check.exe --qualify in isolation. Routine tests use one functional pair.
 
 ### Owner-media checks
 
@@ -240,9 +240,9 @@ Confirm the source interactively. Preserve the source partition on
 every boot. Leave existing installed samples and the other guest's
 firmware profile unchanged. Use winxp_installed.vhd for desktop trials.
 
-For VGA graphics, run Node on test/app-runos/integration/product/graphics.cjs from a scratch directory with the preview EXE and runos-native-check.exe paths. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
+For VGA graphics, run Node on test/dll-runos/integration/product/graphics.cjs from a scratch directory with the preview EXE and runos-native-check.exe paths. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
 
-For pre-NT qualification run Node on test/app-runos/integration/product/qualify.cjs from a scratch directory with the preview EXE only. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size.
+For pre-NT qualification run Node on test/dll-runos/integration/product/qualify.cjs from a scratch directory with the preview EXE only. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size.
 
 ### Windows 2000 Professional SP2 OEM preview
 
