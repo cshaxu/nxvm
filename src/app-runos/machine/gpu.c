@@ -949,19 +949,27 @@ static unsigned app_runos_machine_projection(const app_runos_board_program *vs)
     return col - 16;
 }
 
+/* UV interpolation only needs a constant positive W. The stricter
+ * screen-space translation bounds apply to destination coverage. */
+static unsigned app_runos_machine_unit_projection(const app_runos_board_strip *strip)
+{
+    const unsigned first = app_runos_machine_projection(&strip->vertex);
+    if (!first) return 0;
+    static const float unit_w[] = {0,0,0,1};
+    const unsigned w = first == 1 ? 4 : first + 2;
+    return lib_memory_compare(strip->constants[0][w], unit_w, sizeof(unit_w)) ? 0 : first;
+}
+
 /* Under these bounds the largest projected product is at most
  * 32768 pixels. FP32 rounding, clip and subpixel snapping fit inside
  * one pixel. Round outwards even when the triangle is off screen. */
 static lib_bool app_runos_machine_pixel_origin(const app_runos_board_strip *strip, double *ox, double *oy)
 {
-    unsigned first = app_runos_machine_projection(&strip->vertex);
+    const unsigned first = app_runos_machine_unit_projection(strip);
     if (!first) return LIB_FALSE;
     float c[8][4];
     lib_memory_copy(c, strip->constants[0], sizeof(c));
     const float *x = c[first], *y = c[first + 1];
-    const float *w = c[first == 1 ? 4 : first + 2];
-    static const float unit_w[] = {0,0,0,1};
-    if (lib_memory_compare(w, unit_w, sizeof(unit_w))) return LIB_FALSE;
     const float width = (float)strip->state.width, height = (float)strip->state.height;
     const float axes[][3] = {{2.f / width,0,0},{0,-2.f / height,0}};
     if (lib_memory_compare(x, axes[0], sizeof(axes[0])) ||
@@ -1164,8 +1172,8 @@ static void app_runos_machine_inherit(app_runos_machine_gpu *gpu,
 static unsigned app_runos_machine_uv_slot(const app_runos_board_strip *strip, unsigned taps)
 {
     const app_runos_board_program *vs = &strip->vertex;
-    double x, y;
-    if (!app_runos_machine_pixel_origin(strip, &x, &y)) return 0;
+    const unsigned first = app_runos_machine_unit_projection(strip);
+    if (!first) return 0;
     if (taps == 1 && strip->pixel.code[0].source[0].slot == 12) {
         /* Diffuse image programs sample link zero. The optional
          * modulation occupies a separate varying and input. */
@@ -1174,12 +1182,15 @@ static unsigned app_runos_machine_uv_slot(const app_runos_board_strip *strip, un
         static const app_runos_board_instruction pair[] = {
             {1,49,3,0,{{16,0xe4,0,1}}}, {1,51,15,0,{{13,0xe4,0,0}}}
         };
-        if (vs->count < 6 || lib_memory_compare(vs->code + 4, &color, sizeof(color))) return 0;
+        if (first != 1 || vs->count < 6 || lib_memory_compare(vs->code + 4, &color, sizeof(color))) return 0;
         if (vs->count == 6 && !lib_memory_compare(vs->code + 5, &single, sizeof(single))) return 1;
         if (vs->count == 7 && !lib_memory_compare(vs->code + 5, pair, sizeof(pair))) return 2;
         return 0;
     }
-    if (vs->count != 8 + taps || vs->code[7].destination != 49) return 0;
+    if (first != 2 || vs->count != 8 + taps || vs->code[7].destination != 49) return 0;
+    /* Expanded position uses input.x * c0.y + c0.x for W. */
+    static const float expand[] = {1,0};
+    if (lib_memory_compare(strip->constants[0][0], expand, sizeof(expand))) return 0;
     for (unsigned i = 0; i < taps; ++i) {
         const app_runos_board_instruction move = {1, 51 + i / 2, i % 2 ? 12 : 3, 0,
             {{16 + i, i % 2 ? 0x44 : 0xe4, 0, 1}}};

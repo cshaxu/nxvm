@@ -1582,6 +1582,19 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_finish(engine, before + 16);
     lib_test_assert(pixels[24] == pixels[64]);
     lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
+    /* Non-unit pixel scale invalidates coverage but not the UV bounds. */
+    const float scale = 0.25f;
+    lib_memory_copy(strip->constants[0][1], &scale, sizeof(scale));
+    pixels[64] = 0xff843712u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 17);
+    lib_test_assert(pixels[24] == pixels[64] && engine->gpu.front.read_rows == 16);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
+    /* A varying W restores full source validation. */
+    lib_memory_copy(strip->constants[0][4], &scale, sizeof(scale));
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 18);
+    lib_test_assert(!lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
 }
 
 static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, lib_u32 *pixels)

@@ -2102,3 +2102,50 @@ before issue. Issue to flip medians 10.17 and 10.05 ms
 respectively. First ACK to issue 0.40 and 17.54 ms.
 Investigate missing work before issue separately from GPU
 latency. Both systems remain open. No formal acceptance.
+
+S25 P25. Separate unit projection for source interpolation
+from the axis and translation tests for target coverage.
+Scaled positions can still have exact constant W. Retain
+the homogeneous expansion proof for packed inputs and all
+destination checks. Hardware unit checks full target coverage
+with a bounded source, then full validation with varying W.
+
+Vista SP2 diagnostic only. Large PM bursts in tim21v, wide24v
+and slot25v at different motion phases clustered near guest
+uptime 102 to 104 seconds. In times25v, 11346 exits in the
+220.65 ms interval overlapping the 233.54 ms paint gap.
+Process times were readable for only nine processes. In
+perf25v, guest PDH reported 34 processes. From guest tick
+102062 to 102359, System accumulated 234.375 ms kernel time,
+DWM 15.625. Move 2559 spent about 221 ms in SetWindowPos.
+A 216.56 ms paint gap overlapped 10172 PM exits, 13 scans
+and one flip. PDH initialization at tick 89000 cost 1062 ms
+and coincided with a separate 1084 ms gap. Do not use this
+probe as a speed result. Process counters cannot name the
+kernel worker or apportion stall time to virtualization.
+No guest settings or installed media changed.
+
+Vista SP2 scale25v instrumented 1.16 Overlay, hardware Glass,
+full native 1920x1080 overlap, 4560 moves. Central 60 s DWM
+3600 per 3600 refreshes, QPC +0.0006 percent. Issue to flip
+9.992/11.486/12.844 ms p50/p95/p99. Desktop and intermediate
+1920-wide texture checks together 443 ms over 13057 visits,
+versus 1698 ms over 11089 earlier. Intermediate height was
+1063 rather than 1080, so do not attribute all change to
+projection. Total compare and Flush wall 3.444 and 7.850 s.
+16324 staging groups, 3264 flips, 3256 changed scans and
+paints, 3218 external motion-region changes. Process CPU
+61.375 s. Paint intervals 16.722/33.288/51.028/233.012 ms,
+162 over 33.3, 42 over 50. Longest gap still overlapped
+11678 PM exits without sustained half rate. That burst alone
+does not force persistent half rate. No claim of stable 60.
+
+314 unchanged scans without new work, 22 busy and eight
+after a flip. Separately, of 326 VSync ACK intervals without
+a board issue, 249 followed an interval with no completed
+move. This uses sampled TSC alignment and is not a thread
+scheduling trace. A single slow interval can also cover
+multiple refreshes. Check application wake and movement
+before further submission changes. Win7 P23 data predates
+these changes. Hardware GPU, documentation and diff checks
+only. T44 remains open.
