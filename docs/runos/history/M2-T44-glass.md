@@ -938,3 +938,56 @@ the system-aware reader requested 996 by 781 from the same window.
 Out-of-bounds capture data cannot establish stale visible pixels.
 Use matched DC coordinates and separately qualify physical visibility.
 The host reports only one connected display adapter, Radeon 890M.
+
+Vista irq14v, separate diagnostic recording interrupt requests and
+timer callbacks. BIOS PIT command 34h with divisor 65536, no observed
+motion-period PIT programming. Vector D1 requests follow the RTC
+cadence, 3835 in 60 s idle versus 3840 nominal at 64 Hz. In motion
+8475.950044 to 8553.476856 host seconds, QPC 77.526505 s, multimedia
+74.986 s. D1 requests per successive guest sample interval were
+15361, 15371, 15384, 15389 and 15385. At 1024 Hz their sum of
+76890 accounts for 75.088 s. Request deficit 2.439 s, remaining
+0.102 s between requests and observed tick progress. This is a
+rate-based attribution, not an interrupt acknowledgement trace.
+D1 gaps p50/95/99 0.996/2.163/2.783 ms. All 1761 subsampled PM exits
+in this span had the same instruction pointer, not necessarily the
+same caller. 32017 Machine timer wakes, 12881 render wakes and
+586 WHP deadline callbacks. Idle CPU 4.125 s, 47 flips, 10087 timer,
+181 render and 2672 WHP deadline callbacks. These sources overlap.
+
+Two isolated Vista candidates discarded, same 1.13 Overlay. limit14v
+restricted the VP contribution to remaining slice time and relied on
+later owner settlement. Multimedia 74.964 vs host 76.050 s. Only 3167
+changed samples after initial content, p95/99 33.433/50.655 ms, CPU
+38.188 s. Worse tails and no proof of preserving every deadline.
+age14v instead subtracted service age before arming the next wait.
+Of the intervals exceeding 100 us in the 60 s motion window, 9984
+were already due. Immediate short waits correlated with 34436 Machine
+timer wakes, 49 CPU s and 3264 changed samples, p95/99 33.100/34.754 ms.
+Multimedia 74.955 vs host 78.130 s. Neither experiment entered the
+production tree. Both exited normally. Probe overhead and host load
+prevent interpreting the differences as isolated optimization gains.
+
+Vista rtc14v, 1.13 Overlay, host 9641.929289 to 9701.929289 s.
+Counting RTC divider edges and the periodic latch before each advance
+gave 61440 edges at 1024 Hz and 60315 D1 requests. All 1125 excess
+edges met an already set periodic flag, equivalent to 1.099 s at this
+rate. Of these, 827 occurred on Machine deadline settlement and 298 on
+VP service publication. 187 of the latter had no intervening D1 request.
+The chip has one flag until register C is read. Replaying those edges
+as queued interrupts would change device semantics. The window was
+minimized near the end, excluding this trace from visible rate evidence.
+
+Of 827 owner overlaps, 625 followed a D1 request by less than 100 us
+and 201 more by less than 500 us. A scratch-only scheduling candidate
+pf14v omitted the next periodic deadline while PF remained set, keeping
+the divider active. This failed badly. In 60 s from 10186.203138 s,
+61440 edges yielded only 21867 D1 requests. 37728 edges fell in VP
+publication calls that began with PF already set, 1845 in settlement
+with PF set. D1 spacing p95/99 reached 10.183/10.699 ms. The longer VP
+wait after removing the deadline hurt acknowledgement and guest time
+progress. External changes fell to 20.95/s with p95/99 67.251/81.897 ms,
+CPU 16.484 s. Discarded. Retain the real periodic deadline.
+Across 74.950 multimedia seconds the host advanced 213.687517 s and
+PM QPC 213.687449 s. The heartbeat target advanced 213.687518 s.
+Normal X exit. This separates guest tick loss from QPC oscillator error.
