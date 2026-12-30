@@ -89,3 +89,12 @@ hardware and IBM PC hotkeys independently. No edits to A or B src/test.
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S1. |
 | Original Owner Request | Reorganize exe-nxvm and eight dll components, remove my from outputs, unify Banner and retain private DLL delivery. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## Owner reopen
+
+At owner direction T621 was withdrawn after admission only (b8a57c33d7). Reopen T620 with fresh S numbers. Keep the explicitly specified ABI identifier 0.5.621.1.1 independent of task allocation.
+
+- S2 Pair file allocation and retirement across native tests and DLLs.
+- S3 Guard host ABI layout, services and coherent release delivery.
+- S4 Anchor INI paths and bound exceptional teardown.
+- S5 Audit costs and deliver all Windows images.
