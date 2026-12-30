@@ -403,3 +403,48 @@ guest behavior and the full matrix remain for S15.
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
 | Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S9 closure
+
+P1 14f01a168c and P2 2e64fd8b1a verified on master. All ten DLLs
+passed PE, map, import, timestamp and export checks. WHP execution
+boundaries passed. Thirteen targeted integrations passed including XT
+and AT identity, AT console lifecycle, PC110 CMOS, composition and
+firmware cases. Desktop data and header checks passed.
+
+Performance and complexity. Fixed bindings remain direct with no new
+selection branches. Ownership and reduction. All four Apps use the
+same PC bridge. No local INI selection. Direction and tests. Host
+remains independent. Preserve private media, CMOS paths and both
+widths. Efficiency and symmetry. No other guest rebuild was needed.
+Real desktop checkpoints remain in the final matrix.
+
+RunOS T44 S28 was still recorded during S6 to S8. The coordinator
+missed this restriction before running targeted host, MyNES and PC
+integration checks. Further foreign integration was paused at S9.
+The owner then explicitly authorized this migration without editing
+RunOS records. Apply the exception to T618 only and retain all
+RunOS checks together with unrestricted Windows Large.
+
+## S9 brief
+
+### M5 T618 S9 Four PC backend migrations
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S8](../history/M5-T618-unified-frontend.md#s8-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | Four PC backend migrations. |
+| Non-goals | No installed file changes, Linux builds or A changes. |
+| Reference Baseline | S8 accepted implementation recorded in history. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM task records. NXVM XT, AT, PC110, OmniBook entries, CMOS, PC tests, build and gates. Shared PC staging and owner-media tools support the same matrix. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Compile ten DLLs. Check imports, PC identity, isolated CMOS and controller paths. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
