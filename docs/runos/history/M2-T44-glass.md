@@ -1656,3 +1656,39 @@ waiting and execution. Do not charge the full interval to PM reads.
 Neither run establishes sustained 60 Hz. The host mesh coverage
 change follows both measurements. GPU test checks both instances,
 unchanged middle rows and fallback on an unproven last vertex.
+
+### Last mesh submission boundary
+
+S25 P12. Development probes on e33f0d758f in temporary installed
+disk Overlays. Both x86 WDK packages built with addon checks. For
+list meshes only, carry guest TSC in unused inline input words at
+UMD list flush before RenderCb and in the copied KMD packet after
+validation. Actual vertex data remains in the mesh tail. Join the
+first mesh in the final issue to WHP TSC samples at board issue and
+the preceding completion ACK. Use elapsed guest TSC per host ms in
+the same central 60 seconds. The interval to the KMD mark includes
+runtime dispatch. The interval after it includes scheduling through
+board acceptance. Neither measures isolated function CPU time.
+A negative interval relative to ACK is legal for overlapping work.
+
+Win7 SP1 stamp25w, native 1920x1080 overlapping windows, 4560
+application steps in 76 seconds. Central 3600 scans, 1790 flips,
+1744 paints (29.07/s), paint intervals p50/p95/p99/max
+33.417/50.531/67.466/100.356 ms. First issue to flip median
+19.659 ms. Matched 1789 final issues at 1996214 TSC ticks/ms.
+All 1290 gaps of at least 5 ms contained a VSync ACK before UMD
+flush. Median completion ACK to issue 8.073 ms by host clock,
+8.071 by TSC. Median ACK to UMD 7.965 ms, UMD to KMD 0.023,
+KMD to issue 0.073. For 499 shorter gaps the corresponding
+three medians were 0.337/0.021/0.079 ms and 26 flushes preceded
+completion ACK. This rules out late dispatch after the final
+RenderCb as the dominant long gap. It does not distinguish late
+draw generation from pending draws waiting for a flush.
+
+Reject stamp25v as Glass evidence. Vista SP2 had hardware activity
+before driver replacement, last flip 80.12 s before the central
+window. Composition was off at probe start and all 4560 timing
+queries failed. There were 3592 paints but no flip or mesh during
+the measurement. No cause established from this run. Retain this
+exception with the S25 traces. No production or test source delta
+in this diagnostic step. No change to the frozen presentation path.
