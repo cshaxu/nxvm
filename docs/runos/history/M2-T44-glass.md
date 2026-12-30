@@ -900,3 +900,41 @@ logical 664 by 521 frame ended before nonblack pixels through column
 671 in the 996 by 781 capture. Reconcile DPI and window DC bounds
 with actual visible pixels before accepting clean borders. Keep traces
 and screenshots in the T44 archive through S17. No release credit.
+
+### S14 Host-aligned clocks
+
+Diagnostic build. Sample the virtual TSC with WHP every 15 scans,
+bracket the read with host QPC and record host TSC. Associate each
+guest sample with the adjacent readings by interpolation within this
+boot. Machine values here refer to heartbeat targets, not proof of
+IRQ delivery. Six observations in the motion workload, no rate edits.
+
+Win7 SP1 align14w, 1.13 DWM enabled. The host times from guest TSC
+were 7607.980631, 7623.179900, 7638.376167, 7653.562963, 7668.776083,
+7683.965551 seconds. From first to last, host 75.984919 s and heartbeat
+75.984919 s. Guest multimedia 74.958, GetTickCount 74.969, QPC
+76.030027 and DWM vblank 76.045710 s. The raw QPC readings match
+TSC shifted right by ten at all six samples. Reported QPF 1948271 Hz
+vs roughly 1949428 Hz from host time. The difference here is 45 ms,
+while multimedia lost 1027 ms. Calibration varied across boots.
+The old S9 QPF of 1857792 Hz would yield a much larger discrepancy
+at this TSC rate, but S9 had no matched TSC measurement. During the
+60 s host sample 3451 changes, p50/95/99 16.694/18.477/33.954 ms,
+43.141 process CPU seconds. No correction inferred from FPS.
+
+Vista SP2 align14v, both 1.13 modules, DWM on. Host interpolation
+7957.941413, 7973.285453, 7988.670043, 8004.002515, 8019.342561,
+8034.692267 s. Host 76.750854 s, heartbeat target 76.750848 s,
+3,579,545 Hz QPC 76.750617 s, DWM 76.767202 s, multimedia 74.963 s,
+GetTickCount 74.953 s. The multimedia shortfall was 1.788 seconds
+despite close agreement of PM-based QPC and host. Capture observed
+3359 changed samples after initial content, intervals 16.704/32.758/
+34.553 ms and CPU 39.031 s. Both VMs exited normally through X.
+Clock samples, timing logs and screenshots retained for attribution.
+
+Vista host capture check. The target was DPI unaware with a reported
+96 DPI. A DC reader in that same context measured 664 by 521, while
+the system-aware reader requested 996 by 781 from the same window.
+Out-of-bounds capture data cannot establish stale visible pixels.
+Use matched DC coordinates and separately qualify physical visibility.
+The host reports only one connected display adapter, Radeon 890M.
