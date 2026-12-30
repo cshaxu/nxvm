@@ -198,3 +198,10 @@ tests await implementation. T618 remains open.
 | Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
 | Original Owner Request | Select a DLL by filename, remove the secondary selector, forbid App-prefixed sections and keep all App knowledge outside the EXE. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S4 configuration ownership
+
+The owner superseded the proposed separate presentation section and
+machine-only view. The [configuration contract](../proposals/m5-unified-frontend.md#single-configuration)
+reserves [vm] for the host and delegates all remaining sections to the
+chosen DLL. New sections must work without rebuilding the frontend.

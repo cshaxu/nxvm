@@ -67,7 +67,8 @@ No live backend swapping or arbitrary plugin discovery is assumed.
 
 S2 supersedes the S1 package layout and per-App INI proposal. The owner
 accepted the remaining direction. S3 supersedes S2 selection and section
-syntax and requires an App-independent host throughout.
+syntax and requires an App-independent host throughout. S4 reserves only [vm]
+for the frontend.
 
 This design is ready for owner review. No loader, new component, ABI,
 configuration or publication rule is in effect. Keep all A source, tests,
@@ -146,11 +147,14 @@ objects, import libraries, tests and build tools stay outside assets.
 ### Single configuration
 
 One assets/nxvm.ini describes one launch. These are alternative examples.
-Replace the machine settings when changing to an incompatible schema.
+Replace the backend settings when changing to an incompatible schema.
 
 ```ini
 [vm]
 backend=mypc110whp.dll
+console_control=1
+display=window
+initial_full_screen=0
 
 [machine]
 memory_kib=20480
@@ -161,19 +165,24 @@ floppy_disk0=media/boot.img
 ```ini
 [vm]
 backend=mynes64.dll
+console_control=1
+display=window
+initial_full_screen=0
 
 [machine]
 rom=media/game.nes
 ```
 
-- No section may carry an App prefix. Use [vm] for the literal backend
-  filename and optional [presentation] for common settings such as
-  console_control, display and initial_full_screen. No per-App overrides.
-- The host reads the file once with Lib INI. Reject malformed syntax,
-  duplicate sections or keys and unknown host fields. Pass a bounded,
-  borrowed read-only [machine] view to the chosen DLL before guest creation.
-  Only that DLL interprets its keys, validates ranges, supplies defaults and
-  rejects unknown or unsupported options with section and key diagnostics.
+- Only [vm] belongs to the EXE. Put backend, console_control, display,
+  initial_full_screen and every other frontend setting there. The EXE
+  validates [vm] keys and values and owns their defaults. No other
+  section may override host settings. No section may carry an App prefix.
+- Read once with Lib INI. Apply common syntax and duplicate checks.
+  Pass all sections except [vm] in a bounded, borrowed read-only view
+  to the selected DLL before guest creation. Preserve section boundaries.
+  The EXE neither requires [machine] nor recognizes any App section name.
+  A new App section needs no host change. Only the DLL decides required
+  sections, supported keys, defaults, ranges and section/key diagnostics.
   No second parser, per-App startup INI, inactive profiles or settings mirror.
 - Standardize semantics in backend contracts and fixtures. Use lowercase
   keys, 0/1 booleans, unsigned decimal KiB and paths relative to the INI
@@ -194,13 +203,16 @@ rom=media/game.nes
 ### App verification scope
 
 Build each host once. Record hashes and build graph inputs. Add a trusted
-ABI-compatible fixture DLL with an unfamiliar basename, new machine key
-and unique menu action after the build. Select it by filename, verify the
+ABI-compatible fixture DLL with an unfamiliar basename, a new section and key
+and a unique menu action after the build. Select it by filename, verify the
 action and remove it. The same selection must now fail without fallback.
 Select an existing DLL again and verify its own menu and schema. Assert
 unchanged EXE hashes, no host build steps, no App inputs in the host graph
 and no guest registry in host source or generated resources. Test wrong
-width, path input, obsolete selectors, prefixed sections and foreign keys.
+width, path input and obsolete selectors. Verify the host rejects an
+unknown [vm] key and passes unfamiliar sections intact. Verify the DLL
+rejects unsupported sections, prefixed sections and foreign keys. Check
+that a same-named App key cannot affect any frontend setting.
 
 Preserve layered component tests, assertions and fault injection. Rework
 integration fixtures to run the real matching host in a T616 private root
@@ -241,7 +253,7 @@ host_contract = size, ABI major/minor, machine width, contract fingerprint
 descriptor    = size, ABI major/minor, fingerprint, identity, capabilities,
                 launch
 launch(request) -> signed 32-bit process result
-request       = size, configuration view, resource and state roots, argument views,
+request       = size, non-[vm] section view, resource and state roots, argument views,
                 startup mode and validated host identity
 ```
 
