@@ -2438,3 +2438,29 @@ changes. Issue to flip median/p95 9.836/11.318 ms. ROI
 intervals p95/p99/max 33.082/65.981/216.946 ms, 65 over
 50 ms. QPC -0.000024 percent. Instrumented evidence only.
 No service change or new release.
+
+S25 P34. Vista SP2 disk34v Overlay, same 1.16. Added
+[DiskIo initiation](https://learn.microsoft.com/en-us/windows/win32/etw/diskio-typegroup2)
+to the P33 trace. Vista lacks the later IssuingThreadId
+payload. Matched event header thread against current thread
+from scheduler events on this single VP. Across the trace
+429 of 23195 read and write initiations disagreed. None of
+the 20645 reads under TID 2832 disagreed. The thread is
+the execution context, not necessarily the original client.
+
+TID 2832 in service host 992 accounted for 4400 of 4736
+ReadInit events during slow moves over 30 ms by guest QPC,
+3025 of about 4747 scheduled ms and 2927 of 4602 matched
+profile samples. Of its samples 2551 in HAL and 22 in
+sysmain.dll. TID 432 in the same host had 85 samples in
+sysmain.dll and 72 reads during slow moves. DWM thread 1528
+had 655 scheduled ms, no read initiations. This directly
+connects the dominant scheduled thread to both disk reads
+and SysMain execution without assigning all kernel work to
+one service. No reported trace loss.
+
+Central 60 s, 3014 flips, 2998 paints and 2997 changed ROI
+samples. Issue to flip 9.585/12.146 ms median/p95. ROI
+intervals 34.547/66.643/198.724 ms p95/p99/max, 87 over
+50 ms. QPC -0.00097 percent. Trace writes and scheduling
+overhead included. No acceptance or service changes.
