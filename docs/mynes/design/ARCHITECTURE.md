@@ -16,12 +16,12 @@ Each NES machine has explicit instance ownership; no global current machine exis
 
 The approved implementation direction combines SoftPC's four-part product
 composition with NXVM's machine-centered Core organization and coding idioms.
-MyNes separates deterministic hardware in `src/app-mynes/core` from the one
-Emulator-facing adapter in `src/app-mynes/machine`; their component tests live
-under matching `test/app-mynes/{core,machine}` owners. Core owns hardware
+MyNes separates deterministic hardware in `src/dll-nes/core` from the one
+Emulator-facing adapter in `src/dll-nes/machine`; their component tests live
+under matching `test/dll-nes/{core,machine}` owners. Core owns hardware
 assembly, bus wiring and guest time; Machine owns host-facing driver integration.
 The concrete file/header and vocabulary mapping is defined in
-[Source Layout](CODING.md#nxvm-machine-style-reference).
+[Source Layout](CODING.md#ibmpc-machine-style-reference).
 
 Cooked Console owns management/debug interaction. KVM Window and ASCII KVM Console
 are equally important supported gameplay backends with the same machine/control

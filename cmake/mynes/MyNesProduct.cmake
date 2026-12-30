@@ -11,7 +11,7 @@ endif()
 # product in this repository rather than as its former repository root.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-function(app_mynes_enable_strict_warnings target)
+function(dll_nes_enable_strict_warnings target)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     elseif(MSVC)
@@ -19,64 +19,64 @@ function(app_mynes_enable_strict_warnings target)
     endif()
 endfunction()
 
-add_subdirectory("${CMAKE_SOURCE_DIR}/src/app-mynes/core" app-mynes-core)
-add_subdirectory("${CMAKE_SOURCE_DIR}/src/app-mynes/machine" app-mynes-machine)
-add_subdirectory("${CMAKE_SOURCE_DIR}/src/app-mynes/product" app-mynes-product)
+add_subdirectory("${CMAKE_SOURCE_DIR}/src/dll-nes/core" dll-nes-core)
+add_subdirectory("${CMAKE_SOURCE_DIR}/src/dll-nes/machine" dll-nes-machine)
+add_subdirectory("${CMAKE_SOURCE_DIR}/src/dll-nes/product" dll-nes-product)
 # Assertion expressions drive the Release test fixtures on every compiler.
 if(MSVC)
     set(MYNES_TEST_ASSERTIONS /UNDEBUG)
 else()
     set(MYNES_TEST_ASSERTIONS -UNDEBUG)
 endif()
-add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/core" test-app-mynes-core)
-add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/machine" test-app-mynes-machine)
-add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/product" test-app-mynes-product)
-add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/integration" test-app-mynes-integration)
-add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/diagnostic" test-app-mynes-diagnostic)
+add_subdirectory("${CMAKE_SOURCE_DIR}/test/dll-nes/core" test-dll-nes-core)
+add_subdirectory("${CMAKE_SOURCE_DIR}/test/dll-nes/machine" test-dll-nes-machine)
+add_subdirectory("${CMAKE_SOURCE_DIR}/test/dll-nes/product" test-dll-nes-product)
+add_subdirectory("${CMAKE_SOURCE_DIR}/test/dll-nes/integration" test-dll-nes-integration)
+add_subdirectory("${CMAKE_SOURCE_DIR}/test/dll-nes/diagnostic" test-dll-nes-diagnostic)
 
 # Imported MyNES test CMake owns direct CTest registration. Keep a
 # product-local execution route without registering a second copy of those
 # cases.
-add_custom_target(app-mynes-test-unit-binaries)
+add_custom_target(dll-nes-test-unit-binaries)
 foreach(mynes_test_directory IN ITEMS
-    "${CMAKE_SOURCE_DIR}/test/app-mynes/core"
-    "${CMAKE_SOURCE_DIR}/test/app-mynes/machine"
-    "${CMAKE_SOURCE_DIR}/test/app-mynes/product")
+    "${CMAKE_SOURCE_DIR}/test/dll-nes/core"
+    "${CMAKE_SOURCE_DIR}/test/dll-nes/machine"
+    "${CMAKE_SOURCE_DIR}/test/dll-nes/product")
     get_property(mynes_test_targets DIRECTORY "${mynes_test_directory}"
         PROPERTY BUILDSYSTEM_TARGETS)
-    add_dependencies(app-mynes-test-unit-binaries ${mynes_test_targets})
+    add_dependencies(dll-nes-test-unit-binaries ${mynes_test_targets})
 endforeach()
 
-add_custom_target(app-mynes-test-integration-binaries)
+add_custom_target(dll-nes-test-integration-binaries)
 get_property(mynes_integration_test_targets DIRECTORY
-    "${CMAKE_SOURCE_DIR}/test/app-mynes/integration" PROPERTY BUILDSYSTEM_TARGETS)
-add_dependencies(app-mynes-test-integration-binaries ${mynes_integration_test_targets})
+    "${CMAKE_SOURCE_DIR}/test/dll-nes/integration" PROPERTY BUILDSYSTEM_TARGETS)
+add_dependencies(dll-nes-test-integration-binaries ${mynes_integration_test_targets})
 
-add_custom_target(app-mynes-test-diagnostic-binaries DEPENDS
-    app-mynes-test-diagnostic-performance-probe app-mynes-test-diagnostic-controller-input-probe app-mynes-test-diagnostic-owner-rom-probe)
+add_custom_target(dll-nes-test-diagnostic-binaries DEPENDS
+    dll-nes-test-diagnostic-performance-probe dll-nes-test-diagnostic-controller-input-probe dll-nes-test-diagnostic-owner-rom-probe)
 
-add_custom_target(app-mynes-test-binaries)
-add_dependencies(app-mynes-test-binaries
-    app-mynes-test-unit-binaries
-    app-mynes-test-integration-binaries)
+add_custom_target(dll-nes-test-binaries)
+add_dependencies(dll-nes-test-binaries
+    dll-nes-test-unit-binaries
+    dll-nes-test-integration-binaries)
 
-add_custom_target(app-mynes-test-run-unit
+add_custom_target(dll-nes-test-run-unit
     COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}/.inventory/mynes"
         --output-on-failure --no-tests=error -L "^unit$" -R "^mynes\\.(core|machine|app)\\."
-    DEPENDS app-mynes-test-unit-binaries
+    DEPENDS dll-nes-test-unit-binaries
     COMMENT "Executing MyNES unit tests"
     VERBATIM)
 
-add_custom_target(app-mynes-test-run-integration
+add_custom_target(dll-nes-test-run-integration
     COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}/.inventory/mynes"
         --output-on-failure --no-tests=error -L "^integration$" -R "^mynes\\.integration\\."
-    DEPENDS app-mynes-test-integration-binaries
+    DEPENDS dll-nes-test-integration-binaries
     COMMENT "Executing MyNES integration tests"
     VERBATIM)
 
-add_custom_target(app-mynes-test-run
+add_custom_target(dll-nes-test-run
     COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_BINARY_DIR}/.inventory/mynes"
         --output-on-failure --no-tests=error -R "^mynes\\."
-    DEPENDS app-mynes-test-binaries
+    DEPENDS dll-nes-test-binaries
     COMMENT "Executing MyNES product tests"
     VERBATIM)

@@ -14,21 +14,21 @@ src/
   lib/                         shared platform/C services
   emulator/{machine,session,ui,product}/  shared coordination
   x86/{debug,xasm32}/           optional x86 capabilities, not MyNES runtime
-  app-mynes/
+  dll-nes/
     core/                      flat deterministic NES hardware
     machine/                   Emulator Machine adapter and host-facing integration
     product/                   main, config, command and composition
-  app-nxvm/                    independently owned NXVM product
+  dll-nxvm/                    independently owned NXVM product
 test/
   register.cmake               shared test registration input
   lib/                         independently selectable Lib suite
   emulator/                      independently selectable Emulator suite
   x86/                         independently selectable x86 suite
-  app-mynes/
+  dll-nes/
     {product,machine,core}/
     integration/
     diagnostic/               opt-in probes; never a normal CTest route
-  app-nxvm/                    independently owned NXVM tests
+  dll-nxvm/                    independently owned NXVM tests
 tools/{shared,mynes,nxvm}/
 assets/{mynes,nxvm}/
 ```
@@ -40,7 +40,7 @@ device-private registers stay with their device. Emulator UI groups surface bind
 dispatch. Base owns native input decoding and the neutral input vocabulary;
 kvm-base owns hotkey matching and character-to-chord delivery.
 Graphics-to-text conversion belongs with Machine frame adaptation;
-its algorithm tests belong under `test/app-mynes/machine`. It derives text cells from the
+its algorithm tests belong under `test/dll-nes/machine`. It derives text cells from the
 completed PPU image and does not duplicate PPU rendering. kvm-console contains
 text-frame presentation/input only; its Lib tests use text fixtures and graphic
 rejection cases. No App-specific terminal renderer is introduced.
@@ -51,7 +51,7 @@ plugin directory is pre-created.
 
 The owner requires Core to preserve the historical NXVM machine style as closely as the
 NES ownership model permits. The confirmed MyNes layout is
-`src/app-mynes/{core,machine,product}`: reuse file/responsibility idioms without
+`src/dll-nes/{core,machine,product}`: reuse file/responsibility idioms without
 introducing a directory per chip. Core holds deterministic hardware with adjacent
 responsibility-based C/header pairs; Machine holds the one host-facing adapter.
 `machine_interface.h` is the opaque deterministic-machine entry; `machine.h`
@@ -73,8 +73,8 @@ Follow NXVM's organization and ownership idioms while retaining the adopted
 devices/firmware paths, or reproduce PC-specific timing/qualification machinery.
 The inspected references and exact revisions are recorded in the
 [reference register](../etc/hardware-references.md#structural-and-style-references).
-Core tests live under `test/app-mynes/core`; driver, media, frame/audio
-adaptation and executor-debug tests live under `test/app-mynes/machine`.
+Core tests live under `test/dll-nes/core`; driver, media, frame/audio
+adaptation and executor-debug tests live under `test/dll-nes/machine`.
 No tests belong beneath src.
 
 ### Machine File Responsibilities
@@ -127,7 +127,7 @@ Machine implements the injected driver; Emulator never includes Core headers.
 Private headers have plain responsibility names such as `decode.h` or `registers.h`.
 Avoid `_private`, `_internal` or `_native` filename suffixes: include visibility
 establishes privacy. Headers have path-derived include guards such as
-`APP_MYNES_CORE_CPU_H`; product include paths are rooted at `src/app-mynes`,
+`APP_MYNES_CORE_CPU_H`; product include paths are rooted at `src/dll-nes`,
 for example `"core/machine_interface.h"`; shared includes are rooted at `src`. Headers compile with only their declared
 prerequisites; consumers do not rely on accidental transitive includes.
 
@@ -167,7 +167,7 @@ only with a real consumer. Do not make a competing MyNes type facade.
 
 ### Entry And Platform Names
 
-`src/app-mynes/product/main.c` owns process entry and delegates composition and command dispatch.
+`src/dll-nes/product/main.c` owns process entry and delegates composition and command dispatch.
 App config owns defaults/effective settings; command adapts the single Emulator
 monitor provider and executes NES extensions. Emulator Product alone owns fixed
 monitor grammar and help framing. Debug owns NES debug policy and keyboard owns mappings/hotkey policy. They use
@@ -191,10 +191,10 @@ same contract. Split or merge files by responsibility, independent change and
 readability, never a line-count quota. Do not expose a helper just to test it.
 
 Tests live under the matching repository-root `test/` owner. MyNES repository-only
-tests use `test/app-mynes/{product,machine,core}`; admitted external-ROM scenarios
-use `test/app-mynes/integration`; opt-in probes use `test/app-mynes/diagnostic`
+tests use `test/dll-nes/{product,machine,core}`; admitted external-ROM scenarios
+use `test/dll-nes/integration`; opt-in probes use `test/dll-nes/diagnostic`
 and are not registered as ordinary CTest cases. Shared suites use `test/{lib,emulator,x86}`. Core tests are flat under
-`test/app-mynes/{core,machine}`, without an extra device directory. There is no test/support:
+`test/dll-nes/{core,machine}`, without an extra device directory. There is no test/support:
 fixture helpers stay beside the tests of their owning component, or within
 integration when specific to integrated scenarios. Existing shared tests remain
 product-neutral. The build gives each component only its declared
@@ -220,8 +220,8 @@ of the four roots may differ by product; root paths are explicit build inputs,
 not edits to shared source or product-name conditionals. Transfer `test/register.cmake` alongside the four roots; each suite remains
 independently buildable and selectable. The optional x86 source/test pair uses
 the same helper. There is no parallel `src/test/` tree or staging code copy.
-Product driver tests belong under `test/app-mynes/machine`,
-`test/app-mynes/integration`, or the explicit opt-in diagnostic tree.
+Product driver tests belong under `test/dll-nes/machine`,
+`test/dll-nes/integration`, or the explicit opt-in diagnostic tree.
 
 The adopted neutral corpus excludes x86 debug/assembler implementations.
 Receiving x86 products compose their own optional x86-debug/x86-xasm32 modules
