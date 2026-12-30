@@ -76,3 +76,11 @@ if(WIN32)
         mynes.integration.native-console-smoke
         APPEND PROPERTY LABELS desktop)
 endif()
+
+if(TARGET pc-fixture-console)
+    add_executable(app-mynes-test-integration-product-console EXCLUDE_FROM_ALL
+        product_console_smoke.c $<TARGET_OBJECTS:pc-fixture-console>)
+    target_include_directories(app-mynes-test-integration-product-console PRIVATE "${CMAKE_SOURCE_DIR}")
+    target_link_libraries(app-mynes-test-integration-product-console PRIVATE lib-types lib-base)
+    app_mynes_enable_strict_warnings(app-mynes-test-integration-product-console)
+endif()

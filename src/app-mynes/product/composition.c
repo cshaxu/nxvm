@@ -25,6 +25,8 @@ typedef struct app_mynes_product_composition
     lib_u8 paused_window_title[APP_MYNES_PRODUCT_COMPOSITION_WINDOW_TITLE_CAPACITY];
     lib_u8 graphics_console_status[EMULATOR_SESSION_TEXT_CAPACITY];
     lib_bool console_control;
+    kvm_types_session_selection display;
+    lib_bool initial_full_screen;
 } app_mynes_product_composition;
 
 static lib_bool app_mynes_product_battery_path(const lib_u8 *rom_path, lib_u8 *out_path,
@@ -180,7 +182,8 @@ static lib_status app_mynes_product_composition_configure(void *opaque,
             sizeof(composition->graphics_console_status)) != LIB_STATUS_OK)
         return LIB_STATUS_LIMIT_EXCEEDED;
     out_options->presentation = (emulator_session_presentation_options){
-        .kvm = {.window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
+        .kvm = {.display = composition->display, .window.full_screen = composition->initial_full_screen,
+                .window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = (const char *)composition->running_window_title,
         .paused_window_title = (const char *)composition->paused_window_title,
         .graphics_console_status_text = (const char *)composition->graphics_console_status};
@@ -212,6 +215,8 @@ lib_i32 app_mynes_product_composition_run(const app_mynes_product_startup_config
     }
     composition->command.cartridge_present = config->rom_path[0] != '\0';
     composition->console_control = config->console_control;
+    composition->display = config->display;
+    composition->initial_full_screen = config->initial_full_screen;
     if (composition->command.cartridge_present)
         lib_memory_copy(composition->startup_rom_path, config->rom_path,
                         lib_text_length((const char *)config->rom_path) + 1u);
