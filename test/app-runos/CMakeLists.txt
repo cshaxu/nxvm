@@ -152,6 +152,10 @@ if(TARGET app-runos)
             set_tests_properties(runos.guest-${kind} PROPERTIES
                 LABELS "runos;integration;desktop" WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
                 TIMEOUT 190 RUN_SERIAL TRUE)
+            # Separate CTest processes cannot enforce RUN_SERIAL across guest probes.
+            if(kind MATCHES "^(graphics|linear|native|sp2)$")
+                set_tests_properties(runos.guest-${kind} PROPERTIES RESOURCE_LOCK native_desktop)
+            endif()
         endforeach()
     endif()
     target_compile_options(app-runos-test-native-check PRIVATE $<TARGET_PROPERTY:app-runos-product-objects,COMPILE_OPTIONS>)
