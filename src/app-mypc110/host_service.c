@@ -14,4 +14,4 @@ const nxvm_product_composition_execution nxvm_product_composition_execution_requ
     .strict_data_reload = LIB_TRUE
 };
 
-const char app_mypc110_cmos_name[] = "mypc110-host-dstn.cmos";
+const char app_mypc110_cmos_name[] = "mypc110/mypc110-host-dstn.cmos";

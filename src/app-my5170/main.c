@@ -1,10 +1,12 @@
-#include "nxvm-product/composition/startup_interface.h"
+#include "nxvm_pc_backend_interface.h"
 #include "app-my5170/product_binding_interface.h"
 
 #define APP_MY5170_PRODUCT_NAME "My5170"
 
-lib_i32 main(void)
+static lib_i32 app_my5170_launch(const nxvm_backend_request *request)
 {
-    return nxvm_product_composition_run(APP_MY5170_PRODUCT_NAME, APP_MY5170_PRODUCT_INI_NAME,
+    return nxvm_pc_backend_run(APP_MY5170_PRODUCT_NAME, request,
         __DATE__ " " __TIME__, &vm_app_machine);
 }
+
+NXVM_BACKEND_DEFINE("my5170", app_my5170_launch)

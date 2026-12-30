@@ -4,10 +4,10 @@
 #include "app-myob300/ob300_machine_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/types/file_interface.h"
-#include "nxvm-product/composition/startup_interface.h"
+#include "nxvm_pc_backend_interface.h"
 
-#define APP_MYOB300_SYSTEM_CARD_PATH "../../../nxvm-assets/media-nxvm/ob300/system10-aba-common.bin"
-#define APP_MYOB300_CMOS_FILE "myob300.cmos"
+#define APP_MYOB300_SYSTEM_CARD_PATH "../../nxvm-assets/media-nxvm/ob300/system10-aba-common.bin"
+#define APP_MYOB300_CMOS_FILE "myob300/myob300.cmos"
 
 static lib_status app_myob300_product_load_cmos(nxvm_machine_runtime_construction *out)
 {
@@ -105,7 +105,7 @@ static lib_status app_myob300_product_configure_extensions(void *context,
     return LIB_STATUS_OK;
 }
 
-int main(void)
+static lib_i32 app_myob300_launch(const nxvm_backend_request *request)
 {
     const nxvm_product_composition_machine_binding binding = {
         .name = "hp-omnibook-300",
@@ -119,6 +119,8 @@ int main(void)
         .configure_extensions = app_myob300_product_configure_extensions
     };
 
-    return nxvm_product_composition_run("MyOB300", "myob300.ini",
+    return nxvm_pc_backend_run("MyOB300", request,
         __DATE__ " " __TIME__, &binding);
 }
+
+NXVM_BACKEND_DEFINE("myob300", app_myob300_launch)
