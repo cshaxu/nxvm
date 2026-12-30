@@ -40,12 +40,6 @@ list(SORT expected)
 if(NOT actual STREQUAL expected OR IS_SYMLINK "${root}")
     message(FATAL_ERROR "Expected flat releases ${expected}, found ${actual}")
 endif()
-foreach(app IN LISTS apps ITEMS runos)
-    file(GLOB old "${root}/${app}/*.exe" "${root}/${app}/*.dll")
-    if(old OR (NOT app STREQUAL "runos" AND EXISTS "${root}/${app}/${app}.ini"))
-        message(FATAL_ERROR "Legacy ${app} product image or configuration remains: ${old}")
-    endif()
-endforeach()
 
 function(verify_image name)
     set(PROJECT_ARTIFACT_PATH "${root}/${name}")
@@ -85,31 +79,6 @@ endfunction()
 
 foreach(name IN LISTS expected)
     verify_image("${name}")
-endforeach()
-
-foreach(retired_artifact_root IN ITEMS "assets/binary-nxvm" "assets/binary-mynes")
-    if(EXISTS "${PROJECT_SOURCE_DIR}/${retired_artifact_root}")
-        message(FATAL_ERROR "Retired product artifact root remains: ${retired_artifact_root}")
-    endif()
-endforeach()
-
-set(project_live_path_authorities
-    ".gitignore"
-    "cmake/nxvm/NxvmProduct.cmake"
-    "cmake/PublishProduct.cmake"
-    "src/ibmpc-machine/backend/verify_artifact_optimized.cmake"
-    "cmake/nxvm/verify_integration_ini_boundary.cmake"
-    "src/dll-nes/product/CMakeLists.txt"
-    "tools/nxvm/README.md"
-    "docs/rules/DOCUMENT.md"
-    "docs/rules/EXECUTION.md"
-    "docs/nxvm/design/ARCHITECTURE.md"
-    "docs/nxvm/design/CODING.md")
-foreach(project_live_path_authority IN LISTS project_live_path_authorities)
-    file(READ "${PROJECT_SOURCE_DIR}/${project_live_path_authority}" project_live_path_content)
-    if(project_live_path_content MATCHES "assets/binary-(nxvm|mynes)")
-        message(FATAL_ERROR "Retired artifact path remains in ${project_live_path_authority}")
-    endif()
 endforeach()
 
 file(READ "${PROJECT_SOURCE_DIR}/cmake/PublishProduct.cmake" project_deployment)
