@@ -610,10 +610,13 @@ Reject unexpected hardware variants. Software alone cannot certify a WHP
 receiver.
 
 All variants share the product's current revision, banner identity and
-adjacent INI. Preserve product-specific version ownership. The four-digit
-revision corresponds to the numeric task identifier (`T258` is `0.5.0258`).
-Rebuild it for every subtask changing executable inputs. Receiving Apps
-keep their current version unless a version change is explicitly admitted.
+adjacent INI. The five-part NXVM release declared by NXVM_BACKEND_ABI
+identifies the compatible host and backend set. The owner selected
+0.5.621.1.1 at M5 T621 S1 P1 and retained it when reopening T620.
+Keep this tag for compatible private updates. An incompatible change to
+layout or required services needs an explicit revision and a coordinated
+release. Verify the proposed index before pushing any image change.
+Never expose mixed incompatible images on the release branch.
 Identifiers are never reused or allocated out of queue order.
 Standalone documentation creates no EXE. For a five-step delivery,
 an unchanged destination still requires current candidate verification.
