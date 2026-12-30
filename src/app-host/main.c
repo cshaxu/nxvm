@@ -78,9 +78,12 @@ int main(int argc, char **argv)
     lib_release(config.document);
     /* Keep a private console visible on failure without blocking pipes or shells. */
     if (result) {
+        STARTUPINFOW startup = {0};
+        GetStartupInfoW(&startup);
         DWORD pid, mode, count;
         HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
-        if (GetConsoleProcessList(&pid, 1) == 1 && pid == GetCurrentProcessId() &&
+        if (!((startup.dwFlags & STARTF_USESHOWWINDOW) && startup.wShowWindow == SW_HIDE) &&
+            GetConsoleProcessList(&pid, 1) == 1 && pid == GetCurrentProcessId() &&
             GetConsoleMode(input, &mode) && (mode & ENABLE_LINE_INPUT) &&
             GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode) &&
             GetConsoleMode(GetStdHandle(STD_ERROR_HANDLE), &mode)) {

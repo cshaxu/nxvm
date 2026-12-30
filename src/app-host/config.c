@@ -19,23 +19,24 @@ static lib_bool app_host_backend_name(const char *name)
     return LIB_TRUE;
 }
 
-static lib_bool app_host_option(lib_i32 *option, const char *value,
+static const char *app_host_option(lib_i32 *option, const char *value,
     const char *off, const char *on)
 {
-    if (*option != -1) return LIB_FALSE;
+    if (*option != -1) return "duplicate option";
     if (!lib_text_compare(value, off)) *option = 0;
     else if (!lib_text_compare(value, on)) *option = 1;
-    else return LIB_FALSE;
-    return LIB_TRUE;
+    else return "unexpected value";
+    return LIB_NULL;
 }
 
-static lib_bool app_host_setting(app_host_config *config, const char *key, const char *value)
+static const char *app_host_setting(app_host_config *config, const char *key, const char *value)
 {
     nxvm_backend_request *request = &config->request;
     if (!lib_text_compare(key, "backend")) {
-        if (config->backend || !app_host_backend_name(value)) return LIB_FALSE;
+        if (config->backend) return "duplicate option";
+        if (!app_host_backend_name(value)) return "expected a DLL filename without a path";
         config->backend = value;
-        return LIB_TRUE;
+        return LIB_NULL;
     }
     if (!lib_text_compare(key, "display"))
         return app_host_option(&request->display, value, "console", "window");
@@ -43,7 +44,7 @@ static lib_bool app_host_setting(app_host_config *config, const char *key, const
         return app_host_option(&request->console_control, value, "0", "1");
     if (!lib_text_compare(key, "initial_full_screen"))
         return app_host_option(&request->initial_full_screen, value, "0", "1");
-    return LIB_FALSE;
+    return "unknown option";
 }
 
 static lib_status app_host_append(app_host_config *config, nxvm_backend_pair pair)
@@ -77,7 +78,10 @@ static lib_status app_host_invalid(const char *section, const char *key,
 static lib_status app_host_parse(app_host_config *config)
 {
     char *cursor = config->document;
-    if (!lib_base_text_utf8_valid(cursor)) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!lib_base_text_utf8_valid(cursor)) {
+        lib_c_fprintf(lib_c_stderr, "nxvm.ini: expected UTF-8 text\n");
+        return LIB_STATUS_INVALID_ARGUMENT;
+    }
     if (!lib_text_compare_n(cursor, "\xef\xbb\xbf", 3u)) cursor += 3;
     const char *section = LIB_NULL;
     lib_bool host = LIB_FALSE, seen = LIB_FALSE;
@@ -100,8 +104,8 @@ static lib_status app_host_parse(app_host_config *config)
             key = LIB_NULL;
         } else if (!section) return app_host_invalid(section, key, value, "expected section first");
         else if (host) {
-            if (!app_host_setting(config, key, value))
-                return app_host_invalid(section, key, value, "unknown, duplicate or invalid option");
+            const char *reason = app_host_setting(config, key, value);
+            if (reason) return app_host_invalid(section, key, value, reason);
             continue;
         }
         lib_status status = app_host_append(config, (nxvm_backend_pair){section, key, value});
