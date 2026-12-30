@@ -1,3 +1,4 @@
+#include "lib/types/file_interface.h"
 #include "lib/types/text_interface.h"
 #include "app-myraidenii/product/config_interface.h"
 
@@ -47,16 +48,29 @@ lib_bool app_myraidenii_product_config_parse(const nxvm_backend_request *request
     lib_size images = 0;
     for (lib_size i = 0; i < request->count; ++i) {
         const nxvm_backend_pair *pair = &request->pairs[i];
-        if (lib_text_compare(pair->section, "machine")) return LIB_FALSE;
+        if (lib_text_compare(pair->section, "machine")) {
+            lib_c_fprintf(lib_c_stderr, "MyRaidenII: unsupported [%s].\n", pair->section);
+            return LIB_FALSE;
+        }
         if (!pair->key) continue;
         app_myraidenii_machine_image image;
-        if (!app_myraidenii_product_config_image(pair->key, &image)) return LIB_FALSE;
-        if (!*pair->value) return LIB_FALSE;
+        if (!app_myraidenii_product_config_image(pair->key, &image) || !*pair->value) {
+            lib_c_fprintf(lib_c_stderr, "MyRaidenII: [machine] %s=%.256s: unknown key or empty image path.\n",
+                pair->key, pair->value);
+            return LIB_FALSE;
+        }
         config.image_paths[image] = pair->value;
         ++images;
     }
     /* The frontend rejects duplicate keys before dispatch. */
-    if (images != APP_MYRAIDENII_MACHINE_IMAGE_COUNT) return LIB_FALSE;
+    if (images != APP_MYRAIDENII_MACHINE_IMAGE_COUNT) {
+        for (lib_size i = 0; i < APP_MYRAIDENII_MACHINE_IMAGE_COUNT; ++i) {
+            const app_myraidenii_product_image_key *key = &app_myraidenii_product_image_keys[i];
+            if (!config.image_paths[key->image])
+                lib_c_fprintf(lib_c_stderr, "MyRaidenII: missing [machine] %s.\n", key->name);
+        }
+        return LIB_FALSE;
+    }
     *out_config = config;
     return LIB_TRUE;
 }
