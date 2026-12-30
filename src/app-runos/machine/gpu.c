@@ -1245,8 +1245,18 @@ static void app_runos_machine_filters(app_runos_machine_gpu *gpu, app_runos_boar
     control->render = gpu->filters[0];
 }
 
+/* A later draw can reuse the forwarded view until another binding
+ * replaces it. A different overlap waits for guest publication. */
+static lib_bool app_runos_machine_pending_source(const app_runos_board_control *control,
+    const app_runos_board_render *pending, const app_runos_board_texture *resident)
+{
+    if (!pending || app_runos_machine_source_clear(control, pending)) return LIB_TRUE;
+    const app_runos_board_texture tex = app_runos_machine_texture(control, 0);
+    return resident->width && !lib_memory_compare(resident, &tex, sizeof(tex));
+}
+
 static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runos_board_display *display,
-    lib_bool inherit, app_runos_board_texture resident)
+    lib_bool inherit, app_runos_board_texture resident, const app_runos_board_render *pending)
 {
     const app_runos_board_render *job = &display->control.render;
     if (!gpu->device) {
@@ -1282,7 +1292,8 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
             const UINT vertices = control->strip.count;
             while (app_runos_board_display_follow(control) && job->offset == first.offset &&
                 job->pitch == first.pitch && job->bytes == first.bytes && job->rows == first.rows &&
-                app_runos_machine_source_clear(control, &first)) {
+                app_runos_machine_source_clear(control, &first) &&
+                app_runos_machine_pending_source(control, pending, &resident)) {
                 D3D11_BOX next;
                 /* No draw issued on rejection. Retry that DMA at the head
                  * after the previous fence so faults keep their owner. */
@@ -1427,12 +1438,9 @@ static void app_runos_machine_issue_second(app_runos_machine_gpu *gpu, app_runos
             (app_runos_machine_source_clear(control, &first) ||
                 (!same && app_runos_machine_forward(gpu, control, &first, &resident)))) {
             app_runos_machine_exchange(gpu);
-            /* With identical targets each following source check also
-             * covers the pending target. Otherwise only issue the head. */
             app_runos_board_display_accept(control);
             control->prepared_count = (lib_u16)control->offered;
-            if (!same) control->offered = 1;
-            HRESULT hr = app_runos_machine_gpu_submit(gpu, display, same, resident);
+            HRESULT hr = app_runos_machine_gpu_submit(gpu, display, same, resident, same ? LIB_NULL : &first);
             if (hr == S_FALSE) {
                 control->prepared = *next;
                 control->prepared_accepted = (lib_u16)control->accepted;
@@ -1456,7 +1464,7 @@ void app_runos_machine_gpu_service(app_runos_machine_engine *engine)
     if (job->bytes) {
         if (gpu->submitted) app_runos_machine_issue_second(gpu, display);
         HRESULT hr = gpu->submitted ? app_runos_machine_gpu_collect(gpu, display)
-                                    : app_runos_machine_gpu_submit(gpu, display, LIB_FALSE, (app_runos_board_texture){0});
+                                    : app_runos_machine_gpu_submit(gpu, display, LIB_FALSE, (app_runos_board_texture){0}, LIB_NULL);
         if (hr == S_FALSE) return;
         if (hr == APP_RUNOS_MACHINE_BAD_DRAW) ID3D11DeviceContext_ClearState(gpu->context);
         else if (FAILED(hr)) app_runos_machine_gpu_destroy(gpu);

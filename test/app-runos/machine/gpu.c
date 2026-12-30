@@ -1598,15 +1598,23 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
 
     /* A posted sampler needs the first DMA's white texel before Map.
      * With a clipped first pass it must wait for guest publication. */
-    for (unsigned clipped = 0; clipped < 2; ++clipped) {
+    for (unsigned variant = 0; variant < 3; ++variant) {
+        const lib_bool clipped = variant == 1;
         const lib_u32 serial = control->completed;
         app_runos_test_machine_gpu_sample(control, 4, 16, 0.375f);
         const app_runos_board_packet sample = {1, 36, APP_RUNOS_BOARD_DRAW,
             0, 64, (4u << 16) | 16, (4u << 16) | 4, 16, 16};
-        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x40000, &second, sizeof(second)) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x40000, &pair, sizeof(pair)) == LIB_STATUS_OK);
         lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x40000 + sizeof(second), &sample,
             sizeof(sample)) == LIB_STATUS_OK);
         lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x40000 + sizeof(second) + sizeof(sample),
+            &control->strip, APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
+        const lib_u32 next = 0x40000 + sizeof(pair) + length * sizeof(draw);
+        app_runos_board_packet follow = sample;
+        /* A shorter view still overlaps but cannot use the forwarded view. */
+        if (variant == 2) follow.rows = (3u << 16) | 4;
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, next, &follow, sizeof(follow)) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_write(bus.core, next + sizeof(follow),
             &control->strip, APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
         control->render = (app_runos_board_render){.pitch = 16, .rows = 4};
         control->packets = length;
@@ -1617,10 +1625,11 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         app_runos_test_machine_gpu_submit(engine);
         control->accepted = control->offered = 1;
         control->next_descriptor = 0x40000;
-        control->next_packets = 1 + length;
+        control->next_packets = 1 + 2 * length;
         control->posted = LIB_TRUE;
         app_runos_test_machine_gpu_finish(engine, serial + 1);
         lib_test_assert((control->prepared.bytes != 0) == !clipped && !pixels[22]);
+        if (!clipped) lib_test_assert(control->prepared_accepted == (variant == 2 ? 1 : 2));
         app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
         app_runos_test_machine_gpu_finish(engine, serial + 2);
         lib_test_assert(pixels[22] == pixels[5] && pixels[5] == (clipped ? 0 : 0xffffffffu));
