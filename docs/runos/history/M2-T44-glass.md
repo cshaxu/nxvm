@@ -1268,3 +1268,44 @@ in Soft, extra thread or busy loop. Partial and duplicate target
 tests plus rejection outside host service. RunOS production and test
 combined +10/-4 lines. Keep Z scratch under RunOS until S22 for
 correlation, then archive compact evidence and clean. Joint gate open.
+
+## S19 Physical display and pacing
+
+P1 2190b71a4b, P2 db647039f5. Windows reported 1280x720 to an
+unaware client at 144 DPI. Select per-monitor v2 before the first
+window (+2 Product lines). Keep user settings, 1:1 clipping and
+fullscreen policy. Synthetic posted keys did not set the Windows
+modifier state. Closed that preparation Overlay normally and used
+the stock initial fullscreen option in the test directory only.
+
+Development WDDM 1.14 Overlay with composition, both displays 1920x1080
+throughout all 3600 scan samples per guest. Instrumented submissions,
+flip, scan result, damage and application paint completion. Times in ms,
+60 seconds, no hardware panel timestamp. Tails below are p95/p99/max.
+
+| Guest | Submits | Flips | Changed scans and paints | Paint interval | Window DC changes/s | CPU s |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| Win7 SP1 | 19881 | 3341 | 3335 | 33.098/34.178/66.950 | 55.47 | 52.344 |
+| Vista SP2 | 16464 | 3324 | 3319 | 33.054/34.331/266.671 | 50.43 | 52.328 |
+
+Between consecutive scans including the preceding boundary, unchanged
+cycles split into no new submit or flip, submit without flip and flip
+without change. Win7 238/21/6, Vista 244/32/5. Vista motion rectangle
+3023 changes vs 3026 whole client in 3595 samples. Scan result to
+paint completion p95 3.521/3.362. Drawing alone cannot explain the
+long gaps. First observed submission to flip p95 10.533/10.252,
+flip to changed scan p95 8.782/9.199. Motion and CPU include probes.
+They do not establish the release rate or physical presentation.
+
+All 4560 guest movements recorded on each disk with no DWM query
+errors. Win7 QPF 1947187 implies about 0.115% vs the previously
+observed 1949428. Keep the 0.1% gate open. Of 8 Win7 and 38 Vista
+move completion gaps above 33.333 ms, 7/8 and 8/38 were dominated
+by cumulative Sleep calls. Vista had 27 dominated by SetWindowPos
+(p95 9.667, max 79.239). Before move 1825, only 14.783 of 253.738
+ms was in Sleep. During the matching 15 unchanged cycles each VSync
+was acknowledged within 0.30 ms. No new flip. DWM reported the same
+refresh for seven moves then jumped 16. This rules out total VP
+starvation for that interval. Message dispatch and thread scheduling
+remain unresolved. Both guests shut down normally. Retain the
+native19 samples with S18 traces for joint review.
