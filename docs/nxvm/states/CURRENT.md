@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T620 S7 Correct S6 release numbering
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T620 S6. |
+| Admission And Approval | Owner requires 0.5.620.6, excluding P. |
+| Objective | Correct the issued S6 version to 0.5.620.6 across hosts, backends and verification. |
+| Non-goals | Preserve local values unless specifically approved. No Linux builds or A/B changes. |
+| Reference Baseline | c3f946bfa2. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | Shared ABI tag, release checks and rule, RunOS native expectation, all Windows images. No layout change. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Record the S6 correction and version checks. |
+| Stop Conditions | Mixed versions, conflicting work or weakened obligations. |
+| Exit Criteria | Windows Large, all 16 image versions and digests, eight-point review and remote verification. |
+| Original Owner Request | Use the S6 version 0.5.620.6 without P. |
+| Similar-Issue Sweep | Check CMake, JS, RunOS and all Windows receivers. |
 
 ### M5 Td S213 temporary output policy
 
@@ -153,7 +172,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
-| T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s6-closure). |
+| T620 S6 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s6-closure). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
