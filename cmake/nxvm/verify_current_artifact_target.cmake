@@ -25,7 +25,7 @@ endif()
 list(GET current_targets 0 current_target)
 file(STRINGS "${PROJECT_SOURCE_DIR}/src/nxvm_backend_interface.h"
     version_declaration REGEX "^#define NXVM_BACKEND_ABI ")
-if(NOT version_declaration MATCHES "^#define NXVM_BACKEND_ABI \"([0-9]+)\\.([0-9]+)\\.([0-9]+)[.]([0-9]+)[.]([0-9]+)\"$")
+if(NOT version_declaration MATCHES "^#define NXVM_BACKEND_ABI \"([0-9]+)\\.([0-9]+)\\.([0-9]+)[.]([0-9]+)\"$")
     message(FATAL_ERROR "Invalid current product version declaration")
 endif()
 string(REGEX REPLACE "^my" "" stem "${PROJECT_CURRENT_APP}")

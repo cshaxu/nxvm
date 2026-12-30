@@ -11,10 +11,10 @@ function(product_version header output)
     if(header STREQUAL "src/nxvm_backend_interface.h")
         set(marker "#define NXVM_BACKEND_ABI")
     endif()
-    if(NOT text MATCHES "${marker} \"([0-9]+)\\.([0-9]+)\\.([0-9]+)[.]([0-9]+)[.]([0-9]+)\"")
+    if(NOT text MATCHES "${marker} \"([0-9]+)\\.([0-9]+)\\.([0-9]+)[.]([0-9]+)\"")
         message(FATAL_ERROR "Missing release version in ${header}")
     endif()
-    set(${output} "${CMAKE_MATCH_1}[.]${CMAKE_MATCH_2}[.]${CMAKE_MATCH_3}[.]${CMAKE_MATCH_4}[.]${CMAKE_MATCH_5}" PARENT_SCOPE)
+    set(${output} "${CMAKE_MATCH_1}[.]${CMAKE_MATCH_2}[.]${CMAKE_MATCH_3}[.]${CMAKE_MATCH_4}" PARENT_SCOPE)
 endfunction()
 
 # Keep the installed matrix independent of candidate generation. A release
