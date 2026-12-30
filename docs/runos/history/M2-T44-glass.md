@@ -1229,3 +1229,42 @@ gaps, idle CPU variance, complete native 1080p visibility, second
 hardware GPU, RTM distinction, recovery and final installation open.
 Keep compressed S17 samples and failure image in the T44 archive
 under RunOS ownership until the corresponding investigations close.
+
+## S18 VP scheduling and clock calibration
+
+P1 7a04479235, Shared P2 9c906ae77a, RunOS P3 e7b6cf9782.
+Host service formerly caught up wall time only at a whole device
+deadline. PM reads saw a staircase during boot, including 3.4272 ms
+in 31.5 us host time. The observed early 125.073 ms PM interval took
+125.613 ms. Using that ratio predicted QPF 1957835 vs 1958251 reported.
+This identifies a calibration input error, without assuming exact HAL
+endpoints. Settle partial elapsed time up to the existing deadline.
+No change to oscillator rates, pause or Soft execution. The last
+Win7 SP1 boot measured 125.072 ms PM in 124.974 ms host, predicted
+1947901 vs QPF 1948388. Relative to 1949428 observed ticks/s, error
+fell from S15 3.17% to 0.053% here. Repeatability remains open.
+
+Development Overlay, WDDM 1.14, 664x521, 60 s window DC samples.
+No DWM errors over 4560 moves. Each row lists changed samples/s,
+p50/p95/p99/max ms, counts over 33.3/50 ms and process CPU seconds.
+
+- Win7 55.92, 16.524/31.258/34.426/62.378, 88/6, 32.609.
+- Vista SP2 56.48, 16.683/32.365/34.157/216.782, 101/5, 44.406.
+
+Guest QPC/TSC estimate/multimedia durations in seconds were
+76.700/76.659/76.002 and 76.495/76.495/76.005. Instrumented rates
+below S17 57.20/56.73 do not establish a pacing benefit.
+Vista move 2142 had a 210.364 ms gap including 210.304 in Sleep
+calls, then 4.081 in SetWindowPos. Within 204.545 ms, VP residence
+153.537, runtime 89.136 including hypervisor 50.971, zero halts,
+13178 I/O. Other work continued. Port capture filled before motion.
+Move 2951 instead overlapped 54.343 ms VP residence with just 1.055
+runtime. Six long gaps before moves, 23 long calls. Keep both open.
+
+CONTROL_OK and Soft scheduler passed. Across 21 busy/halt pairs
+pause p95 16.103/16.562, resume 16.063/16.116 and stop 15.890/16.210
+ms. One bounded helper preserves the prior deadline path. No policy
+in Soft, extra thread or busy loop. Partial and duplicate target
+tests plus rejection outside host service. RunOS production and test
+combined +10/-4 lines. Keep Z scratch under RunOS until S22 for
+correlation, then archive compact evidence and clean. Joint gate open.
