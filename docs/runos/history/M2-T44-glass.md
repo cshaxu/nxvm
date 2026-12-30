@@ -1824,3 +1824,50 @@ showed three face-up stock cards. Normal shutdown, no disk writes
 retained. Visual and test callback evidence only, no claim about
 every in-game HRESULT, Vista game coverage or frame rate. Keep
 pacing, latency, CPU and direct presentation gates open.
+
+### First copy before composition
+
+S25 P17. Development scene25v and scene25w, installed disk
+Overlays with instrumented 1.16. Time the first copy at UMD send,
+flush and RenderCb return. Carry timestamps in unused mesh input
+storage in the diagnostic build only. Join the first record after
+each flip to the intervening retrace ACKs and board issues using
+the same VP TSC. These are driver observations, not DWM entry
+times. Both reported composition enabled, zero timing query errors
+and 4560 movements over 76 seconds. Central 60 seconds, two
+overlapping windows, all 3600 scan dimensions 1920 by 1080.
+Vista needed a foreground fullscreen transition before sampling.
+
+| Measure | Vista SP2 | Win7 SP1 |
+| --- | ---: | ---: |
+| DWM frame / refresh delta, aligned guest interval | 1800 / 3600 | 1798 / 3596 |
+| QPC rate error, percent | -0.00213 | -0.06088 |
+| Board flips / changed scans / paints | 1790 / 1719 / 1719 | 1791 / 1748 / 1748 |
+| Paint p50 / p95 / p99 / max ms | 33.367 / 50.813 / 67.352 / 133.584 | 33.351 / 50.462 / 66.970 / 100.144 |
+| Paint intervals over 33.3 / 50 ms | 925 / 180 | 925 / 187 |
+| Issue to flip p50 / p95 ms | 13.217 / 21.401 | 12.652 / 20.677 |
+| First copy records / two ACKs | 1789 / 1376 | 1791 / 1395 |
+| Two ACKs, first ACK to send median ms | 16.044 | 16.378 |
+| Last ACK to send / send to flush median ms | 0.444 / 0.015 | 0.284 / 0.016 |
+| Flush to runtime return median ms | 0.414 | 0.331 |
+| Color target creations | 1 | 0 |
+| Readback groups / physical upload calls | 8961 / 15369 | 8962 / 8207 |
+| Flush wall time, seconds | 4.807 | 4.627 |
+
+Neither two-ACK population had a first send before the second ACK.
+In the single-ACK subset 14 Vista sends preceded that ACK. Do not
+generalize across subsets. Of the final issues at least 5 ms after
+completion ACK, Vista had 150 and Win7 245. Last draw to flush
+medians were 10.107 and 9.424 ms. Vista ended through Present
+and Win7 through the runtime Flush callback. No intervening target
+switch observed. This is separate from missing initial work.
+
+The linear target change removed the repeated allocation pattern
+(3508 earlier Vista attempts). The remaining target was 1920 by
+1080. No material cadence gain. The 28.65 and 29.13 host paints/s
+do not measure monitor output. Both guests compose at half rate
+in these intervals even with low QPC error. A late first send
+excludes the copy callback itself as the preceding wait. It does
+not establish why DWM schedules that way. Trace the preceding
+frame cost and scheduling feedback. No production changes or
+joint release in P17.
