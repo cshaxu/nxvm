@@ -52,7 +52,19 @@ Do not extrapolate across drivers, service packs or editions.
     Retain real sidebar changes, wakeups and input responsiveness.
 13. S13 measure and reduce key and settled resize p95 to 30 and 200 ms
     respectively. Require full repaint, restore and error recovery.
-14. S14 integrate the S8 host matrix and all gates below on the release.
+14. S14 align guest QPC and frequency, multimedia and tick clocks,
+    DWM retrace, Machine deadlines and partition time to the same host
+    QPC endpoints. Identify the HAL source and separate calibration,
+    drift, waits and pause/resume. Preserve device frequencies.
+15. S15 classify every unchanged interval from real application motion
+    through composition, submission, completion, IRQ, flip, scan and
+    paint. Separate missing demand, coalescing, deadline misses, clipping
+    and sampling alias. Include fully visible native 1080p and p95/p99.
+16. S16 classify wake and cancellation sources, HLT, timers, GPU and
+    input against VP and thread CPU. Attribute Vista PM reads and cost
+    per wake. Preserve CPU and DMA visibility and real idle changes.
+    An unreproduced high CPU sample alone cannot establish a fix.
+17. S17 integrate the S8 host matrix and all gates below on the release.
     Use one final qualification per combination. Keep absent hardware
     and missing guest evidence open. Do not count repeats as motion.
 

@@ -151,7 +151,7 @@ Closed on this planning delivery. T44 remains a candidate.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S12 P2 b073ab1306. Joint qualification through S14. |
+| Identifier Mode | Continuation after S12 P2 b073ab1306. Owner extended the clock, deadline and wake audit through S16. Joint qualification in S17. |
 | Admission And Approval | Owner requested key and settled resize responsiveness on both guests. |
 | Original Owner Request | Hardware Glass at 60 FPS with complete repaints. |
 | Objective | Separate delivery, guest mode change, render and visible response. Reduce proven delays. |
