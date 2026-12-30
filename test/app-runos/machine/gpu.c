@@ -1620,7 +1620,7 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
 
     /* A posted sampler needs the first DMA's white texel before Map.
      * With a clipped first pass it must wait for guest publication. */
-    for (unsigned variant = 0; variant < 3; ++variant) {
+    for (unsigned variant = 0; variant < 4; ++variant) {
         const lib_bool clipped = variant == 1;
         const lib_u32 serial = control->completed;
         app_runos_test_machine_gpu_sample(control, 4, 16, 0.375f);
@@ -1652,6 +1652,14 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         app_runos_test_machine_gpu_finish(engine, serial + 1);
         lib_test_assert((control->prepared.bytes != 0) == !clipped && !pixels[22]);
         if (!clipped) lib_test_assert(control->prepared_accepted == (variant == 2 ? 1 : 2));
+        if (variant == 3) {
+            /* BAR reset between publication and ACK drops the posted
+             * list even when both GPU queries have already completed. */
+            *control = (app_runos_board_control){.bus = &bus, .display = &engine->display};
+            app_runos_machine_gpu_service(engine);
+            lib_test_assert(!engine->gpu.submitted && !control->completed && !control->pending && !pixels[22]);
+            continue;
+        }
         app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
         app_runos_test_machine_gpu_finish(engine, serial + 2);
         lib_test_assert(pixels[22] == pixels[5] && pixels[5] == (clipped ? 0 : 0xffffffffu));
