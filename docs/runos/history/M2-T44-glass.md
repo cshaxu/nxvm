@@ -2821,3 +2821,40 @@ Windows hardware scanout-check gpu passed with 4x4 D16, cached
 4x5 colour, two submitted draws, ordered ACKs, pixel check and
 depth invalidation. Production +4 lines, tests +16. No performance
 claim from the independent fix. Joint release still pending.
+
+S25 P52. Packed desktop atlas. Match both affine coordinate
+outputs and unit W before bounding each independent instance.
+Check actual VRAM including DMA writes. Keep a single union upload
+on any change and full fallback for unproven programs. No cross-draw
+ownership extension. Hardware scanout-check gpu passed both layouts,
+swapped axes, translation, final tile edits, unused gap, changed
+shader and changed projection. Production +99/-12, tests +90 lines.
+No protocol, lifetime, queue or dependency change.
+
+Development 1.16 Overlay, native 1080p overlapping pair. Win7
+atlas54w identified two batches of 110/120 instances per typical
+Flip. A single narrow strided union (atlas55w) increased 1357x780
+verification from 1.766 to 3.219 s. Disjoint checks in atlas56w
+took 0.523 s over 6873 calls. Vista atlas56v still took 1.608 s
+over 6562 checks. Its separate diffuse output layout identified
+in atlas57v gave 0.526 s over 6621 calls in atlas58v. These wall
+intervals exclude bound calculation. Win7 predates the added W
+guard and diffuse matcher. Both paths require final qualification.
+
+Central 60 s atlas56w/atlas58v. 4560 moves each overall, no DWM
+query errors, normal shutdown. Aligned DWM frames/refreshes
+3598/3599 and 3599/3599, QPC vs TSC +0.103% and -0.0004%.
+17184/16568 staging groups, 3435/3311 Flips, 3429/3303 paints,
+3429/3302 changed ROI samples (57.15/55.03 per second).
+Process CPU 48.563/57.125 s. Issue to Flip median/p95
+8.192/9.302 and 7.864/8.898 ms. ROI gaps p95/p99/max
+19.027/33.909/51.451 and 33.000/49.769/101.211 ms.
+82/130 above 33.3 ms and 5/27 above 50 ms.
+
+164/289 scan intervals without Flip. Only four each already had
+work outstanding at the next scan. At VSync ACK 80/88 intervals
+had no completed move since prior ACK and were between calls,
+0/118 inside a move (Vista median 50.301 ms, weighted by missed
+intervals), 80/79 had observed a completed move. This distinguishes
+missing submissions from GPU latency, not the reason for a late
+application. Full pacing, input and idle goals remain open.

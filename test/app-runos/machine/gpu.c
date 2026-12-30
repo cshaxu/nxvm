@@ -1610,6 +1610,96 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 19);
     lib_test_assert(!lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
+
+    /* A packed atlas uses affine coordinates from the third vector.
+     * Cross the axes and translate to the center of texel (1,2). */
+    lib_memory_copy(strip->constants[0], screen, sizeof(screen));
+    const float atlas[][4] = {{0,0.125f,0.0625f,0}, {0.125f,0,0.0625f,0}};
+    lib_memory_copy(strip->constants[0] + 2, atlas, sizeof(atlas));
+    strip->vertex = (app_runos_board_program){.count = 15, .code = {
+        {4,0,15,0,{{12,0x24,0,0},{16,0x40,0,0},{16,0x15,0,0}}},
+        {9,48,4,0,{{0,0xe4,0,0},{17,0xe4,0,0}}},
+        {5,1,3,0,{{16,0xe4,0,1},{18,0xe4,0,0}}},
+        {2,1,1,0,{{1,0x55,0,0},{1,0,0,0}}},
+        {2,51,1,0,{{1,0,0,0},{18,0xaa,0,0}}},
+        {5,1,3,0,{{16,0xe4,0,1},{19,0xe4,0,0}}},
+        {2,1,1,0,{{1,0x55,0,0},{1,0,0,0}}},
+        {2,51,2,0,{{1,0,0,0},{19,0xaa,0,0}}},
+        {9,1,1,0,{{0,0xe4,0,0},{20,0xe4,0,0}}},
+        {9,1,2,0,{{0,0xe4,0,0},{21,0xe4,0,0}}},
+        {9,0,1,0,{{0,0xe4,0,0},{22,0xe4,0,0}}},
+        {4,48,3,0,{{0,0,0,0},{23,0xe4,0,0},{1,0xe4,0,0}}},
+        {1,48,8,0,{{0,0,0,0}}},
+        {1,49,15,0,{{16,0,0,0}}},
+        {1,52,15,0,{{13,0xe4,0,0}}}
+    }};
+    strip->pixel = (app_runos_board_program){.count = 2, .code = {
+        {66,0,15,0,{{16,0xe4,0,1}}}, {1,48,15,0,{{0,0xe4,0,0}}}
+    }};
+    float tiles[8][3][4] = {0};
+    for (unsigned i = 0; i < 8; ++i) {
+        lib_memory_copy(tiles[i][0], mesh[i][0], sizeof(tiles[i][0]));
+        tiles[i][2][0] = 2;
+        tiles[i][2][1] = 1;
+    }
+    strip->inputs[0][0][0] = 2;
+    strip->inputs[0][0][1] = 3;
+    control->packets = 1 + app_runos_board_mesh_bytes(24) / sizeof(app_runos_board_packet);
+    lib_memory_copy(control->draw_data + APP_RUNOS_BOARD_COMPACT_BYTES, tiles, sizeof(tiles));
+    pixels[81] = 0xff114488u;
+    pixels[127] = 0xff020304u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 20);
+    lib_test_assert(pixels[24] == pixels[81] && pixels[40] == pixels[81]);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 127, 4));
+    /* Move the second tile to the far corner. A change between
+     * tiles need not update the shadow until the fallback draw. */
+    for (unsigned i = 4; i < 8; ++i) tiles[i][2][0] = tiles[i][2][1] = 7;
+    lib_memory_copy(control->draw_data + APP_RUNOS_BOARD_COMPACT_BYTES, tiles, sizeof(tiles));
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 21);
+    lib_test_assert(pixels[24] == pixels[81] && pixels[40] == pixels[127]);
+    pixels[92] = 0xff875432u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 22);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 28 * 4, pixels + 92, 4));
+    strip->vertex.code[7].source[1].slot = 18;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 23);
+    lib_test_assert(!lib_memory_compare(engine->gpu.input[0].pixels + 28 * 4, pixels + 92, 4));
+    strip->vertex.code[7].source[1].slot = 19;
+    lib_memory_copy(strip->constants[0][0] + 1, &scale, sizeof(scale));
+    pixels[92] = 0xff837462u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 24);
+    lib_test_assert(!lib_memory_compare(engine->gpu.input[0].pixels + 28 * 4, pixels + 92, 4));
+
+    /* The diffuse shader sends the affine result to link zero. */
+    lib_memory_copy(strip->constants[0], transform, sizeof(transform));
+    lib_memory_copy(strip->constants[0] + 5, atlas, sizeof(atlas));
+    strip->vertex = (app_runos_board_program){.count = 12, .code = {
+        [4] = {5,1,3,0,{{16,0xe4,0,1},{21,0xe4,0,0}}},
+        {5,0,3,0,{{16,0xe4,0,1},{22,0xe4,0,0}}},
+        {2,1,8,0,{{1,0x55,0,0},{1,0,0,0}}},
+        {2,0,8,0,{{0,0x55,0,0},{0,0,0,0}}},
+        {2,49,1,0,{{1,0xff,0,0},{21,0xaa,0,0}}},
+        {2,49,2,0,{{0,0xff,0,0},{22,0xaa,0,0}}},
+        {1,58,15,0,{{16,0,0,0}}},
+        {1,51,15,0,{{13,0xe4,0,0}}}
+    }};
+    for (unsigned i = 0; i < 4; ++i)
+        strip->vertex.code[i] = (app_runos_board_instruction){9,48,1u << i,0,{{12,0xe4,0,0},{17+i,0xe4,0,0}}};
+    strip->pixel = (app_runos_board_program){.count = 3, .code = {
+        {66,0,15,0,{{12,0xe4,0,0}}}, {5,0,15,0,{{0,0xe4,0,0},{23,0xe4,0,1}}},
+        {1,48,15,0,{{0,0xe4,0,0}}}
+    }};
+    lib_memory_copy(control->draw_data + APP_RUNOS_BOARD_COMPACT_BYTES, tiles, sizeof(tiles));
+    pixels[92] = 0xff543210u;
+    pixels[24] = pixels[40] = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 25);
+    lib_test_assert(pixels[24] == pixels[81] && pixels[40] == pixels[127]);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 28 * 4, pixels + 92, 4));
 }
 
 static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, lib_u32 *pixels)

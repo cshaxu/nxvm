@@ -804,11 +804,17 @@ static D3D11_BOX app_runos_machine_changed_box(const lib_u8 *copy, const lib_u8 
     return (D3D11_BOX){area.left + left, top, 0, area.right - right, bottom, 1};
 }
 
+typedef struct app_runos_machine_tiles {
+    /* An affine atlas instance needs at least three vertices of three vectors. */
+    D3D11_BOX box[APP_RUNOS_BOARD_MESH_VECTORS / 9];
+    unsigned count;
+} app_runos_machine_tiles;
+
 /* The first view often supplies the same desktop image to many draws.
  * Its lifetime fixes size and format. Compare the pixels themselves:
  * guest stores and DMA do not have to pass through this renderer. */
 static lib_bool app_runos_machine_same_source(app_runos_machine_gpu *gpu,
-    const app_runos_board_texture *tex, const lib_u8 *base, const D3D11_BOX *area, D3D11_BOX *rows)
+    const app_runos_board_texture *tex, const lib_u8 *base, const D3D11_BOX *area, D3D11_BOX *rows, const app_runos_machine_tiles *tiles)
 {
     if (!app_runos_machine_retain_view(tex->width, tex->height, tex->xrgb)) return LIB_FALSE;
     const UINT step = app_runos_board_sample_bytes(tex->xrgb);
@@ -827,6 +833,12 @@ static lib_bool app_runos_machine_same_source(app_runos_machine_gpu *gpu,
         gpu->input[0].pixels = copy;
         lib_memory_copy(copy, pixels, bytes);
         return LIB_FALSE;
+    }
+    /* Disjoint sprites may span most of a texture. On the first
+     * difference, update the union to retain one upload per draw. */
+    for (unsigned i = 0; i < tiles->count; ++i) {
+        if (app_runos_machine_changed_box(copy, pixels, tiles->box[i], pitch, step).bottom) break;
+        if (i + 1 == tiles->count) return LIB_TRUE;
     }
     const D3D11_BOX all = {0, 0, 0, tex->width, tex->height, 1};
     *rows = app_runos_machine_changed_box(copy, pixels, area ? *area : all, pitch, step);
@@ -948,7 +960,8 @@ static void app_runos_machine_forward_pixels(app_runos_machine_gpu *gpu,
 }
 
 static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_runos_board_control *control,
-    const lib_u8 *base, lib_u32 sampled, app_runos_machine_binding *resident, const D3D11_BOX *area)
+    const lib_u8 *base, lib_u32 sampled, app_runos_machine_binding *resident, const D3D11_BOX *area,
+    const app_runos_machine_tiles *tiles)
 {
     /* A sampler can change dimension across draws. Clear unused banks too. */
     ID3D11ShaderResourceView *views[3 * APP_RUNOS_BOARD_SAMPLERS] = {0};
@@ -975,7 +988,7 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
             else resident->texture = tex;
         }
         D3D11_BOX rows = {0};
-        if (!i && app_runos_machine_same_source(gpu, &tex, base, area, &rows)) continue;
+        if (!i && app_runos_machine_same_source(gpu, &tex, base, area, &rows, tiles)) continue;
         ID3D11ShaderResourceView_GetResource(gpu->input[i].view, &source);
         app_runos_machine_upload(gpu->context, source, gpu->input[i].view, &tex, base,
             rows.bottom ? &rows : LIB_NULL);
@@ -1192,9 +1205,42 @@ static HRESULT app_runos_machine_native_pixel(app_runos_machine_gpu *gpu,
     return S_OK;
 }
 
+/* Recognize both affine output components, including the addends.
+ * The projection check already covers positions and constant W. */
+static lib_bool app_runos_machine_atlas_uv(const app_runos_board_program *vs)
+{
+    if (vs->count != 15) return LIB_FALSE;
+    for (unsigned axis = 0; axis < 2; ++axis) {
+        const app_runos_board_instruction row[] = {
+            {5,1,3,0,{{16,0xe4,0,1},{18+axis,0xe4,0,0}}},
+            {2,1,1,0,{{1,0x55,0,0},{1,0,0,0}}},
+            {2,51,1u << axis,0,{{1,0,0,0},{18+axis,0xaa,0,0}}}
+        };
+        if (lib_memory_compare(vs->code + 2 + axis * 3, row, sizeof(row))) return LIB_FALSE;
+    }
+    return vs->code[1].destination == 48 && vs->code[13].destination == 49 &&
+        vs->code[14].destination == 52;
+}
+
+/* Bound intermediates as well as the result. With ordinary FP32
+ * inputs this keeps rounding inside the existing extra texel. */
+static lib_bool app_runos_machine_atlas_point(float uv[2], float rows[2][4])
+{
+    const float u = uv[0], v = uv[1];
+    if (!(u >= -16384 && u <= 16384 && v >= -16384 && v <= 16384)) return LIB_FALSE;
+    for (unsigned axis = 0; axis < 2; ++axis) {
+        const float *row = rows[axis];
+        if (!(row[0] >= -2 && row[0] <= 2 && row[1] >= -2 && row[1] <= 2)) return LIB_FALSE;
+        const float x = u * row[0], y = v * row[1];
+        if (!(x >= -2 && x <= 2 && y >= -2 && y <= 2)) return LIB_FALSE;
+        uv[axis] = (x + y) + row[2];
+    }
+    return LIB_TRUE;
+}
+
 /* Projected triangles can pass one image coordinate or eight filter
  * taps straight through. Check the complete set of varying writes. */
-static unsigned app_runos_machine_uv_slot(const app_runos_board_strip *strip, unsigned taps)
+static unsigned app_runos_machine_uv_slot(const app_runos_board_strip *strip, unsigned taps, unsigned *atlas)
 {
     const app_runos_board_program *vs = &strip->vertex;
     const unsigned first = app_runos_machine_unit_projection(strip);
@@ -1207,15 +1253,33 @@ static unsigned app_runos_machine_uv_slot(const app_runos_board_strip *strip, un
         static const app_runos_board_instruction pair[] = {
             {1,49,3,0,{{16,0xe4,0,1}}}, {1,51,15,0,{{13,0xe4,0,0}}}
         };
+        /* The diffuse variant computes the same affine UV with two
+         * temporaries and sends it to link zero instead of link one. */
+        static const app_runos_board_instruction affine[] = {
+            {5,1,3,0,{{16,0xe4,0,1},{21,0xe4,0,0}}},
+            {5,0,3,0,{{16,0xe4,0,1},{22,0xe4,0,0}}},
+            {2,1,8,0,{{1,0x55,0,0},{1,0,0,0}}},
+            {2,0,8,0,{{0,0x55,0,0},{0,0,0,0}}},
+            {2,49,1,0,{{1,0xff,0,0},{21,0xaa,0,0}}},
+            {2,49,2,0,{{0,0xff,0,0},{22,0xaa,0,0}}}
+        };
+        if (first == 1 && vs->count == 12 && vs->code[10].destination == 58 &&
+            vs->code[11].destination == 51 && !lib_memory_compare(vs->code + 4, affine, sizeof(affine))) {
+            *atlas = 5;
+            return 2;
+        }
         if (first != 1 || vs->count < 6 || lib_memory_compare(vs->code + 4, &color, sizeof(color))) return 0;
         if (vs->count == 6 && !lib_memory_compare(vs->code + 5, &single, sizeof(single))) return 1;
         if (vs->count == 7 && !lib_memory_compare(vs->code + 5, pair, sizeof(pair))) return 2;
         return 0;
     }
-    if (first != 2 || vs->count != 8 + taps || vs->code[7].destination != 49) return 0;
-    /* Expanded position uses input.x * c0.y + c0.x for W. */
     static const float expand[] = {1,0};
     if (lib_memory_compare(strip->constants[0][0], expand, sizeof(expand))) return 0;
+    if (first == 4 && taps == 1 && app_runos_machine_atlas_uv(vs)) {
+        *atlas = 2;
+        return 2;
+    }
+    if (first != 2 || vs->count != 8 + taps || vs->code[7].destination != 49) return 0;
     for (unsigned i = 0; i < taps; ++i) {
         const app_runos_board_instruction move = {1, 51 + i / 2, i % 2 ? 12 : 3, 0,
             {{16 + i, i % 2 ? 0x44 : 0xe4, 0, 1}}};
@@ -1228,17 +1292,22 @@ static unsigned app_runos_machine_uv_slot(const app_runos_board_strip *strip, un
  * extrema. Include a texel for linear sampling and one for rounding.
  * Clamp the coordinates before expansion, including off-image quads. */
 static lib_bool app_runos_machine_sample_box(const app_runos_board_control *control,
-    unsigned width, unsigned taps, D3D11_BOX *area)
+    unsigned width, unsigned taps, D3D11_BOX *area, app_runos_machine_tiles *tiles)
 {
     const app_runos_board_strip *strip = &control->strip;
     const app_runos_board_texture tex = app_runos_machine_texture(control, 0);
     if (strip->count < 3 || tex.address_u != D3D11_TEXTURE_ADDRESS_CLAMP ||
         (tex.address_v & 15u) != D3D11_TEXTURE_ADDRESS_CLAMP || (tex.address_v & APP_RUNOS_BOARD_AUTOGEN) ||
         (tex.min_filter & 15u) > 2 || (tex.mag_filter & 15u) > 2) return LIB_FALSE;
-    const unsigned slot = app_runos_machine_uv_slot(strip, taps);
+    unsigned atlas = 0;
+    const unsigned slot = app_runos_machine_uv_slot(strip, taps, &atlas);
     if (!slot || (width && width < slot + taps)) return LIB_FALSE;
+    float rows[2][4];
+    if (atlas) lib_memory_copy(rows, strip->constants[0] + atlas, sizeof(rows));
     const lib_u8 *data = control->draw_data + APP_RUNOS_BOARD_COMPACT_BYTES;
     UINT l = tex.width, t = tex.height, r = 0, b = 0;
+    const lib_bool split = atlas && width && strip->inputs[0][0][0] <= APP_RUNOS_BOARD_MESH_VECTORS / 9;
+    UINT left = l, top = t, right = 0, bottom = 0;
     const UINT vertices = strip->count * (width ? strip->inputs[0][0][0] : 1);
     for (unsigned i = 0; i < vertices; ++i, data += width * 16) {
         float pos[4];
@@ -1249,6 +1318,7 @@ static lib_bool app_runos_machine_sample_box(const app_runos_board_control *cont
         for (unsigned j = 0; j < taps; ++j) {
             float uv[2];
             lib_memory_copy(uv, coords + j * 16, sizeof(uv));
+            if (atlas && !app_runos_machine_atlas_point(uv, rows)) return LIB_FALSE;
             if (!(uv[0] >= -1 && uv[0] <= 2 && uv[1] >= -1 && uv[1] <= 2)) return LIB_FALSE;
             const UINT x = (UINT)(min(1.f, max(0.f, uv[0])) * tex.width);
             const UINT y = (UINT)(min(1.f, max(0.f, uv[1])) * tex.height);
@@ -1257,9 +1327,24 @@ static lib_bool app_runos_machine_sample_box(const app_runos_board_control *cont
             r = max(r, x);
             b = max(b, y);
         }
+        if (split ? (i + 1) % strip->count : i + 1 != vertices) continue;
+        *area = (D3D11_BOX){l > 2 ? l - 2 : 0, t > 2 ? t - 2 : 0, 0,
+            min(r + 3, tex.width), min(b + 3, tex.height), 1};
+        if (!split) break;
+        tiles->box[i / strip->count] = *area;
+        left = min(left, area->left);
+        top = min(top, area->top);
+        right = max(right, area->right);
+        bottom = max(bottom, area->bottom);
+        l = tex.width;
+        t = tex.height;
+        r = b = 0;
     }
-    *area = (D3D11_BOX){l > 2 ? l - 2 : 0, t > 2 ? t - 2 : 0, 0,
-        min(r + 3, tex.width), min(b + 3, tex.height), 1};
+    if (split) {
+        *area = (D3D11_BOX){left, top, 0, right, bottom, 1};
+        tiles->count = strip->inputs[0][0][0];
+        return LIB_TRUE;
+    }
     return area->left || area->top || area->right < tex.width || area->bottom < tex.height;
 }
 
@@ -1327,8 +1412,10 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     }
     D3D11_BOX area;
     const unsigned taps = pixel == gpu->filter_pixel ? 8 : pixel == gpu->image_pixel ? 1 : 0;
-    const lib_bool bounded = taps && (mesh || !groups) && app_runos_machine_sample_box(control, width, taps, &area);
-    HRESULT inputs = app_runos_machine_inputs(gpu, control, base, sampled, resident, bounded ? &area : LIB_NULL);
+    app_runos_machine_tiles tiles;
+    tiles.count = 0;
+    const lib_bool bounded = taps && (mesh || !groups) && app_runos_machine_sample_box(control, width, taps, &area, &tiles);
+    HRESULT inputs = app_runos_machine_inputs(gpu, control, base, sampled, resident, bounded ? &area : LIB_NULL, &tiles);
     if (FAILED(inputs)) return inputs;
     ID3D11DeviceContext_RSSetViewports(ctx, 1, &viewport);
     ID3D11RenderTargetView *view = strip->count && (strip->state.write_mask & APP_RUNOS_BOARD_SRGB_WRITE)
