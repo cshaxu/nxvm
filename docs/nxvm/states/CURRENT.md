@@ -108,19 +108,19 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T618 S12 Unified configuration
+### M5 T618 S13 Qualification and delivery graph
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation of T618 after [S11](../history/M5-T618-unified-frontend.md#s11-closure). |
+| Identifier Mode | Continuation of T618 after [S12](../history/M5-T618-unified-frontend.md#s12-closure). |
 | Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
-| Objective | Unified configuration. |
+| Objective | Qualification and delivery graph. |
 | Non-goals | No user-state edits, Linux builds or A changes. |
-| Reference Baseline | S11 accepted implementation recorded in history. |
+| Reference Baseline | S12 accepted implementation recorded in history. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | NXVM task records. Shared root assets/nxvm.ini and retirement of seven tracked startup files across NXVM, MyNES and MyRaidenII. MyNES integration sample. |
+| Files And ABI Surface | NXVM task records. Shared delivery, scheduling, image inventory, owner media and test gates. NXVM static checks and PC probes. |
 | Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
-| Verification | Check relative paths and INI boundaries. Four documentation gates, RunOS governance and remote checks. |
+| Verification | Test graph, inventory, impact and qualification boundaries. Four documentation gates, RunOS governance and remote checks. |
 | Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
 | Asset Needs | Tracked inputs and existing owner-local verification media. |
 | Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
@@ -172,6 +172,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T618 S12 | [Approved batch](../history/M5-T618-unified-frontend.md#s12-closure). |
 | T618 S11 | [Approved batch](../history/M5-T618-unified-frontend.md#s11-closure). |
 | T618 S10 | [Approved batch](../history/M5-T618-unified-frontend.md#s10-closure). |
 | T618 S9 | [Approved batch](../history/M5-T618-unified-frontend.md#s9-closure). |

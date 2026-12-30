@@ -518,3 +518,32 @@ Review covers performance (no extra guest copies), complexity (edited production
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
 | Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S12 closure
+
+6e659ecf55, 923a128165, 15d6b5ee86 and 1efb2a019b consolidate seven tracked startup files. Integration INI boundary passed. All seven fixtures select literal x64 DLL names. The installed default selects nxvm64.dll and roots both overlay inputs at the new location. Private RunOS state was untouched.
+
+Review covers one startup read, no conditional filename inference, [vm] ownership, seven retired configurations, backend-only machine fields, independent fixture coverage, cheap static checks and matching section names. No change to guest execution or the frozen layer.
+
+## S12 brief
+
+### M5 T618 S12 Unified configuration
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S11](../history/M5-T618-unified-frontend.md#s11-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | Unified configuration. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | S11 accepted implementation recorded in history. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM task records. Shared root assets/nxvm.ini and retirement of seven tracked startup files across NXVM, MyNES and MyRaidenII. MyNES integration sample. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Check relative paths and INI boundaries. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
