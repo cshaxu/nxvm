@@ -1,3 +1,4 @@
+#include "nxvm_storage_interface.h"
 #include "core/bytes_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/atomic_interface.h"
@@ -32,7 +33,7 @@ lib_bool dll_nes_machine_driver_set_media(void *context, const char *path,
         dll_nes_core_machine_options options = { .initial_ram_byte = driver->initial_ram_byte };
         status = dll_nes_core_machine_create(&candidate, bytes, byte_count, &options);
     }
-    lib_release(bytes);
+    exe_nxvm_storage_release(bytes);
     if (status != LIB_STATUS_OK) return LIB_FALSE;
     dll_nes_core_machine_destroy(driver->machine);
     driver->machine = candidate;
@@ -100,6 +101,6 @@ lib_status dll_nes_machine_driver_load_battery_ram(dll_nes_machine_driver *drive
             (const lib_u8 *)bytes + DLL_NES_MACHINE_BATTERY_SAVE_HEADER_BYTES, battery.byte_count);
         status = dll_nes_core_machine_battery_restore(driver->machine, &battery);
     }
-    lib_release(bytes);
+    exe_nxvm_storage_release(bytes);
     return status;
 }
