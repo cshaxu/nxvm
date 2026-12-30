@@ -219,6 +219,8 @@ lib_i32 main(void)
         .Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION,
         .ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED
     };
+    /* Match the guest scanout to physical pixels before the first window. */
+    (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     (void)SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &qos, sizeof(qos));
     const lib_bool native = app_runos_product_native_console();
     const lib_i32 code = app_runos_product_launch(native);
