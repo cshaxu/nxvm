@@ -321,3 +321,44 @@ S7 through S11 must finish guest entries before integrated compilation.
 | Exit Criteria | Host isolation and targeted loader gates pass. Real guest tests follow in S7 through S15. |
 | Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S7 closure
+
+P1 561a5f56ea and P2 c690a0cbe5 verified on remote master. Both
+widths passed config, composition and battery failure (6/6), NROM text
+and graphics (20000 slices, 526 frames each, no trap), controller and
+real host monitor start, pause, resume, stop, eject, rejected restart and
+exit. Invalid section and missing ROM rejected. The first x86 load failed
+on an undeployed libgcc dependency. Static compiler support corrected it.
+Checked PE, one export, import source, link maps and stamp on both DLLs.
+
+Performance and complexity. No repeat INI traversal. Reviewed production
+subset 314 to 296 lines and 11 to 10 functions. No timing claim.
+Ownership and reduction. Only cartridge validation remains in the App.
+Direction and coverage. Header check passed. Keep original diagnostics
+and add real product launch with private ROM. Efficiency and consistency.
+Host bytes stable across private rebuilds, same ABI on both widths.
+The remaining cartridge matrix is part of S15.
+
+## S7 brief
+
+### M5 T618 S7 MyNES backend
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S6](../history/M5-T618-unified-frontend.md#s6-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | MyNES backend. |
+| Non-goals | No installed file changes, Linux builds or A changes. |
+| Reference Baseline | S6 accepted implementation recorded in history. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM task records. MyNES src/test, Shared owner media, bindings and PE checks. Select the same host contracts on both widths. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Test the MyNES DLLs, configuration, real cartridge and input with both hosts. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S15. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
