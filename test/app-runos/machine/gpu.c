@@ -1414,6 +1414,28 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 3);
     lib_test_assert(engine->gpu.front.read_rows == 5 && pixels[24] == 0xffffffffu && pixels[31] == pixels[24]);
+
+    /* The second instance extends the first rectangle by four rows. */
+    float mesh[8][2][4] = {0};
+    for (unsigned i = 0; i < 8; ++i) {
+        lib_memory_copy(mesh[i][0], strip->inputs[i % 4][0], sizeof(mesh[i][0]));
+        if (i >= 4) mesh[i][0][1] += 4.f;
+    }
+    strip->inputs[0][0][0] = 2;
+    strip->inputs[0][0][1] = 2;
+    control->packets = 1 + app_runos_board_mesh_bytes(16) / sizeof(app_runos_board_packet);
+    lib_memory_copy((lib_u8 *)strip + APP_RUNOS_BOARD_COMPACT_BYTES, mesh, sizeof(mesh));
+    for (unsigned i = 0; i < 64; ++i) pixels[i] = i;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 4);
+    lib_test_assert(engine->gpu.front.read_y == 5 && engine->gpu.front.read_rows == 9);
+    for (unsigned i = 0; i < 64; ++i)
+        lib_test_assert(pixels[i] == ((i >= 24 && i < 32) || (i >= 40 && i < 48) ? 0xffffffffu : i));
+    mesh[7][0][3] = 2.f;
+    lib_memory_copy((lib_u8 *)strip + APP_RUNOS_BOARD_COMPACT_BYTES, mesh, sizeof(mesh));
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 5);
+    lib_test_assert(engine->gpu.front.read_rows == 16);
 }
 
 static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, lib_u32 *pixels)

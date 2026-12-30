@@ -966,15 +966,22 @@ static lib_bool app_runos_machine_pixel_origin(const app_runos_board_strip *stri
     return LIB_TRUE;
 }
 
-static void app_runos_machine_coverage(const app_runos_board_strip *strip,
+static void app_runos_machine_coverage(const app_runos_board_strip *strip, lib_u32 mesh_width,
     lib_i32 *left, lib_i32 *top, lib_i32 *right, lib_i32 *bottom)
 {
     double dx, dy;
     if (!app_runos_machine_pixel_origin(strip, &dx, &dy)) return;
     lib_i32 l = *right, t = *bottom, r = *left, b = *top;
-    for (unsigned i = 0; i < strip->count; ++i) {
+    /* Dense batches store position at register zero of every vertex.
+     * Bound the union before narrowing the clip, including the last
+     * instance. One unproven coordinate retains the complete clip. */
+    const lib_u32 count = strip->count * (mesh_width ? strip->inputs[0][0][0] : 1);
+    const lib_u8 *positions = mesh_width ? (const lib_u8 *)strip + APP_RUNOS_BOARD_COMPACT_BYTES :
+        (const lib_u8 *)strip->inputs;
+    const lib_u32 stride = mesh_width ? mesh_width * 16 : sizeof(strip->inputs[0]);
+    for (unsigned i = 0; i < count; ++i) {
         float v[4];
-        lib_memory_copy(v, strip->inputs[i][0], sizeof(v));
+        lib_memory_copy(v, positions + i * stride, sizeof(v));
         for (unsigned j = 0; j < 3; ++j)
             if (!(v[j] >= -16384 && v[j] <= 16384)) return;
         if (v[3] != 1) return;
@@ -992,7 +999,8 @@ static void app_runos_machine_coverage(const app_runos_board_strip *strip,
 
 /* Only the clipped viewport can change. Keep guest writes elsewhere intact
  * while the command is running, including other pixels on the same row. */
-static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, lib_u32 groups, D3D11_BOX *box)
+static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, lib_u32 groups,
+    lib_u32 mesh_width, D3D11_BOX *box)
 {
     lib_i32 left = (lib_i32)strip->state.x, top = (lib_i32)strip->state.y;
     lib_i32 right = left + (lib_i32)strip->state.width, bottom = top + (lib_i32)strip->state.height;
@@ -1002,7 +1010,8 @@ static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, l
         if (strip->state.scissor[2] < right) right = strip->state.scissor[2];
         if (strip->state.scissor[3] < bottom) bottom = strip->state.scissor[3];
     }
-    if (!groups && strip->count >= 3) app_runos_machine_coverage(strip, &left, &top, &right, &bottom);
+    if ((!groups || mesh_width) && strip->count >= 3)
+        app_runos_machine_coverage(strip, mesh_width, &left, &top, &right, &bottom);
     if (left >= right || top >= bottom) return LIB_FALSE;
     *box = (D3D11_BOX){(UINT)left, (UINT)top, 0, (UINT)right, (UINT)bottom, 1};
     return LIB_TRUE;
@@ -1155,7 +1164,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
         const lib_bool extended = app_runos_machine_extended(control);
         HRESULT hr = app_runos_machine_strip_bind(gpu, control, extended, groups, width, &sampled);
         if (FAILED(hr)) return hr;
-        if (!app_runos_machine_draw_box(strip, groups, box)) return S_FALSE;
+        if (!app_runos_machine_draw_box(strip, groups, mesh ? width : 0, box)) return S_FALSE;
         if (strip->state.depth_func) {
             static const app_runos_board_stencil plain = {0};
             hr = app_runos_machine_depth_bind(gpu, &strip->state, extended ? &strip->stencil : &plain, base);

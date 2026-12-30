@@ -1622,3 +1622,37 @@ to issue in slow group 0.324 ms. Of 4560 moves across 76 seconds,
 steps. This improves cadence but leaves both guests below target.
 Development evidence only. No direct presentation, new release,
 second GPU, Vista RTM or end-to-end input qualification claimed.
+
+### Last group scheduling
+
+Win7 SP1 edge25w, development Overlay after f8ffe10ace. Read
+WHP runtime and intercept counters immediately before board issue,
+interrupt ACK and flip. All 40176 central-window snapshots recorded
+within 0.4 ms of their host mark. Additional instrumentation precludes
+attributing the change to smaller shadow writes. 1901 paints/60 s,
+p50/p95/p99/max 33.254/50.111/66.890/99.963 ms. 1946 flips.
+
+Of 1084 gaps at least 5 ms from preceding completion ACK to final
+issue, 1083 spanned VSYNC ACK and 1029 included intercepted HLT.
+Median gap 7.917 ms, VP calls 6.109 ms wall with 1.390 ms runtime
+including 0.572 hypervisor, 7 HLT and 8 cancellations. 973 gaps
+had over 3 ms between VP wall and runtime. No outer halted wait.
+The other 862 gaps had 0.589 ms median, 0.297 VP wall, 0.278
+runtime, 37 with HLT and 39 crossing VSYNC ACK. Counter categories
+overlap. The 5 ms split describes the observations only. A VSync
+boundary and idle VP do not prove which guest thread was waiting.
+
+Vista SP2 edge25v, 29472 snapshots including four over 0.4 ms
+to their host mark. 1677 paints/60 s, p50/p95/p99/max
+33.417/66.078/83.560/232.709 ms. This slower sample prevents a
+stable uplift claim for factor25v. Discard the first unmatched
+flush end at the window boundary. Of 623 long gaps, 622 crossed
+VSYNC ACK, median issue after ACK 0.247 ms. Of 1133 short gaps
+only 17 crossed. In 297 long gaps with HLT, median gap 8.228 ms,
+VP wall 6.463, runtime 1.511, hypervisor 0.714, 52 PM reads.
+The other 326 had no HLT, median gap 7.812 ms, VP wall 4.387,
+runtime 3.509, hypervisor 1.486 and 108 PM reads. This is mixed
+waiting and execution. Do not charge the full interval to PM reads.
+Neither run establishes sustained 60 Hz. The host mesh coverage
+change follows both measurements. GPU test checks both instances,
+unchanged middle rows and fallback on an unproven last vertex.
