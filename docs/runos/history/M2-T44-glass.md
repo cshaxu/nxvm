@@ -1760,3 +1760,41 @@ minification, stacked and dependent filters, output and untouched
 neighbors. Windows scanout-check gpu passed. Production +6/-3
 lines and tests +5. Separate guest measurement pending while the
 owner uses the desktop. No claim of smoother presentation yet.
+
+### First issue versus last flush
+
+S25 P15, offline joins only, detail25v and detail25w. For
+consecutive flips, use the first scan after the preceding flip
+as its latch opportunity and the second scan as the next deadline.
+This describes board traffic and cannot measure monitor photons
+or establish a DWM deadline. Vista missed 1360 of 1750 such
+opportunities, Win7 1404 of 1784. First issue itself was past
+the second scan in 1100 and 1107. Subtracting the lesser of
+last draw to flush and preceding completion ACK to last issue
+would still leave 1235 and 1274 misses if every other timestamp
+were fixed. This arithmetic does not model scheduling feedback
+or predict a new frame rate. Early flush alone cannot explain
+most intervals. No size or draw-count trigger added.
+
+Separately count VSync ACKs between each flip and the next
+first issue. This uses interrupts rather than scan times.
+Reconstruct application SetWindowPos return TSC from the recorded
+initial TSC and the shifted delta. Use the WHP TSC at each ACK
+and issue, converting with the central host-aligned interval
+only (1996214 ticks/ms on both guests). Do not span the reboot.
+
+| Native overlap | Vista SP2 | Win7 SP1 |
+| --- | ---: | ---: |
+| Exactly two ACKs before first issue | 1075 | 1100 |
+| Window move returned between ACKs | 1057 | 1076 |
+| Last such return more than 2 ms before second ACK | 959 | 991 |
+| Median last such return to second ACK, ms | 7.611 | 8.908 |
+| Median second ACK to issue, ms | 0.633 | 0.661 |
+| Changed scan start to ACK median, ms | 1.964 | 1.775 |
+| Unchanged scan start to ACK median, ms | 0.890 | 0.846 |
+
+The final two rows use all scans. A completed move is evidence
+of application activity, not of DWM readiness. Distinguish
+first draw capture, scene completion and runtime Flush before
+changing queue policy. No additional guest test, code change
+or released performance result in this step.
