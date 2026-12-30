@@ -9,9 +9,17 @@ from this approved target.
 
 ## Product Shape
 
+At Windows cutover app-host owns Lib, KVM and Emulator. A single DLL
+selected by literal [vm] backend owns every required B/C/D implementation
+and App policy. Only the DLL interprets non-vm sections. No host App list.
+Use src/nxvm_backend_interface.h, the native C calling convention and
+matching host imports. Query is side-effect free. Require compatible ABI,
+size and width before launch. Pin until process exit, drain callbacks before
+return and release allocations in their owning module.
+
 NXVM retains an extensible multi-machine architecture. XT, AT,
 default PC/AT, MyOB300 and PC110 each link one fixed machine composition, using the same
-App, Emulator, Lib and x86 tooling. Build configuration selects that executable's
+App, Emulator, Lib and x86 tooling. Build configuration selects that backend’s
 external BYOB build-input root; the selected Profile determines its fixed firmware
 roles and relative asset names. The approved ROM-packaging target embeds the
 selected ROM bytes at build time for the selected machines; Current distinguishes
@@ -24,7 +32,7 @@ population, controller topology, startup actions or firmware boot order. It
 All implemented machines and their required personalities remain supported;
 new Standard-board selection is not a migration prerequisite. PC110 requires
 its own 486-class contract, not a renamed 386 profile.
-This implies no VDM, mantle, DOS implementation or DLL product. Existing
+This implies no VDM, mantle, DOS implementation or guest-specific frontend. Existing
 release behavior remains the baseline until an implemented, verified cutover.
 
 ## Modules, Ownership, And Assembly
@@ -425,7 +433,7 @@ The entry, binding, firmware, Board and session objects are identical
 under the same build policy. Provider compatibility properties reject
 mixed dependencies at generation. When software profile training is
 active the native link consumes the same Base sources without the
-software memory counters. No DLL dispatch or product runtime selection.
+software memory counters. Keep CPU dispatch inside the selected DLL.
 
 A product binds immutable execution data separately from the provider.
 The zero request retains the original descriptor. A reviewed service

@@ -1,13 +1,13 @@
 # Product UX
 
 XT, AT, default PC/AT, PC110 and OmniBook 300 share one NXVM
-interaction model. Each product uses its own executable and adjacent INI.
+interaction model. At T618 cutover all use the same adjacent nxvm.ini and host pair.
 
 ## NXVM
 
-Each executable identifies its build-fixed machine. Its product-specific INI beside the
-EXE supplies startup memory, floppy/hard-disk paths and their independent
-readonly/direct/overlay modes, and console/window presentation. Firmware,
+Only [vm] selects a literal backend DLL and sets console_control, display
+and initial_full_screen. The PC DLL reads [machine] and supplies startup memory, floppy/hard-disk paths and their independent
+readonly/direct/overlay modes, using separate path and mode keys. Firmware,
 CMOS seed, video ROM and font derive only from the build-fixed Profile and its
 build-provided BYOB asset root. Lib INI reads section names and key/value pairs. Start comments
 with a semicolon on a separate line. Hash and inline semicolon are literal.
@@ -15,7 +15,7 @@ Double quotes around a value preserve whitespace. Drive A commands use
 the shared IBM PC help and response text. Absolute paths work; relative paths resolve from the INI directory.
 INI boolean values accept only `0` (false) or `1` (true), including
 `console_control`; textual true/false and other numeric values are rejected.
-INI does not choose a machine, startup action or boot order. BIOS/CMOS remain
+PC settings cannot override profile, startup action or boot order. BIOS/CMOS remain
 responsible for boot. CPU tables remain a Core capability, not an unrestricted
 replacement menu. Preserve physical media-slot order, not DOS drive letters.
 
@@ -23,17 +23,14 @@ Only default NXVM, MyOB300 and MyPC110 have a planned hardware
 variant. My5160 and My5170 use their software builds.
 
 The default AT hardware build uses the same nxvm.ini and controls.
-Its versioned filename ends in `_whp.exe`. The info command reports
+Select nxvmwhp.dll with nxvm64.exe. The info command reports
 host ISA and x87 compatibility separately from the configured 80386.
 The original software configuration has no coprocessor. On the host
 variant x87 instructions can detect one even though the firmware
 equipment word is unchanged. Exact instruction stepping and execution
 breakpoints are unavailable. A failed start never selects software.
 
-All machine executables use the same schema, with distinct adjacent filenames:
-`my5160.ini`, `my5170.ini` and `nxvm.ini`.
-Names are declared by each App, never inferred from display names or versioned
-EXE filenames. No other product's INI replaces a missing file. Omitted memory uses the
+PC DLLs share memory_kib, floppy_disk0 and fixed_disk0 keys. Omitted memory uses the
 selected board default; explicit unsupported memory/media produces a clear
 error. The parser must support XT sub-MiB memory without rounding it to MiB;
 freeze the single memory-unit syntax during implementation planning. Firmware
@@ -78,7 +75,7 @@ real-driver calibration and desktop interaction remain to be validated.
 
 ## OmniBook 300
 
-MyOB300 loads `myob300.ini` beside its executable. Its fixed profile uses
+MyOB300 consumes the same [machine] settings. Its fixed profile uses
 2 MiB and the original System 1.0 ABA System Card. The raw System Card and
 C medium stay external. The [asset guide](../../../assets/myob300/README.md)
 specifies their identity and placement, including the original ROM's first

@@ -46,7 +46,7 @@ CPU repair/qualification precedes controller and guest qualification.
 Retain all implemented XT, AT, and default PC/AT variants; inventory
 PC110 prerequisites without making a new Standard-board choice a dependency.
 Converge build selection, the common INI grammar, Devices, Profiles-owned construction and
-Common adaptation to one profile per EXE. Preserve every CPU family and live
+Common adaptation to one profile per backend DLL. Preserve every CPU family and live
 machine capability; simplify duplicated machinery rather than retiring models.
 
 Qualify the selected CPU, controllers and wiring through original function/

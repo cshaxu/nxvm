@@ -41,7 +41,7 @@ src/
   app-mypc110/          DSTN PC110 board construction, firmware binding,
                          CMOS persistence and card commands
   app-myob300/         OmniBook 300 board, System Card mapping and validation,
-                         Machine construction and fixed Product entry
+                         Machine construction and fixed backend entry
 ```
 
 Keep machine-specific declarations beside the fixed App's construction source.

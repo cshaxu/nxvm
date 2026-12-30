@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task. T618 remains open after [S4](../history/M5-T618-unified-frontend.md#s4-closure).
+### M5 T618 S5 Windows backend contract
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S4](../history/M5-T618-unified-frontend.md#s4-closure). |
+| Admission And Approval | Owner approved S5 through S15 at 6ab87cca5d with one final Windows Large and per-S eight-point review. |
+| Objective | Set the Windows ABI, assembly, product ownership and release rules for eight Apps. |
+| Non-goals | No installed file changes, Linux builds or A changes. |
+| Reference Baseline | 6ab87cca5d with two proposed host widths and eighteen VM variants. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM design and task records. Shared execution and architecture rules and src/nxvm_backend_interface.h for all eight Apps. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Check all eight product IDs, widths, variants and collision-free paths, configuration migration and targeted test examples. Four documentation gates, RunOS governance, diff and remote check. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
+| Original Owner Request | Implement S5 through S15 continuously in parallel with frozen A, intact gates and coverage, final Large, push and clean tree. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
 
 ### M5 Td S213 temporary output policy
 

@@ -1,17 +1,17 @@
 # Project Goals
 
 NXVM is a whole-machine x86 emulator, not a DOS implementation or VDM host.
-The direction is extensible, build-fixed machine executables over one
+The direction is extensible, build-fixed machine DLLs over one
 multi-machine architecture, not independently maintained emulators.
 
 1. **Retain every implemented machine.** Preserve IBM 5160 XT, IBM 5170 AT,
    and default PC/AT, including their implemented variants and
    required hardware. Structural simplification does not select a replacement
    Standard board or retire any of these machines.
-2. **IBM Palm Top PC 110.** Deliver a later executable for documented PC110
+2. **IBM Palm Top PC 110.** Deliver a VM DLL for documented PC110
    hardware, including its required 486-class CPU and machine-specific devices.
    Generic PC support is not a claim of PC110 compatibility.
-3. **Fixed products, reusable CPUs.** Each executable has one build-selected
+3. **Fixed products, reusable CPUs.** Each VM DLL has one build-selected
    machine profile. Preserve CPU implementations, profiles and selection tables
    across 8086/8088, 186/188, 286, 386 and 486, even when unused by a product.
    Preservation does not imply every listed model is implemented or qualified.

@@ -23,6 +23,27 @@ app-myraidenii. Preserve RunOS power and close behavior, independent guest
 lifecycle, NES input reset and arcade controls. Do not add PC dependencies
 to non-PC products. Inventory any separately admitted App before cutover.
 
+## Implementation batches
+
+Owner approval at 6ab87cca5d covers the following serial acceptance
+batches. Parallel research and preparation may overlap. The same Windows
+Large result must cover the integrated tree at S15. Do not retire an
+existing acceptance case until its replacement proves the same checkpoint.
+
+| S | Delivery | Required evidence |
+| --- | --- | --- |
+| S5 | ABI and rules | Ownership, sizes, diagnostics and lifetime |
+| S6 | Shared host, Windows graph and exports | Loader negatives, service imports, isolated fixture |
+| S7 | MyNES | Both widths, cartridge and input lifecycle |
+| S8 | NXVM | PC composition, debug and both CPU implementations |
+| S9 | My5160, My5170, MyPC110 and MyOB300 | All ten variants and device gates |
+| S10 | MyRaidenII | Both widths, images, window and input |
+| S11 | RunOS | WHP preview, power, console and networking |
+| S12 | Configuration and assets | One installed file and isolated media |
+| S13 | Build, integration and publication | Affected pairs, receipts and private roots |
+| S14 | Legacy removal | No old entry, fallback or orphan gate |
+| S15 | Cutover | Complete Windows Large, maps, hashes and audit |
+
 ## S1 design review
 
 1. Map process entry, current CMake targets, actual object extraction,
@@ -70,8 +91,8 @@ accepted the remaining direction. S3 supersedes S2 selection and section
 syntax and requires an App-independent host throughout. S4 reserves only [vm]
 for the frontend.
 
-This design is ready for owner review. No loader, new component, ABI,
-configuration or publication rule is in effect. Keep all A source, tests,
+S5 authorizes staged implementation. Installed receivers remain at the
+last qualified baseline until acceptance. Keep all A source, tests,
 build files and manifests unchanged in the first design. Treat any Emulator
 change as a separate evidenced proposal. Keep B synchronized with SoftPC.
 
@@ -244,27 +265,24 @@ owner isolation. Full depth on a private App covers that App's integrations.
 ### Minimal activation ABI
 
 Use a first-party, same-release C ABI. One exact undecorated DLL export
-nxvm_backend_query_v1 retrieves an immutable descriptor. Proposed shape,
+nxvm_backend_query retrieves an immutable descriptor. Proposed shape,
 subject to compiler probes, with explicit cdecl on x86 and native x64 ABI.
 
 ```text
-query_v1(host_contract, out_descriptor) -> fixed-width status
-host_contract = size, ABI major/minor, machine width, contract fingerprint
-descriptor    = size, ABI major/minor, fingerprint, identity, capabilities,
-                launch
+nxvm_backend_query(void) -> borrowed descriptor pointer
+descriptor    = size, ABI revision, identity, launch
 launch(request) -> signed 32-bit process result
-request       = size, non-[vm] section view, resource and state roots, argument views,
-                startup mode and validated host identity
+request       = argc, argv, directory, ini_path, non-vm pairs, count,
+                console_control, display, initial_full_screen
 ```
 
 Validate sizes before reading fields. Bound strings, set maximum counts,
-reject null mandatory entries, incompatible major, insufficient minor,
-bad width, incompatible layouts and unrecognized required capabilities.
+reject null mandatory entries, mismatched ABI revision,
+bad width and incompatible layouts.
 Use explicit encoding and lengths for new strings. Arguments, descriptors
 and callbacks have documented borrowing scopes. Match struct size, alignment,
 offsets, calling convention, public API revision, compiler options and
-environment on both sides, including embedded A contracts. Check the
-fingerprint before calling any A-dependent operation. No C++ objects, raw
+environment on both sides, including embedded A contracts. Bind the ABI revision to these layout checks before calling A. No C++ objects, raw
 session internals, public CPU state, CRT FILE handles or mutable globals
 in this export. A successful query has no side effects. Do not create
 windows, initialize services or call the host during loader initialization.
