@@ -102,7 +102,12 @@ Do not extrapolate across drivers, service packs or editions.
 28. S28 isolate entry, persistence and exit of half-rate composition.
     Join application and DWM timing with driver, VP, DMA, completion,
     IRQ, flip, scan and visible changes. Test both guests and preserve
-    real refresh, ordering, clocks and workload.
+    real refresh, ordering, clocks and workload. For each overlapping
+    desktop target 8 to 10 ms or less at the median and at most 13 ms
+    at p95 from first board submission to flip request. Check actual
+    latch deadlines separately, including intervals with one and two
+    refresh acknowledgements. These limits supplement the visible
+    cadence and latency gates.
 29. S29 one joint release after implementation. Test fully visible native
     1920 by 1080 Glass at 60 Hz on both guests. Include dragging, scrolling,
     Start, maximize and restore, Flip 3D, single and overlapping windows,

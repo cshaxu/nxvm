@@ -1360,6 +1360,30 @@ static void app_runos_test_machine_gpu_mesh(app_runos_machine_engine *engine, li
     for (unsigned i = 0; i < 16; ++i) lib_test_assert(pixels[i] == 0x40003400u);
 }
 
+static void app_runos_test_machine_gpu_filter(app_runos_board_strip *strip)
+{
+    static const unsigned char taps[] = {0, 4, 5, 1, 6, 2, 7, 3};
+    const float ones[4] = {1, 1, 1, 1};
+    app_runos_board_instruction *ops = strip->pixel.code;
+    strip->pixel.count = 26;
+    for (unsigned char i = 0; i < 8; ++i) {
+        unsigned char t = taps[i];
+        ops[i] = (app_runos_board_instruction){1, i / 2, 1 + i % 2, 0,
+            {{16 + i / 2, i % 2 ? 0xff : 0xaa, 0, 1}}};
+        ops[i + 8] = (app_runos_board_instruction){66, t, 15, 0,
+            {{t < 4 ? t : 12 + t, 0xe4, 0, t >= 4}}};
+        ops[i + 16] = (app_runos_board_instruction){4, 0, 7, 0,
+            {{17 + i, 0xe4, 0, 0}, {t, 0xe4, 0, 0}, {0, 0xe4, 0, 0}}};
+    }
+    ops[16] = (app_runos_board_instruction){5, 0, 7, 0, {{0, 0xe4, 0, 0}, {17, 0xe4, 0, 0}}};
+    ops[24] = (app_runos_board_instruction){1, 0, 8, 0, {{16, 0, 0, 0}}};
+    ops[25] = (app_runos_board_instruction){1, 48, 15, 0, {{0, 0xe4, 0, 0}}};
+    static const float weights[8][4] = {{0}};
+    lib_memory_copy(strip->constants[1], weights, sizeof(weights));
+    lib_memory_copy(strip->constants[1][0], ones, sizeof(ones));
+    lib_memory_copy(strip->constants[1][8], ones, sizeof(ones));
+}
+
 static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine, lib_u32 *pixels)
 {
     app_runos_board_control *control = &engine->display.control;
@@ -1448,6 +1472,67 @@ static void app_runos_test_machine_gpu_coverage(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 6);
     lib_test_assert(engine->gpu.front.read_rows == 16);
+
+    /* A local hit must not certify untouched texels for later draws. */
+    control->render.operand = 64 * 4;
+    control->render.source_width = control->render.source_height = 8;
+    control->render.source_pitch = 32;
+    strip->vertex.count = 9;
+    strip->vertex.code[8] = (app_runos_board_instruction){1,51,3,0,{{16,0xe4,0,1}}};
+    strip->pixel = (app_runos_board_program){.count = 2, .code = {
+        {66,0,15,0,{{16,0xe4,0,1}}}, {1,48,15,0,{{0,0xe4,0,0}}}
+    }};
+    float image[8][3][4] = {0};
+    mesh[7][0][3] = 1;
+    for (unsigned i = 0; i < 8; ++i)
+        lib_memory_copy(image[i][0], mesh[i][0], sizeof(image[i][0]));
+    strip->inputs[0][0][1] = 3;
+    control->packets = 1 + app_runos_board_mesh_bytes(24) / sizeof(app_runos_board_packet);
+    lib_memory_copy((lib_u8 *)strip + APP_RUNOS_BOARD_COMPACT_BYTES, image, sizeof(image));
+    pixels[64] = pixels[127] = 0xffff0000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 7);
+    pixels[127] = 0xff00ff00u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 8);
+    lib_test_assert(pixels[24] == pixels[64] && pixels[40] == pixels[64]);
+    lib_test_assert(!lib_memory_compare(engine->gpu.input[0].pixels + 63 * 4, pixels + 64, 4));
+    for (unsigned i = 4; i < 8; ++i) image[i][2][0] = image[i][2][1] = 1;
+    lib_memory_copy((lib_u8 *)strip + APP_RUNOS_BOARD_COMPACT_BYTES, image, sizeof(image));
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 9);
+    lib_test_assert(pixels[24] == pixels[64] && pixels[40] == pixels[127]);
+    for (unsigned i = 0; i < 4; ++i) image[i][2][0] = image[i][2][1] = 1;
+    lib_memory_copy(control->draw_data + APP_RUNOS_BOARD_COMPACT_BYTES, image, sizeof(image));
+    pixels[64] = 0xff0000ffu;
+    pixels[127] = 0xffabcdefu;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 10);
+    lib_test_assert(pixels[24] == pixels[127] && pixels[40] == pixels[127]);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels, pixels + 64, 4));
+    strip->state.address_u = strip->state.address_v = 1;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 11);
+    lib_test_assert(pixels[24] == pixels[64] && pixels[40] == pixels[64]);
+
+    /* Only the final packed zw tap sees the change at the opposite corner. */
+    app_runos_test_machine_gpu_filter(strip);
+    strip->state.address_u = strip->state.address_v = 3;
+    float filter[8][10][4] = {0};
+    for (unsigned i = 0; i < 8; ++i) {
+        lib_memory_copy(filter[i][0], mesh[i][0], sizeof(mesh[i][0]));
+        filter[i][9][0] = filter[i][9][1] = 1;
+        strip->vertex.code[8 + i] = (app_runos_board_instruction){1,51 + i / 2,i % 2 ? 12 : 3,0,
+            {{16 + i,i % 2 ? 0x44 : 0xe4,0,1}}};
+    }
+    strip->vertex.count = 16;
+    strip->inputs[0][0][1] = 10;
+    control->packets = 1 + app_runos_board_mesh_bytes(80) / sizeof(app_runos_board_packet);
+    lib_memory_copy(control->draw_data + APP_RUNOS_BOARD_COMPACT_BYTES, filter, sizeof(filter));
+    pixels[127] = 0xff4468aau;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 12);
+    lib_test_assert(pixels[24] == pixels[127] && pixels[40] == pixels[127]);
 }
 
 static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, lib_u32 *pixels)
@@ -1484,30 +1569,11 @@ static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, l
     lib_test_assert(pixels[6] == pixels[20]);
     /* Two packed coordinates per interpolator, one non-zero weight.
      * Change the last tap after the first draw to require the interpreter. */
-    static const unsigned char taps[] = {0, 4, 5, 1, 6, 2, 7, 3};
-    const float ones[4] = {1, 1, 1, 1};
-    app_runos_board_instruction *ops = strip->pixel.code;
-    strip->pixel.count = 26;
-    for (unsigned char i = 0; i < 8; ++i) {
-        unsigned char t = taps[i];
-        ops[i] = (app_runos_board_instruction){1, i / 2, 1 + i % 2, 0,
-            {{16 + i / 2, i % 2 ? 0xff : 0xaa, 0, 1}}};
-        ops[i + 8] = (app_runos_board_instruction){66, t, 15, 0,
-            {{t < 4 ? t : 12 + t, 0xe4, 0, t >= 4}}};
-        ops[i + 16] = (app_runos_board_instruction){4, 0, 7, 0,
-            {{17 + i, 0xe4, 0, 0}, {t, 0xe4, 0, 0}, {0, 0xe4, 0, 0}}};
-    }
-    ops[16] = (app_runos_board_instruction){5, 0, 7, 0, {{0, 0xe4, 0, 0}, {17, 0xe4, 0, 0}}};
-    ops[24] = (app_runos_board_instruction){1, 0, 8, 0, {{16, 0, 0, 0}}};
-    ops[25] = (app_runos_board_instruction){1, 48, 15, 0, {{0, 0xe4, 0, 0}}};
-    static const float weights[8][4] = {{0}};
-    lib_memory_copy(strip->constants[1], weights, sizeof(weights));
-    lib_memory_copy(strip->constants[1][0], ones, sizeof(ones));
-    lib_memory_copy(strip->constants[1][8], ones, sizeof(ones));
+    app_runos_test_machine_gpu_filter(strip);
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 4);
     lib_test_assert(engine->gpu.filter_pixel && pixels[6] == 0xff4468aau);
-    ops[23].source[1].swizzle = 0;
+    strip->pixel.code[23].source[1].swizzle = 0;
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 5);
     lib_test_assert(pixels[6] == 0xff444444u);
@@ -1763,7 +1829,7 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
-    lib_u32 pixels[20 + 10 * APP_RUNOS_BOARD_CUBE_FACES] = {0};
+    lib_u32 pixels[128] = {0};
     app_runos_board_control *control = &engine.display.control;
     engine.display.chip.pixels = pixels;
     engine.display.chip.bytes = sizeof(pixels);

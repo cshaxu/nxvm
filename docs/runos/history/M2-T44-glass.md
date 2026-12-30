@@ -1910,3 +1910,31 @@ scan samples include 882 quiet, 924 with work but no flip and
 0.344 s and flush 5.076 s. No claim of improved cadence or
 physical display timings. Continue with source and GPU cost.
 Owner extends the remaining plan through S29. S26 remains open.
+
+S25 P20. For dense projected quads with unit W and direct UV
+moves, check the union of the clamped single-level image or
+eight filter taps including sampling margins. First upload stays
+complete. Partial validation cannot qualify another draw for
+whole-view reuse. Retain the full comparison for other paths.
+
+Win7 SP1 uv20w, same 1.16 development driver and native overlapping
+movement. Central 60 seconds, 3600 scans, 1799 flips, 9004 staging
+groups and 1756 changed scans and paints. Paint spacing median,
+p95, p99 and maximum 33.338, 50.881, 67.036 and 84.962 ms.
+Submission to flip median 13.765 and p95 21.442 ms miss both
+targets. Among 807 one-ACK and 986 two-ACK intervals the median
+last ACK to first submission was 0.50 and 0.54 ms. The first
+ACK in the latter preceded submission by 16.61 ms. Respectively
+425 and 376 intervals crossed a scan during submission to flip.
+Aligned guest samples give 1804 compositions per 3597 refreshes
+and QPC +0.093 percent. One boot cannot qualify clock stability.
+
+Compare and shadow wall 5.312 s with 480 by 490 down to 83 ms
+from 693 ms. Source height also changed from 803 to 567 on
+another pass. Upload calls 0.365 s, 1711428952 logical bytes,
+flush calls 5.004 s. Staging 1.106 MiB per flip. No material
+cadence recovery. Post-capture review moved mesh access to the
+full command buffer. Extended GPU tests cover nonzero source
+origin, later visibility, wrapping and the last packed filter tap.
+Corrected test helper definition order after a compile failure.
+Hardware GPU test passed. No guest driver or frozen changes.
