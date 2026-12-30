@@ -123,6 +123,16 @@ async function handoff(state, action, args, saveCommit) {
     if (!['commit', 'commit-push'].includes(action) || args.length !== 2 || !message.trim() || !review ||
         tree !== review.tree || reviewed(review.files) !== tree || remote(ref) !== parent)
         throw new Error('Review, commit message or baseline mismatch');
+    // Verify the exact proposed release, including unchanged receivers on a private update.
+    if (review.files.some(file => /^assets\/[^/]+\.(exe|dll)$/i.test(file))) {
+        const { receiverFiles } = require('./impact.js');
+        const { abi } = require('./publication.js');
+        for (const file of receiverFiles()) {
+            const image = execFileSync('git', ['cat-file', 'blob', ':' + file],
+                { windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+            if (!image.includes(abi + '\0')) throw Error('Mixed ABI in staged release: ' + file);
+        }
+    }
     git('commit', '-m', message);
     const commit = head();
     if (git('rev-parse', 'HEAD^{tree}') !== tree || git('rev-list', '--parents', '-1', 'HEAD') !== commit + ' ' + parent)

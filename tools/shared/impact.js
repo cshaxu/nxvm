@@ -14,7 +14,8 @@ function receiverFiles() {
     const { apps, outward } = require('./layers.js');
     const hardware = outward(['x86-core-whp']);
     return ['assets/nxvm32.exe', 'assets/nxvm64.exe', ...[...apps].flatMap(app => [
-        ...(app === 'runos' ? [] : ['32', '64']),
+        ...(['nxvm', 'mynes', 'myraidenii'].includes(app) ? ['32'] : []),
+        ...(app === 'runos' ? [] : ['64']),
         ...(hardware.includes(app) ? ['whp'] : [])
     ].map(suffix => 'assets/' + stem(app) + suffix + '.dll'))].sort();
 }

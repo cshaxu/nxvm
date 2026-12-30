@@ -78,6 +78,12 @@ function(plan_profile arch key)
         set(key common)
     endif()
     set(apps ${${key}_apps})
+    if(arch STREQUAL "x86")
+        list(REMOVE_ITEM apps my5160 my5170 mypc110 myob300)
+        if(NOT apps)
+            return()
+        endif()
+    endif()
     if(NOT common AND NOT PRODUCT STREQUAL "all")
         if(NOT PRODUCT IN_LIST apps)
             return()
@@ -187,8 +193,8 @@ function(plan_profile arch key)
             "-DPROJECT_ARTIFACT_ARCHITECTURE=${arch}"
             "-DREPOSITORY_REFRESH_HOST=${refresh_host}"
             "-DREPOSITORY_CANONICAL=ON" "-DREPOSITORY_COMMON_ONLY=OFF"
-            "-DREPOSITORY_BUILD_NXVM=ON" "-DREPOSITORY_BUILD_MYOB300=ON"
-            "-DREPOSITORY_BUILD_MYPC110=ON" "-DREPOSITORY_BUILD_MYNES=ON"
+            "-DREPOSITORY_BUILD_NXVM=ON" "-DREPOSITORY_BUILD_MYOB300=${native}"
+            "-DREPOSITORY_BUILD_MYPC110=${native}" "-DREPOSITORY_BUILD_MYNES=ON"
             "-DREPOSITORY_BUILD_MYRAIDENII=ON" "-DREPOSITORY_BUILD_RUNOS=${native}"
             "-DREPOSITORY_BUILD_WHP=${native}" "-DREPOSITORY_PRODUCTS_ONLY=${only}"
             "-DREPOSITORY_ENABLE_HEADLESS_RUN_TESTS=${QUALIFY}"

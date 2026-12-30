@@ -9,6 +9,10 @@ const { createHash } = require('node:crypto');
 const sha = data => createHash('sha256').update(data).digest('hex');
 const hash = file => sha(fs.readFileSync(file));
 
+const abi = fs.readFileSync(path.join(__dirname, '../../src/nxvm_backend_interface.h'), 'utf8')
+    .match(/^#define NXVM_BACKEND_ABI "(\d+(?:\.\d+){4})"$/m)?.[1];
+if (!abi) throw Error('Missing five-part NXVM ABI');
+
 function inspect(file, arch, whp, start, end) {
     const data = fs.readFileSync(file);
     const pe = data.readUInt32LE(60);
@@ -18,6 +22,7 @@ function inspect(file, arch, whp, start, end) {
         data.readUInt16LE(pe + 24) !== (wide ? 523 : 267) ||
         data.includes('WHvRunVirtualProcessor') !== whp)
         throw new Error('Wrong PE or backend: ' + file);
+    if (!data.includes(abi + '\0')) throw Error('Wrong NXVM ABI in ' + file + ', expected ' + abi);
     const match = data.toString('latin1').match(/([A-Z][a-z]{2} [ \d]\d 20\d\d \d\d:\d\d:\d\d)\0/);
     const stamp = match && Date.parse(match[1]);
     const dll = file.endsWith('.dll');
@@ -120,4 +125,4 @@ function publish(dir, rows) {
     }
 }
 
-module.exports = { inspect, hash, verify, publish, rollback };
+module.exports = { abi, inspect, hash, verify, publish, rollback };

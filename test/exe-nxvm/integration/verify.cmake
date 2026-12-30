@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 4.4.1)
 
 # This graph's WORK is already inside the T616 per-width temporary tree.
 # Copy a host exactly once. Execute from another directory with a decoy.
-foreach(path IN ITEMS HOST BACKEND BAD_ABI NO_QUERY WORK)
+foreach(path IN ITEMS HOST BACKEND BAD_ABI OLD_LAYOUT NO_QUERY WORK)
     if(NOT IS_ABSOLUTE "${${path}}")
         message(FATAL_ERROR "Expected an absolute ${path}")
     endif()
@@ -32,7 +32,7 @@ function(exe_nxvm_test_check expected marker)
         else()
             message(FATAL_ERROR "Unexpected host name: ${name}")
         endif()
-        string(CONCAT banner "^Neko's x86 Virtual Machine [[]0[.]5[.]0600[]]\n"
+        string(CONCAT banner "^Neko's x86 Virtual Machine [[]0[.]5[.]621[.]1[.]1[]]\n"
             "Copyright [(]c[)] 2012-2026 Xu Ha[.]\n\n"
             "Built on [A-Z][a-z][a-z] [ 0-9][0-9] [0-9]+ [0-9]+:[0-9]+:[0-9]+\n\n"
             "Current Machine: fixture [(]${width}[)]\n\n$")
@@ -62,6 +62,8 @@ file(WRITE "${dll}" "not a PE image")
 exe_nxvm_test_check(3 "cannot load")
 file(COPY_FILE "${NO_QUERY}" "${dll}")
 exe_nxvm_test_check(4 "incompatible backend")
+file(COPY_FILE "${OLD_LAYOUT}" "${dll}")
+exe_nxvm_test_check(4 "expected ABI 0[.]5[.]621[.]1[.]1")
 file(COPY_FILE "${BAD_ABI}" "${dll}")
 exe_nxvm_test_check(4 "incompatible backend")
 if(DEFINED OTHER_BACKEND)

@@ -21,7 +21,7 @@ for (const dir of ['src/dll-runos', 'test/dll-runos', 'cmake/runos', 'tools/runo
 const pc = ['nxvm', 'ob300', 'pc110'];
 const native = [...pc.map(k => 'assets/' + k + 'whp.dll'), products[0]];
 const soft = [...pc, '5160', '5170', 'raidenii'].flatMap(k =>
-    ['32', '64'].map(a => 'assets/' + k + a + '.dll'));
+    (['nxvm', 'raidenii'].includes(k) ? ['32', '64'] : ['64']).map(a => 'assets/' + k + a + '.dll'));
 const roster = [...native, ...soft, 'assets/nes64.dll', 'assets/nes32.dll', 'assets/nxvm64.exe', 'assets/nxvm32.exe'];
 const selected = paths => receivers(paths, roster, true, true).outputs;
 assert.deepEqual(receiverFiles(), [...roster].sort());

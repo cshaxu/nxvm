@@ -48,8 +48,7 @@ function graphs(dir, rows, component, layers) {
             const variants = rows.filter(row => row.id === id);
             const available = new Set(variants.filter(row => !row.whp).map(row => row.app));
             const selected = layers.filter(k => !require('./layers.js').apps.has(k) || available.has(k));
-            graph.required = id === 'x86-default' && variants.every(v => v.app === 'myob300') ?
-                ['unit'] : ['unit', 'integration'];
+            graph.required = ['unit', 'integration'];
             graph.applies = (name, properties) => {
                 const labels = properties.find(p => p.name === 'LABELS').value;
                 if (labels.includes('host')) return available.has('host');

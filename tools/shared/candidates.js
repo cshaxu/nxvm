@@ -3,7 +3,7 @@
 // Bind generated product declarations to the actual checked-out release.
 const fs = require('node:fs');
 const path = require('node:path');
-const { hash, inspect } = require('./publication.js');
+const { hash, inspect, abi } = require('./publication.js');
 const read = file => fs.readFileSync(file, 'utf8');
 const { apps, component, stem } = require('./layers.js');
 
@@ -17,8 +17,8 @@ function identity(app) {
         const source = read('src/exe-nxvm/version.h');
         const name = source.match(/^#define EXE_NXVM_PRODUCT_NAME "([^"]+)"$/m);
         const version = source.match(/^#define EXE_NXVM_PRODUCT_VERSION "([\d.]+)"$/m);
-        if (!name || !version) throw Error('Missing frontend release identity');
-        return { banner: name[1], revision: version[1] };
+        if (!name) throw Error('Missing frontend release identity');
+        return { banner: name[1], revision: abi };
     }
     if (!apps.has(app)) throw Error('Unknown backend: ' + app);
     const label = read(entryFile(app)).match(/^NXVM_BACKEND_DEFINE\("([^"]+)",/m);

@@ -55,10 +55,12 @@ static lib_i32 exe_nxvm_launch(exe_nxvm_config *config)
     nxvm_backend_query_fn query;
     lib_memory_copy(&query, &entry, sizeof(query));
     const nxvm_backend_descriptor *backend = query ? query() : LIB_NULL;
-    if (!backend || backend->size != sizeof(*backend) || backend->abi != NXVM_BACKEND_ABI ||
+    if (!backend || backend->size != sizeof(*backend) ||
+        lib_memory_compare(backend->abi, NXVM_BACKEND_ABI, sizeof(NXVM_BACKEND_ABI)) ||
+        !backend->build_timestamp || !*backend->build_timestamp ||
         !backend->identity || !*backend->identity || !backend->launch) {
-        lib_c_fprintf(lib_c_stderr, "nxvm: incompatible backend %s (%s)\n",
-            config->backend, __DATE__ " " __TIME__);
+        lib_c_fprintf(lib_c_stderr, "nxvm: incompatible backend %s (expected ABI %s, %s)\n",
+            config->backend, NXVM_BACKEND_ABI, __DATE__ " " __TIME__);
         return 4;
     }
     /* The process owns the module reference until exit, even on a failed join. */

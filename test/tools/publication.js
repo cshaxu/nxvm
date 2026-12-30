@@ -101,6 +101,9 @@ try {
     pe.writeUInt16LE(267, 88);
     pe.write('Jan  2 2026 10:15:30\0%s\n\nBuilt on %s\n\n\0', 100);
     put('stub', pe);
+    assert.throws(() => inspect(file('stub'), 'x86', false, 0, 2e12), /Wrong NXVM ABI/);
+    pe.write(require('../../tools/shared/publication.js').abi + '\0', 200);
+    put('stub', pe);
     inspect(file('stub'), 'x86', false, 0, 2e12);
     assert.throws(() => inspect(file('stub'), 'x64', false, 0, 2e12), /Wrong PE/);
     assert.throws(() => inspect(file('stub'), 'x86', false, 2e12, 3e12), /stale/);
