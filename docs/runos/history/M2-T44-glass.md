@@ -1309,3 +1309,35 @@ refresh for seven moves then jumped 16. This rules out total VP
 starvation for that interval. Message dispatch and thread scheduling
 remain unresolved. Both guests shut down normally. Retain the
 native19 samples with S18 traces for joint review.
+
+## S20 Visible input and full redraw
+
+P1 5965a69e39, P2 1b4515e661. Physical 1080p development Overlays.
+120 posted key pairs per guest with phase-varying delays. Detect
+the expected alternating pixel in the client DC. No claim about
+physical keyboard or panel delay. Medians from injection in ms.
+
+| Guest | Machine | First submit | Flip | Paint | Pixel p50/p95/p99/max |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Vista before P2 | 0.28 | 44.02 | 45.91 | 62.79 | 64.04/73.10/101.32/113.80 |
+| Win7 P2 | 0.32 | 45.29 | 46.46 | 63.55 | 65.07/73.93/82.45/103.27 |
+
+All changes observed. Vista had 753 extra scans between vertical
+edges, 389 ms combined with no changes. Keep the input wake but
+defer scanning to the already scheduled retrace for VSync clients.
+Still check direct writes each cycle. Other clients retain early
+samples. Win7 recorded zero intermediate scans, 120 40x40 reads
+(0.73 MiB). RunOS +9/-3 production and +9/-2 test, scanout passed.
+No latency claim across guests. Investigate before first submission.
+
+The new phase probe linked as a console application, unintentionally
+adding a second Glass window behind the moving one. Keep as overlap
+evidence only. Win7/Vista paint counts 1693/1744 per 60 s, submission
+to flip p50 19.234/15.775 ms, p95 28.063/21.700. Neither guest held
+60. First 400 slow detail slots exhausted before the end. Win7 11247
+color regions, zero matching tight source and destination pitches.
+A bulk contiguous copy would not help these regions. With the original
+GUI probe in that same boot, Win7 delivered 3162 paints, 8.759/16.744
+ms submission to flip. The frequent 480x490 region occurred twice
+per flip with overlap and about once without. Do not infer identical
+composition workloads. Keep resize, phase attribution and idle open.
