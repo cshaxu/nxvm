@@ -167,7 +167,11 @@ async function observe(args, executable, native, supervisor) {
     const wait = async (predicate, label) => {
         const deadline = performance.now() + 10000;
         while (!await predicate()) {
-            check(performance.now() < deadline && (await client.request('status')).alive, `${label} failed or timed out`);
+            const status = await client.request('status');
+            if (!status.alive || performance.now() >= deadline) {
+                const screen = status.alive ? (await client.request('console')).text.trimEnd().slice(-400) : '';
+                throw Error(label + ' failed or timed out ' + JSON.stringify(status) + ' ' + screen);
+            }
             await sleep(50);
         }
     };
@@ -270,7 +274,11 @@ async function observe(args, executable, native, supervisor) {
                         const reset = result.desktop_frames.length === 1;
                         const message = reset ? 'Machine reset and paused.' : 'Machine stopped.';
                         await client.request(reset ? 'reset' : 'stop');
-                        await wait(async () => (await client.request('console')).text.includes(message), message);
+                        await wait(async () => {
+                            const {text} = await client.request('console');
+                            const at = text.lastIndexOf(message);
+                            return at >= 0 && text.includes('> ', at + message.length);
+                        }, message);
                         console.log(message);
                         bootStart = performance.now();
                         fresh = false;
