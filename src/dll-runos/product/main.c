@@ -157,9 +157,14 @@ static lib_status dll_runos_product_start(const char *path, const dll_runos_prod
                 kit != LIB_NULL, power, &config->order, &config->network, pixels, bytes,
                 native ? dll_runos_product_present : LIB_NULL, native ? controls : LIB_NULL);
         }
-        if (!machine) return status;
+        /* A failed join leaves live callbacks. Keep their borrowed configuration
+         * alive and bypass the interactive error prompt. */
+        if (!machine) {
+            lib_c_fprintf(lib_c_stderr, "runos: machine join failed (%d), exiting immediately.\n", (int)status);
+            ExitProcess(1);
+        }
         const lib_status cleanup = dll_runos_machine_finish_machine(&machine);
-        if (machine) return cleanup;
+        if (machine) ExitProcess(1);
         if (pixels) lib_win32_virtual_free(pixels, 0, LIB_WIN32_MEM_RELEASE);
         if (cleanup != LIB_STATUS_OK) status = cleanup;
     }

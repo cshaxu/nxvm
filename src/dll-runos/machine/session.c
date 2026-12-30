@@ -305,7 +305,7 @@ lib_status dll_runos_machine_session(x86_core_base_machine_context **core, ibmpc
     driver.frame_published = dll_runos_machine_print_frame;
     emulator_machine *host;
     status = lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &engine.transition);
-    kvm_base_publisher publisher;
+    static kvm_base_publisher publisher;
     if (status == LIB_STATUS_OK) status = kvm_base_publisher_initialize(&publisher);
     if (status == LIB_STATUS_OK) {
         status = emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &host);
