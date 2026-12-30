@@ -1569,3 +1569,56 @@ include scheduling and are not pure GPU time. Of 45600 wide records
 35537 repeated state, programs, constants and extended fields from
 the preceding wide observation. This alone does not establish matching
 source allocation or permission to combine draws.
+
+### Constant blend and dense geometry
+
+Win7 mesh25w 1.15 candidate, same 60 s full desktop pair, 1756
+paint events (29.27/s), 1794 flips, 46125 wide strips and 11926
+readbacks (6496520656 logical bytes). 42.641 process CPU seconds.
+Joining only matching adjacent wide records did not remove the split.
+The temporary tag25w driver recorded the reason in a reserved word
+only in the Overlay. In the motion trace the frequent 16/32 instruction
+pair used six vertex constants and both RGB factors 14. The two
+programs fit, but constant blending alone forced the extended record
+and a group limit of one. Neither program cost nor a queue capacity
+increase justified skipping the original blend value.
+
+Revision 31 and UMD ABI 37 carry packed ARGB in the unused third
+inline mesh word. Legacy hosts retain extended constant blending.
+Depth, program tails, volume, flow, additional samplers, dissimilar
+state, source allocation, target or layout prevent the corresponding
+merge. No batch crosses the unsubmitted command buffer, changes
+source order or completes a fence early. Both WDK targets exercised
+changed factor separation, input register 15 and ordered packing.
+Host GPU test verified all 16 green pixels including multiplied alpha.
+
+c2f521f083 changed ten files (+129/-19), including both tests.
+Win7 SP1 factor25w, development 1.16 Overlay native 1080p. Of
+3600 scans, 1752 paints, 1795 Flip requests. 29.20 paints/s,
+p50/p95/p99/max 33.420/51.008/67.127/85.048 ms. Process CPU
+38.844 s. 7906 wide observations, 23789 draw/transfer calls,
+8978 staged groups (5390144256 logical bytes), 2139735304 upload
+bytes, 423 second preparations. First issue to flip fell from
+19.147/22.466 to 12.003/21.151 ms p50/p95 versus lean25w.
+The 76 s guest window still yielded 2276 single-frame double-refresh
+steps. No frame-rate win. Of 574 complete issue-to-flip spans
+at least 16.667 ms, 570 waited over 5 ms between the preceding
+completion ACK and final issue. Median 8.895 ms versus 0.343 for
+the 1220 shorter spans, source checks 3.366/3.391 and flush
+2.122/2.152 ms. These are elapsed intervals. The final issue
+followed the most recent VSYNC ACK by 2.156 ms in the slow group.
+This does not identify the waiting thread or causal policy.
+
+Vista SP2 factor25v same conditions. 2272 flips and 2233 paints,
+37.22/s against pitch25v 28.10/s. Paint p50/p95/p99/max
+17.009/50.503/82.804/217.025 ms. CPU 58.047 process seconds
+versus 51.83. 11371 staged groups, 2059735452 logical bytes,
+1042136376 upload bytes excluding row padding, 5 second preparations.
+First issue to flip 12.080/21.552 ms. Of 549 spans at least 16.667
+ms, 525 had over 5 ms from preceding completion ACK to final issue.
+Median gap 7.957 ms versus 0.821 on shorter spans. Last VSYNC ACK
+to issue in slow group 0.324 ms. Of 4560 moves across 76 seconds,
+1129 single-frame single-refresh and 1394 single-frame double-refresh
+steps. This improves cadence but leaves both guests below target.
+Development evidence only. No direct presentation, new release,
+second GPU, Vista RTM or end-to-end input qualification claimed.

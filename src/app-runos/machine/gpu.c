@@ -825,8 +825,18 @@ static lib_bool app_runos_machine_same_source(app_runos_machine_gpu *gpu,
     }
     *rows = app_runos_machine_changed_box(copy, pixels, tex->width, tex->height, step);
     if (!rows->bottom) return LIB_TRUE;
-    const UINT offset = rows->top * pitch;
-    lib_memory_copy(copy + offset, pixels + offset, (rows->bottom - rows->top) * pitch);
+    /* Keep the shadow in sync with exactly the rectangle being uploaded.
+     * The trimmed margins have already compared equal. */
+    const UINT span = (rows->right - rows->left) * step;
+    if (span == pitch) {
+        const UINT offset = rows->top * pitch;
+        lib_memory_copy(copy + offset, pixels + offset, (rows->bottom - rows->top) * pitch);
+    } else {
+        for (UINT y = rows->top; y < rows->bottom; ++y) {
+            const UINT offset = y * pitch + rows->left * step;
+            lib_memory_copy(copy + offset, pixels + offset, span);
+        }
+    }
     return LIB_FALSE;
 }
 

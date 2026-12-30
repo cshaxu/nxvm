@@ -1244,6 +1244,7 @@ static void app_runos_test_machine_gpu_refresh(app_runos_machine_engine *engine,
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 20);
     lib_test_assert(pixels[7] == pixels[26]);
+    lib_test_assert(!lib_memory_compare(engine->gpu.input[0].pixels, pixels + 20, 16 * 4));
 
     /* Distant changes on the next row expand both sides. */
     pixels[26] ^= 0x00000100u;
@@ -1263,6 +1264,7 @@ static void app_runos_test_machine_gpu_refresh(app_runos_machine_engine *engine,
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, before + 23);
     lib_test_assert(pixels[6] == 0xff555555u);
+    lib_test_assert(!lib_memory_compare(engine->gpu.input[0].pixels, pixels + 20, 16));
 
     /* Same layout, different content. Revisit after a direct write. */
     original = engine->gpu.input[0].view;
