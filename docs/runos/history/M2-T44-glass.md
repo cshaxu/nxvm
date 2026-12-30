@@ -2515,3 +2515,23 @@ phase error as well as endpoint rate. Need to separate
 deadline settlement backlog from VP execution delays.
 No production, frozen tree, installed disk or release
 changes. Keep immediate read service.
+
+S25 P37. Vista SP2 hb37v, Overlay 1.16 with immediate reads.
+Record target minus published Machine time after settlement
+and whether the preceding VP crossed the recorded deadline.
+128441 samples from 7 s before to 9.5 s after central capture.
+Central 60 s median/p95/p99/maximum lag 0.056/1.426/1.768/
+5.388 ms. At host capture +63.623 s lag peaked at 178.419 ms
+during continuing motion. In the 100 ms beginning at +63.2 s
+all 254 VP turns crossed their previous deadline and lag grew
+from 28 to 67 ms. At +63.7 s only 3 of 166 crossed, lag fell
+from 141 to 84 ms. Guest QPC lag against calibrated TSC
+peaked at 174.68 ms at move 4162. This is real device time
+backlog despite a central QPC endpoint error of -0.0025
+percent. The crossed branch leaves the successor to another
+VP turn to preserve interrupt acknowledgement opportunity.
+
+3257 flips, 3253 paint returns and 3253 ROI changes.
+Issue to flip 9.486/11.020 ms median/p95. ROI intervals
+33.011/50.741/82.587 ms p95/p99/max, 41 over 50 ms.
+Diagnostic only, no installed disk changes.
