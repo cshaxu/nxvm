@@ -3024,3 +3024,23 @@ previous Flip to first issue 19.871 ms, issue to Flip 12.662 ms,
 128 crossed scan and 94 started after multiple ACKs. Faster
 scan alone does not restore cadence. Both guests remain below
 target. Development evidence only, no change to S29 scope.
+
+S28 P2 7dbee2bda4. P3 rejected charging all elapsed host
+service since settlement to a future relative timer at arm.
+Keep the existing overdue edge opportunity and IDE write
+slice. Scratch Win7 SP1 due28w, same full 1080p Overlay pair,
+120 Hz ROI. Normal shutdown. No installed or production delta.
+
+DWM 3600 frames per 3600 refreshes. Issue to Flip 8.157/9.919
+ms median/p95. 3233 Flips, 3226 paint returns and 3226 changes
+(53.77/s), gaps p95/p99/max 33.390/34.634/67.097 ms. 176 over
+33.3 ms and eight over 50. Process 48.672 CPU s. QPC +0.267%.
+Only 3396 central moves, none above 30 ms. Of 61440 RTC edges
+3475 merged vs 825 in wrap28w. 2416 merges followed timer
+wake in host settlement vs 13, of which 1711 vs 11 already
+observed an RTC index. Earlier cancellation can split index
+and acknowledgement. No assertion of timer causality on every
+edge. The diagnostic charge tag overlapped GPU query numbering,
+so no summed savings from that tag. The independent RTC,
+refresh, timer wake and window counters are unaffected.
+Keep the S14 acknowledgement protection. No 60 Hz claim.
