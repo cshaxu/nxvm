@@ -2581,3 +2581,24 @@ Central 60 s, peak lag 3.130 ms, QPC +0.00015 percent.
 Issue to flip 9.009/10.467 ms median/p95. ROI p95/p99/max
 33.065/51.045/83.053 ms, 38 over 50 ms. No production,
 shared component, disk or release changes.
+
+S25 P40. Development-only Vista SP2 hb40v. When a board
+deadline strictly precedes other devices, settle individual
+due steps while FDC DMA has another byte gated at that time
+or the DMA controller has active DRQ. Stop on pending
+interrupt, reset, terminal state, earlier device or host
+target. No new timer threshold. The trial used copied chip
+observations and a single-instance diagnostic marker.
+Neither is a production ownership interface.
+
+1153 settlement batches, 6742 extra steps, at most six per
+batch. Lag still peaked at 158.851 ms, guest QPC lag at
+146.50 ms. Above 10 ms prior lag, only two crossed FDC
+intervals added 0.10 ms. Now 1121 crossed DMA intervals
+added 155.95 ms. Controller active state can outlive DRQ.
+The trial stopped before that work completed.
+
+Central 60 s 3308 flips, 3301 paint returns and 3286 ROI
+changes. Issue to flip 8.989/10.800 ms median/p95. ROI
+p95/p99/max 33.231/49.715/85.285 ms, 29 over 50 ms.
+Process CPU 62.125 s. QPC -0.00078 percent. No release.
