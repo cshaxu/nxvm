@@ -89,6 +89,8 @@ Do not extrapolate across drivers, service packs or editions.
     age, preemption, cancellation, fault handling and recovery.
 26. S26 present eligible textures directly on the host GPU. Preserve
     VGA, RunVBE, direct stores, capture, resize, fullscreen and fallback.
+    Owner deferred the frozen interface change during S21. Keep direct
+    presentation open. No private window, alternate presenter or bypass.
     Require explicit authorization before changing frozen components.
     Target zero avoidable uploads, intermediate readbacks, CPU copies,
     waits and repeated static image transfers. Disclose exceptions.

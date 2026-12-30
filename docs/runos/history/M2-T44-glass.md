@@ -1524,3 +1524,12 @@ Vista's longest movement gap 228.67 ms includes 226.77 ms in
 SetWindowPos. The cycle detail buffer had filled before that move.
 Win7's longest 69.26 ms gap includes 68.93 ms in Sleep(1).
 No exact cross-clock join or PM caller inference from these counts.
+
+### S26 frozen boundary review
+
+Owner deferred changes to the frozen presenter. RunOS scanout keeps
+a previous image and copies all visible pixels to a rotating writer
+on change. KVM Window renders incoming pixels to lib_window_pixels
+before damage and Win32 paint. There is no shared GPU texture,
+ownership handoff or release callback. Direct presentation remains
+open. No bypass or local replacement. S27 is still pending.
