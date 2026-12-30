@@ -1368,6 +1368,16 @@ void nxvm_hardware_chips_fdc8272_advance_at(nxvm_hardware_chips_fdc8272_device *
         nxvm_hardware_chips_fdc8272_complete_transfer(fdc, NXVM_HARDWARE_CHIPS_FDC8272_ST1_OVERRUN);
 }
 
+lib_bool nxvm_hardware_chips_fdc8272_dma_byte_active(const nxvm_hardware_chips_fdc8272_device *fdc, lib_u64 tick)
+{
+    if (fdc == LIB_NULL || fdc->irq || fdc->data.flagINTR || fdc->data.flagNDMA ||
+        !fdc->data.transfer_remaining || fdc->data.reset_pending ||
+        fdc->data.seek_pending_mask || fdc->data.head_unload_mask) return LIB_FALSE;
+    if (fdc->data.service_pending && fdc->data.service_due_tick <= tick) return LIB_FALSE;
+    /* The DMA controller can still own the bus after dropping DRQ. */
+    return fdc->drq || (fdc->data.dma_byte_gate_pending && tick <= fdc->data.next_dma_byte_tick);
+}
+
 lib_status nxvm_hardware_chips_fdc8272_next_due_tick(const nxvm_hardware_chips_fdc8272_device *fdc,
     lib_u64 *out_due_tick)
 {

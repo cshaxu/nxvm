@@ -135,6 +135,7 @@ void nxvm_hardware_chips_fdc8272_refresh(nxvm_hardware_chips_fdc8272_device *fdc
 void nxvm_hardware_chips_fdc8272_poll_ready(nxvm_hardware_chips_fdc8272_device *fdc);
 void nxvm_hardware_chips_fdc8272_advance_at(nxvm_hardware_chips_fdc8272_device *fdc, lib_u64 now);
 /* OK includes due-now; INVALID_STATE means no pending event. */
+lib_bool nxvm_hardware_chips_fdc8272_dma_byte_active(const nxvm_hardware_chips_fdc8272_device *fdc, lib_u64 tick);
 lib_status nxvm_hardware_chips_fdc8272_next_due_tick(const nxvm_hardware_chips_fdc8272_device *fdc, lib_u64 *out_tick);
 lib_status nxvm_hardware_chips_fdc8272_capture(const nxvm_hardware_chips_fdc8272_device *fdc, nxvm_hardware_chips_fdc8272_observation *out_observation);
 #endif

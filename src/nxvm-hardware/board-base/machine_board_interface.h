@@ -353,6 +353,8 @@ lib_status nxvm_hardware_board_base_configure_display(nxvm_hardware_board_base_s
 lib_status nxvm_hardware_board_base_configure_dma(nxvm_hardware_board_base_state *board,
     const nxvm_hardware_board_base_dma_wiring *wiring,
     nxvm_hardware_board_base_dma_request_binding *out_fdc_request);
+lib_bool nxvm_hardware_board_base_isolated_floppy_dma(nxvm_hardware_board_base_state *board,
+    lib_u64 now, lib_u64 due);
 lib_status nxvm_hardware_board_base_get_fdc_dma_request_binding(const nxvm_hardware_board_base_state *board,
     nxvm_hardware_board_base_dma_request_binding *out_binding);
 lib_status nxvm_hardware_board_base_configure_rtc_cmos(nxvm_hardware_board_base_state *board,

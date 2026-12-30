@@ -1,6 +1,7 @@
 #include "lib/types/scalar_interface.h"
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "nxvm-hardware/board-base/machine_board_state.h"
+#include "nxvm-hardware/board-base/fdc.h"
 #include "nxvm-hardware/board-base/vadp.h"
 
 static lib_bool nxvm_hardware_board_base_consider_relative(lib_u64 source_ticks, lib_u64 *io_source_ticks)
@@ -48,26 +49,13 @@ static void nxvm_hardware_board_base_consider_pit(nxvm_hardware_chips_pit825x_de
     (void)nxvm_hardware_board_base_consider_relative(source_ticks, io_source_ticks);
 }
 
-void nxvm_hardware_board_base_deadline_observe(void *owner, lib_u64 now,
+static void nxvm_hardware_board_base_other_deadlines(nxvm_hardware_board_base_state *board, lib_u64 now,
     x86_core_base_machine_attachment_deadline_observation *out_observation)
 {
-    nxvm_hardware_board_base_state *board = owner;
-    lib_u64 device_ticks;
-    lib_u64 due_tick;
-
-    if (out_observation == LIB_NULL) return;
-    *out_observation = (x86_core_base_machine_attachment_deadline_observation){0};
-    if (board == LIB_NULL) return;
+    lib_u64 device_ticks, due_tick;
     if (board->profile_binding.cpu_hold_asserted != LIB_NULL &&
         board->profile_binding.cpu_hold_asserted(board->profile_binding.context))
         out_observation->source_ticks = 1u;
-    const lib_bool dma_pending = nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma);
-    const lib_bool dma_qualified = board->timing_declarations_copied && board->dma_clock_explicit;
-    if (dma_pending && !dma_qualified) {
-        out_observation->l1_compatibility = LIB_TRUE;
-        out_observation->fast_advance_blocked = LIB_TRUE;
-    }
-
     if (board->timing_declarations_copied) {
         if (board->shared_vadp != LIB_NULL &&
             nxvm_hardware_chips_video_ticks_until_event(board->shared_vadp->chip, &device_ticks) ==
@@ -90,18 +78,6 @@ void nxvm_hardware_board_base_deadline_observe(void *owner, lib_u64 now,
             nxvm_hardware_chips_rtc146818_ticks_until_irq(board->shared_rtc, &device_ticks) ==
                 LIB_STATUS_OK && nxvm_hardware_board_base_consider_clock(&board->rtc_clock,
                     device_ticks, &out_observation->source_ticks))
-            out_observation->immediate_due = LIB_TRUE;
-    }
-    if (dma_pending && dma_qualified &&
-        nxvm_hardware_board_base_consider_clock(&board->dma_clock, 1u,
-            &out_observation->source_ticks))
-        out_observation->immediate_due = LIB_TRUE;
-    if (board->fdc_configured &&
-        nxvm_hardware_board_base_fdc_next_due_tick(board->fdc, &due_tick) ==
-        LIB_STATUS_OK) {
-        if (due_tick <= now) out_observation->fast_advance_blocked = LIB_TRUE;
-        if (nxvm_hardware_board_base_consider_absolute(now, due_tick,
-                &out_observation->source_ticks))
             out_observation->immediate_due = LIB_TRUE;
     }
     if (nxvm_hardware_board_base_hdc_next_due_tick(board->hdc, &due_tick) ==
@@ -130,4 +106,57 @@ void nxvm_hardware_board_base_deadline_observe(void *owner, lib_u64 now,
         if (nxvm_hardware_board_base_consider_relative(device_ticks, &out_observation->source_ticks))
             out_observation->immediate_due = LIB_TRUE;
     }
+}
+
+static void nxvm_hardware_board_base_dma_deadlines(nxvm_hardware_board_base_state *board, lib_u64 now,
+    x86_core_base_machine_attachment_deadline_observation *out_observation)
+{
+    lib_u64 due_tick;
+    const lib_bool dma_pending = nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma);
+    const lib_bool dma_qualified = board->timing_declarations_copied && board->dma_clock_explicit;
+    if (dma_pending && !dma_qualified) {
+        out_observation->l1_compatibility = LIB_TRUE;
+        out_observation->fast_advance_blocked = LIB_TRUE;
+    }
+
+    if (dma_pending && dma_qualified &&
+        nxvm_hardware_board_base_consider_clock(&board->dma_clock, 1u,
+            &out_observation->source_ticks))
+        out_observation->immediate_due = LIB_TRUE;
+    if (board->fdc_configured &&
+        nxvm_hardware_board_base_fdc_next_due_tick(board->fdc, &due_tick) ==
+        LIB_STATUS_OK) {
+        if (due_tick <= now) out_observation->fast_advance_blocked = LIB_TRUE;
+        if (nxvm_hardware_board_base_consider_absolute(now, due_tick,
+                &out_observation->source_ticks))
+            out_observation->immediate_due = LIB_TRUE;
+    }
+}
+
+void nxvm_hardware_board_base_deadline_observe(void *owner, lib_u64 now,
+    x86_core_base_machine_attachment_deadline_observation *out_observation)
+{
+    nxvm_hardware_board_base_state *board = owner;
+
+    if (out_observation == LIB_NULL) return;
+    *out_observation = (x86_core_base_machine_attachment_deadline_observation){0};
+    if (board == LIB_NULL) return;
+    nxvm_hardware_board_base_other_deadlines(board, now, out_observation);
+    nxvm_hardware_board_base_dma_deadlines(board, now, out_observation);
+}
+
+lib_bool nxvm_hardware_board_base_isolated_floppy_dma(nxvm_hardware_board_base_state *board,
+    lib_u64 now, lib_u64 due)
+{
+    if (!board || !board->fdc_configured || !board->dma_clock_explicit ||
+        !board->timing_declarations_copied || due <= now ||
+        !nxvm_hardware_chips_fdc8272_dma_byte_active(board->fdc->chip, due) ||
+        !nxvm_hardware_board_base_dma_channel_exclusive(board->shared_dma,
+            board->dma_wiring.fdc_channel)) return LIB_FALSE;
+
+    x86_core_base_machine_attachment_deadline_observation other = {0}, transfer = {0};
+    nxvm_hardware_board_base_other_deadlines(board, now, &other);
+    if (other.immediate_due || (other.source_ticks && other.source_ticks <= due - now)) return LIB_FALSE;
+    nxvm_hardware_board_base_dma_deadlines(board, now, &transfer);
+    return !transfer.immediate_due && transfer.source_ticks == due - now;
 }

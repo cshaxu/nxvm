@@ -38,6 +38,7 @@ void nxvm_hardware_board_base_dma_finalize(nxvm_hardware_board_base_dma_bus *bus
 void nxvm_hardware_board_base_dma_reset(nxvm_hardware_board_base_dma_bus *bus);
 void nxvm_hardware_board_base_dma_advance_transaction(nxvm_hardware_board_base_dma_bus *bus,
     x86_core_base_machine_context *machine, lib_u64 elapsed_ticks);
+lib_bool nxvm_hardware_board_base_dma_channel_exclusive(const nxvm_hardware_board_base_dma_bus *bus, lib_u8 channel);
 lib_bool nxvm_hardware_board_base_dma_has_pending_request(const nxvm_hardware_board_base_dma_bus *bus);
 lib_status nxvm_hardware_board_base_dma_bind_channel(nxvm_hardware_board_base_dma_bus *bus,
     lib_u8 channel, const nxvm_hardware_board_base_dma_channel_provider *provider,

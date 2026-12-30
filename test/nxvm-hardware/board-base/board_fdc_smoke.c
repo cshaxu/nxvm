@@ -1149,11 +1149,15 @@ lib_i32 main(void)
                 failed |= !nxvm_hardware_test_board_base_fdc_command(fdc, port, read_sector, sizeof(read_sector));
                 const lib_u64 byte_origin = nxvm_hardware_test_board_base_observe(fdc).elapsed_ticks;
                 nxvm_hardware_board_base_fdc_advance_at(fdc, byte_origin + 100u);
+                failed |= !nxvm_hardware_board_base_dma_channel_exclusive(board->shared_dma, 2u) ||
+                    nxvm_hardware_board_base_dma_channel_exclusive(board->shared_dma, 1u);
                 failed |= !nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma);
                 nxvm_hardware_test_board_base_dma_transfers(board->shared_dma,
                     machine, machine, 1u, 2u);
                 failed |= fixture.read_count != 1u ||
                     nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma);
+                failed |= !nxvm_hardware_chips_fdc8272_dma_byte_active(fdc->chip, byte_origin + 128u) ||
+                    nxvm_hardware_chips_fdc8272_dma_byte_active(fdc->chip, byte_origin + 129u);
                 nxvm_hardware_board_base_fdc_advance_at(fdc, byte_origin + 127u);
                 failed |= nxvm_hardware_board_base_dma_has_pending_request(board->shared_dma);
                 nxvm_hardware_board_base_fdc_advance_at(fdc, byte_origin + 128u);
@@ -1163,6 +1167,7 @@ lib_i32 main(void)
                 failed |= fixture.read_count != 2u || nxvm_hardware_test_board_base_fdc_port_read(port, 0x03f4u) != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_CB || nxvm_hardware_board_base_pic_irq_source_is_asserted(fdc->connect.irq_source) ||
                     nxvm_hardware_test_board_base_observe(fdc).dma_byte_gate_pending || nxvm_hardware_test_board_base_observe(fdc).next_dma_byte_tick != 0u;
                 nxvm_hardware_board_base_fdc_advance_at(fdc, byte_origin + 229u);
+                failed |= nxvm_hardware_chips_fdc8272_dma_byte_active(fdc->chip, byte_origin + 229u);
                 failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(fdc->connect.irq_source);
                 result[0] = (lib_u8)nxvm_hardware_test_board_base_fdc_port_read(port,
                     fdc_config.data_port);

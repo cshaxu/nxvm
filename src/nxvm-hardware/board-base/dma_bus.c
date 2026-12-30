@@ -467,6 +467,23 @@ static lib_bool nxvm_hardware_board_base_dma_advance_one(nxvm_hardware_board_bas
     return LIB_TRUE;
 }
 
+static lib_bool nxvm_hardware_board_base_dma_no_competitor(nxvm_hardware_chips_dma8237_signals signals,
+    lib_u8 channel)
+{
+    return !(signals.requests & ~(1u << channel)) &&
+        (signals.active_channel == NXVM_HARDWARE_BOARD_BASE_VDMA_CHANNEL_COUNT || signals.active_channel == channel);
+}
+
+lib_bool nxvm_hardware_board_base_dma_channel_exclusive(const nxvm_hardware_board_base_dma_bus *bus, lib_u8 channel)
+{
+    if (bus == LIB_NULL || bus->primary.device == LIB_NULL ||
+        channel >= NXVM_HARDWARE_BOARD_BASE_VDMA_CHANNEL_COUNT) return LIB_FALSE;
+    return nxvm_hardware_board_base_dma_no_competitor(
+        nxvm_hardware_chips_dma8237_get_signals(bus->primary.device), channel) &&
+        (bus->secondary.device == LIB_NULL || nxvm_hardware_board_base_dma_no_competitor(
+            nxvm_hardware_chips_dma8237_get_signals(bus->secondary.device), 0u));
+}
+
 lib_bool nxvm_hardware_board_base_dma_has_pending_request(const nxvm_hardware_board_base_dma_bus *bus)
 {
     lib_bool cascade_request = LIB_TRUE;
