@@ -127,3 +127,34 @@ Eight checks. One call per release with zero payload copies. No new product bran
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S5. |
 | Original Owner Request | Reopen T620 for file ownership, ABI delivery, paths and lifecycle, Windows Large and remote checks. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S3 closure
+
+P1-P3 through 5fb0cafe0a. Owner selected ABI 0.5.621.1.1 independent of the reopened task number. The owner authorized a single Shared image P for this incompatible release and subsequently retired the 32-bit 5160, 5170, OB300 and PC110 receivers. This overrides the old EXECUTION matrix for this delivery. Include the four deletions alongside two hosts and fourteen modules. OB300 and PC110 retain WHP. No change to ordinary private updates.
+
+Both Windows widths passed host.config and the loader including wrong revision suffix, previous size and no query. Both x64 real images passed candidate inspection. Publication, impact and isolated Git handoff tests passed including mixed rejection, complete and private pushes. x86 graph contains none of the four candidate targets. The previous three-field version gate rejected the new declaration before correction.
+
+Eight checks. Fixed bounded comparison once per launch. No guest-loop branches. Descriptor owns identity. One version source. No frontend product map. Loader and publication fixtures cover both sides. Index checks run only for image commits. Both widths assert layout and use the same release tag. Image scans complement the live descriptor check, they cannot establish ABI semantics alone.
+
+## S3 brief
+
+### M5 T620 S3 Guard host ABI layout, services and coherent release delivery
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T620 S2. |
+| Admission And Approval | Owner approved four follow-ups at f33b76b702, reopened T620 after b8a57c33d7 and specified ABI 0.5.621.1.1. |
+| Objective | Guard host ABI layout, services and coherent release delivery. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | f33b76b702 unified frontend plus prior stages. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | Shared EXE, ABI, tools and gates. NXVM Machine and PC DLLs, MyNES, MyRaidenII and RunOS DLLs and matching tests. Freeze A and B src/test. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S5. |
+| Original Owner Request | Reopen T620 for file ownership, ABI delivery, paths and lifecycle, Windows Large and remote checks. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |

@@ -108,13 +108,13 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T620 S3 Guard host ABI layout, services and coherent release delivery
+### M5 T620 S4 Anchor INI paths and bound exceptional teardown
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after T620 S2. |
+| Identifier Mode | Continuation after T620 S3. |
 | Admission And Approval | Owner approved four follow-ups at f33b76b702, reopened T620 after b8a57c33d7 and specified ABI 0.5.621.1.1. |
-| Objective | Guard host ABI layout, services and coherent release delivery. |
+| Objective | Anchor INI paths and bound exceptional teardown. |
 | Non-goals | No user-state edits, Linux builds or A changes. |
 | Reference Baseline | f33b76b702 unified frontend plus prior stages. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
@@ -172,7 +172,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
-| T620 S2 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s2-closure). |
+| T620 S3 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s3-closure). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
