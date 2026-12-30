@@ -147,6 +147,27 @@ Closed on this planning delivery. T44 remains a candidate.
 
 ## Active packet
 
+### M2 T44 S17 Joint release qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S16 P2 1bfbf46625. |
+| Admission And Approval | Owner requested continuous joint delivery and actual hardware Glass. |
+| Original Owner Request | 60 distinct frames/s with Glass on both guests. |
+| Objective | Qualify the integrated S8 through S16 changes on the released host and guest drivers. |
+| Non-goals | No substituted GPU, artificial motion, accelerated clock or hidden failure. |
+| Reference Baseline | [S16 idle](../history/M2-T44-glass.md#s16-idle-wake-cost) and S7 release. |
+| Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
+| Files And ABI Surface | RunOS, shared Core Base and WHP, affected receivers. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, WDDM, coding, performance, source policy and execution. |
+| Verification | One affected Windows delivery, RunOS integrations only. Serial Win7 SP1 and Vista SP2. |
+| Expected Markers | Actual GPU composition, motion and idle, key and resize tails, lifecycle and pixel checks. |
+| Asset Needs | Installed disks, Overlay and approved guest updates, S8 staging under temp.ini. |
+| Reporting Requirements | Report release, coverage, quality, timing, code size and unmet gates separately. |
+| Stop Conditions | Lost ownership, O below 275 GiB, temp.ini limit, guest error or five minutes without progress. |
+| Exit Criteria | Apply the proposal gates. Keep gaps including missing host and guest coverage open. |
+| Similar-Issue Sweep | Basic, Classic, NT5, power, input, recovery and resource visibility. |
+
 ### M2 T44 S16 Idle wake cost
 
 | Field | Required record |
