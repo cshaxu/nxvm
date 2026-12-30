@@ -7,6 +7,17 @@ const { hash } = require('./publication.js');
 const fs = require('node:fs');
 const split = value => value.split('\0').filter(Boolean);
 
+// The build and delivery tools own the install matrix. Neither executable
+// links this inventory. Include newly admitted files before first publication.
+function receiverFiles() {
+    const { apps, outward } = require('./layers.js');
+    const hardware = outward(['x86-core-whp']);
+    return ['assets/nxvm32.exe', 'assets/nxvm64.exe', ...[...apps].flatMap(app => [
+        ...(app === 'runos' ? [] : ['32', '64']),
+        ...(hardware.includes(app) ? ['whp'] : [])
+    ].map(suffix => 'assets/' + app + suffix + '.dll'))].sort();
+}
+
 function receiverOwner(file) {
     if (/^assets\/nxvm(32|64)\.exe$/.test(file)) return 'host';
     return /^assets\/([a-z0-9]+?)(?:32|64|whp)\.dll$/.exec(file)?.[1];
@@ -34,8 +45,12 @@ function impact(base, delivery, from, requested) {
     // Automatic receipts already prove ancestry, fallback is HEAD itself.
     if (baseProof.explicit) git('merge-base', '--is-ancestor', baseline, 'HEAD');
     const inventory = split(git('ls-files', '--cached', '--others', '--exclude-standard', '-t', '-z'));
-    const all = inventory.filter(f => f[0] !== '?').map(f => f.slice(2))
-        .filter(receiverOwner);
+    const all = receiverFiles();
+    for (const entry of inventory) {
+        const file = entry.slice(2);
+        if (/^assets\/[^/]+\.(exe|dll)$/i.test(file) && !all.includes(file))
+            throw Error('Unexpected release image: ' + file);
+    }
     const changed = [...new Set([
         ...split(git('diff', '--no-renames', '--name-only', '-z', baseline)),
         ...split(git('diff', '--no-renames', '--name-only', '--cached', '-z', baseline)),
@@ -101,4 +116,4 @@ function protect(state) {
             throw new Error('Unrelated release changed: ' + file);
 }
 
-module.exports = { impact, protect, preflight, receivers, receiverOwner };
+module.exports = { impact, protect, preflight, receivers, receiverOwner, receiverFiles };

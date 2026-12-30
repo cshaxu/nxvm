@@ -4,20 +4,28 @@
 *.obj
 *.exe
 *.dll
-# Product release artifacts are intentionally versioned with their adjacent
-# editable startup configuration. Protected firmware, media and ROM inputs
-# remain external and ignored by their own paths.
-!/assets/nxvm/**
-!/assets/my5160/**
-!/assets/my5170/**
-!/assets/mynes/**
-!/assets/myraidenii/*.exe
-!/assets/myob300/myob300_0_5_*_x86.exe
-!/assets/myob300/myob300_0_5_*_x64.exe
-!/assets/myob300/myob300_0_5_*_whp.exe
-!/assets/mypc110/mypc110_x86.exe
-!/assets/mypc110/mypc110_x64.exe
-!/assets/mypc110/mypc110_whp.exe
+# Flat release inventory. Keep runtime state private.
+!/assets/my516032.dll
+!/assets/my516064.dll
+!/assets/my517032.dll
+!/assets/my517064.dll
+!/assets/mynes32.dll
+!/assets/mynes64.dll
+!/assets/myob30032.dll
+!/assets/myob30064.dll
+!/assets/myob300whp.dll
+!/assets/mypc11032.dll
+!/assets/mypc11064.dll
+!/assets/mypc110whp.dll
+!/assets/myraidenii32.dll
+!/assets/myraidenii64.dll
+!/assets/nxvm32.dll
+!/assets/nxvm32.exe
+!/assets/nxvm64.dll
+!/assets/nxvm64.exe
+!/assets/nxvmwhp.dll
+!/assets/runoswhp.dll
+/assets/*.cmos
 
 # MyNES integration ROM fixtures are owner-local BYOROM inputs.  Tests may
 # discover them locally, but no ROM bytes are repository artifacts.

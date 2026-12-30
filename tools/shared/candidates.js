@@ -11,12 +11,10 @@ const banners = { nxvm: "Neko's x86 Virtual Machine",
 function identity(app) {
     if (app === 'host') return { banner: 'nxvm:', revision: 'nxvm_backend_query' };
     const banner = banners[app] || 'My' + app.slice(2);
-    if (app === 'runos')
-        return { banner, revision: read('src/app-runos/product/main.c').match(/\.banner = "RunOS ([\d.]+)/)[1] };
     const separate = ['mynes', 'myraidenii'].includes(app);
-    const header = separate ?
+    const header = app === 'runos' ? 'src/app-runos/product/main.c' : separate ?
         'src/app-' + app + '/product/version_interface.h' : 'src/nxvm-product/composition/version.h';
-    const version = separate ? /_PRODUCT_VERSION "([\d.]+)"/ :
+    const version = app === 'runos' ? /\.banner = "RunOS ([\d.]+)"/ : separate ? /_PRODUCT_VERSION "([\d.]+)"/ :
         /^#define NXVM_PRODUCT_COMPOSITION_VERSION "([\d.]+)"$/m;
     const match = read(header).match(version);
     if (!match) throw new Error('Missing release version in ' + header);
@@ -58,10 +56,11 @@ function stampMechanism(tree, ninja, tools, ...products) {
     const linker = cache.match(/^CMAKE_LINKER:FILEPATH=(.+)$/m)[1];
     const edges = read(path.join(tree, 'build.ninja')).match(/^build .+$/gm);
     const common = { format: 3, tree, ninja, tools, linker, linkerHash: hash(linker),
-        declaration: hash('cmake/PublishProducts.cmake'), verifier: hash(__filename),
+        verifier: hash(__filename),
         inspector: hash(require.resolve('./publication.js')), epoch: process.env.SOURCE_DATE_EPOCH };
     const variants = products.flatMap(product => {
         const [id, profile, app] = product.split('|');
+        const declaration = hash(app === 'host' ? 'src/app-host/CMakeLists.txt' : 'cmake/PublishProducts.cmake');
         const source = 'src/app-' + app + (['runos', 'myraidenii', 'mynes'].includes(app) ? '/product' : '') + '/main.c';
         const entry = edges.find(line => line.includes('/' + source + ' | ') && line.includes(app + '.stamp '));
         const match = entry?.match(/^build (.+?): C_COMPILER__\S+_Release .+? \| (\S+\.stamp) /);
@@ -75,7 +74,7 @@ function stampMechanism(tree, ninja, tools, ...products) {
                 return lhs === object || lhs.split(' ').includes(target) || lhs.endsWith(app + '-build-stamp') ||
                     lhs.endsWith(' ' + stamp);
             });
-            return { ...common, id, profile, app, source, digest: hash(source), filename, target,
+            return { ...common, declaration, id, profile, app, source, digest: hash(source), filename, target,
                 wiring, steps: [stamp, object, target] };
         });
     });

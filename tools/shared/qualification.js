@@ -52,6 +52,7 @@ function graphs(dir, rows, component, layers) {
                 ['unit'] : ['unit', 'integration'];
             graph.applies = (name, properties) => {
                 const labels = properties.find(p => p.name === 'LABELS').value;
+                if (labels.includes('host')) return available.has('host');
                 const native = nativeTests.get(name);
                 if (native === 'x86-core-whp') return layers.includes(native) || layers.includes('nxvm-machine');
                 if (native) return variants.some(row => row.whp && row.app === native);
@@ -131,10 +132,11 @@ function receivers(id, app, component, layers, rows) {
     if (profiles[profile]) return [profiles[profile]];
     const available = packages.filter(p => arch === 'x64' || p !== 'x86-core-whp');
     if (profile === 'common') return [...available, 'repository'];
-    if (!layers.length) return [...available, 'repository', ...[...apps].filter(a => !Object.values(profiles).includes(a))];
+    if (!layers.length) return [...available, 'repository', 'host', ...[...apps].filter(a => !Object.values(profiles).includes(a))];
     const variants = rows.filter(row => row.id === id);
     const selected = layers.filter(layer => available.includes(layer) ||
         variants.some(v => v.app === layer));
+    if (variants.some(v => v.app === 'host')) selected.push('host');
     if (arch === 'x64' && layers.includes('x86-core-whp'))
         selected.push('nxvm-machine', 'x86-core-soft');
     return [...new Set(selected)];
@@ -226,6 +228,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
     if (!common && !layers.length) {
         for (const width of ['x64', 'x86']) {
             for (const [owner, cases] of [
+                ['host', ['loader']],
                 ['lib', ['native_midi_output', 'console_broker_display']],
                 ['kvm', ['console_broker_display', 'kvm_frontend', 'kvm_window_modal', 'kvm_window_retirement']],
                 ['x86-core-whp', width === 'x64' ?
@@ -240,7 +243,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         for (const key of ['x64-at', 'x64-xt'])
             if (!plans.has(key)) throw Error('Missing profile: ' + key);
         for (const width of ['x64', 'x86']) {
-            for (const name of ['repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
+            for (const name of ['host.config', 'repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
                 'mynes.integration/NROM', 'myraidenii.integration/window', 'nxvm.integration/window']) {
                 const key = width + '-default.' + name.split('.')[0];
                 if (!plans.get(key)?.has(name)) throw Error('Missing registration: ' + key + '/' + name);

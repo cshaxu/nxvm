@@ -29,6 +29,18 @@ function runosTask() {
     return !/^No active RunOS task\.[^\r\n]*$/.test(body);
 }
 
+// Only a current, explicit owner grant can expand full integration coverage.
+// It does not change RunOS ownership or the eligibility of earlier receipts.
+function jointLarge() {
+    const file = 'docs/nxvm/states/CURRENT.md';
+    if (!fs.existsSync(file)) return false;
+    const parts = fs.readFileSync(file, 'utf8').split(/^## Active packet[ \t]*\r?$/m);
+    if (parts.length !== 2) return false;
+    const body = parts[1].split(/^## /m, 1)[0].trim();
+    return /^### M\d+ T\d+ S\d+ /u.test(body) &&
+        /^\| Verification \| Owner-approved unrestricted Windows Large\. /m.test(body);
+}
+
 function selectBase(explicit, verifierKey) {
     if (explicit) return { baseline: explicit, reliable: true, explicit: true, reason: 'explicit task baseline' };
     try {
@@ -112,4 +124,4 @@ function pendingOutputs(baseline, outputs) {
     }
 }
 
-module.exports = { runosTask, selectBase, recordPush, recordPublication, pendingOutputs };
+module.exports = { runosTask, jointLarge, selectBase, recordPush, recordPublication, pendingOutputs };

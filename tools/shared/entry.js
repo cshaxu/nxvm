@@ -7,7 +7,7 @@ const { randomUUID } = require('node:crypto');
 const { git, head, branch, inputs, handoff } = require('./handoff.js');
 const { hash, verify, publish, rollback } = require('./publication.js');
 const { matrix } = require('./candidates.js');
-const { impact, protect, preflight, receiverOwner } = require('./impact.js');
+const { impact, protect, preflight, receiverOwner, receiverFiles } = require('./impact.js');
 const { execute } = require('./coverage.js');
 const [entry, action = 'full', ...rest] = process.argv.slice(2);
 const runos = require('./baseline.js').runosTask();
@@ -178,7 +178,9 @@ function scopeOf([name = 'full', ...names]) {
     const reason = process.env.NXVM_SELECTION_REASON || (name === 'medium' &&
         names.every(n => n.startsWith('runos.')) ? 'RunOS owner integration coverage' : undefined);
     if (name === 'medium' && !reason?.trim()) throw new Error('Set NXVM_SELECTION_REASON for medium');
-    return { name, names, reason, runos };
+    const joint = runos && delivery && name === 'full' && require('./baseline.js').jointLarge();
+    if (joint) console.log('Owner-approved full coverage including RunOS');
+    return { name, names, reason, runos: runos && !joint };
 }
 
 function recover(id) {
@@ -186,7 +188,7 @@ function recover(id) {
     const transaction = path.resolve(temp.root, id, 'release');
     if (['complete', 'rolled-back'].some(file => fs.existsSync(path.join(transaction, file))))
         throw new Error('Transaction already settled');
-    const targets = git('ls-files', '-z').split('\0').filter(receiverOwner);
+    const targets = receiverFiles();
     rollback(transaction, targets);
     return { phase: 'recovered', id };
 }
@@ -213,7 +215,7 @@ function acquire() {
 async function main() {
     if (!['test', 'delivery'].includes(entry)) throw new Error('Expected test or delivery');
     fs.accessSync('docs/runos/states/CURRENT.md');
-    if (runos) console.log('RunOS packet: restrict integrations to x64-runos');
+    if (runos) console.log('RunOS packet active');
     const { cmake, ctest } = require('./cmake.js');
     const jobs = process.env.NXVM_JOBS || (delivery ? '8' : '4');
     if (!/^[1-8]$/.test(jobs)) throw Error('NXVM_JOBS must be between 1 and 8');
@@ -248,7 +250,7 @@ async function main() {
     if (['app', 'stack'].includes(action) && (!app || args.length > (delivery ? 0 : 1) || (runos && delivery && app !== 'runos')))
         throw Error('Expected an eligible App name and supported scope');
     if (action === 'stack') {
-        if (!git('ls-files', '--', 'assets').split('\n').some(file => receiverOwner(file) === app))
+        if (!receiverFiles().some(file => receiverOwner(file) === app))
             throw Error('Unknown App: ' + app);
         const layer = path.join(dir, 'common');
         fs.mkdirSync(layer);
@@ -309,7 +311,7 @@ async function main() {
     if (recovery) mark('checkpoint');
     state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, state.app, state.layers, recovery);
     mark('tests');
-    state.acceptance = { depth: runos && scope.name === 'full' ? 'runos' : scope.name, test: path.basename(dir), results: state.results };
+    state.acceptance = { depth: scope.runos && scope.name === 'full' ? 'runos' : scope.name, test: path.basename(dir), results: state.results };
     state.phase = 'tested';
     await check(state);
     return state;

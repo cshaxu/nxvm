@@ -98,6 +98,19 @@ function verify(file, target) {
     if (!target.endsWith('.h')) throw Error('implementation import');
     if (from === to) return;
     if (!target.endsWith('_interface.h')) throw Error('private import');
+    if (file === 'src/nxvm_backend_interface.h' && target !== 'src/lib/types/scalar_interface.h')
+        throw Error('non-scalar launch ABI dependency');
+    if (file === 'src/nxvm_pc_backend_interface.h' && target !== 'src/nxvm_backend_interface.h' &&
+        !target.startsWith('src/nxvm-product/composition/') && !target.startsWith('src/lib/types/'))
+        throw Error('PC launch outside composition');
+    if (target === 'src/nxvm_backend_interface.h' &&
+        file !== 'src/nxvm_pc_backend_interface.h' &&
+        !/^src\/app-[^/]+\/(?:product\/|main[.]c$)/.test(file) &&
+        file !== 'src/app-host/config_interface.h' && file !== 'test/app-host/integration/backend.c')
+        throw Error('launch ABI outside App composition');
+    if (target === 'src/nxvm_pc_backend_interface.h' &&
+        !/^src\/app-(?:nxvm|my5160|my5170|myob300|mypc110)\/main[.]c$/.test(file))
+        throw Error('PC launch outside PC entry');
     if ((file === 'src/app-host/config.c' || file === 'test/nxvm-product/setup/ini_fixture_interface.h') && target === 'src/lib/ini/ini_interface.h') return;
     if (file === 'test/app-runos/integration/product/main.c' &&
         target === 'src/app-host/config_interface.h') return;
@@ -105,8 +118,6 @@ function verify(file, target) {
         !target.startsWith('src/lib/') && !target.startsWith('src/kvm/') && !target.startsWith('src/emulator/'))
         throw Error('host imports guest code');
     if (to === 'lib/ini' || to === 'emulator/snapshot') {
-        if (target === 'src/lib/ini/ini_interface.h' &&
-            ['nxvm-product/composition', 'app-mynes/product', 'app-myraidenii/product', 'app-runos/product'].includes(from)) return;
         if (target === 'src/emulator/snapshot/snapshot_interface.h' && from === 'app-mynes/product') return;
         throw Error('unauthorized INI or snapshot');
     }
@@ -189,6 +200,18 @@ assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
     'src/x86-core-base/machine/transaction_interface.h'), /outside backend/);
 
 verify('src/app-host/config.c', 'src/lib/ini/ini_interface.h');
+verify('test/nxvm-product/setup/ini_fixture_interface.h', 'src/lib/ini/ini_interface.h');
+assert.throws(() => verify('src/nxvm_backend_interface.h',
+    'src/nxvm-product/composition/ini_interface.h'), /non-scalar launch/);
+assert.throws(() => verify('src/nxvm_pc_backend_interface.h',
+    'src/nxvm-hardware/chips/video/video_interface.h'), /PC launch outside/);
+verify('src/app-nxvm/main.c', 'src/nxvm_pc_backend_interface.h');
+assert.throws(() => verify('src/app-mynes/product/main.c',
+    'src/nxvm_pc_backend_interface.h'), /PC launch outside/);
+assert.throws(() => verify('src/lib/base/process.c',
+    'src/nxvm_backend_interface.h'), /launch ABI outside/);
+assert.throws(() => verify('src/app-runos/board/pci.c',
+    'src/nxvm_backend_interface.h'), /launch ABI outside/);
 verify('src/app-host/config_interface.h', 'src/nxvm_backend_interface.h');
 verify('test/app-runos/integration/product/main.c', 'src/app-host/config_interface.h');
 assert.throws(() => verify('src/app-runos/product/main.c',
@@ -200,11 +223,14 @@ const wire = 'src/app-runos/addon/wddm/contract.h';
 verify(wire, 'src/app-runos/board/transfer_interface.h');
 assert.throws(() => verify(wire, 'src/app-runos/board/display_interface.h'), /upward import/);
 assert.throws(() => check(files, wire, '#include "runos_shaders.h"'), /unknown include/);
-verify('src/app-runos/product/config.c', 'src/lib/ini/ini_interface.h');
+for (const app of ['app-runos', 'app-mynes', 'app-myraidenii'])
+    assert.throws(() => verify('src/' + app + '/product/config.c',
+        'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
 for (const layer of ['machine', 'board', 'firmware', 'storage'])
     assert.throws(() => verify('src/app-runos/' + layer + '/bad.c',
         'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
-verify('src/nxvm-product/composition/ini.c', 'src/lib/ini/ini_interface.h');
+assert.throws(() => verify('src/nxvm-product/composition/ini.c',
+    'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
 assert.throws(() => verify('src/nxvm-machine/runtime/machine.c',
     'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
 assert.throws(() => verify('src/nxvm-product/composition/ini.c',

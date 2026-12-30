@@ -64,7 +64,7 @@ assert.deepEqual(receivers('x64-xt', undefined, undefined, [], []), ['my5160']);
 assert(!receivers('x86-default', undefined, undefined, [], []).includes('x86-core-whp'));
 const canonical = ['default', 'xt', 'at', 'runos'].flatMap(key =>
     receivers('x64-' + key, undefined, undefined, [], []));
-assert.deepEqual(new Set(canonical), new Set([...apps, 'repository', 'lib', 'kvm', 'emulator',
+assert.deepEqual(new Set(canonical), new Set([...apps, 'host', 'repository', 'lib', 'kvm', 'emulator',
     'x86-debug', 'ibmpc-product', 'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'nxvm-hardware', 'nxvm-machine', 'nxvm-product']));
 assert.equal(new Set(canonical).size, canonical.length);
 const native = receivers(row.id, undefined, undefined, whp, [{ ...row, app: 'nxvm', whp: true }]);

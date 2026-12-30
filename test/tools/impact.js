@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { git, head } = require('../../tools/shared/handoff.js');
-const { impact, protect, preflight, receivers } = require('../../tools/shared/impact.js');
+const { impact, protect, preflight, receivers, receiverFiles } = require('../../tools/shared/impact.js');
 // Path policy has no Git dependency. Exercise it independently of
 // the real index, ancestry and worktree transitions below.
 const products = ['assets/runoswhp.dll', 'assets/nxvm64.exe'];
@@ -23,6 +23,7 @@ const native = [...pc.map(k => 'assets/' + k + 'whp.dll'), products[0]];
 const soft = [...pc, 'my5160', 'my5170', 'myraidenii'].flatMap(k =>
     ['32', '64'].map(a => 'assets/' + k + a + '.dll'));
 const roster = [...native, ...soft, 'assets/mynes64.dll', 'assets/mynes32.dll', 'assets/nxvm64.exe', 'assets/nxvm32.exe'];
+assert.deepEqual(receiverFiles(), [...roster].sort());
 const whp = ['src/x86-core-whp/executor.c', 'test/x86-core-whp/integration/machine_smoke.c'];
 const selected = paths => receivers(paths, roster, true, true).outputs;
 assert.deepEqual(selected(['src/app-host/main.c']), roster);
@@ -80,6 +81,16 @@ try {
     fs.mkdirSync('docs/runos/states', { recursive: true });
     write('docs/runos/states/CURRENT.md', '## Active packet\n');
     assert.equal(selectBase().baseline, base);
+    const { jointLarge } = require('../../tools/shared/baseline.js');
+    const packet = 'docs/nxvm/states/CURRENT.md';
+    const grant = '### M1 T2 S3 Example\n| Verification | Owner-approved unrestricted Windows Large. Scope |';
+    assert(!jointLarge());
+    fs.mkdirSync(path.dirname(packet), { recursive: true });
+    write(packet, '## Active packet\nNo active task.\n## Earlier\n' + grant);
+    assert(!jointLarge());
+    write(packet, '## Active packet\n' + grant);
+    assert(jointLarge());
+    fs.unlinkSync(packet);
     const closed = '## Active packet\r\n\r\nNo active RunOS task. T41 closed.\r\n';
     write('docs/runos/states/CURRENT.md', closed + '\r\n## Earlier deliveries\r\n### M2 T41 S9');
     assert(!selectBase().reliable);

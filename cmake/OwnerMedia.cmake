@@ -18,7 +18,6 @@ function(owner_media app mode target probe helper deadline)
 endfunction()
 
 if(REPOSITORY_BUILD_MYNES)
-    add_dependencies(app-mynes-test-diagnostic-owner-rom-probe app-mynes-test-integration-product-console)
     owner_media(mynes NROM app-mynes app-mynes-test-diagnostic-owner-rom-probe
         app-mynes-test-diagnostic-controller-input-probe 600 "$<TARGET_FILE:app-mynes-test-integration-product-console>")
     foreach(cart IN ITEMS MMC1 UXROM MMC3 MMC3_SMB3 MMC3_TMNT3)
