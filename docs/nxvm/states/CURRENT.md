@@ -118,7 +118,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Non-goals | Preserve local values unless specifically approved. No Linux builds or A/B changes. |
 | Reference Baseline | c3f946bfa2. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | Shared ABI tag, release checks and rule, RunOS native expectation, all Windows images. No layout change. |
+| Files And ABI Surface | Shared ABI tag, release checks and rule, RunOS native expectation, all Windows images. Compact EXE startup hint. No layout change. |
 | Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
 | Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
 | Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
@@ -126,7 +126,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Reporting Requirements | Record the S6 correction and version checks. |
 | Stop Conditions | Mixed versions, conflicting work or weakened obligations. |
 | Exit Criteria | Windows Large, all 16 image versions and digests, eight-point review and remote verification. |
-| Original Owner Request | Use the S6 version 0.5.620.6 without P. |
+| Original Owner Request | Use the S6 version 0.5.620.6 without P. Print the help hint directly under Current Machine instead of the full help page. |
 | Similar-Issue Sweep | Check CMake, JS, RunOS and all Windows receivers. |
 
 ### M5 Td S213 temporary output policy

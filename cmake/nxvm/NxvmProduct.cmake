@@ -1499,7 +1499,7 @@ endif()
 
 # Each VM module contains only the selected binding and firmware.
 function(add_current_vm_artifact target version)
-    if(NOT version MATCHES "^[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+[.][0-9]+$")
+    if(NOT version MATCHES "^[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+$")
         message(FATAL_ERROR "Invalid NXVM current artifact version: ${version}")
     endif()
     add_library(dll-${NXVM_DLL_NAME}-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")
