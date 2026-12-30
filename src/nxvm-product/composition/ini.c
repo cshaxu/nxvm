@@ -1,3 +1,4 @@
+#include "lib/types/file_interface.h"
 #include "lib/base/process_interface.h"
 #include "lib/storage/mode_interface.h"
 #include "lib/types/memory_interface.h"
@@ -71,7 +72,11 @@ lib_status nxvm_product_composition_ini_apply(const nxvm_product_composition_set
     if (!nxvm_product_composition_ini_copy(request.file_name, sizeof(request.file_name),
             (const lib_u8 *)name)) return LIB_STATUS_INVALID_ARGUMENT;
     if (settings->memory && !nxvm_product_composition_ini_memory((const lib_u8 *)settings->memory,
-            &request.memory_bytes)) return LIB_STATUS_INVALID_ARGUMENT;
+            &request.memory_bytes)) {
+        lib_c_fprintf(lib_c_stderr, "nxvm.ini [machine] memory_kib=%.256s: expected an unsigned KiB count.\n",
+            settings->memory);
+        return LIB_STATUS_INVALID_ARGUMENT;
+    }
 
     for (lib_size i = 0; i < 2u * NXVM_PRODUCT_COMPOSITION_REQUEST_MEDIA_SLOT_COUNT; ++i) {
         const lib_size slot = i % NXVM_PRODUCT_COMPOSITION_REQUEST_MEDIA_SLOT_COUNT;
@@ -81,17 +86,29 @@ lib_status nxvm_product_composition_ini_apply(const nxvm_product_composition_set
         lib_storage_medium_mode *mode = floppy ? &request.floppy_mode[slot] : &request.fixed_disk_mode[slot];
         *mode = LIB_STORAGE_MEDIUM_OVERLAY;
         const char *value = settings->path[i];
+        const char *drive = floppy ? "floppy_disk" : "fixed_disk";
         if (!value) {
-            if (settings->mode[i]) return LIB_STATUS_INVALID_ARGUMENT;
+            if (settings->mode[i]) {
+                lib_c_fprintf(lib_c_stderr, "nxvm.ini [machine] %s%u_mode=%.256s requires %s%u.\n",
+                    drive, (unsigned)slot, settings->mode[i], drive, (unsigned)slot);
+                return LIB_STATUS_INVALID_ARGUMENT;
+            }
             continue;
         }
         if (*count != slot || !*value || lib_text_find_character(value, '|') ||
             !nxvm_product_composition_ini_copy(path, NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX,
                 (const lib_u8 *)value) ||
             (value[1] != ':' && !lib_base_process_resolve((char *)path,
-                NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX, anchor)) ||
-            (settings->mode[i] && !lib_storage_mode_parse(settings->mode[i], LIB_FALSE, mode)))
+                NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX, anchor))) {
+            lib_c_fprintf(lib_c_stderr, "nxvm.ini [machine] %s%u=%.256s: invalid path or missing earlier drive.\n",
+                drive, (unsigned)slot, value);
             return LIB_STATUS_INVALID_ARGUMENT;
+        }
+        if (settings->mode[i] && !lib_storage_mode_parse(settings->mode[i], LIB_FALSE, mode)) {
+            lib_c_fprintf(lib_c_stderr, "nxvm.ini [machine] %s%u_mode=%.256s: invalid storage mode.\n",
+                drive, (unsigned)slot, settings->mode[i]);
+            return LIB_STATUS_INVALID_ARGUMENT;
+        }
         ++*count;
     }
     *out_request = request;

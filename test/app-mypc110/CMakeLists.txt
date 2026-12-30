@@ -196,7 +196,7 @@ if(WIN32 AND TARGET app-mypc110)
         add_dependencies(build-integration-tests app-mypc110-test-integration-cmos-product)
     endif()
     add_test(NAME mypc110.integration/dstn-cmos-product
-        COMMAND app-mypc110-test-integration-cmos-product $<TARGET_FILE:app-host> $<TARGET_FILE:app-mypc110>
+        COMMAND app-mypc110-test-integration-cmos-product ${repository_test_host} $<TARGET_FILE:app-mypc110>
             "${NXVM_TEMP}/current")
     set_tests_properties(mypc110.integration/dstn-cmos-product PROPERTIES
         LABELS "integration;mypc110" TIMEOUT 30 RUN_SERIAL TRUE)
@@ -205,7 +205,7 @@ if(WIN32 AND TARGET app-mypc110)
             add_dependencies(app-mypc110-test-integration-cmos-product app-mypc110-whp)
         endif()
         add_test(NAME mypc110.integration/dstn-cmos-host
-            COMMAND app-mypc110-test-integration-cmos-product $<TARGET_FILE:app-host> $<TARGET_FILE:app-mypc110-whp>
+            COMMAND app-mypc110-test-integration-cmos-product ${repository_test_host} $<TARGET_FILE:app-mypc110-whp>
                 "${NXVM_TEMP}/current" host)
         set_tests_properties(mypc110.integration/dstn-cmos-host PROPERTIES
             LABELS "integration;mypc110" TIMEOUT 60 RUN_SERIAL TRUE)

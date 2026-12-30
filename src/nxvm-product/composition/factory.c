@@ -1,3 +1,4 @@
+#include "lib/types/file_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 
@@ -92,8 +93,22 @@ lib_status nxvm_product_composition_compose_machine(const nxvm_product_compositi
     }
 
     /* Create consumes the prepared profile even when creation fails. */
+    const unsigned floppy = construction.floppy_slot_count;
+    const unsigned fixed = construction.fixed_disk_slot_count;
     status = nxvm_machine_runtime_create(&config, &construction, &machine);
-    if (status != LIB_STATUS_OK) return status;
+    if (status != LIB_STATUS_OK) {
+        if (request->floppy_count > floppy || request->fixed_disk_count > fixed) {
+            const lib_bool fdd = request->floppy_count > floppy;
+            const char *key = fdd ? "floppy_disk" : "fixed_disk";
+            const unsigned slot = fdd ? floppy : fixed;
+            lib_c_fprintf(lib_c_stderr,
+                "%s: nxvm.ini [machine] %s%u=%.256s: only %u %s drive(s). Remove %s%u and %s%u_mode.\n",
+                binding->name, key, slot, (const char *)(fdd ? request->floppy[slot] : request->fixed_disk[slot]),
+                slot, fdd ? "floppy" : "fixed", key, slot, key, slot);
+        } else lib_c_fprintf(lib_c_stderr, "%s: machine creation failed (status %d).\n",
+            binding->name, (int)status);
+        return status;
+    }
     status = nxvm_machine_runtime_set_speed(machine, binding->initial_speed);
     if (status == LIB_STATUS_OK)
         status = nxvm_machine_runtime_describe_emulator_driver(machine, &driver);
