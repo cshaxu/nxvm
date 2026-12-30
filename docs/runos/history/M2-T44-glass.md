@@ -1439,3 +1439,26 @@ takes just the first draw of a different target and can split the
 remaining list. Investigate in S24. Paint p50/95/99/max ms
 33.341/50.876/66.893/84.799. Submit to flip request p50/95
 19.229/28.044 ms. No material smoothness gain or final acceptance.
+
+## S24 Posted visibility
+
+1933103e66 production +15/-7 tests +12/-3. Continue independent
+posted lists only while the current target is safe and the other
+pending target is disjoint or its exact sampler remains resident.
+GPU test passed with paired draws, a changed shorter view requiring
+publication, a clipped predecessor and ordered ACK checks.
+
+Win7 pair24w native development Overlay, DWM enabled, 4560 moves,
+60 s. 1793 flip requests, 1755 paints. 1712 prepared groups of
+2 to 11 draws, 888 GPU forwards (835430400 bytes). No second
+color copy before preceding completion ACK in these groups. This
+measures outstanding submissions, not simultaneous shader execution.
+7888 uploads (2512485772 bytes), 6165062304 seed bytes, 11871 color
+readbacks (6474773456 bytes). Prior 12892 groups in pair23w fell
+7.9 percent. Five/nine groups in 1065/727 complete flip intervals.
+19189 BLIT rectangles (593629816 logical bytes). Example between
+primary and small target draws copies 1632 bytes x 44 rows from
+676080 to 38375424. A draw-only list cannot cross that transfer.
+Submit to flip p50/95/99/max 18.486/23.725/26.099/71.837 ms,
+paint gaps 33.395/50.775/66.630/86.110 ms. 29.25 paints/s.
+Keep 60 Hz and visibility work open. No guest protocol change.
