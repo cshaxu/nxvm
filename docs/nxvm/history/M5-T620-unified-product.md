@@ -158,3 +158,32 @@ Eight checks. Fixed bounded comparison once per launch. No guest-loop branches. 
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S5. |
 | Original Owner Request | Reopen T620 for file ownership, ABI delivery, paths and lifecycle, Windows Large and remote checks. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S4 closure
+
+P1-P4 through ee57265fd0. Drive-relative media names previously escaped the INI anchor or were prefixed as ordinary filenames. PC, NES and RaidenII reject them before I/O, including bare drives. RunOS already rejected these names. Relative, drive-rooted and UNC checks retained. Corrected a test variable collision before three x64 focused test passes. RunOS WHP and software test builds passed. Failed joins and failed destroy retries retain borrowed state to process exit without prompting. Exceptional join failure reviewed statically, not injected.
+
+Eight checks. Constant-time path guard. No guest-loop branch changes. Resource checks remain with the consuming product. Reused the base resolver. No changes in frozen directories. Matching path regressions and manifests. Three focused executables before Large. Consistent invalid argument handling with existing product diagnostics and return conventions.
+
+## S4 brief
+
+### M5 T620 S4 Anchor INI paths and bound exceptional teardown
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T620 S3. |
+| Admission And Approval | Owner approved four follow-ups at f33b76b702, reopened T620 after b8a57c33d7 and specified ABI 0.5.621.1.1. |
+| Objective | Anchor INI paths and bound exceptional teardown. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | f33b76b702 unified frontend plus prior stages. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | Shared EXE, ABI, tools and gates. NXVM Machine and PC DLLs, MyNES, MyRaidenII and RunOS DLLs and matching tests. Freeze A and B src/test. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S5. |
+| Original Owner Request | Reopen T620 for file ownership, ABI delivery, paths and lifecycle, Windows Large and remote checks. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
