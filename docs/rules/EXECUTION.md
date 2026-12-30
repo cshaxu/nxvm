@@ -907,26 +907,10 @@ whole run. Never silently turn a targeted recovery into a full run.
 
 ### RunOS integration boundary
 
-An explicit owner grant recorded as `Owner-approved unrestricted Windows Large.`
-at the start of the active NXVM Verification field expands delivery full to
-include all applicable integrations while retaining the entire RunOS set.
-The grant expires with that packet. Keep the RunOS packet unchanged.
-
-Owner exception after NXVM T602. During an active numeric RunOS packet
-this overrides all integration expansion rules, including Shared or mixed
-edits, broad fallback, final S and T gates and retries. Run no other App
-integration. Small runs no integrations. For acceptance discover every
-RunOS integration from the x64 RunOS graph and execute that complete set
-only. Keep required RunOS guest, performance and manual release checks.
-Development may select fewer checks but cannot run foreign integrations.
-Never relabel an integration as a unit to bypass this limit.
-
-Select builds, release variants, all units, independent package checks,
-static gates and frozen-tree verification by actual impact as before.
-Log exclusions and identify RunOS acceptance separately from unrestricted
-full receipts. Never advance another product's full baseline with it.
-Use the canonical Windows entries and the active packet in RunOS Current.
-Do not supply manual test lists or invoke raw CTest to widen selection.
+Task headings do not restrict other Apps. Select by actual inputs and
+consumers. Keep resource leases for shared workspaces, desktops and
+publication. A selected RunOS full or medium requires its complete guest
+suite. A historical restricted receipt cannot qualify another owner.
 
 ### Verification depth
 

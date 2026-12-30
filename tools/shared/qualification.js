@@ -255,16 +255,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
 
 async function validate(dir, state, scope) {
     const { plans, trees, registrations } = await discover(dir, state.rows, state.build, state.app, state.component, state.layers, state.pcUnitsOnly);
-    const chosen = select(plans, scope.name, scope.names, scope.runos);
-    if (scope.runos) {
-        const integrations = chosen.filter(r => r.group === 'integration');
-        if (state.outputs && scope.name !== 'small' && !integrations.length)
-            throw Error('RunOS delivery requires its guest graph');
-        const total = [...plans.values()].reduce((n, p) =>
-            n + [...p.values()].filter(g => g === 'integration').length, 0);
-        console.log('RunOS integrations', integrations.length, 'excluded', total - integrations.length);
-    }
-
+    const chosen = select(plans, scope.name, scope.names);
     if (scope.name === 'medium' && scope.names.some(name => name.startsWith('runos.'))) {
         for (const [name, group] of plans.get('x64-runos'))
             if (group === 'integration' && !scope.names.includes(name))

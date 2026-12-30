@@ -10,7 +10,6 @@ const { matrix } = require('./candidates.js');
 const { impact, protect, preflight, receiverOwner, receiverFiles } = require('./impact.js');
 const { execute } = require('./coverage.js');
 const [entry, action = 'full', ...rest] = process.argv.slice(2);
-const runos = require('./baseline.js').runosTask();
 const delivery = entry === 'delivery';
 const temp = require('./temp.js');
 const dir = path.resolve(temp.root, 'run-' + randomUUID());
@@ -170,7 +169,6 @@ async function build(cmake, supervisor, app, from, selection) {
 
 function scopeOf([name = 'full', ...names]) {
     if (!delivery && name === 'unit') name = 'small';
-    if (runos && delivery && name === 'medium' && !names.length) name = 'full';
     const valid = delivery ? ['small', 'medium', 'full'] : ['small', 'integration', 'full'];
     if (!valid.includes(name) || (name === 'medium') !== Boolean(names.length) ||
         new Set(names).size !== names.length || names.some(n => !/^\S+$/.test(n)))
@@ -178,9 +176,7 @@ function scopeOf([name = 'full', ...names]) {
     const reason = process.env.NXVM_SELECTION_REASON || (name === 'medium' &&
         names.every(n => n.startsWith('runos.')) ? 'RunOS owner integration coverage' : undefined);
     if (name === 'medium' && !reason?.trim()) throw new Error('Set NXVM_SELECTION_REASON for medium');
-    const joint = runos && delivery && name === 'full' && require('./baseline.js').jointLarge();
-    if (joint) console.log('Owner-approved full coverage including RunOS');
-    return { name, names, reason, runos: runos && !joint };
+    return { name, names, reason };
 }
 
 function recover(id) {
@@ -214,8 +210,6 @@ function acquire() {
 
 async function main() {
     if (!['test', 'delivery'].includes(entry)) throw new Error('Expected test or delivery');
-    fs.accessSync('docs/runos/states/CURRENT.md');
-    if (runos) console.log('RunOS packet active');
     const { cmake, ctest } = require('./cmake.js');
     const jobs = process.env.NXVM_JOBS || (delivery ? '8' : '4');
     if (!/^[1-8]$/.test(jobs)) throw Error('NXVM_JOBS must be between 1 and 8');
@@ -247,7 +241,7 @@ async function main() {
     if (!delivery && action === 'common')
         return common(dir, cmake, supervisor, scopeOf(rest.length ? rest : ['unit']));
     const app = action === 'app' || (!delivery && action === 'stack') ? id : undefined;
-    if (['app', 'stack'].includes(action) && (!app || args.length > (delivery ? 0 : 1) || (runos && delivery && app !== 'runos')))
+    if (['app', 'stack'].includes(action) && (!app || args.length > (delivery ? 0 : 1)))
         throw Error('Expected an eligible App name and supported scope');
     if (action === 'stack') {
         if (!receiverFiles().some(file => receiverOwner(file) === app))
@@ -311,7 +305,7 @@ async function main() {
     if (recovery) mark('checkpoint');
     state.results = await qualification.prove(dir, supervisor, plan, receipt.jobs, state.app, state.layers, recovery);
     mark('tests');
-    state.acceptance = { depth: scope.runos && scope.name === 'full' ? 'runos' : scope.name, test: path.basename(dir), results: state.results };
+    state.acceptance = { depth: scope.name, test: path.basename(dir), results: state.results };
     state.phase = 'tested';
     await check(state);
     return state;

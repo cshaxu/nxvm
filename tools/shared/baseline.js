@@ -17,30 +17,6 @@ const recordPath = (ref = branch()) => path.join(ledger(), createHash('sha256')
 const read = file => JSON.parse(fs.readFileSync(file));
 const empty = reason => ({ reason, baseline: null, reliable: false });
 
-// Task ownership is independent of changed paths and the release owners.
-function runosTask() {
-    const file = 'docs/runos/states/CURRENT.md';
-    if (!fs.existsSync(file)) return false;
-    const packet = fs.readFileSync(file, 'utf8').split(/^## Active packet[ \t]*\r?$/m);
-    // Retain the restriction on incomplete or ambiguous packets. T41 kept
-    // the heading after closure and recorded inactivity in its first line.
-    if (packet.length !== 2) return packet.length > 2;
-    const body = packet[1].split(/^## /m, 1)[0].trim();
-    return !/^No active RunOS task\.[^\r\n]*$/.test(body);
-}
-
-// Only a current, explicit owner grant can expand full integration coverage.
-// It does not change RunOS ownership or the eligibility of earlier receipts.
-function jointLarge() {
-    const file = 'docs/nxvm/states/CURRENT.md';
-    if (!fs.existsSync(file)) return false;
-    const parts = fs.readFileSync(file, 'utf8').split(/^## Active packet[ \t]*\r?$/m);
-    if (parts.length !== 2) return false;
-    const body = parts[1].split(/^## /m, 1)[0].trim();
-    return /^### M\d+ T\d+ S\d+ /u.test(body) &&
-        /^\| Verification \| Owner-approved unrestricted Windows Large\. /m.test(body);
-}
-
 function selectBase(explicit, verifierKey) {
     if (explicit) return { baseline: explicit, reliable: true, explicit: true, reason: 'explicit task baseline' };
     try {
@@ -49,14 +25,13 @@ function selectBase(explicit, verifierKey) {
         if (!fs.existsSync(file)) return empty('no verified delivery for this checkout and branch');
         const index = read(file);
         if (index.version !== 1) return empty('unknown receipt version');
-        const runos = runosTask();
         for (const record of index.records) {
             const file = temp.evidence(record.file);
             if (!/^[a-f0-9]{40}$/.test(record.head) || !fs.existsSync(file)) continue;
             const proof = read(file);
             if (hash(file) !== record.digest || proof.rc !== 0 || !['push', 'commit-push'].includes(proof.action) ||
                 proof.entry !== 'delivery' || proof.state.phase !== 'tested' ||
-                !(proof.state.acceptance?.depth === 'full' || (runos && proof.state.acceptance?.depth === 'runos')) ||
+                proof.state.acceptance?.depth !== 'full' ||
                 proof.state.head !== record.head ||
                 proof.state.pushed !== record.head || proof.state.ref !== ref) continue;
             if (verifierKey && proof.state.acceptance.results?.verifiers?.key !== verifierKey) continue;
@@ -76,7 +51,7 @@ function selectBase(explicit, verifierKey) {
 function recordPush(file, receipt) {
     const state = receipt.state;
     if (receipt.rc !== 0 || !['push', 'commit-push'].includes(receipt.action) || state?.phase !== 'tested' ||
-        !['full', 'runos'].includes(state.acceptance?.depth) || state.pushed !== head()) return;
+        state.acceptance?.depth !== 'full' || state.pushed !== head()) return;
     // Several Ps can share this qualification. Do not move past uncommitted
     // product changes, including deleted, staged and untracked inputs.
     const outstanding = git('status', '--porcelain=v1', '--no-renames', '--untracked-files=all', '-z')
@@ -124,4 +99,4 @@ function pendingOutputs(baseline, outputs) {
     }
 }
 
-module.exports = { runosTask, jointLarge, selectBase, recordPush, recordPublication, pendingOutputs };
+module.exports = { selectBase, recordPush, recordPublication, pendingOutputs };
