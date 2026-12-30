@@ -1040,3 +1040,64 @@ and no-device budgets covered. Local Windows incremental compile,
 scanout, GPU and control tests passed. Candidate under review for
 both guests in S15/S16. No release claim. Keep the timer wake cost,
 remaining overlaps, calibration and pause evidence open.
+
+### S15 Frame deadlines
+
+Win7 SP1 frame15w, 1.13 pair, 664 by 521, DWM enabled, S14 P4
+development candidate. Capture guest TSC around SetWindowPos and after
+DwmGetCompositionTimingInfo. Record counters in guest RAM. Only after
+motion, export the trace as redundant byte and nibble pixels. In the
+same DPI context the captured surface was 664 by 521. The cursor
+overlapped the export. Exclude the rectangle x 288 through 383 and y
+202 through 234 relative to the export. All remaining pixel channels
+agreed. 33 gaps affect 165 scan intervals, including eight unchanged.
+Host events are independent of that export.
+
+Host start 12146.993776 s, 3600 scan intervals. 3411 flips and 3411
+changed scans, 3410 external changes, scan p50/95/99 16.687/32.833/
+33.610 ms, process CPU 34.859 s. 10239 GPU submissions and collections.
+591 overlapping RTC periods. All 4560 motion requests took 76.004 s
+multimedia and 76.740 s host. QPF 1889501. DWM refresh count increased
+3598 between first and last readable move in the host window. Frame
+counter advanced equally, displayed field stayed zero. Move cost
+p50/95/99 0.633/3.949/7.780 ms, timing query and sampling overhead
+28/109/334 us. No timing API failure.
+
+Of 189 unchanged intervals 174 had no new submit, 15 had submit and
+no flip. Across fully observed intervals 159 had no completed move
+and 120 had two or more. Matching each unchanged scan to the current
+interval gave 16 without a move. Matching to the preceding interval
+gave 85 without, 98 with one, one with multiple and five unknown.
+Two, three and four intervals earlier gave 39, 26 and 32 without a
+move. This measures phase association, not definitive DWM causality.
+Normal X shutdown. The installed disk remains unmodified.
+
+Vista SP2 frame15v, same pair, budget, motion and capture size. Move
+the cursor outside the export after measurement. All 4560 records
+validated, no DWM timing errors. Host 76.751911 s and multimedia
+76.000 s. During 60 s from 12600.499148, 3573 moves, 3600 scans,
+3374 flips, 3371 changed scans and 3370 external changes. Scan gaps
+p50/95/99 16.680/33.052/33.779 ms. CPU 41.406 s. 10143 GPU submissions
+and collections, 468 periodic overlaps. Of 229 unchanged intervals,
+219 had no new submission or flip, seven had submission without flip
+and three had a flip. 231 intervals had no completed move, 158 had
+multiple. Of the 229, 42 had no move in that interval, 143 had none
+one interval earlier, 68 two earlier. Move p50/95/99 0.759/3.346/11.329
+ms. Sampling cost 85/497/5540 us includes scheduling and is material.
+
+Longest scan gap 216.908 ms from 12636.353631. Previous query ended
+12636.329674, next move began 12636.539230. Twelve unchanged scans
+with no new GPU work. In the first 183.198 ms between runtime samples,
+zero HLT, 11657 native PM reads among 12099 I/O instructions, 77.206
+ms VP runtime including 47.550 ms hypervisor, 45.454 ms I/O intercept
+time. Counters overlap. No evidence of a blocked GPU queue. The common
+sampled read site 8162cda0 does not identify the caller. Do not infer
+the RTM boot caller from this SP2 motion trace.
+
+Follow-on idle interval 12707.751423 to 12767.751423, sidebar and
+update notification visible. 44 changed scans, 44 flips, 174 GPU
+submissions and collections, 3840 RTC requests and acknowledgements,
+5.188 CPU seconds. Inside 59.983 s of counter coverage, 2.030 s VP
+runtime, 12365 cancellations, 68275 PM reads. No confirmed pause
+transition from the keyboard probe. Normal X exit. Keep S14 clock
+and S15 full visibility and long-tail gates open.
