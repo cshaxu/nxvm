@@ -19,34 +19,27 @@ function releases(git, evidence, head, units) {
         const name = step.name.replace('-pair-', '-');
         if (gates?.[name]?.total !== step.count) throw new Error('Unit inventory count changed ' + name);
     }
-    const expected = new Set();
-    for (const product of ['nxvm', 'my5160', 'my5170', 'myob300',
-        'mypc110', 'myraidenii', 'mynes']) {
-        for (const arch of ['x86', 'x64']) expected.add(product + '/' + arch);
-    }
-    for (const product of ['nxvm', 'myob300', 'mypc110']) expected.add(product + '/whp');
+    const { receiverFiles, receiverOwner } = require('../shared/impact.js');
+    const expected = new Set(receiverFiles());
     const files = new Map();
+    const config = 'assets/nxvm.ini';
     for (const row of releases) {
-        const { product, arch, ini } = row;
-        const variant = row.backend === 'WHP' && arch === 'x64' ? 'whp' :
-            row.backend === 'software' && ['x64', 'x86'].includes(arch) ? arch : '';
-        if (!expected.delete(product + '/' + variant) || row.machine !== (arch === 'x86' ? 332 : 34404) ||
-            !/^assets\/[a-z0-9]+\/[a-z0-9_]+\.exe$/.test(row.path) ||
-            !row.path.startsWith('assets/' + product + '/') || !row.path.endsWith('_' + variant + '.exe') ||
-            ini !== product + '.ini') throw new Error('Invalid release row ' + row.path);
-        const config = 'assets/' + product + '/' + ini;
+        const product = receiverOwner(row.path);
+        const arch = /32\.(dll|exe)$/.test(row.path) ? 'x86' : 'x64';
+        const kind = product === 'host' ? 'host' : row.path.endsWith('whp.dll') ? 'WHP' : 'software';
+        if (!expected.delete(row.path) || row.product !== product ||
+            row.arch !== arch || row.machine !== (arch === 'x86' ? 332 : 34404) ||
+            row.backend !== kind || row.ini !== 'nxvm.ini')
+            throw new Error('Invalid release row ' + row.path);
         if (files.has(config) && files.get(config) !== row.ini_sha256)
             throw new Error('Conflicting INI digests ' + config);
         files.set(config, row.ini_sha256);
         files.set(row.path, row.sha256);
     }
-    if (expected.size || files.size !== 27) throw new Error('Incomplete release inventory');
-    for (const product of new Set(releases.map(row => row.product))) {
-        const directory = 'assets/' + product;
-        for (const name of fs.readdirSync(path.join(root, directory))) {
-            if (/\.exe$/i.test(name) && !files.has(directory + '/' + name))
-                throw new Error('Unexpected release ' + directory + '/' + name);
-        }
+    if (expected.size || !files.has(config)) throw new Error('Incomplete release inventory');
+    for (const name of fs.readdirSync(path.join(root, 'assets'))) {
+        if (/\.(exe|dll|ini)$/i.test(name) && !files.has('assets/' + name))
+            throw new Error('Unexpected release assets/' + name);
     }
     const tracked = git('ls-tree', head, '--', ...files.keys());
     for (const [name, expectedHash] of files) {
