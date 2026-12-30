@@ -46,7 +46,6 @@ int main(void)
         {"\\\\server\\share\\config.ini", "first.bin", "\\\\server\\share\\first.bin"},
         {".\\", "first.bin", ".\\first.bin"},
         {"D:\\config.ini", "C:\\rom.bin", "C:\\rom.bin"},
-        {"D:\\config.ini", "C:rom.bin", "C:rom.bin"},
         {"D:\\config.ini", "/rom.bin", "/rom.bin"},
         {"D:\\config.ini", "\\\\server\\share\\rom.bin", "\\\\server\\share\\rom.bin"}
     };
@@ -58,6 +57,12 @@ int main(void)
             LIB_STATUS_IO_ERROR);
         lib_test_assert(images == LIB_NULL);
     }
+    paths[0] = "C:rom.bin";
+    lib_test_assert(dll_raidenii_machine_images_load("D:/config.ini", paths, &images) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    paths[0] = "c:";
+    lib_test_assert(dll_raidenii_machine_images_load("D:/config.ini", paths, &images) ==
+        LIB_STATUS_INVALID_ARGUMENT);
     char edge[DLL_RAIDENII_MACHINE_IMAGE_PATH_CAPACITY + 1u];
     lib_memory_set(edge, 'x', sizeof(edge));
     edge[0] = '/';

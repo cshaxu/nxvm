@@ -40,9 +40,8 @@ static lib_status dll_raidenii_machine_image_path(const char *anchor, const char
     const lib_size length = lib_text_length(path);
     if (length >= DLL_RAIDENII_MACHINE_IMAGE_PATH_CAPACITY) return LIB_STATUS_LIMIT_EXCEEDED;
     lib_memory_copy(output, path, length + 1u);
-    /* Drive-qualified names, including C:file, retain their native meaning. */
-    if (path[1] != ':' &&
-        !lib_base_process_resolve(output, DLL_RAIDENII_MACHINE_IMAGE_PATH_CAPACITY, anchor))
+    if (path[1] == ':' && path[2] != '/' && path[2] != '\\') return LIB_STATUS_INVALID_ARGUMENT;
+    if (!lib_base_process_resolve(output, DLL_RAIDENII_MACHINE_IMAGE_PATH_CAPACITY, anchor))
         return LIB_STATUS_LIMIT_EXCEEDED;
     return LIB_STATUS_OK;
 }
