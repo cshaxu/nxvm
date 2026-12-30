@@ -34,3 +34,30 @@ Verified both PE maps, imports from all eighteen DLLs and ABI v1. Owner changes 
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
 | Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S2 closure
+
+b1a33495e4 removed task-heading selection and specific grants. Mixed coverage, Small and Medium selection, rejected historical restricted receipts and impact fixtures passed. Existing scheduler leases and full RunOS guest requirements remain. No edits to the parallel task.
+
+## S2 brief
+
+### M5 T619 S2 Remove cross-App packet restrictions
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T619 S1. |
+| Admission And Approval | Owner approved the seven-stage independent delivery plan, excluding assets from test scope and including the five pending asset edits. |
+| Objective | Remove cross-App packet restrictions. |
+| Non-goals | No user-state edits, Linux builds or A changes. |
+| Reference Baseline | d7d3ceb23d plus preceding T619 deliveries. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM records, Shared tools, rules, tests and CMake. Freeze A and ABI v1. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Mixed and scoped coverage, old receipt rejection. Documentation gates and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S7. |
+| Original Owner Request | Independent App delivery, resource isolation and intact coverage. Preserve unrelated work. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
