@@ -114,7 +114,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | --- | --- |
 | Identifier Mode | New T after T619. |
 | Admission And Approval | Owner approved T620 at 44fefec316, parallel agents and complete Windows Large. |
-| Objective | Align src/test, targets and images. Centralize identity and frontend policy. Fold PC composition into Machine when isolated. |
+| Objective | Align src/test, targets and images. Centralize identity and frontend policy. Owner confirmed ten components after P1. Rename D to ibmpc-hardware and ibmpc-machine, absorb PC composition as an optional backend, preserve ibmpc-product. |
 | Non-goals | No user-state edits, Linux builds or A changes. |
 | Reference Baseline | 44fefec316 with T619 independent delivery. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
