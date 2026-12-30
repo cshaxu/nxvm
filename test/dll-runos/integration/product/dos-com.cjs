@@ -42,7 +42,7 @@ module.exports = function prepare(binary, host, workload) {
     const disk = fixture('dos.vhd')
     fs.writeFileSync(disk, Buffer.concat([raw, footer(raw.length)]))
     const memory = workload === 'linear' ? 'memory_kib=1048576\nvram_kib=16384\n' : ''
-    fs.writeFileSync(path.join(dir, 'nxvm.ini'), vm + '[machine]\n' + memory + 'scsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + disk + '\n')
+    fs.writeFileSync(path.join(dir, 'nxvm.ini'), vm + '[runos]\n' + memory + 'scsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + disk + '\n')
     console.log(dir)
     return { target, disk }
 }

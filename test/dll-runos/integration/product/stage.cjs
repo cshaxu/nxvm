@@ -3,7 +3,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
-const vm = '[vm]\nbackend=runoswhp.dll\n'
+const vm = '[common]\nbackend=runoswhp.dll\n'
 
 // A private host/DLL pair or a directly linked test-only firmware probe.
 function stage(dir, binary, host, monitor = false) {

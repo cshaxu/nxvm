@@ -23,19 +23,19 @@ function reject(pattern, code = 1) {
 
 async function exercise() {
     reject(/nxvm\.ini/, 2)
-    fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nfixed_disk0=\nfixed_disk0=duplicate\n')
+    fs.writeFileSync(ini, header + '[runos]\nscsi_controller=pcscsi\nfixed_disk0=\nfixed_disk0=duplicate\n')
     reject(/nxvm\.ini/, 2)
-    fs.writeFileSync(ini, header + 'initial_full_screen=2\n[machine]\nscsi_controller=pcscsi\nfixed_disk0=\n')
+    fs.writeFileSync(ini, header + 'initial_full_screen=2\n[runos]\nscsi_controller=pcscsi\nfixed_disk0=\n')
     reject(/nxvm\.ini/, 2)
     for (const vram of ['15360', '263168', '16384.5', '16385', '-16384', '262144x', '131072\nvram_kib=98304']) {
-        fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nvram_kib=' + vram + '\nfixed_disk0=\n')
+        fs.writeFileSync(ini, header + '[runos]\nscsi_controller=pcscsi\nvram_kib=' + vram + '\nfixed_disk0=\n')
         reject(/nxvm\.ini/, 2)
     }
     for (const memory of ['4195328', '2097153', '2097152x', '2097152\nmemory_kib=1048576']) {
-        fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nmemory_kib=' + memory + '\nfixed_disk0=\n')
+        fs.writeFileSync(ini, header + '[runos]\nscsi_controller=pcscsi\nmemory_kib=' + memory + '\nfixed_disk0=\n')
         reject(/nxvm\.ini/, 2)
     }
-    fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nmemory_kib=4194304\nfixed_disk0=\n')
+    fs.writeFileSync(ini, header + '[runos]\nscsi_controller=pcscsi\nmemory_kib=4194304\nfixed_disk0=\n')
     const rom = path.join(resources, 'vgabios-isavga.bin')
     const original = fs.readFileSync(rom)
     const corrupt = Buffer.from(original)
@@ -45,11 +45,11 @@ async function exercise() {
         reject(/verified SeaBIOS/)
     }
     fs.writeFileSync(rom, original)
-    for (const value of ['"unfinished', 'C:relative', '/root', '\\root', '\n[media]', '\n#comment', '\0']) {
-        fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nfixed_disk0=' + value + '\n')
+    for (const value of ['"unfinished', 'C:relative', '/root', '\\root', '\n[runos]', '\n#comment', '\0']) {
+        fs.writeFileSync(ini, header + '[runos]\nscsi_controller=pcscsi\nfixed_disk0=' + value + '\n')
         reject(/nxvm\.ini/, 2)
     }
-    fs.writeFileSync(ini, '\ufeff' + header + '[machine]\nscsi_controller=pcscsi\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
+    fs.writeFileSync(ini, '\ufeff' + header + '[default]\nfixed_disk0=ignored.img\n[runos]\nscsi_controller=pcscsi\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
     const relativeIni = fs.readFileSync(ini)
     fs.appendFileSync(ini, 'fixed_disk0_mode=readonly\n')
     reject(/nxvm\.ini/, 2)
@@ -57,19 +57,19 @@ async function exercise() {
     fs.appendFileSync(ini, 'fixed_disk0_mode=overaly\n')
     reject(/nxvm\.ini/, 2)
     for (const value of ['usb,cdrom,usb,hdd', 'cdrom,hdd', 'usb,cdrom,fdd,hd', 'usb,cdrom,fdd,hddx', 'usb,cdrom,fdd,hdd,']) {
-        fs.writeFileSync(ini, header + '[machine]\nfixed_disk0=\nscsi_controller=lsi\nboot_sequence=' + value + '\n')
+        fs.writeFileSync(ini, header + '[runos]\nfixed_disk0=\nscsi_controller=lsi\nboot_sequence=' + value + '\n')
         reject(/nxvm\.ini/, 2)
     }
     for (const value of ['acpi=on', 'network=nat\nacpi=0', 'memory_mib=2048', 'vram_mib=16', 'display=console', 'console_control=1']) {
-        fs.writeFileSync(ini, header + '[machine]\nscsi_controller=lsi\nfixed_disk0=\n' + value + '\n')
-        reject(/invalid \[machine\] settings in nxvm\.ini/, 2)
+        fs.writeFileSync(ini, header + '[runos]\nscsi_controller=lsi\nfixed_disk0=\n' + value + '\n')
+        reject(/invalid \[runos\] settings in nxvm\.ini/, 2)
     }
     for (const value of ['', 'scsi_controller=unknown', 'scsi_controller=lsi\nscsi_controller=pcscsi']) {
-        fs.writeFileSync(ini, header + '[machine]\nfixed_disk0=\n' + value + '\n')
+        fs.writeFileSync(ini, header + '[runos]\nfixed_disk0=\n' + value + '\n')
         reject(/nxvm\.ini/, 2)
     }
     fs.writeFileSync(ini, relativeIni.toString()
-        .replace('[machine]', '; startup\n[ machine ]\nboot_sequence="hdd, fdd, cdrom, usb"')
+        .replace('[runos]', '; startup\n[ runos ]\nboot_sequence="hdd, fdd, cdrom, usb"')
         .replace(/fixed_disk0 = (.*)/, 'fixed_disk0 = "$1"'))
     const end = footer(payload.length)
     for (const change of [
@@ -108,7 +108,7 @@ async function powerCycle(probe, expected) {
     const bytes = 2 * 16 * 63 * 512
     const image = Buffer.concat([assemble(probe), Buffer.alloc(bytes - 512), footer(bytes)])
     fs.writeFileSync(disk, image)
-    fs.writeFileSync(ini, header + '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + disk + '\nfixed_disk0_mode=overlay\n')
+    fs.writeFileSync(ini, header + '[runos]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + disk + '\nfixed_disk0_mode=overlay\n')
     const vm = spawn(exe, [], { windowsHide: true, timeout: 20000 })
     const closed = once(vm, 'close')
     vm.stderr.pipe(process.stderr)

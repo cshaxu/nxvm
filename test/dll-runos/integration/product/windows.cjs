@@ -36,7 +36,7 @@ async function main() {
     const expected = sp2 ? 'd056cf0e27f6f81f4406b0b9648c44df69ec66834a5751a1ae069d497c78876d' : dosHash;
     await verifyDisk(source, expected);
     const ini = path.join(work, 'nxvm.ini');
-    const config = '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + source + '\nfixed_disk0_mode=overlay\n';
+    const config = '[runos]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + source + '\nfixed_disk0_mode=overlay\n';
     fs.writeFileSync(ini, vm + 'initial_full_screen=0\n' + config);
     try {
         if (sp2) run(native, guest, 'sp2');

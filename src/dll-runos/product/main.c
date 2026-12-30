@@ -192,7 +192,7 @@ static lib_i32 dll_runos_product_launch(const nxvm_backend_request *request, lib
     dll_runos_product_config config;
     lib_status status = dll_runos_product_config_disk(request, path, sizeof(path), &config);
     if (status != LIB_STATUS_OK) {
-        lib_c_fprintf(lib_c_stderr, "runos: invalid [machine] settings in nxvm.ini\n");
+        lib_c_fprintf(lib_c_stderr, "runos: invalid [runos] settings in nxvm.ini\n");
         return 2;
     }
     dll_runos_product_controls controls = {

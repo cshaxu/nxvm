@@ -105,7 +105,7 @@ if (require.main === module) {
     const dir = require('../../../../tools/shared/workspace.js').fixture(monitor ? 'monitor' : 'post')
     const { stage, vm } = require('./stage.cjs')
     const program = stage(dir, process.argv[2], monitor ? null : process.argv[3], monitor)
-    fs.writeFileSync(path.join(dir, 'nxvm.ini'), vm + '[machine]\nscsi_controller=pcscsi\nfixed_disk0=\n')
+    fs.writeFileSync(path.join(dir, 'nxvm.ini'), vm + '[runos]\nscsi_controller=pcscsi\nfixed_disk0=\n')
     exercise(program).catch(error => {
         console.error(error)
         process.exitCode = 1

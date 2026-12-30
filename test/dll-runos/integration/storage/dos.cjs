@@ -23,7 +23,7 @@ fs.writeFileSync(disk, Buffer.concat([raw, end]))
 console.log(disk)
 
 async function run(mode, write) {
-    fs.writeFileSync(ini, vm + '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + disk + '\nfixed_disk0_mode=' + mode + '\n')
+    fs.writeFileSync(ini, vm + '[runos]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\nfixed_disk0=' + disk + '\nfixed_disk0_mode=' + mode + '\n')
     await exercise(exe, async ({ start, send, expect, exit }) => {
         await expect(mode === 'overlay' ? /^Overlay .* VHD:/ : /^Direct - Exclusive VHD:/)
         const times = []

@@ -73,10 +73,7 @@ static const char *dll_runos_product_disk_value(const nxvm_backend_request *requ
     const char *network = LIB_NULL, *disk = LIB_NULL;
     for (lib_size i = 0; i < request->count; ++i) {
         const nxvm_backend_pair *pair = &request->pairs[i];
-        if (lib_text_compare(pair->section, "machine")) {
-            lib_c_fprintf(lib_c_stderr, "RunOS: unsupported [%s].\n", pair->section);
-            return LIB_NULL;
-        }
+        if (lib_text_compare(pair->section, "runos")) continue;
         const char *key = pair->key, *value = pair->value;
         if (!key) continue;
         if (!lib_text_compare(key, "network")) network = value;
@@ -103,12 +100,12 @@ static const char *dll_runos_product_disk_value(const nxvm_backend_request *requ
         } else goto invalid;
         continue;
 invalid:
-        lib_c_fprintf(lib_c_stderr, "RunOS: invalid [machine] %s=%.256s.\n", key, value);
+        lib_c_fprintf(lib_c_stderr, "RunOS: invalid [runos] %s=%.256s.\n", key, value);
         return LIB_NULL;
     }
     /* Network defaults and eligibility depend on the final power setting. */
     if (!config->controller || !disk || !dll_runos_product_network(config, network)) {
-        lib_c_fprintf(lib_c_stderr, "RunOS: [machine] %s.\n", !config->controller ?
+        lib_c_fprintf(lib_c_stderr, "RunOS: [runos] %s.\n", !config->controller ?
             "missing scsi_controller" : !disk ? "missing fixed_disk0" : "invalid network for acpi setting");
         return LIB_NULL;
     }
