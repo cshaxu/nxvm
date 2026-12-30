@@ -580,6 +580,15 @@ inventory checks remain named static gates.
 
 ## Required release variants
 
+T618 staged Windows transition retains the existing installed baseline
+until Large qualification. At cutover substitute the two app-host EXEs
+and the [VM delivery matrix](../nxvm/proposals/m5-unified-frontend.md#selection-and-identity)
+in flat assets for the per-App EXEs. Preserve every width, guest checkpoint,
+preview status, identity and isolation check against the real host and DLL.
+Keep one user-owned nxvm.ini. A private change qualifies affected DLLs
+with verified matching hosts. Shared changes expand to the consumer union.
+Do not ship import libraries or overwrite user configuration.
+
 Every implementation task that changes a runnable product path builds,
 verifies and publishes the complete variant set for each affected product
 under `assets/<product>/`. The owner's 2026-12-14 revision limits WHP
