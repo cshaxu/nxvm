@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task. T618 remains open after [S1](../history/M5-T618-unified-frontend.md#s1-closure).
+### M5 T618 S2 Flat deployment and configuration contract
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of T618 after [S1](../history/M5-T618-unified-frontend.md#s1-closure). |
+| Admission And Approval | Owner approved the design with flat assets, one INI and targeted App verification. |
+| Objective | Align the proposed receiver names, unified configuration semantics, DLL selection and integration scope before implementation. |
+| Non-goals | No source, build, test, artifact or normative rule edits. Do not change any installed configuration. |
+| Reference Baseline | 4f24c16bb4 with two proposed host widths and eighteen VM variants. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | NXVM plan, status and history only. Inspect existing product readers, deployment and graph selection. No actual ABI edit. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Check all eight product IDs, widths, engines and collision-free paths, configuration migration and targeted test examples. Four documentation gates, RunOS governance, diff and remote check. |
+| Expected Markers | Two EXEs and eighteen backend DLLs directly in assets, one nxvm.ini, no separate App INIs, unchanged component boundaries. |
+| Asset Needs | Existing tracked settings and source only. |
+| Reporting Requirements | Identify proposed syntax, exceptions, scope escalation and remaining implementation work. |
+| Stop Conditions | Conflicting owner work, ambiguous product selection or weakened test obligations. |
+| Exit Criteria | Reviewed contract and test migration plan with no runtime edits. |
+| Original Owner Request | Use nxvm32.exe and nxvm64.exe, flat DLL names with 32, 64 or whp suffixes, one grammar and meaning in nxvm.ini and isolated testing for private App changes. |
+| Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
 
 ### M5 Td S213 temporary output policy
 

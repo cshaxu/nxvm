@@ -2,7 +2,7 @@
 
 ## Approved direction
 
-NXVM.EXE reads NXVM.INI, selects one VM DLL and owns application assembly,
+Each host reads nxvm.ini, selects one VM DLL and owns application assembly,
 the cooked monitor console and the VM KVM session. Each existing App becomes
 a backend. Product commands, menus, hotkeys, configuration and guest policy
 come from the selected DLL. Keep the frontend independent of guest families.
@@ -65,6 +65,9 @@ No live backend swapping or arbitrary plugin discovery is assumed.
 
 ## S1 recommended architecture
 
+S2 supersedes the S1 package layout and per-App INI proposal. The owner
+accepted the remaining direction. The following text contains that revision.
+
 This design is ready for owner review. No loader, new component, ABI,
 configuration or publication rule is in effect. Keep all A source, tests,
 build files and manifests unchanged in the first design. Treat any Emulator
@@ -73,13 +76,13 @@ change as a separate evidenced proposal. Keep B synchronized with SoftPC.
 ### One process and one session owner
 
 ```text
-NXVM.INI -> NXVM.EXE (app-host, proposed)
+nxvm.ini -> nxvm32.exe or nxvm64.exe (app-host, proposed)
              | select, validate and activate one VM DLL
              v
              app-* DLL -> chosen B, C and D leaves
              | prepare guest and policy, then synchronous call
              v
-NXVM.EXE  emulator_product_run(definition)
+Host EXE  emulator_product_run(definition)
              +-- Machine wrapper <-> DLL driver and guest
              +-- publisher -> Emulator Session -> KVM Session
              |                                    +-- Console
@@ -97,7 +100,7 @@ Guest I/O stays on existing Machine, publisher, storage and frame contracts.
 Do not marshal frames or dispatch each CPU instruction through a new ABI.
 
 Keep app-nxvm for the default PC DLL. Use a separate app-host target with
-matching src/app-host and test/app-host roots and output name NXVM.EXE.
+matching src/app-host and test/app-host roots and output names nxvm32.exe and nxvm64.exe.
 Prefer a repository-owned composition header nxvm_backend_interface.h
 shared only by host and backend entry targets, with explicit include,
 install and test ownership. Keep it outside A and avoid sibling App imports.
@@ -107,54 +110,124 @@ backend roots and named implementation variants. No third-party SDK.
 
 ### Selection and identity
 
-Proposed example in the host directory, separate from product options.
+The approved destination is a single assets directory. Both Windows hosts
+read the same assets/nxvm.ini. Width belongs to the executable. The host
+selects one DLL from the deployment inventory by backend ID and engine.
+The default PC DLL shares a stem with its host. Only the EXEs load VMs.
+
+| ID | nxvm32.exe | nxvm64.exe | nxvm64.exe with WHP |
+| --- | --- | --- | --- |
+| nxvm | nxvm32.dll | nxvm64.dll | nxvmwhp.dll |
+| my5160 | my516032.dll | my516064.dll | — |
+| my5170 | my517032.dll | my517064.dll | — |
+| mypc110 | mypc11032.dll | mypc11064.dll | mypc110whp.dll |
+| myob300 | myob30032.dll | myob30064.dll | myob300whp.dll |
+| mynes | mynes32.dll | mynes64.dll | — |
+| myraidenii | myraidenii32.dll | myraidenii64.dll | — |
+| runos | — | — | runoswhp.dll (preview) |
+
+All listed binaries are direct children of assets. Keep the preview
+designation in metadata. No width, vm or product directory for installed
+programs. Resolve optional RunOS NAT separately by fixed trusted name
+beside the host. Preserve non-code resource and state directories where
+required. The 18 VM count excludes ancillary dependencies. Intermediate
+objects, import libraries, tests and build tools stay outside assets.
+
+### Single configuration
+
+Proposed syntax for one selected backend and retained settings for others.
+This is a schema example, not a bootable disk or ROM set.
 
 ```ini
 [vm]
 backend=mypc110
-engine=whp
+engine=auto
+
+[presentation]
+console_control=1
+display=window
+initial_full_screen=0
+
+[mypc110.machine]
+memory_kib=20480
+
+[mypc110.media]
+fixed_disk0=media/pc110.img
+fixed_disk0_mode=overlay
+
+[mynes.media]
+rom=media/game.nes
 ```
 
-Use Lib INI once for the host file. Require exactly one known backend ID.
-For a multi-engine selection require an explicit engine. Single-engine IDs
-can omit it. Reject duplicates, missing or unknown IDs, paths as IDs,
-unrecognized values and unsupported pairs. A host may reject incompatible
-requests before any guest initialization. No silent software fallback.
-Use one deployment inventory to derive valid IDs, architecture, engine,
-file name and expected ABI. No directory scan or configurable code path.
-Each package uses its own NXVM.EXE and NXVM.INI. Keep installed code and
-mutable state separate. Suggested layout for a writable portable install:
+- Require one known backend. Proposed auto selects the ordinary backend
+  for that width (32 or 64 suffix), or WHP for WHP-only RunOS on
+  x64. Explicit soft and whp must exist for that product and width. MyNES
+  has no x86 engine. Reject unsupported requests, including RunOS on x86,
+  before loading. Never reinterpret a missing or broken DLL as another
+  engine. Use a trusted absolute path from fixed inventory, never an INI
+  path or directory scan. Verify actual PE width, ID and engine.
+- Host owns the only file read and Lib INI traversal. Parse once into
+  bounded startup data, select the descriptor, validate the active view
+  before guest creation and pass borrowed read-only values for launch.
+  Never forward raw INI text for a second parser. No per-App startup INI
+  reader, fallback file, section-blind scan or persistent settings mirror.
+  Query exposes the backend's supported options and product-only validation.
+  Common types, units, defaults and meaning belong to the host contract.
+  Machine ranges, device availability, boot order, ROM identity and
+  guest-specific actions remain backend responsibilities.
+- Proposed namespaces are vm, presentation and ID-qualified machine,
+  media and presentation. A local presentation key overrides the global
+  value, then use the declared capability default if absent in both.
+  Explicit unsupported settings fail with section and key. Use one
+  lowercase key vocabulary, Lib syntax, 0/1 booleans and unsigned decimal
+  sizes in KiB. Reject duplicate sections or keys, invalid values, unknown
+  IDs, malformed syntax and unknown active keys. Check inactive section
+  syntax without loading other DLLs or opening their media. Validate every
+  profile with its own backend during package qualification.
+- Resolve all relative media paths from the nxvm.ini directory, without
+  chdir. Preserve absolute media paths. Use fixed_disk0 and fixed_disk0_mode
+  as separate keys, likewise for removable slots. Keep the common storage
+  mode vocabulary and preserve explicit effective write permissions.
+  Use one memory_kib field and vram_kib where applicable. Validate range
+  before conversion. A guest with fixed RAM can reject overrides.
+- Migrate the seven tracked App INIs and the local RunOS contract explicitly.
+  Convert RunOS MiB values exactly to KiB and split PC path|mode. Carry
+  existing display and console_control choices into scoped sections,
+  including MyRaidenII Window only. Rebase old relative paths by resolved
+  identity. Inventory CMOS, firmware, runvbe.img, snapshots, battery saves,
+  network helper and configuration writeback independently. No writes to
+  a second INI. Preserve comments, other profiles and concurrent edits on
+  any supported save. An App-only publish never overwrites nxvm.ini.
+  Keep the prior deployment intact until verified migration and cutover.
 
-```text
-x64/NXVM.EXE
-x64/NXVM.INI
-x64/vm/mypc110-soft.dll
-x64/vm/mypc110-whp.dll
-x64/vm/mynes.dll
-x64/vm/runos.dll
-x64/products/mypc110/mypc110.ini
-x64/products/nxvm/nxvm.ini
-x64/products/runos/runos.ini
-x64/vm/network/runos-nat.dll
-x86/NXVM.EXE
-x86/NXVM.INI
-x86/vm/...
-x86/products/...
-```
+### App verification scope
 
-On Windows nxvm.ini and NXVM.INI in one directory collide. Keep VM settings
-and media relative to the selected product root, with explicit guest and
-state paths. Preserve existing read-only assets, permissions and user files.
-No process-wide chdir. Preserve each App's parsing of arguments, values,
-defaults and error codes. Keep existing supported relative media anchors
-and absolute paths. The host passes an absolute product root. Replace
-EXE-adjacent assumptions in NXVM Product startup and CMOS, all three other
-product/config.c readers, RunOS firmware, runvbe.img and nested NAT loader.
-Never resolve code from a writable media root. In protected installations
-keep NAT under the trusted backend installation and supply an independent
-writable state root. Resolve old paths during an explicit migration with
-collision checks. Keep Soft and WHP configurations separable. No automatic
-rewriting of user INIs, ROMs, VHDs, CMOS, snapshots or battery saves.
+Preserve layered component tests, assertions and fault injection. Rework
+integration fixtures to run the real matching host in a T616 private root
+with the selected DLL, its declared dependencies, an isolated nxvm.ini and
+private mutable media. No edits to the live INI or global CWD. Assert actual
+module path, PE, digest, engine and guest checkpoint. Reject missing, swapped
+and incompatible modules. Do not rely on the EXE stem for guest identity.
+
+| Change | Required verification after cutover |
+| --- | --- |
+| Private App only | Rebuild and publish its affected DLL set. Run that App's units, mandatory gates and its DLL integrations with a verified compatible host. Keep other receipts and artifacts unchanged. |
+| Variant only | Narrow to a single engine or width only with proof that no sibling consumes the input. Otherwise cover all App variants. |
+| Private fixture | Exercise corresponding App paths, including any other owner sharing that fixture. |
+| B/C/D package | Run changed package tests and the union of real consumers, including test-only consumers. |
+| Host, A, ABI, common schema, shared loader or selection rules | Revalidate every affected pair. Full matrix for global or uncertain impact, explicit full acceptance and cutover. |
+
+A My5160-private change covers my516032.dll and my516064.dll only.
+PC110-private work normally covers three DLLs. A RunOS-only change covers
+runoswhp.dll and its preview gates. Separate backend metadata and test
+fixtures from global schema inputs. Keep stable host ABI fingerprints
+independent of individual guest build dates and Git HEAD. Record compatible
+host and DLL hashes per tested pair in delivery evidence outside the EXE.
+Do not embed all DLL hashes into the host or regenerate a shared file
+for a private rebuild. Preserve integrity checks with independently
+verifiable package evidence. Reuse only a proven matching host, rebuilding
+missing prerequisites as needed. Keep the current verification tiers and
+owner isolation. Full depth on a private App covers that App's integrations.
 
 ### Minimal activation ABI
 
@@ -168,7 +241,7 @@ host_contract = size, ABI major/minor, machine width, contract fingerprint
 descriptor    = size, ABI major/minor, fingerprint, ID, engine, capabilities,
                 launch
 launch(request) -> signed 32-bit process result
-request       = size, absolute product and state roots, argument views,
+request       = size, configuration view, resource and state roots, argument views,
                 startup mode and validated host identity
 ```
 
@@ -186,13 +259,13 @@ windows, initialize services or call the host during loader initialization.
 
 The existing public A interfaces form a second, **link-time** part of the
 same ABI. A small query alone cannot stabilize their structs. Start with
-a versioned, reviewed list of functions exported by NXVM.EXE and its build-only
+a versioned, reviewed list of functions exported by the matching host and its build-only
 import library. Retain only public functions required by the selected set,
 including DLL-only references, and check the final PE after LTO and stripping.
 Keep an invariant export set for one ABI and width so installing a different
 backend does not require editing the EXE. A new required export changes
-the host contract. Check import descriptors against the actual NXVM.EXE
-basename. Do not rename a linked host after creating its import library.
+the host contract. Check import descriptors against the actual EXE
+basename for that width. Do not rename a linked host after creating its import library.
 
 | Option | Tradeoff | Decision |
 | --- | --- | --- |
@@ -266,7 +339,7 @@ startup and teardown failures. See [Windows loader behavior](https://learn.micro
    failure before configure does not imply unconfigure. Preserve PC save
    rules and sticky errors. Only the owning side frees each allocation.
    Use caller buffers or paired host release for A-owned storage reads,
-   including product INIs and RunOS kit. Header inline lib_release calls
+   including the shared configuration and RunOS kit. Header inline lib_release calls
    free in the caller. Audit each ownership transfer, not just CRT flags.
 7. Pin one activated module until process exit. A failed join can retain
    workers after run returns. Keep all potentially borrowed state alive,
@@ -300,8 +373,7 @@ No second software CPU target is a substitute for WHP.
 | myraidenii | soft x86/x64 | None | Base and Soft | None | MyRaidenII Window only, ROM identity, PCM, controls and Esc |
 | runos | whp x64 preview | PC Hotkey only | Base and WHP | Hardware only | RunOS S5/APM, X power event, auto-start, viewport, native and pipe, NAT |
 
-Native for MyNES means no x86 CPU selection. Ship one NXVM.EXE per width
-and propose seven x86 and eleven x64 VM DLLs including the preview. Existing
+Native for MyNES means no x86 CPU selection. Ship two hosts with seven x86 and eleven x64 VM DLLs including the preview. Existing
 auxiliary tools, guest payloads and optional NAT are separate. This increases
 the primary PE count to 20. The goal is common frontend ownership.
 Combining Soft and WHP inside one DLL requires new CPU dispatch and symbol

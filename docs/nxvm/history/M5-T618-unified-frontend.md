@@ -109,3 +109,19 @@ owner review. No executable, build, release or product behavior changed.
 | Exit Criteria | Reviewable design and migration plan with all eight consumers accounted for and outstanding decisions explicit. Obtain design approval before implementation. |
 | Original Owner Request | NXVM.EXE selects an App DLL through NXVM.INI. Frontend owns A, assembly, cooked monitor and VM KVM session. Backends own B/C/D, menus, shortcuts and product logic. |
 | Similar-Issue Sweep | Check all process entries, duplicated A runtimes, monitor and session loops, callback lifetimes, backend variants, configuration and publication paths. |
+
+## S2 contract review
+
+The owner accepted the S1 direction with a [flat delivery](../proposals/m5-unified-frontend.md#selection-and-identity),
+[single configuration](../proposals/m5-unified-frontend.md#single-configuration) and
+[App verification scope](../proposals/m5-unified-frontend.md#app-verification-scope).
+The executable selects the backend. nxvm32.dll and nxvm64.dll denote
+the default PC guests. The sample section syntax and auto selection are
+proposals. Keep unchanged A and isolate Windows bootstrap as proposed,
+subject to the coordinated normative rule update before implementation.
+
+Read the five PC profiles, MyNES and MyRaidenII defaults and the RunOS
+reader. PC memory_kib and path plus mode differ from RunOS memory_mib
+and a separate mode. Preserve effective settings by explicit conversion.
+Check the underlying shared fixture consumers, including MyOB300 desktop
+support used by PC110. Build rules and installed files remain unchanged.
