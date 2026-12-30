@@ -165,6 +165,8 @@ lib_status nxvm_product_composition_configure_ui(const nxvm_product_composition_
 {
     if (request == LIB_NULL || out_ui == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    out_ui->console_control = request->console_control != 0 ? LIB_TRUE : LIB_FALSE;
+    out_ui->console_control = request->console_control != 0;
+    out_ui->kvm.display = request->window ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE;
+    out_ui->kvm.window.full_screen = request->full_screen;
     return LIB_STATUS_OK;
 }

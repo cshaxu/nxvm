@@ -252,7 +252,6 @@
     "test/nxvm-product/composition/startup_smoke.c function nxvm_product_composition_compose_machine",
     "test/nxvm-product/composition/startup_smoke.c function nxvm_product_composition_configure_standard_extensions",
     "test/nxvm-product/composition/startup_smoke.c function nxvm_product_composition_configure_ui",
-    "test/nxvm-product/composition/startup_smoke.c function nxvm_product_composition_ini_load",
     "test/nxvm-product/setup/session_ini.c object vm_app_machine",
     "test/x86-core-base/machine/memory_routes_smoke.c macro lib_allocate_zero",
     "test/x86-core-base/machine/port_map_smoke.c macro lib_allocate_zero",

@@ -12,6 +12,8 @@
 typedef struct nxvm_product_composition_request {
     lib_u8 file_name[NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX];
     lib_i32 console_control;
+    lib_bool window;
+    lib_bool full_screen;
     lib_u8 floppy[NXVM_PRODUCT_COMPOSITION_REQUEST_MEDIA_SLOT_COUNT][NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX];
     lib_u8 fixed_disk[NXVM_PRODUCT_COMPOSITION_REQUEST_MEDIA_SLOT_COUNT][NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX];
     lib_storage_medium_mode floppy_mode[NXVM_PRODUCT_COMPOSITION_REQUEST_MEDIA_SLOT_COUNT];

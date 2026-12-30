@@ -1,3 +1,4 @@
+#include "../setup/ini_fixture_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
@@ -23,7 +24,7 @@ static lib_bool nxvm_product_test_composition_text_equal(const lib_u8 *left, con
 
 static lib_bool nxvm_product_test_composition_parse(lib_u8 *text, nxvm_product_composition_request *request)
 {
-    return nxvm_product_composition_ini_parse((const lib_u8 *)"unit-root",
+    return nxvm_product_test_setup_ini_parse((const lib_u8 *)"unit-root",
         (const lib_u8 *)"product.ini", text, request) == LIB_STATUS_OK;
 }
 
@@ -45,43 +46,51 @@ static lib_bool nxvm_product_test_composition_memory_limit(void)
 lib_i32 main(void)
 {
     static lib_u8 valid[] =
-        "[machine]\nmemory_kib=640\n[presentation]\n"
-        "console_control=1\n[media]\nfloppy0=boot.img|overlay\n"
-        "floppy1=C:/owner/second.img|readonly\nfixed_disk0=disk.img|direct\n"
-        "fixed_disk1=backup.img|readonly\n";
-    static lib_u8 duplicate[] = "[media]\nfloppy0=one.img|overlay\nfloppy0=two.img|overlay\n";
-    static lib_u8 sparse[] = "[media]\nfloppy1=two.img|overlay\n";
+        "[vm]\n"
+        "console_control=1\n[machine]\nmemory_kib=640\nfloppy_disk0=boot.img\nfloppy_disk0_mode=overlay\n"
+        "floppy_disk1=C:/owner/second.img\nfloppy_disk1_mode=readonly\nfixed_disk0=disk.img\nfixed_disk0_mode=direct\n"
+        "fixed_disk1=backup.img\nfixed_disk1_mode=readonly\n";
+    static lib_u8 duplicate[] = "[machine]\nfloppy_disk0=one.img\nfloppy_disk0_mode=overlay\nfloppy_disk0=two.img\nfloppy_disk0_mode=overlay\n";
+    static lib_u8 sparse[] = "[machine]\nfloppy_disk1=two.img\nfloppy_disk1_mode=overlay\n";
     static lib_u8 forbidden[] = "[machine]\nprofile=ibm-5170-model-339\n";
-    static lib_u8 bad_mode[] = "[media]\nfixed_disk0=disk.img|transient\n";
-    static lib_u8 root[] = "[media]\nfloppy0=boot.img|overlay\n";
+    static lib_u8 bad_mode[] = "[machine]\nfixed_disk0=disk.img\nfixed_disk0_mode=transient\n";
+    static lib_u8 root[] = "[machine]\nfloppy_disk0=boot.img\nfloppy_disk0_mode=overlay\n";
     nxvm_product_composition_request request;
     nxvm_product_composition_request cleared_request = {0};
     lib_u8 executable_ini_path[1024];
     lib_u8 rejected_path[] = "unchanged";
     lib_size executable_ini_length;
 
+    lib_u8 reordered[] = "[machine]\nfixed_disk0_mode=readonly\nfixed_disk0=a.img\nfloppy_disk0=b.img\n";
+    lib_u8 orphan[] = "[machine]\nfixed_disk0_mode=direct\n";
+    lib_u8 legacy[] = "[machine]\nfloppy_disk0=a.img|direct\n";
+    if (!nxvm_product_test_composition_parse(reordered, &request) ||
+        request.fixed_disk_mode[0] != LIB_STORAGE_MEDIUM_READONLY ||
+        request.floppy_mode[0] != LIB_STORAGE_MEDIUM_OVERLAY ||
+        nxvm_product_test_composition_parse(orphan, &request) ||
+        nxvm_product_test_composition_parse(legacy, &request)) return 1;
     if (!nxvm_product_test_composition_memory_limit()) return 1;
-    static lib_u8 literal[] = "[media]\nfixed_disk0=disk#1;2.img|direct\n";
+    static lib_u8 literal[] = "[machine]\nfixed_disk0=disk#1;2.img\nfixed_disk0_mode=direct\n";
     if (!nxvm_product_test_composition_parse(literal, &request) ||
         !nxvm_product_test_composition_text_equal(request.fixed_disk[0], "unit-root/disk#1;2.img")) return 1;
 
-    lib_u8 paths[] = "[media]\nfloppy0=C:boot.img|readonly\nfloppy1=\\\\server\\share\\a.img|overlay\n";
+    lib_u8 paths[] = "[machine]\nfloppy_disk0=C:boot.img\nfloppy_disk0_mode=readonly\nfloppy_disk1=\\\\server\\share\\a.img\nfloppy_disk1_mode=overlay\n";
     if (!nxvm_product_test_composition_parse(paths, &request) ||
         !nxvm_product_test_composition_text_equal(request.floppy[0], "C:boot.img") ||
         !nxvm_product_test_composition_text_equal(request.floppy[1], "\\\\server\\share\\a.img")) return 1;
-    lib_u8 empty[] = "[media]\nfixed_disk0=|direct\n";
+    lib_u8 empty[] = "[machine]\nfixed_disk0=\nfixed_disk0_mode=direct\n";
     if (nxvm_product_test_composition_parse(empty, &request) ||
         lib_memory_compare(&request, &cleared_request, sizeof(request))) return 1;
 
     lib_u8 oversized[NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX + 1u];
     lib_memory_set(oversized, 'a', sizeof(oversized) - 1u);
     oversized[sizeof(oversized) - 1u] = 0;
-    lib_u8 absolute[] = "[media]\nfloppy0=/a.img|direct\n";
-    lib_u8 relative[] = "[media]\nfloppy0=a.img|direct\n";
-    if (nxvm_product_composition_ini_parse(oversized, (const lib_u8 *)"p.ini", absolute,
+    lib_u8 absolute[] = "[machine]\nfloppy_disk0=/a.img\nfloppy_disk0_mode=direct\n";
+    lib_u8 relative[] = "[machine]\nfloppy_disk0=a.img\nfloppy_disk0_mode=direct\n";
+    if (nxvm_product_test_setup_ini_parse(oversized, (const lib_u8 *)"p.ini", absolute,
             &request) != LIB_STATUS_OK ||
         !nxvm_product_test_composition_text_equal(request.floppy[0], "/a.img") ||
-        nxvm_product_composition_ini_parse(oversized, (const lib_u8 *)"p.ini", relative,
+        nxvm_product_test_setup_ini_parse(oversized, (const lib_u8 *)"p.ini", relative,
             &request) != LIB_STATUS_INVALID_ARGUMENT) return 1;
 
     static const char *const boolean_values[] = {
@@ -89,7 +98,7 @@ lib_i32 main(void)
     };
     for (lib_size i = 0u; i < sizeof(boolean_values) / sizeof(boolean_values[0]); ++i) {
         lib_u8 text[80];
-        lib_c_snprintf((char *)text, sizeof(text), "[presentation]\nconsole_control=%s\n",
+        lib_c_snprintf((char *)text, sizeof(text), "[vm]\nconsole_control=%s\n",
             boolean_values[i]);
         lib_memory_set(&request, 0xff, sizeof(request));
         if (i < 2u) {
@@ -99,9 +108,9 @@ lib_i32 main(void)
     }
 
     lib_memory_set(&request, 0xff, sizeof(request));
-    if (nxvm_product_composition_ini_load(LIB_NULL, &request) != LIB_STATUS_INVALID_ARGUMENT ||
+    if (nxvm_product_test_setup_ini_load(LIB_NULL, &request) != LIB_STATUS_INVALID_ARGUMENT ||
         lib_memory_compare(&request, &cleared_request, sizeof(request)) ||
-        nxvm_product_composition_ini_load((const lib_u8 *)"product.ini", LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
+        nxvm_product_test_setup_ini_load((const lib_u8 *)"product.ini", LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
         !nxvm_product_test_composition_parse(valid, &request) || request.memory_bytes != 640u * 1024u ||
         !request.console_control ||
         request.floppy_count != 2u || request.fixed_disk_count != 2u ||
@@ -114,14 +123,14 @@ lib_i32 main(void)
         request.fixed_disk_mode[1u] != LIB_STORAGE_MEDIUM_READONLY ||
         request.fixed_disk_mode[0u] != LIB_STORAGE_MEDIUM_DIRECT) return 1;
     lib_memory_set(&request, 0xff, sizeof(request));
-    if (nxvm_product_composition_ini_load((const lib_u8 *)"", &request) != LIB_STATUS_INTERNAL_ERROR ||
+    if (nxvm_product_test_setup_ini_load((const lib_u8 *)"", &request) != LIB_STATUS_INTERNAL_ERROR ||
         lib_memory_compare(&request, &cleared_request, sizeof(request))) return 1;
     lib_memory_set(&request, 0xff, sizeof(request));
     if (nxvm_product_test_composition_parse(duplicate, &request) ||
         lib_memory_compare(&request, &cleared_request, sizeof(request)) ||
         nxvm_product_test_composition_parse(sparse, &request) || nxvm_product_test_composition_parse(forbidden, &request) || nxvm_product_test_composition_parse(bad_mode, &request))
         return 1;
-    if (nxvm_product_composition_ini_parse((const lib_u8 *)"\\", (const lib_u8 *)"\\product.ini", root,
+    if (nxvm_product_test_setup_ini_parse((const lib_u8 *)"\\", (const lib_u8 *)"\\product.ini", root,
             &request) != LIB_STATUS_OK || !nxvm_product_test_composition_text_equal(request.floppy[0u], "\\boot.img")) return 1;
     if (nxvm_product_composition_ini_executable_path("product.ini", executable_ini_path,
             sizeof(executable_ini_path)) !=
@@ -147,13 +156,13 @@ lib_i32 main(void)
     /* A root already ends in a separator. Fit exactly, then exceed by one. */
     for (lib_size extra = 0; extra <= 1u; ++extra) {
         lib_u8 document[NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX + 40u];
-        const char prefix[] = "[media]\nfloppy0=";
-        const char suffix[] = "|overlay\n";
+        const char prefix[] = "[machine]\nfloppy_disk0=";
+        const char suffix[] = "\n";
         const lib_size length = NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX - 2u + extra;
         lib_memory_copy(document, prefix, sizeof(prefix) - 1u);
         lib_memory_set(document + sizeof(prefix) - 1u, 'x', length);
         lib_memory_copy(document + sizeof(prefix) - 1u + length, suffix, sizeof(suffix));
-        lib_status status = nxvm_product_composition_ini_parse((const lib_u8 *)"/",
+        lib_status status = nxvm_product_test_setup_ini_parse((const lib_u8 *)"/",
             (const lib_u8 *)"/product.ini", document, &request);
         if (!extra) {
             if (status != LIB_STATUS_OK || request.floppy[0][0] != '/' ||

@@ -98,7 +98,7 @@ function verify(file, target) {
     if (!target.endsWith('.h')) throw Error('implementation import');
     if (from === to) return;
     if (!target.endsWith('_interface.h')) throw Error('private import');
-    if (file === 'src/app-host/config.c' && target === 'src/lib/ini/ini_interface.h') return;
+    if ((file === 'src/app-host/config.c' || file === 'test/nxvm-product/setup/ini_fixture_interface.h') && target === 'src/lib/ini/ini_interface.h') return;
     if (file === 'test/app-runos/integration/product/main.c' &&
         target === 'src/app-host/config_interface.h') return;
     if (from === 'app-host' && target !== 'src/nxvm_backend_interface.h' &&

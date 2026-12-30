@@ -96,6 +96,13 @@ lib_status nxvm_machine_runtime_set_speed(nxvm_machine_runtime_instance *machine
 
 lib_i32 main(void)
 {
+    ibmpc_product_ui_options ui = {0};
+    const nxvm_product_composition_request display = {
+        .console_control = 1, .window = LIB_TRUE, .full_screen = LIB_TRUE
+    };
+    if (nxvm_product_composition_configure_ui(&display, &ui) != LIB_STATUS_OK ||
+        !ui.console_control || ui.kvm.display != KVM_TYPES_SESSION_WINDOW ||
+        !ui.kvm.window.full_screen) return 20;
     const nxvm_product_composition_machine_binding binding = {.name = "fixture", .cpu = X86_CORE_BASE_CPU_PROFILE_80386,
         .initial_speed = NXVM_MACHINE_RUNTIME_SPEED_TURBO,
         .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K, .bios_count = 2u, .prepare = nxvm_product_test_composition_prepare,

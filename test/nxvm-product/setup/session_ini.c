@@ -1,3 +1,4 @@
+#include "../setup/ini_fixture_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "nxvm-machine/runtime/machine_interface.h"
 #include "lib/types/memory_interface.h"
@@ -21,7 +22,7 @@ static lib_i32 nxvm_product_test_setup_ini_session_find(const char *directory,
     if (directory == LIB_NULL || file_name == LIB_NULL ||
         !nxvm_product_composition_ini_join(path, sizeof(path), (const lib_u8 *)directory,
             (const lib_u8 *)file_name)) return 0;
-    return nxvm_product_composition_ini_load(path, out_request) == LIB_STATUS_OK;
+    return nxvm_product_test_setup_ini_load(path, out_request) == LIB_STATUS_OK;
 }
 
 lib_i32 nxvm_product_test_setup_ini_session_assets_present(

@@ -26,7 +26,7 @@ target_link_libraries(nxvm-product-exact PRIVATE lib-types)
 
 add_library(nxvm-product STATIC composition/extensions.c composition/factory.c composition/ini.c composition/startup.c)
 target_include_directories(nxvm-product PUBLIC ${NXVM_SOURCE_ROOT})
-target_link_libraries(nxvm-product PUBLIC nxvm-machine ibmpc-product emulator-product lib-types lib-storage lib-base PRIVATE ibmpc-product-floppy lib-ini)
+target_link_libraries(nxvm-product PUBLIC nxvm-machine ibmpc-product emulator-product lib-types lib-storage lib-base PRIVATE ibmpc-product-floppy)
 
 add_custom_target(nxvm-product-verify
     COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
