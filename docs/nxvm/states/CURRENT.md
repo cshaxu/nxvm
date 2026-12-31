@@ -108,7 +108,38 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S42 Native App modules
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S41 P2. S42 through S46 in order with parallel preparation. |
+| Admission And Approval | Owner approved architecture and implementation under T623. |
+| Objective | S42 rename eight Apps, S43 native loading, S44 module generation, S45 independent delivery, S46 joint verification. |
+| Non-goals | No Linux builds, ABI redesign or runtime App map. |
+| Reference Baseline | 9a8b7ab7fb. |
+| Candidate Proposal | [Native modules](../proposals/m5-native-app-modules.md). |
+| Files And ABI Surface | App trees, platform loading, build and verification tools. Preserve query ABI. |
+| Applicable Rules | Product reading sets, architecture, coding, execution and documentation. |
+| Verification | Check mapping, standalone selection, Windows full all, release hashes and remote. |
+| Expected Markers | Eight Apps, host and four layers. |
+| Asset Needs | Existing approved Windows fixtures. |
+| Reporting Requirements | Eight quality checks, timing and platform limits. |
+| Stop Conditions | Missing proof or unsafe publication. |
+| Exit Criteria | Windows acceptance and clean pushed tree. |
+| Original Owner Request | Apply the queued architecture continuously under T623. |
+| Similar-Issue Sweep | Selectors, manifests, gates, tests, ownership and delivery. |
+
+Loader, build and tool agents own separate areas. Coordinator reviews all eight
+mappings, consumer coverage, governance and final acceptance.
+Shared owns ABI, loader, framework and selection. NXVM owns the five PC
+Apps. MyNES, MyRaidenII and runos own their respective modules. Each
+consumer retains its own L2 and L3 coverage in the Windows full run.
+
+### M5 Td S226 App path ownership
+
+Governance after S225. Align path examples and ownership with the
+approved App rename. Check documentation for all products and review
+the path diff. T623 owns implementation and validation.
 
 ### M5 Td S225 Native App module direction
 
