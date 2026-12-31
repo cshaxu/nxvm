@@ -286,3 +286,59 @@ Internal consumers must rebuild together for layout and physical query order.
    by automatic review. This scope establishes corpus checks, not complete
    naming parity or proof of every possible CMake expression. All four
    documentation checks and line endings required at closure.
+
+### M5 T623 S4 Frontend presentation follow-up
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Owner-directed continuation after S4 P4, numbering from P5. |
+| Admission And Approval | Owner approved the ABI change and a single Shared publication for all 16 Windows images. |
+| Objective | Give the host ownership of interactive presentation for RunOS, NES and RaidenII. |
+| Non-goals | No common component changes, PC framework redesign, Linux build or local INI change. |
+| Reference Baseline | ef5a9347e7. |
+| Candidate Proposal | [Presentation](M5-T623-presentation-proposal.md). |
+| Files And ABI Surface | Host, backend contract 0.5.623.4, three DLL families and their tests. |
+| Applicable Rules | Product reading sets, execution, architecture, coding, documentation and source policy. |
+| Verification | Host presentation regression, native RunOS, full all and release hashes. |
+| Expected Markers | One cooked prompt without injected status, raw window help retained, matching ABI. |
+| Asset Needs | Existing Windows inputs only. |
+| Reporting Requirements | Eight gates, measurements, limitations and remote. |
+| Stop Conditions | Mixed ABI, lost product policy or common changes. |
+| Exit Criteria | Windows suite passes and matched images delivered. |
+
+## S4 presentation evidence
+
+P5 6a7715c653 resumed at owner direction. P6 875a15b23a delivered
+the ABI and EXE, P7 ddc31b97e7 NES, P8 e3695402e0 RaidenII, P9 e77dc123a9
+RunOS, P10 1b6a5bd705 ownership and P11 fbeedeeef5 all matched images.
+Each push was checked against the remote. P12 closes the follow-up.
+
+1. Performance. One launch-scoped host instance holds 16 KiB of status
+   and two 256-byte titles. It occupies stack space even on legacy PC
+   paths. Formatting is outside frame dispatch. No runtime speed claim.
+2. Complexity. The host selects startup and defaults from policy with
+   no machine name checks. No additional session state machine.
+3. Ownership. RunOS used startup detail to duplicate status on the
+   monitor. The EXE now supplies prompt and status separately. RunOS
+   retains its power, viewport and runtime policies. Frozen PC assembly
+   still owns its existing setup. No common source or test changes.
+4. Economy. Production added 88 and removed 115 lines. Three sets of
+   title and status fields and duplicate option handling were retired.
+5. Dependency. The host copies registrations and borrows the provider
+   synchronously. External backends require ABI 0.5.623.4 adaptation.
+6. Correspondence. Tests added 107 and removed 73 lines. Explicit
+   Window and fullscreen exercise the cooked prompt. DOS graphics
+   and linear modes exercise raw six-key help. The host unit covers
+   defaults, overrides and invalid help on both widths.
+7. Execution. Windows full all run-a1e353c6-3362-41ae-a502-a19894facbb4
+   passed 1628/1628 in 228.915 seconds, build 40.491, tests 167.288.
+   Common 1196, L1 228, L2 163, Checks 41. All 16 SHA-256 values matched.
+   No Linux build. Archived 27 receipts. Left unrelated rc232-m0 and
+   the local NES INI untouched.
+8. Consistency. Removed three obsolete test bindings and required the
+   host case in both inventories. An early gate found the bindings.
+   A temporary build-root audit script blocked another run before any
+   checkpoint. A fresh test exposed a missing fullscreen prompt, fixed
+   through the host callback on entry to Running. AttachConsole error 6
+   and PCI reset timeout were transient with unknown cause. Final full
+   passed without retries, timeout changes or verifier history.
