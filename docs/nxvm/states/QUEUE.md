@@ -122,6 +122,7 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T623 S31 closed [Session refresh](../history/M5-T623-S31-session.md).
 T623 S23 through S30 closed [Defensive cleanup](../history/M5-T623-S23-S30-cleanup.md).
 T623 S22 closed [Defensive review](../history/M5-T623-S22-defensive-review.md).
 T623 S21 closed [Lib slot](../history/M5-T623-public-units.md#s21-closure).
