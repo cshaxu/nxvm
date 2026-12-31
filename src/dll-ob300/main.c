@@ -8,7 +8,7 @@
 #include "ibmpc-machine/backend/pc_interface.h"
 
 #define DLL_OB300_SYSTEM_CARD_PATH "../../nxvm-assets/media-nxvm/ob300/system10-aba-common.bin"
-#define DLL_OB300_CMOS_FILE "myob300/myob300.cmos"
+#define DLL_OB300_CMOS_FILE "ob300.cmos"
 
 static lib_status dll_ob300_product_load_cmos(ibmpc_machine_runtime_construction *out)
 {

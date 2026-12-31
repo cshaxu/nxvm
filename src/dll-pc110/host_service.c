@@ -14,4 +14,4 @@ const ibmpc_machine_backend_execution ibmpc_machine_backend_execution_request = 
     .strict_data_reload = LIB_TRUE
 };
 
-const char dll_pc110_cmos_name[] = "mypc110/mypc110-host-dstn.cmos";
+const char dll_pc110_cmos_name[] = "pc110whp.cmos";

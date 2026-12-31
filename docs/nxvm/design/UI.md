@@ -51,8 +51,8 @@ software configuration retains its original behavior.
 
 PC110 uses the fixed DSTN display. The monitor has no display selector.
 Firmware Setup initializes the configuration on first use. Soft saves
-`mypc110-dstn.cmos` and host service saves `mypc110-host-dstn.cmos`.
-Retired display files remain untouched.
+`pc110.cmos` and host service saves `pc110whp.cmos`.
+Both files sit beside nxvm.ini. Retired display files remain untouched.
 
 The stopped monitor accepts `pccard insert <a|b> <readonly|overlay|direct>
 <common-image> <attribute-image>` and `pccard eject <a|b>`. These schedule
@@ -81,7 +81,7 @@ real-driver calibration and desktop interaction remain to be validated.
 
 MyOB300 consumes [ob300] settings. Its fixed profile uses
 2 MiB and the original System 1.0 ABA System Card. The raw System Card and
-C medium stay external. The [asset guide](../../../assets/myob300/README.md)
+C medium stay external. The [asset guide](../../../tools/nxvm/README.md#myob300-external-inputs)
 specifies their identity and placement, including the original ROM's first
 startup prompt. Ctrl+Alt+O in the guest display operates the OmniBook power
 switch. The guest firmware and its power setting determine whether the next

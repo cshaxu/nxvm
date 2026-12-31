@@ -37,14 +37,14 @@ int main(int argc, char **argv)
     static const char *const read_rtc_markers[] = {
         "Machine reset and paused.", "-", "-", "00000026", "> ", ""};
     char directory[MAX_PATH] = {0}, executable[MAX_PATH] = {0}, backend[MAX_PATH] = {0};
-    char ini_path[MAX_PATH] = {0}, cmos_path[MAX_PATH] = {0}, state[MAX_PATH] = {0};
+    char ini_path[MAX_PATH] = {0}, cmos_path[MAX_PATH] = {0};
     void *bytes = LIB_NULL;
     lib_size count = 0u;
     int result = 1;
 
     const lib_bool host = argc == 5 && lib_text_compare(argv[4], "host") == 0;
-    const char *prefix = host ? "mypc110-host" : "mypc110";
-    const char *other_prefix = host ? "mypc110" : "mypc110-host";
+    const char *prefix = host ? "pc110whp" : "pc110";
+    const char *other_prefix = host ? "pc110" : "pc110whp";
     char protected_path[MAX_PATH] = {0}, retired_path[MAX_PATH] = {0};
     const lib_u8 sentinel[] = {0x38, 0x17, 0x93};
     if (argc != 4 && !host) return 2;
@@ -57,14 +57,12 @@ int main(int argc, char **argv)
             (lib_i32)sizeof(backend) ||
         lib_c_snprintf(ini_path, sizeof(ini_path), "%s/nxvm.ini", directory) >=
             (lib_i32)sizeof(ini_path) ||
-        lib_c_snprintf(state, sizeof(state), "%s/mypc110", directory) >= (lib_i32)sizeof(state) ||
-        !CreateDirectoryA(state, LIB_NULL) ||
-        lib_c_snprintf(cmos_path, sizeof(cmos_path), "%s/%s-dstn.cmos", state, prefix) >=
+        lib_c_snprintf(cmos_path, sizeof(cmos_path), "%s/%s.cmos", directory, prefix) >=
             (lib_i32)sizeof(cmos_path) ||
-        lib_c_snprintf(protected_path, sizeof(protected_path), "%s/%s-dstn.cmos",
-            state, other_prefix) >= (lib_i32)sizeof(protected_path) ||
+        lib_c_snprintf(protected_path, sizeof(protected_path), "%s/%s.cmos",
+            directory, other_prefix) >= (lib_i32)sizeof(protected_path) ||
         lib_c_snprintf(retired_path, sizeof(retired_path), "%s/%s-tft.cmos",
-            state, prefix) >= (lib_i32)sizeof(retired_path) ||
+            directory, prefix) >= (lib_i32)sizeof(retired_path) ||
         dll_pc110_test_integration_write_bytes(retired_path, sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
         dll_pc110_test_integration_write_bytes(protected_path, sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
         !CopyFileA(argv[1], executable, TRUE) || !CopyFileA(argv[2], backend, TRUE) ||
@@ -128,7 +126,6 @@ done:
     if (ini_path[0] != '\0') (void)DeleteFileA(ini_path);
     if (backend[0] != '\0') (void)DeleteFileA(backend);
     if (executable[0] != '\0') (void)DeleteFileA(executable);
-    if (state[0] != '\0') (void)RemoveDirectoryA(state);
     (void)RemoveDirectoryA(directory);
     if (result == 0) lib_c_printf("PC110:CMOS-PRODUCT:OK\n");
     return result;

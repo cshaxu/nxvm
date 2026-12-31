@@ -514,8 +514,8 @@ Gate service separately on SX_EXTERNAL_SMI and STOP_CLOCK. The SX save
 image and RSM are independent of the SXLV window and RES3.
 
 PC110 links a separate immutable CMOS policy with the execution
-request. The model uses mypc110-dstn.cmos and the host service uses
-mypc110-host-dstn.cmos. Each starts without an embedded CMOS seed and
+request. The model uses pc110.cmos and the host service uses
+pc110whp.cmos. Each starts without an embedded CMOS seed and
 retains the guest's own Setup and RTC data. Do not migrate or repair
 saved images. Verify first configuration, restart without input and
 isolation from the other profile and retired files.
@@ -630,8 +630,8 @@ Each selected product deploys once to its App's
 My5160, My5170 and NXVM use `assets/my5160`,
 `assets/my5170` and `assets/nxvm` directly;
 there is no profile child directory.
-MyPC110 uses `assets/mypc110` for its x86/x64 executable pair and
-`mypc110.ini`. Each new build embeds only the derived DSTN BIOS and
+MyPC110 uses `assets/pc11064.dll` or `assets/pc110whp.dll` with
+`assets/nxvm.ini`. Each new build embeds only the derived DSTN BIOS and
 the Kanji font. The firmware remains fixed across reset and restart.
 These are the current executable locations; `build/` remains compiler state
 apart from historical evidence. The tracked executable/INI pair is adjacent

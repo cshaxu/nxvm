@@ -354,20 +354,19 @@ async function run(args) {
     const config = (args.pc110 ? ini : stagedIni(ini))
         .replace(/^backend\s*=.*$/m, 'backend=' + path.basename(sources.dll))
         .replaceAll('../../../../nxvm-assets', '../../nxvm-assets');
-    const product = args.pc110 ? 'mypc110' : 'myob300';
+    const product = args.pc110 ? 'pc110' : 'ob300';
     fs.mkdirSync(path.dirname(args.work), {recursive:true});
     fs.mkdirSync(args.work);
     const app = path.join(args.work, 'product/assets');
-    const state = path.join(app, product);
-    const media = path.join(args.work, 'nxvm-assets/media-nxvm', product.slice(2));
-    fs.mkdirSync(state, {recursive:true}); fs.mkdirSync(media, {recursive:true});
+    const media = path.join(args.work, 'nxvm-assets/media-nxvm', product);
+    fs.mkdirSync(app, {recursive:true}); fs.mkdirSync(media, {recursive:true});
     const executable = path.join(app, path.basename(sources.exe));
-    for (const [source, destination] of [[sources.exe, executable], [sources.dll, path.join(app, path.basename(sources.dll))], [sources.cmos, path.join(state, args.pc110 ? 'mypc110-dstn.cmos' : 'myob300.cmos')],
+    for (const [source, destination] of [[sources.exe, executable], [sources.dll, path.join(app, path.basename(sources.dll))], [sources.cmos, path.join(app, product + '.cmos')],
         [sources.card, path.join(media, args.pc110 ? 'pc110-personaware-slave.img' : 'system10-aba-common.bin')], [sources.disk, path.join(media, args.pc110 ? 'pc110-personaware-master-derived.img' : 'ob300-c.img')]]) {
         fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
     }
     if (args.pc110 && !args.fresh)
-        fs.copyFileSync(sources.cmos, path.join(state, 'mypc110-host-dstn.cmos'), fs.constants.COPYFILE_EXCL);
+        fs.copyFileSync(sources.cmos, path.join(app, 'pc110whp.cmos'), fs.constants.COPYFILE_EXCL);
     fs.writeFileSync(path.join(app, 'nxvm.ini'), config, {flag:'wx'});
     const result = {input_sha256:before, probe_sha256:sha(__filename), native_probe_sha256:sha(native), region:args.pc110 ? [0,0,640,475] : [0,80,640,440], poll_seconds:0.3};
     result.inputs_ms = hashed - stageStart;
@@ -375,8 +374,8 @@ async function run(args) {
     try { Object.assign(result, await observe(args, executable, native, lookup.stdout.trim())); }
     finally {
         const verifyStart = performance.now();
-        if (args.pc110) result.isolated = sha(path.join(state, 'mypc110-dstn.cmos')) === before.cmos &&
-            [app, state].every(root => !fs.readdirSync(root).some(file => file.includes('tft')));
+        if (args.pc110) result.isolated = sha(path.join(app, 'pc110.cmos')) === before.cmos &&
+            !fs.readdirSync(app).some(file => file.includes('tft'));
         result.inputs_unchanged = names.every(name => sha(sources[name]) === before[name]);
         result.inputs_ms += performance.now() - verifyStart;
         fs.writeFileSync(path.join(args.work, 'result.json'), JSON.stringify(result, null, 2) + '\n');
