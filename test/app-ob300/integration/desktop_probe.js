@@ -177,6 +177,7 @@ async function observe(args, executable, native, supervisor) {
     };
     // The Window title updates before the monitor accepts the next command.
     const command = async (name, message) => {
+        const sent = performance.now();
         await client.request(name);
         await wait(async () => {
             const {text} = await client.request('console');
@@ -185,6 +186,7 @@ async function observe(args, executable, native, supervisor) {
                 (name !== 'resume' || at > text.lastIndexOf('Machine paused.')) &&
                 text.includes('> ', at + message.length);
         }, message);
+        result.command_ms[name] = Math.round(performance.now() - sent);
     };
     try {
         const ready = await client.read();
@@ -211,6 +213,7 @@ async function observe(args, executable, native, supervisor) {
         await wait(async () => (await client.request('status')).window !== '0', 'guest Window');
         let original = (await client.request('status')).window;
         let bootStart = start, fresh = true;
+        result.command_ms = {};
         if (args.lifecycle) result.desktop_frames = [];
         let bytes, crc;
         let previousCrc = null, nextFrame = 0, launchTime = null, hostSamples = null;
