@@ -1,7 +1,7 @@
 #ifndef EXE_NXVM_CONFIG_INTERFACE_H
 #define EXE_NXVM_CONFIG_INTERFACE_H
 
-#include "nxvm_backend_interface.h"
+#include "exe-nxvm/nxvm_backend_interface.h"
 
 #define EXE_NXVM_PATH_CAPACITY (3u * 32768u)
 #define EXE_NXVM_PAIR_CAPACITY 512u

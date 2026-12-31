@@ -1,16 +1,12 @@
-if(NOT DEFINED LIBRARY_ROOT OR NOT DEFINED LIBRARY_VERIFIER OR
-   NOT DEFINED LIBRARY_EXPECTED_ERROR)
-    message(FATAL_ERROR "Fixture root, verifier, and expected error are required")
+cmake_minimum_required(VERSION 3.23)
+include("${LIBRARY_VERIFIER}")
+include("${CMAKE_CURRENT_LIST_DIR}/support/verify_diagnostic.cmake")
+
+if(fixture STREQUAL "unknown")
+    set(source "base/probe.c")
+    set(body [[#include "lib/unknown/probe.h"]])
+else()
+    set(source "console-broker/${fixture}.c")
+    file(READ "${CMAKE_CURRENT_LIST_DIR}/fixtures/${fixture}.c.in" body)
 endif()
-execute_process(
-    COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${LIBRARY_ROOT}
-        -P "${LIBRARY_VERIFIER}"
-    RESULT_VARIABLE result
-    OUTPUT_VARIABLE output
-    ERROR_VARIABLE error)
-if(result EQUAL 0)
-    message(FATAL_ERROR "Forbidden source include passed the DAG gate")
-endif()
-if(NOT "${output}${error}" MATCHES "${LIBRARY_EXPECTED_ERROR}")
-    message(FATAL_ERROR "Fixture failed for the wrong reason: ${output}${error}")
-endif()
+lib_test_verify("${LIBRARY_EXPECTED_ERROR}" lib_component_source "${source}" "${body}")

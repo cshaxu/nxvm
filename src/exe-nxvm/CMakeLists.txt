@@ -2,13 +2,19 @@
 # its exports, name or dependencies from the list of configured backends.
 add_library(exe-nxvm-storage STATIC storage.c)
 target_link_libraries(exe-nxvm-storage PRIVATE lib-types)
-add_executable(exe-nxvm storage.c main.c config.c product.c services.def)
+add_library(exe-nxvm-config OBJECT config.c)
+target_link_libraries(exe-nxvm-config PUBLIC lib-ini lib-base lib-storage)
+add_library(exe-nxvm-product OBJECT product.c)
+target_link_libraries(exe-nxvm-product PUBLIC emulator-product)
+add_executable(exe-nxvm main.c services.def)
 set_target_properties(exe-nxvm PROPERTIES ENABLE_EXPORTS TRUE
     OUTPUT_NAME "nxvm${repository_width}")
-target_link_libraries(exe-nxvm PRIVATE lib-neutral-corpus emulator-product emulator-snapshot
+target_link_libraries(exe-nxvm PRIVATE exe-nxvm-storage exe-nxvm-config exe-nxvm-product lib-neutral-corpus emulator-snapshot
     INTERFACE lib-types kvm-types)
 if(MINGW)
-    target_compile_options(exe-nxvm PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    foreach(target IN ITEMS exe-nxvm exe-nxvm-storage exe-nxvm-config exe-nxvm-product)
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endforeach()
     target_link_options(exe-nxvm PRIVATE -Wl,--no-insert-timestamp
         -Wl,--stack,8388608 "LINKER:-Map,$<TARGET_FILE:exe-nxvm>.map")
 endif()

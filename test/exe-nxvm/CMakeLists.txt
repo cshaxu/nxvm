@@ -1,38 +1,39 @@
-add_executable(exe-nxvm-test-config config.c ../../src/exe-nxvm/config.c)
-target_link_libraries(exe-nxvm-test-config PRIVATE lib-ini lib-base lib-storage)
-add_test(NAME host.config COMMAND "${CMAKE_COMMAND}"
-    "-DPROBE=$<TARGET_FILE:exe-nxvm-test-config>"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_config.cmake")
-set_tests_properties(host.config PROPERTIES LABELS "host;unit" TIMEOUT 30)
-add_dependencies(build-unit-tests exe-nxvm-test-config)
+cmake_minimum_required(VERSION 3.23)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(shared-test-exe-nxvm LANGUAGES C)
+    enable_testing()
+    math(EXPR repository_width "8 * ${CMAKE_SIZEOF_VOID_P}")
+    foreach(layer IN ITEMS lib kvm emulator exe-nxvm)
+        add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/${layer}" "${layer}")
+    endforeach()
+endif()
 
-add_executable(exe-nxvm-test-presentation presentation.c ../../src/exe-nxvm/product.c)
-target_link_libraries(exe-nxvm-test-presentation PRIVATE emulator-product)
-add_test(NAME host.presentation COMMAND exe-nxvm-test-presentation)
-set_tests_properties(host.presentation PROPERTIES LABELS "host;unit" TIMEOUT 30)
-add_dependencies(build-unit-tests exe-nxvm-test-presentation)
+add_executable(exe-nxvm-test-config config.c)
+target_link_libraries(exe-nxvm-test-config PRIVATE exe-nxvm-config)
+target_link_options(exe-nxvm-test-config PRIVATE -Wl,--wrap=fprintf)
+add_test(NAME exe-nxvm.config COMMAND exe-nxvm-test-config)
+set_tests_properties(exe-nxvm.config PROPERTIES LABELS "exe-nxvm;unit" TIMEOUT 30)
 
-foreach(variant IN ITEMS backend bad-abi old-layout no-query)
-    set(target exe-nxvm-test-integration-${variant})
-    add_library(${target} MODULE integration/backend.c)
-    set_target_properties(${target} PROPERTIES PREFIX "")
-    target_link_libraries(${target} PRIVATE lib-types)
-    if(variant STREQUAL "backend")
-        target_link_libraries(${target} PRIVATE exe-nxvm-services)
-    else()
-        string(MAKE_C_IDENTIFIER "${variant}" symbol)
-        string(TOUPPER "${symbol}" symbol)
-        target_compile_definitions(${target} PRIVATE EXE_NXVM_TEST_${symbol})
+add_executable(exe-nxvm-test-presentation presentation.c)
+target_link_libraries(exe-nxvm-test-presentation PRIVATE exe-nxvm-product)
+add_test(NAME exe-nxvm.presentation COMMAND exe-nxvm-test-presentation)
+set_tests_properties(exe-nxvm.presentation PROPERTIES LABELS "exe-nxvm;unit" TIMEOUT 30)
+
+foreach(tree IN ITEMS src test)
+    set(name exe-nxvm.manifest)
+    if(tree STREQUAL "test")
+        set(name exe-nxvm.test-manifest)
     endif()
-    add_dependencies(build-integration-tests ${target})
+    add_test(NAME ${name} COMMAND "${CMAKE_COMMAND}"
+        "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}/../../${tree}/exe-nxvm"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_manifest.cmake")
+    set_tests_properties(${name} PROPERTIES LABELS "exe-nxvm;unit" TIMEOUT 30)
 endforeach()
-add_dependencies(build-integration-tests exe-nxvm)
-add_test(NAME host.integration/loader COMMAND "${CMAKE_COMMAND}"
-    "-DHOST=$<TARGET_FILE:exe-nxvm>"
-    "-DBACKEND=$<TARGET_FILE:exe-nxvm-test-integration-backend>"
-    "-DBAD_ABI=$<TARGET_FILE:exe-nxvm-test-integration-bad-abi>"
-    "-DOLD_LAYOUT=$<TARGET_FILE:exe-nxvm-test-integration-old-layout>"
-    "-DNO_QUERY=$<TARGET_FILE:exe-nxvm-test-integration-no-query>"
-    "-DWORK=${REPOSITORY_TEST_WORK}/host-loader"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/verify.cmake")
-set_tests_properties(host.integration/loader PROPERTIES LABELS "host;integration" TIMEOUT 60)
+
+add_test(NAME exe-nxvm.services COMMAND "${CMAKE_COMMAND}"
+    "-DIMAGE=$<TARGET_FILE:exe-nxvm>" "-DOBJDUMP=${CMAKE_OBJDUMP}" "-DWIDTH=${repository_width}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_services.cmake")
+set_tests_properties(exe-nxvm.services PROPERTIES LABELS "exe-nxvm;unit" TIMEOUT 30)
+
+add_custom_target(shared-exe-nxvm-tests DEPENDS
+    exe-nxvm exe-nxvm-test-config exe-nxvm-test-presentation)

@@ -23,13 +23,6 @@ endforeach()
 set(SHARED_LIB_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/support/register.cmake")
 
-# Flat tracked inputs; only the disposable negative corpus needs owner paths.
-foreach(fixture IN ITEMS "dag/console-broker/forbidden_include.c"
-        "relative/console-broker/forbidden_relative_include.c")
-    get_filename_component(name "${fixture}" NAME)
-    configure_file("fixtures/${name}.in" "fixtures/${fixture}" COPYONLY)
-endforeach()
-
 add_test(NAME lib.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=lib"
     "-DTEST_SOURCE_ROOT=${LIB_ROOT}"
@@ -112,9 +105,11 @@ if(WIN32)
     # POSIX doubles guard the Linux headers. Never fall through to the host
     # bindings exported by lib-types when exercising a Linux leaf on Windows.
     set(linux_headers "${CMAKE_CURRENT_BINARY_DIR}/include/linux")
+    file(MAKE_DIRECTORY "${linux_headers}/lib/types")
     foreach(group IN LISTS types_groups_linux)
-        configure_file("${LIB_ROOT}/types/linux/${group}_interface.h"
-            "${linux_headers}/lib/types/os_${group}_interface.h" COPYONLY)
+        set(binding "${LIB_ROOT}/types/linux/${group}_interface.h")
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${binding}")
+        file(CREATE_LINK "${binding}" "${linux_headers}/lib/types/os_${group}_interface.h")
     endforeach()
     foreach(target IN LISTS SHARED_LIB_TEST_TARGETS)
         if(target MATCHES "-linux-")
@@ -138,18 +133,15 @@ lib_test_positive_check(lib.component-dag lib "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
 function(lib_test_reject_dependency name fixture expected)
     add_test(NAME lib.${name}
         COMMAND "${CMAKE_COMMAND}"
-            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/${fixture}
+            -Dfixture=${fixture}
             -DLIBRARY_VERIFIER:FILEPATH=${LIB_ROOT}/verify_component_dependencies.cmake
             "-DLIBRARY_EXPECTED_ERROR:STRING=${expected}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/component_dag_forbidden_include_smoke.cmake")
 endfunction()
 
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base")
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base/probe.c"
-    "#include \"lib/unknown/probe.h\"\n")
-lib_test_reject_dependency(component-dag-forbidden-include dag
+lib_test_reject_dependency(component-dag-forbidden-include forbidden_include
     "Forbidden component edge: console-broker -> storage")
-lib_test_reject_dependency(component-dag-relative-include relative "canonical lib/")
+lib_test_reject_dependency(component-dag-relative-include forbidden_relative_include "canonical lib/")
 lib_test_reject_dependency(component-dag-unknown-include unknown "Unknown component edge: base -> unknown")
 # Reuse the provider lists only in the invocation that configured them.
 add_test(NAME lib.types-layout-selftest COMMAND "${CMAKE_COMMAND}"

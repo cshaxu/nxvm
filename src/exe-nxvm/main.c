@@ -21,11 +21,13 @@ static HMODULE exe_nxvm_module(const char *directory, const char *name)
     if (file == INVALID_HANDLE_VALUE) return LIB_NULL;
     HMODULE module = LIB_NULL;
     BY_HANDLE_FILE_INFORMATION info;
-    if (GetFileInformationByHandle(file, &info) &&
-        !(info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
-        /* The Windows image loader rejects a foreign machine type. */
-        module = LoadLibraryExW(path, LIB_NULL,
-            LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (GetFileInformationByHandle(file, &info)) {
+        if (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+            SetLastError(ERROR_ACCESS_DENIED);
+        else
+            /* The Windows image loader rejects a foreign machine type. */
+            module = LoadLibraryExW(path, LIB_NULL,
+                LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
     }
     const DWORD error = GetLastError();
     CloseHandle(file);
@@ -34,9 +36,11 @@ static HMODULE exe_nxvm_module(const char *directory, const char *name)
         return LIB_NULL;
     }
     const DWORD length = GetModuleFileNameW(module, actual, EXE_NXVM_WIDE_PATH_CAPACITY);
-    if (!length || length >= EXE_NXVM_WIDE_PATH_CAPACITY ||
-        CompareStringOrdinal(path, -1, actual, -1, TRUE) != CSTR_EQUAL) return LIB_NULL;
-    return module;
+    if (!length || length >= EXE_NXVM_WIDE_PATH_CAPACITY) return LIB_NULL;
+    const lib_i32 comparison = CompareStringOrdinal(path, -1, actual, -1, TRUE);
+    if (comparison == CSTR_EQUAL) return module;
+    if (comparison) SetLastError(ERROR_ACCESS_DENIED);
+    return LIB_NULL;
 }
 
 static lib_i32 exe_nxvm_launch(exe_nxvm_config *config)

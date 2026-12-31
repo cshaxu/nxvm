@@ -9,7 +9,7 @@ const { createHash } = require('node:crypto');
 const sha = data => createHash('sha256').update(data).digest('hex');
 const hash = file => sha(fs.readFileSync(file));
 
-const abi = fs.readFileSync(path.join(__dirname, '../../src/nxvm_backend_interface.h'), 'utf8')
+const abi = fs.readFileSync(path.join(__dirname, '../../src/exe-nxvm/nxvm_backend_interface.h'), 'utf8')
     .match(/^#define NXVM_BACKEND_ABI "(\d+(?:\.\d+){3})"$/m)?.[1];
 if (!abi) throw Error('Missing four-part NXVM ABI');
 

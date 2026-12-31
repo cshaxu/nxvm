@@ -52,6 +52,7 @@ function declaration(head, emit) {
 // Repository probes retain their original namespace and exact linker bindings.
 function packagePath(file) {
     return file.replace('test/integration/whp/', 'test/x86-core-whp/integration/')
+        .replace('test/integration/exe-nxvm/', 'test/exe-nxvm/integration/')
         .replace('test/integration/pc/', 'test/ibmpc-machine/backend/integration/');
 }
 
@@ -60,7 +61,8 @@ function violations(file, source, bindings) {
     const migrated = ['ibmpc-machine', 'ibmpc-hardware', 'x86-core-base', 'x86-core-soft', 'x86-core-whp'].includes(owner) ||
         ['dll-nxvm', 'dll-5160', 'dll-5170', 'dll-pc110', 'dll-ob300', 'dll-nes', 'dll-raidenii', 'dll-runos'].includes(owner);
     const path = migrated ? packagePath(file).split('/').slice(2, -1) : [];
-    const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...path]
+    const prefix = file === 'src/exe-nxvm/nxvm_backend_interface.h' ? 'nxvm_backend_' :
+        [owner, ...(root === 'test' ? ['test'] : []), ...path]
         .join('_').replaceAll('-', '_') + '_';
     const rows = [];
     const consumed = new Set();

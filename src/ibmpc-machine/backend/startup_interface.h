@@ -1,6 +1,6 @@
 #ifndef IBMPC_MACHINE_BACKEND_STARTUP_INTERFACE_H
 #define IBMPC_MACHINE_BACKEND_STARTUP_INTERFACE_H
-#include "nxvm_backend_interface.h"
+#include "exe-nxvm/nxvm_backend_interface.h"
 #include "ibmpc-machine/backend/factory_interface.h"
 
 /* Compose the caller-selected configuration name beside its executable. */

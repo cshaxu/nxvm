@@ -34,9 +34,14 @@ int main(void)
     q.address = 2;
     q.windows = 0;
     lib_test_assert(x86_debug_product_test_execute(q, &result) == LIB_STATUS_INVALID_ARGUMENT && !x86_debug_product_test_calls);
+    q.windows = X86_DEBUG_SEARCH_WINDOWS + 1u;
+    lib_test_assert(x86_debug_product_test_execute(q, &result) == LIB_STATUS_INVALID_ARGUMENT && !x86_debug_product_test_calls);
     q.operation = X86_DEBUG_MOVE_LINEAR;
     q.second_address = LIB_UINT32_MAX;
     lib_test_assert(x86_debug_product_test_execute(q, &result) == LIB_STATUS_INVALID_ARGUMENT && !x86_debug_product_test_calls);
+    q.operation = X86_DEBUG_COMPARE_LINEAR;
+    lib_test_assert(x86_debug_product_test_execute(q, &result) == LIB_STATUS_INVALID_ARGUMENT && !x86_debug_product_test_calls);
+    q.operation = X86_DEBUG_MOVE_LINEAR;
     q.second_address = 3;
     q.bytes = 3;
     lib_test_assert(x86_debug_product_test_execute(q, &result) == LIB_STATUS_OK && x86_debug_product_test_calls == 6);
@@ -57,6 +62,9 @@ int main(void)
     q.bytes = X86_DEBUG_TRANSFER_BYTES + 1u;
     lib_test_assert(x86_debug_product_test_execute(q, &result) == LIB_STATUS_INVALID_ARGUMENT && !x86_debug_product_test_calls);
     q.bytes = 0;
+    lib_test_assert(x86_debug_product_test_execute(q, &result) == LIB_STATUS_INVALID_ARGUMENT && !x86_debug_product_test_calls);
+    q.address = LIB_UINT32_MAX;
+    q.bytes = 2u;
     lib_test_assert(x86_debug_product_test_execute(q, &result) == LIB_STATUS_INVALID_ARGUMENT && !x86_debug_product_test_calls);
     return 0;
 }

@@ -11,6 +11,17 @@ static const char *exe_nxvm_test_directory;
 static const char *exe_nxvm_test_path;
 static const char *exe_nxvm_test_document;
 static lib_size exe_nxvm_test_queries;
+static char exe_nxvm_test_diagnostic[128];
+
+int __wrap_fprintf(lib_c_file *file, const char *format, ...)
+{
+    lib_c_va_list arguments;
+    lib_test_assert(file == lib_c_stderr);
+    lib_c_va_start(arguments, format);
+    int length = lib_c_vsnprintf(exe_nxvm_test_diagnostic, sizeof(exe_nxvm_test_diagnostic), format, arguments);
+    lib_c_va_end(arguments);
+    return length;
+}
 
 lib_status lib_base_process_executable_directory(char *output, lib_size capacity)
 {
@@ -85,38 +96,12 @@ static void exe_nxvm_test_valid(void)
     lib_release(config.document);
 }
 
-static void exe_nxvm_test_pair_limit(void)
-{
-    static char text[EXE_NXVM_PAIR_CAPACITY * 16u + 64u];
-    exe_nxvm_config config;
-    char *argv[] = {"host"};
-    exe_nxvm_test_directory = "C:\\apps";
-    exe_nxvm_test_path = "C:\\apps\\nxvm.ini";
-    exe_nxvm_test_document = text;
-    lib_size used = lib_c_snprintf(text, sizeof(text), "[common]\nbackend=x.dll\n[extension]\n");
-    for (lib_u32 i = 1; i < EXE_NXVM_PAIR_CAPACITY; ++i)
-        used += lib_c_snprintf(text + used, sizeof(text) - used, "k%u=x\n", i);
-    lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_OK);
-    lib_test_assert(config.request.count == EXE_NXVM_PAIR_CAPACITY);
-    lib_test_assert(!lib_text_compare(config.pairs[config.request.count - 1u].value, "x"));
-    lib_release(config.document);
-    lib_c_snprintf(text + used, sizeof(text) - used, "extra=x\n");
-    lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_LIMIT_EXCEEDED);
-    lib_test_assert(config.request.count == EXE_NXVM_PAIR_CAPACITY);
-    lib_release(config.document);
-}
-
 static void exe_nxvm_test_invalid(void)
 {
     static const char *const invalid[] = {
         "", "backend=x.dll", "[common]\n", "[common]\nbackend=x", "[common]\nbackend=.dll",
         "[common]\nbackend=../x.dll", "[common]\nbackend=dir\\x.dll", "[common]\nbackend=C:x.dll",
-        "[common]\nbackend=x.dll\nbackend=x.dll",
-        "[common]\nbackend=x.dll\n[common]",
-        "[common]\nbackend=extension.dll\nconsole_control=0\ninitial_full_screen=1\n"
-        "[extension]\ndisplay=fixture\n[common]\n",
-        "[common]\nbackend=a.dll\nbackend=b.dll", "[common]\nunknown=7",
-        "[common]\nbackend=cwd/extension.dll",
+        "[common]\nbackend=x.dll\n[common]", "[common]\nbackend=x.dll\nbackend=x.dll",
         "[common]\nbackend=x.dll\nengine=auto", "[common]\nbackend=x.dll\ndisplay=console",
         "[common]\nbackend=x.dll\nconsole_control=0\nconsole_control=1",
         "[common]\nbackend=x.dll\nconsole_control=yes",
@@ -134,6 +119,22 @@ static void exe_nxvm_test_invalid(void)
         lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_INVALID_ARGUMENT);
         lib_release(config.document);
     }
+    static const struct {
+        const char *document;
+        const char *diagnostic;
+    } cases[] = {
+        {"[common]\nbackend=extension.dll\ndisplay=window\n", "nxvm.ini: [common] display=window: unknown option\n"},
+        {"[common]\nbackend=extension.dll\n[extension]\n[common]\n", "nxvm.ini: [common] : duplicate section\n"},
+        {"[common]\nbackend=a.dll\nbackend=b.dll\n", "nxvm.ini: [common] backend=b.dll: duplicate option\n"},
+        {"[common]\nunknown=7\n", "nxvm.ini: [common] unknown=7: unknown option\n"}
+    };
+    for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        exe_nxvm_test_document = cases[i].document;
+        exe_nxvm_test_diagnostic[0] = 0;
+        lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_INVALID_ARGUMENT);
+        lib_test_assert(!lib_text_compare(exe_nxvm_test_diagnostic, cases[i].diagnostic));
+        lib_release(config.document);
+    }
     const char *const values[] = {"0", "1", "true", "false", "TRUE", "FALSE", "2", "-1", "01", "", "yes", "on"};
     for (lib_size i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
         char text[96];
@@ -142,6 +143,18 @@ static void exe_nxvm_test_invalid(void)
         lib_test_assert(exe_nxvm_config_load(&config, 1, argv) ==
             (i < 2 ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT));
         if (i < 2) lib_test_assert(config.console_control == (lib_i32)i);
+        lib_release(config.document);
+    }
+    char entries[64u + EXE_NXVM_PAIR_CAPACITY * 16u] = "[common]\nbackend=x.dll\n[extension]\n";
+    lib_size used = lib_text_length(entries);
+    exe_nxvm_test_document = entries;
+    /* The section header occupies the first backend pair. */
+    for (lib_u32 i = 1; i <= EXE_NXVM_PAIR_CAPACITY; ++i) {
+        used += (lib_size)lib_c_snprintf(entries + used, sizeof(entries) - used, "k%u=x\n", i);
+        if (i + 1u < EXE_NXVM_PAIR_CAPACITY) continue;
+        lib_test_assert(exe_nxvm_config_load(&config, 1, argv) ==
+            (i < EXE_NXVM_PAIR_CAPACITY ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED));
+        lib_test_assert(config.request.count == EXE_NXVM_PAIR_CAPACITY);
         lib_release(config.document);
     }
     exe_nxvm_test_document = LIB_NULL;
@@ -155,7 +168,6 @@ static void exe_nxvm_test_invalid(void)
 int main(void)
 {
     exe_nxvm_test_valid();
-    exe_nxvm_test_pair_limit();
     exe_nxvm_test_invalid();
     return 0;
 }

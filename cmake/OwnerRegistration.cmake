@@ -1,3 +1,12 @@
+function(host_diagnostic_binding)
+    # The x64 MinGW headers route fprintf to __mingw_fprintf. Bind the
+    # same upstream diagnostic probe without changing the shipping object.
+    if(MINGW AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+        target_link_options(exe-nxvm-test-config PRIVATE
+            -Wl,--wrap=__mingw_fprintf,--defsym=__wrap___mingw_fprintf=__wrap_fprintf)
+    endif()
+endfunction()
+
 # Outer PC composition has several receivers in a single Ninja graph.
 # Record each command with its receiver before CMake creates any test.
 function(owner_test receiver name)
@@ -68,7 +77,7 @@ function(index_registrations)
             set(owner repository)
         elseif(leaf MATCHES "^test-dll-nes-")
             set(owner mynes)
-        elseif(leaf STREQUAL "test/exe-nxvm")
+        elseif(leaf MATCHES "^test/(integration/)?exe-nxvm$")
             set(owner host)
         elseif(leaf MATCHES "^test/dll-(nes|raidenii|pc110|ob300|5160|5170)$")
             set(owner "my${CMAKE_MATCH_1}")

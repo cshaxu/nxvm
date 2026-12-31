@@ -97,30 +97,31 @@ function verify(file, target) {
     if (from === to && file.startsWith('test/') && file.endsWith('.c') &&
         !file.includes('/integration/') && (target.startsWith('src/') || target.startsWith('test/'))) return;
     if (!target.endsWith('.h')) throw Error('implementation import');
+    if (file === 'src/exe-nxvm/nxvm_backend_interface.h' && target !== 'src/lib/types/scalar_interface.h')
+        throw Error('non-scalar launch ABI dependency');
     if (from === to) return;
     if (!target.endsWith('_interface.h')) throw Error('private import');
-    if (file === 'src/nxvm_backend_interface.h' && target !== 'src/lib/types/scalar_interface.h')
-        throw Error('non-scalar launch ABI dependency');
-    if (file === 'src/ibmpc-machine/backend/pc_interface.h' && target !== 'src/nxvm_backend_interface.h' &&
+    if (target === 'src/exe-nxvm/nxvm_backend_interface.h') {
+        if (file === 'src/ibmpc-machine/backend/startup_interface.h' ||
+            file === 'src/ibmpc-machine/backend/pc_interface.h' ||
+            /^src\/dll-[^/]+\/(?:product\/|main[.]c$)/.test(file) ||
+            file === 'test/integration/exe-nxvm/backend.c') return;
+        throw Error('launch ABI outside App composition');
+    }
+    if (target === 'src/exe-nxvm/nxvm_storage_interface.h' &&
+        (file.startsWith('src/dll-') || file === 'test/integration/exe-nxvm/backend.c')) return;
+    if (file === 'src/ibmpc-machine/backend/pc_interface.h' &&
         !target.startsWith('src/ibmpc-machine/backend/') && !target.startsWith('src/lib/types/'))
         throw Error('PC launch outside composition');
-    if (target === 'src/nxvm_backend_interface.h' &&
-        file !== 'src/ibmpc-machine/backend/pc_interface.h' &&
-        file !== 'src/ibmpc-machine/backend/startup_interface.h' &&
-        file !== 'src/exe-nxvm/product_interface.h' &&
-        !/^src\/dll-[^/]+\/(?:product\/|main[.]c$)/.test(file) &&
-        file !== 'src/exe-nxvm/config_interface.h' && file !== 'test/exe-nxvm/integration/backend.c')
-        throw Error('launch ABI outside App composition');
     if (target === 'src/ibmpc-machine/backend/pc_interface.h' &&
         !/^src\/dll-(?:nxvm|5160|5170|ob300|pc110)\/main[.]c$/.test(file))
         throw Error('PC launch outside PC entry');
     if ((file === 'src/exe-nxvm/config.c' || file === 'test/ibmpc-machine/backend/setup/ini_fixture_interface.h') && target === 'src/lib/ini/ini_interface.h') return;
-    if (/^test\/dll-nes\/integration\/native_(console|window)_smoke[.]c$/.test(file) &&
+    if (file === 'test/dll-nes/integration/native_host.c' &&
         target === 'src/exe-nxvm/product_interface.h') return;
     if (file === 'test/dll-runos/integration/product/main.c' &&
         ['src/exe-nxvm/config_interface.h', 'src/exe-nxvm/product_interface.h'].includes(target)) return;
-    if (from === 'exe-nxvm' && target !== 'src/nxvm_backend_interface.h' &&
-        target !== 'src/nxvm_storage_interface.h' &&
+    if (from === 'exe-nxvm' &&
         !target.startsWith('src/lib/') && !target.startsWith('src/kvm/') && !target.startsWith('src/emulator/'))
         throw Error('host imports guest code');
     if (to === 'lib/ini' || to === 'emulator/snapshot') {
@@ -219,7 +220,7 @@ for (const target of ['src/ibmpc-machine/backend/ini_interface.h', 'src/ibmpc-pr
     assert.throws(() => verify('src/ibmpc-machine/runtime/machine.c', target), /upward machine/);
 verify('src/exe-nxvm/config.c', 'src/lib/ini/ini_interface.h');
 verify('test/ibmpc-machine/backend/setup/ini_fixture_interface.h', 'src/lib/ini/ini_interface.h');
-assert.throws(() => verify('src/nxvm_backend_interface.h',
+assert.throws(() => verify('src/exe-nxvm/nxvm_backend_interface.h',
     'src/ibmpc-machine/backend/ini_interface.h'), /non-scalar launch/);
 assert.throws(() => verify('src/ibmpc-machine/backend/pc_interface.h',
     'src/ibmpc-hardware/chips/video/video_interface.h'), /PC launch outside/);
@@ -227,10 +228,10 @@ verify('src/dll-nxvm/main.c', 'src/ibmpc-machine/backend/pc_interface.h');
 assert.throws(() => verify('src/dll-nes/product/main.c',
     'src/ibmpc-machine/backend/pc_interface.h'), /PC launch outside/);
 assert.throws(() => verify('src/lib/base/process.c',
-    'src/nxvm_backend_interface.h'), /launch ABI outside/);
+    'src/exe-nxvm/nxvm_backend_interface.h'), /launch ABI outside/);
 assert.throws(() => verify('src/dll-runos/board/pci.c',
-    'src/nxvm_backend_interface.h'), /launch ABI outside/);
-verify('src/exe-nxvm/config_interface.h', 'src/nxvm_backend_interface.h');
+    'src/exe-nxvm/nxvm_backend_interface.h'), /launch ABI outside/);
+verify('src/exe-nxvm/config_interface.h', 'src/exe-nxvm/nxvm_backend_interface.h');
 verify('test/dll-runos/integration/product/main.c', 'src/exe-nxvm/config_interface.h');
 assert.throws(() => verify('src/dll-runos/product/main.c',
     'src/exe-nxvm/config_interface.h'), /foreign App/);
