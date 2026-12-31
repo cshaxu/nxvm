@@ -56,6 +56,7 @@ const sources = new Set([
     'lib.linux-build-contract', 'lib.component-dag', 'kvm.naming',
     'kvm.test-boundaries', 'kvm.corpus', 'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
     'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'ibmpc-machine.corpus', 'ibmpc-hardware.corpus', 'x86-core-soft.corpus',
+    'x86-core-base.corpus', 'x86-core-base.corpus-negative',
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
     'ibmpc-machine.test-ownership',
     'ibmpc-hardware.test-ownership', 'ibmpc-hardware.app-test-support-boundary',

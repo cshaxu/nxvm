@@ -38,6 +38,16 @@ function(shared_check_test_links corpus links)
     endif()
 endfunction()
 
+function(shared_register_core_corpus corpus)
+    set(source "${CMAKE_CURRENT_LIST_DIR}/../../src/${corpus}")
+    add_test(NAME ${corpus}.corpus COMMAND "${CMAKE_COMMAND}"
+        "-DCORPUS_ROOT=${source}" -P "${source}/verify_corpus.cmake")
+    add_test(NAME ${corpus}.corpus-negative COMMAND "${CMAKE_COMMAND}"
+        "-Dcore=${corpus}" -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/core_corpus_negative.cmake")
+    set_tests_properties(${corpus}.corpus ${corpus}.corpus-negative
+        PROPERTIES LABELS "unit;${corpus}" TIMEOUT 30)
+endfunction()
+
 function(shared_register_core_manifests corpus)
     foreach(root IN ITEMS src test)
         set(directory "${CMAKE_CURRENT_LIST_DIR}/../../${root}/${corpus}")

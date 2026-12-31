@@ -48,7 +48,7 @@ typedef struct x86_core_base_machine_processor_operations {
     lib_u32 (*get_code_base)(
         const x86_core_base_machine_cpu_execution_context *context);
     lib_i32 (*read_linear)(x86_core_base_machine_cpu_execution_context *context,
-        lib_u32 linear, void *out_data, lib_u8 size);
+        lib_u32 linear, void *out_data, lib_u8 byte_count);
     lib_i32 (*write_linear)(x86_core_base_machine_cpu_execution_context *context,
         lib_u32 linear, const void *in_data, lib_u8 size);
     void (*set_watchpoint)(x86_core_base_machine_cpu_execution_context *context,

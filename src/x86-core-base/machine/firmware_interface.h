@@ -42,7 +42,7 @@ lib_status x86_core_base_machine_firmware_register_immutable_rom_alias(
  * is valid only while its originating callback is active. */
 lib_status x86_core_base_machine_firmware_memory_read(
     x86_core_base_machine_firmware_context *firmware, lib_u32 physical,
-    void *out_data, lib_size size);
+    void *out_data, lib_size byte_count);
 lib_status x86_core_base_machine_firmware_memory_write(
     x86_core_base_machine_firmware_context *firmware, lib_u32 physical,
     const void *data, lib_size size);

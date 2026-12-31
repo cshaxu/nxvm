@@ -15,4 +15,9 @@ if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
 endif()
 shared_register_machine_contract(x86-core-whp x86-core-whp)
 shared_register_core_manifests(x86-core-whp)
+shared_register_core_corpus(x86-core-whp)
+add_test(NAME x86-core-whp.test-ownership COMMAND "${CMAKE_COMMAND}"
+    "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -DTEST_LAYER=x86-core-whp
+    -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
+set_tests_properties(x86-core-whp.test-ownership PROPERTIES LABELS "unit;x86-core-whp" TIMEOUT 30)
 shared_verify_test_registration(x86-core-whp)

@@ -193,12 +193,12 @@ lib_status x86_core_base_machine_set_memory_read_span(x86_core_base_machine_cont
     const void *owner, x86_core_base_machine_memory_device_read_span read);
 /* Copy bytes through the observational route without changing guest state. */
 lib_status x86_core_base_machine_memory_inspect(const x86_core_base_machine_context *machine,
-    lib_u32 physical, void *out_data, lib_size size);
+    lib_u32 physical, void *out_data, lib_size byte_count);
 lib_status x86_core_base_machine_memory_read(
     const x86_core_base_machine_context *machine,
     lib_u32 physical,
     void *out_data,
-    lib_size size);
+    lib_size byte_count);
 
 lib_status x86_core_base_machine_memory_write(
     x86_core_base_machine_context *machine,

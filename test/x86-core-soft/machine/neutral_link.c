@@ -451,7 +451,7 @@ static lib_i32 x86_core_soft_test_machine_neutral_firmware_alias_contract(void)
         x86_core_base_machine_bind_firmware_provider(machine, &firmware, &probe) != LIB_STATUS_IO_ERROR ||
         x86_core_base_machine_memory_map_rom_count(machine->executor_memory) != 0u || x86_core_base_machine_firmware_state(machine->firmware_binding) != X86_CORE_BASE_MACHINE_FIRMWARE_UNBOUND ||
         x86_core_base_machine_memory_query_physical(machine->executor_memory, 0x1000u, 1u,
-            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route, LIB_TRUE) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, LIB_TRUE, &route) != LIB_STATUS_OK ||
         route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM) goto done;
     if (probe.expired == LIB_NULL ||
         x86_core_base_machine_firmware_port_read(probe.expired, 0x1234u, &port) != LIB_STATUS_INVALID_STATE ||

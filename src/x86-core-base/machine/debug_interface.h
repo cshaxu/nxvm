@@ -19,7 +19,7 @@ lib_status x86_core_base_machine_debug_read_memory(
     const x86_core_base_machine_context *machine,
     lib_u32 physical,
     void *out_data,
-    lib_size size);
+    lib_size byte_count);
 lib_status x86_core_base_machine_debug_step(
     x86_core_base_machine_context *machine,
     x86_core_base_machine_run_result *out_result);
@@ -48,11 +48,11 @@ lib_status x86_core_base_machine_debug_get_code_default_size(
 lib_status x86_core_base_machine_debug_get_code_base(
     const x86_core_base_machine_context *machine, lib_u32 *out_base);
 lib_status x86_core_base_machine_debug_read_linear(x86_core_base_machine_context *machine,
-    lib_u32 address, void *out_data, lib_u8 size);
+    lib_u32 address, void *out_data, lib_u8 byte_count);
 lib_status x86_core_base_machine_debug_write_linear(x86_core_base_machine_context *machine,
     lib_u32 address, const void *data, lib_u8 size);
 lib_status x86_core_base_machine_debug_read_real(x86_core_base_machine_context *machine, lib_u16 segment,
-    lib_u16 offset, void *out_data, lib_size size);
+    lib_u16 offset, void *out_data, lib_size byte_count);
 lib_status x86_core_base_machine_debug_write_real(x86_core_base_machine_context *machine, lib_u16 segment,
     lib_u16 offset, const void *data, lib_size size);
 lib_status x86_core_base_machine_debug_read_port(x86_core_base_machine_context *machine, lib_u16 port,

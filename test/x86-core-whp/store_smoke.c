@@ -20,17 +20,17 @@ static lib_bool x86_core_whp_test_reload;
 static lib_bool x86_core_whp_test_general;
 
 HRESULT WINAPI __wrap_WHvGetVirtualProcessorRegisters(WHV_PARTITION_HANDLE partition,
-    UINT32 vp, const WHV_REGISTER_NAME *names, UINT32 count, WHV_REGISTER_VALUE *out)
+    UINT32 vp, const WHV_REGISTER_NAME *names, UINT32 count, WHV_REGISTER_VALUE *out_values)
 {
     (void)partition;
     if (count == X86_CORE_WHP_CR4 - X86_CORE_WHP_DEBUG + 1u) {
         lib_test_assert(!vp && names[0] == WHvX64RegisterDr7 && names[count - 1u] == WHvX64RegisterCr4);
-        lib_memory_copy(out, x86_core_whp_test_registers + X86_CORE_WHP_DEBUG, count * sizeof(*out));
+        lib_memory_copy(out_values, x86_core_whp_test_registers + X86_CORE_WHP_DEBUG, count * sizeof(*out_values));
         ++x86_core_whp_test_reduced_get;
         return S_OK;
     }
     lib_test_assert(!vp && count == 19u && names[8] == WHvX64RegisterRip);
-    lib_memory_copy(out, x86_core_whp_test_registers, sizeof(x86_core_whp_test_registers));
+    lib_memory_copy(out_values, x86_core_whp_test_registers, sizeof(x86_core_whp_test_registers));
     return S_OK;
 }
 

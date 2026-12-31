@@ -88,8 +88,8 @@ lib_status x86_core_base_machine_memory_write_physical(x86_core_base_machine_mem
 
 lib_status x86_core_base_machine_memory_query_physical(const x86_core_base_machine_memory_map *ram,
     lib_u32 physical, lib_uptr size,
-    x86_core_base_machine_memory_access access, x86_core_base_machine_memory_route *out_route,
-    lib_bool cpu_access);
+    x86_core_base_machine_memory_access access, lib_bool cpu_access,
+    x86_core_base_machine_memory_route *out_route);
 
 lib_status x86_core_base_machine_memory_query_cpu_cache(const x86_core_base_machine_memory_map *ram,
     lib_u32 physical, lib_bool reset_fetch, lib_bool check_fill,
@@ -110,7 +110,7 @@ void x86_core_base_machine_memory_freeze_mappings(x86_core_base_machine_memory_m
 void x86_core_base_machine_memory_unregister_owner(x86_core_base_machine_memory_map *ram, const void *owner);
 
 lib_status x86_core_base_machine_memory_read_real_from(x86_core_base_machine_memory_map *ram, lib_u16 segment,
-    lib_u16 offset, void *out_data, lib_size size);
+    lib_u16 offset, void *out_data, lib_size byte_count);
 
 lib_status x86_core_base_machine_memory_write_real_to(x86_core_base_machine_memory_map *ram, lib_u16 segment,
     lib_u16 offset, const void *in_data, lib_size size);

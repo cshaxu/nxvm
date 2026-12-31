@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../x86-core-base/verify_corpus.cmake")
+if(NOT DEFINED CORPUS_ROOT)
+    set(CORPUS_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+endif()
+x86_core_base_verify(x86-core-whp "${CORPUS_ROOT}")

@@ -7,6 +7,7 @@
 #include "lib/types/win32/clock_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 #include "lib/types/win32/sync_interface.h"
+#include "lib/types/win32/window_interface.h"
 #include <winhvplatform.h>
 #include <winhvemulation.h>
 
@@ -80,10 +81,11 @@ static void x86_core_whp_populate(x86_core_base_executor *executor, const x86_co
     if (region->address + region->bytes > ram.bytes ||
         region->backing != ram.backing + region->address) return;
 
-    const FARPROC entry = GetProcAddress(GetModuleHandleW(L"WinHvPlatform.dll"),
+    const lib_win32_farproc entry = lib_win32_get_proc_address(
+        lib_win32_get_module_handle_a("WinHvPlatform.dll"),
         "WHvAdviseGpaRange");
     if (!entry) return;
-    HRESULT (WINAPI *advise)(WHV_PARTITION_HANDLE, const WHV_MEMORY_RANGE_ENTRY *,
+    HRESULT (LIB_WIN32_WINAPI *advise)(WHV_PARTITION_HANDLE, const WHV_MEMORY_RANGE_ENTRY *,
         UINT32, WHV_ADVISE_GPA_RANGE_CODE, const void *, UINT32);
     lib_memory_copy(&advise, &entry, sizeof(advise));
     const WHV_MEMORY_RANGE_ENTRY range = {region->address, region->bytes};
@@ -363,7 +365,7 @@ static void x86_core_whp_complete(x86_core_whp_access *call)
     call->accepted = LIB_FALSE;
 }
 
-static HRESULT CALLBACK x86_core_whp_port(void *opaque, WHV_EMULATOR_IO_ACCESS_INFO *access)
+static HRESULT LIB_WIN32_CALLBACK x86_core_whp_port(void *opaque, WHV_EMULATOR_IO_ACCESS_INFO *access)
 {
     x86_core_whp_access *call = opaque;
     x86_core_base_executor *executor = call->executor;
@@ -376,7 +378,7 @@ static HRESULT CALLBACK x86_core_whp_port(void *opaque, WHV_EMULATOR_IO_ACCESS_I
     return call->accepted ? S_OK : E_FAIL;
 }
 
-static HRESULT CALLBACK x86_core_whp_memory(void *opaque, WHV_EMULATOR_MEMORY_ACCESS_INFO *access)
+static HRESULT LIB_WIN32_CALLBACK x86_core_whp_memory(void *opaque, WHV_EMULATOR_MEMORY_ACCESS_INFO *access)
 {
     x86_core_whp_access *call = opaque;
     x86_core_base_executor *executor = call->executor;
@@ -393,7 +395,7 @@ static HRESULT CALLBACK x86_core_whp_memory(void *opaque, WHV_EMULATOR_MEMORY_AC
     return call->status == LIB_STATUS_OK ? S_OK : E_FAIL;
 }
 
-static HRESULT CALLBACK x86_core_whp_get(void *opaque, const WHV_REGISTER_NAME *names,
+static HRESULT LIB_WIN32_CALLBACK x86_core_whp_get(void *opaque, const WHV_REGISTER_NAME *names,
     UINT32 count, WHV_REGISTER_VALUE *values)
 {
     x86_core_whp_access *call = opaque;
@@ -415,7 +417,7 @@ static HRESULT CALLBACK x86_core_whp_get(void *opaque, const WHV_REGISTER_NAME *
     return S_OK;
 }
 
-static HRESULT CALLBACK x86_core_whp_set(void *opaque, const WHV_REGISTER_NAME *names,
+static HRESULT LIB_WIN32_CALLBACK x86_core_whp_set(void *opaque, const WHV_REGISTER_NAME *names,
     UINT32 count, const WHV_REGISTER_VALUE *values)
 {
     x86_core_whp_access *call = opaque;
@@ -434,7 +436,7 @@ static HRESULT CALLBACK x86_core_whp_set(void *opaque, const WHV_REGISTER_NAME *
     return WHvSetVirtualProcessorRegisters(call->executor->partition, 0u, names, count, values);
 }
 
-static HRESULT CALLBACK x86_core_whp_translate(void *opaque, WHV_GUEST_VIRTUAL_ADDRESS address,
+static HRESULT LIB_WIN32_CALLBACK x86_core_whp_translate(void *opaque, WHV_GUEST_VIRTUAL_ADDRESS address,
     WHV_TRANSLATE_GVA_FLAGS flags, WHV_TRANSLATE_GVA_RESULT_CODE *code,
     WHV_GUEST_PHYSICAL_ADDRESS *physical)
 {
@@ -795,7 +797,7 @@ static void x86_core_whp_cancel_active(x86_core_base_executor *executor)
     executor->active_until = 0u;
 }
 
-static void CALLBACK x86_core_whp_deadline(PTP_CALLBACK_INSTANCE instance, void *owner,
+static void LIB_WIN32_CALLBACK x86_core_whp_deadline(PTP_CALLBACK_INSTANCE instance, void *owner,
     PTP_TIMER timer)
 {
     x86_core_base_executor *executor = owner;

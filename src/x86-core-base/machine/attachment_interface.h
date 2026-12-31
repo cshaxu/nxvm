@@ -104,7 +104,6 @@ typedef struct x86_core_base_machine_attachment {
         lib_bool *ready);
     void (*complete_special_cycle)(void *owner, x86_core_base_cpu_special_cycle cycle,
         lib_bool commit);
-    void *context;
     /* Optional pair for CPU SMIADS cycles. The board owns the physical decode.
      * Return X86_CORE_MACHINE_SMM_ROUTE_ORDINARY for a cycle decoded by the
      * ordinary memory bus. Other results, including UNSUPPORTED, are final.
@@ -117,6 +116,7 @@ typedef struct x86_core_base_machine_attachment {
      * lends page-aligned storage until finalization. Re-query after every
      * management exit. Only plain read/write/fetch memory may opt in. */
     lib_status (*smm_window)(void *owner, lib_u32 base, lib_u8 **data, lib_size *bytes);
+    void *context;
 } x86_core_base_machine_attachment;
 
 lib_status x86_core_base_machine_bind_attachment(x86_core_base_machine_context *machine,

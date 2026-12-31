@@ -1100,8 +1100,8 @@ lib_status x86_core_base_machine_memory_write_physical(x86_core_base_machine_mem
 
 lib_status x86_core_base_machine_memory_query_physical(const x86_core_base_machine_memory_map *ram,
     lib_u32 physical, lib_uptr bytes,
-    x86_core_base_machine_memory_access access, x86_core_base_machine_memory_route *out_route,
-    lib_bool cpu_access)
+    x86_core_base_machine_memory_access access, lib_bool cpu_access,
+    x86_core_base_machine_memory_route *out_route)
 {
     const x86_core_base_machine_memory_device_provider *provider = LIB_NULL;
     lib_bool split;

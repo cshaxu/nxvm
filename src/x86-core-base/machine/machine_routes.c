@@ -128,7 +128,7 @@ lib_status x86_core_base_machine_memory_query(
     if (!x86_core_base_machine_is_stopped_or_paused(machine) || machine->executor_memory == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
     return x86_core_base_machine_memory_query_physical(machine->executor_memory, physical,
-        size, access, out_route, LIB_TRUE);
+        size, access, LIB_TRUE, out_route);
 }
 
 lib_status x86_core_base_machine_set_address_clear_mask(
@@ -181,7 +181,7 @@ lib_status x86_core_base_machine_dma_memory_cycle(x86_core_base_machine_context 
          access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE))
         return LIB_STATUS_INVALID_ARGUMENT;
     status = x86_core_base_machine_memory_query_physical(machine->executor_memory,
-        physical, bytes, access, &route, LIB_FALSE);
+        physical, bytes, access, LIB_FALSE, &route);
     if (status != LIB_STATUS_OK) return status;
     status = x86_core_base_machine_transaction_begin(&machine->transaction,
         X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA,

@@ -157,7 +157,7 @@ static lib_i32 x86_core_base_test_machine_check_write(x86_core_base_machine_memo
     const lib_u8 input[] = {0x12u, 0x34u, 0x56u, 0x78u};
     x86_core_base_machine_memory_route route;
     return x86_core_base_machine_memory_query_physical(map, physical, sizeof(input),
-            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route, LIB_FALSE) != expected ||
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, LIB_FALSE, &route) != expected ||
         (expected == LIB_STATUS_OK && route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM) ||
         x86_core_base_machine_memory_write_physical(map, physical, (lib_uptr)input,
             sizeof(input), LIB_FALSE) != expected;
@@ -219,17 +219,17 @@ static lib_i32 x86_core_base_test_machine_mixed_tail(void)
     /* Invalid requests must stop before a split access touches either owner. */
     route = X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM;
     failed |= x86_core_base_machine_memory_query_physical(&map, 0x1fffu, 0u,
-        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT;
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, LIB_FALSE, &route) != LIB_STATUS_INVALID_ARGUMENT;
     failed |= x86_core_base_machine_memory_query_physical(&map, 0x1fffu, sizeof(input),
-        (x86_core_base_machine_memory_access)2, &route, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT;
+        (x86_core_base_machine_memory_access)2, LIB_FALSE, &route) != LIB_STATUS_INVALID_ARGUMENT;
     failed |= x86_core_base_machine_memory_query_physical(&map, 0x1fffu, sizeof(input),
-        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route, 2u) != LIB_STATUS_INVALID_ARGUMENT;
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, 2u, &route) != LIB_STATUS_INVALID_ARGUMENT;
     failed |= x86_core_base_machine_memory_write_physical(&map, 0x1fffu, (lib_uptr)input,
         sizeof(input), 2u) != LIB_STATUS_INVALID_ARGUMENT;
     failed |= route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
         ((const lib_u8 *)map.connect.backing)[0x1fffu] != 0u || device.writes != 0u;
     failed |= x86_core_base_machine_memory_query_physical(&map, 0x1fffu, sizeof(input),
-        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route, LIB_FALSE) != LIB_STATUS_OK ||
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, LIB_FALSE, &route) != LIB_STATUS_OK ||
         route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER || device.writes != 0u ||
         x86_core_base_machine_memory_write_physical(&map, 0x1fffu, (lib_uptr)input,
             sizeof(input), LIB_FALSE) != LIB_STATUS_OK || device.writes != 1u ||
