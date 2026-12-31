@@ -32,13 +32,12 @@ and the [reuse proposal](proposals/shared-reuse.md) before selecting a Board.
 
 ## Preview delivery
 
-Every implementation round publishes a directly runnable x64 WHP preview
-at [assets/runos/runos.exe](../../assets/runos/runos.exe) with the current
-[manual steps](#app-checks). Verify the deployed binary,
-identity, architecture, dependencies, functionality and SHA-256 before
-acceptance. Track replacements in Git. Record the unchanged verified hash
-if inputs are unchanged. Never substitute a test harness. This preview
-is separate from the 17 formal artifacts. Keep the task audit at T closure.
+The Windows x64 WHP package pairs [nxvm64.exe](../../assets/nxvm64.exe)
+with [runoswhp.dll](../../assets/runoswhp.dll). Follow the current
+[manual steps](#app-checks). Verify the deployed identity, architecture,
+dependencies, functionality and SHA-256 of both binaries before acceptance.
+Track replacements in Git. Record the verified hashes for unchanged inputs.
+Never substitute a test harness. Keep the task audit at T closure.
 
 ## Isolated Ethernet
 
@@ -55,7 +54,7 @@ An Overlay discards first-time driver installation at exit.
 
 ## Optional outbound IPv4
 
-In [machine] select network=none to omit the adapter, network=isolated
+In [runos] select network=none to omit the adapter, network=isolated
 (the ACPI default) or network=nat to use the Windows host route. Without
 ACPI only omission is supported. NAT requires a local x64 host module.
 Use a trusted MSYS2 mingw64 libslirp 4.9.3 installation and x64 GCC.
@@ -83,10 +82,10 @@ Only use trusted media. The guest can automatically run software from any
 host optical drive, including a DVD mounted after startup. No ISO path
 is needed. Select the controller before starting RunOS. Guest Windows assigns its own letters.
 
-* Configure [machine] scsi_controller explicitly in every INI. Use
+* Configure [runos] scsi_controller explicitly in every INI. Use
   pcscsi for Windows 2000 SP2 and XP SP3, lsi for Vista and Windows 7
   x86 Setup. Neither disk contents nor filenames choose the hardware.
-  Startup requires runos.ini with an explicit SCSI controller.
+  Startup requires nxvm.ini with an explicit SCSI controller.
 * With ACPI, up to seven Windows virtual/SCSI DVDs use the selected
   controller. Other non-USB drives and SCSI overflow use two secondary
   ATAPI positions. OHCI handles USB drives and remaining overflow
@@ -108,17 +107,17 @@ retains the original media prompt. Press a key to boot Windows Setup
 or let it expire. Put hdd first to prefer an installed system.
 The read-only target supports single data tracks, 2048-byte blocks,
 PIO and bus-master DMA, up to 1 MiB per read command. No audio tracks,
-writing or physical tray control. Under [machine], memory_mib accepts 1024, 2048 (default) or 4096.
-In the same section vram_mib accepts whole MiB from 16 to 256 inclusive
-(default 256). Only the PCI reservation rounds up to a power of two.
-The 4096 profile exposes 3584 MiB below the PCI hole, less firmware reservations.
-Use 2048 for [NT 6.x reference tests](design/PERFORMANCE.md#nt-6x-memory-profiles).
+writing or physical tray control. In [runos], memory_kib accepts 1048576, 2097152 (default) or 4194304.
+Set vram_kib in steps of 1024 from 16384 to 262144 inclusive
+(default 262144). Only the PCI reservation rounds up to a power of two.
+The 4096 MiB profile exposes 3584 MiB below the PCI hole, less firmware reservations.
+Use 2048 MiB for [NT 6.x reference tests](design/PERFORMANCE.md#nt-6x-memory-profiles).
 The selection is independent of the disk name and controller. For the diskless
 POST and floating IDE bus regression use a host with no optical drives.
 
 ## App checks
 
-Run [runos.exe](../../assets/runos/runos.exe) directly on Windows x64 with WHP.
+Run [nxvm64.exe](../../assets/nxvm64.exe) on Windows x64 with WHP and the matching RunOS DLL.
 No arguments. The local preview includes two pinned firmware files.
 On a new checkout run this from the repository root once before launching or testing:
 
@@ -127,20 +126,21 @@ cmake -P tools/runos/firmware.cmake
 ```
 
 The helper stages verified, unchanged [Debian SeaBIOS](https://packages.debian.org/trixie/all/seabios/download)
-files beside the preview. The RunOS build stages the pair in its own output directory. Never commit or substitute ROMs.
+files in the runos subdirectory. The RunOS build stages the pair in its own output directory. Never commit or substitute ROMs.
 See [firmware provenance](history/M0-T5-firmware-and-vga.md).
 
-Create runos.ini beside the executable. Leave fixed_disk0 empty to boot
-without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), bind assets/runos/media to the local five-disk directory with mklink /J. Select one of the five required filenames. Choose a detached fixed
-VHD using an unquoted UTF-8 path, absolute or relative to runos.exe.
+Edit nxvm.ini beside the host executable. Leave fixed_disk0 empty to boot
+without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), select a detached fixed
+VHD using an unquoted UTF-8 path. Use an absolute path or resolve it relative to the configuration directory.
 
 ```ini
-[machine]
+[common]
+backend=runoswhp.dll
+
+[runos]
 scsi_controller=pcscsi
 boot_sequence=usb,cdrom,fdd,hdd
-
-[media]
-fixed_disk0=media\win2k_installed.vhd
+fixed_disk0=runos\media\win2k_installed.vhd
 fixed_disk0_mode=overlay
 ```
 
@@ -150,7 +150,7 @@ cascaded PIC, local and I/O APIC and a drive-less SMC floppy controller
 (IRQ6 and DMA2). The guest chooses its interrupt path. RunOS requires
 native local APIC support and never guesses the OS from the filename.
 
-The optional acpi=off setting in the [machine]
+The optional acpi=0 setting in the [runos]
 section disables ACPI tables and power management only. It does not
 remove APIC or change the floppy controller. The installed XP guest
 requires ACPI. Keep the default when changing disks.
@@ -173,10 +173,11 @@ In Overlay try **echo runos64>runos.txt** and **type runos.txt**.
 Without a disk or bootable optical media expect No bootable device.
 
 Use **Ctrl+Alt+F** in Window to toggle fullscreen.
-To start in fullscreen, add the following section to runos.ini.
+To start in fullscreen, set the following key under [common] in nxvm.ini.
 
 ```ini
-[display]
+[common]
+backend=runoswhp.dll
 initial_full_screen=1
 ```
 
@@ -209,12 +210,13 @@ tools\test.cmd app runos
 For the documentation check alone use
 `cmake -P tools/runos/check.cmake`. No compiler or guest media is needed.
 
-For T2 qualification only, run build/.ninja/gcc-x64-release/test/dll-runos/runos-control-check.exe --qualify in isolation. Routine tests use one functional pair.
+For T2 qualification only, run build/.ninja/gcc-x64-release/test/dll-runos/dll-runos-test-control-check.exe --qualify in isolation. Routine tests use one functional pair.
 
 ### Owner-media checks
 
-Stage a preview beside firmware and dos.vhd selected in Overlay in
-its private INI. Run runos-native-check.exe with the absolute preview path.
+Stage nxvm64.exe and runoswhp.dll with the runos firmware subdirectory.
+Select dos.vhd in Overlay mode in the private nxvm.ini.
+Run dll-runos-test-native-check.exe with the absolute path to the staged nxvm64.exe.
 It reads the Windows console after ver, scrolling and cls, checks Window
 pixels, checks capture release by CAM and focus loss, types Ver across a Shift focus reset in Window, verifies each painted letter and the restored Console line, executes the command, requests a DOS reboot via Ctrl+Alt+D,
 pauses and exits.
@@ -240,22 +242,23 @@ Confirm the source interactively. Preserve the source partition on
 every boot. Leave existing installed samples and the other guest's
 firmware profile unchanged. Use winxp_installed.vhd for desktop trials.
 
-For VGA graphics, run Node on test/dll-runos/integration/product/graphics.cjs from a scratch directory with the preview EXE and runos-native-check.exe paths. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
+For VGA graphics, run Node on test/dll-runos/integration/product/graphics.cjs from a scratch directory with the DLL, dll-runos-test-native-check.exe and nxvm64.exe paths in order. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
 
-For pre-NT qualification run Node on test/dll-runos/integration/product/qualify.cjs from a scratch directory with the preview EXE only. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size.
+For pre-NT qualification run Node on test/dll-runos/integration/product/qualify.cjs from a scratch directory with the DLL, an unused second argument and nxvm64.exe. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size.
 
 ### Windows 2000 Professional SP2 OEM preview
 
-The current local ACPI samples already have RunVBE installed. Put it beside runos.exe and the two pinned
-firmware files. In the adjacent runos.ini use
+The local ACPI samples have RunVBE installed. Set fixed_disk0 to the actual VHD path.
+For an existing runos\media mapping, use this nxvm.ini example.
 
 ```ini
-[machine]
+[common]
+backend=runoswhp.dll
+
+[runos]
 scsi_controller=pcscsi
 boot_sequence=usb,cdrom,fdd,hdd
-
-[media]
-fixed_disk0=win2k_installed.vhd
+fixed_disk0=runos\media\win2k_installed.vhd
 fixed_disk0_mode=overlay
 ```
 
@@ -371,7 +374,7 @@ Build the optional disk from the [guest package workspace](#guest-display-packag
 cmake -P "%NXVM_REPO%\tools\runos\runvbe.cmake"
 ```
 
-With RunOS stopped, put `runvbe\runvbe.img` beside runos.exe in the temporary workspace.
+With RunOS stopped, stage the generated image as `runos\runvbe.img` under the temporary host directory.
 This adds a read-only A: on the next launch. Use Overlay for a trial.
 In the guest Device Manager select the VGA controller, Driver, Update Driver.
 Select the driver manually, Have Disk, A:\runvbe.inf, RunVBE Display Adapter. The unsigned x86 miniport is only for this virtual machine.

@@ -3178,3 +3178,32 @@ a logged port 70h access. This does not prove zero guest progress.
 Both samples retained a 1:1 DWM counter ratio, which does not count
 distinct frames. Neither proves sustained recovery or meets the gate.
 S28 stays open. S29 joint qualification and publication have not run.
+
+### S28 host and application timing
+
+After Shared d43cdc7432, review the retained yield28w/v streams.
+The two 60 s windows contain no consecutive distinct DWM observations
+with two refreshes per frame. No first board issue for at most three
+and four successive scan intervals respectively. A full-rate DWM counter
+does not show content availability. The earlier sustained 2:1 case
+remains a separate failure mode.
+
+For each actual scan interval, shift all boundaries by the same offset
+from -16.6 to +16.6 ms in 0.1 ms steps. Greedily assign each serial
+SetWindowPos interval at most once to the earliest overlapping free
+interval. Optimistic maxima among the sampled offsets are 3529 and
+3436 positions in 3599 intervals. Exact unshifted return occupancy
+is 3448 and 3272. This model cannot determine where DWM samples a
+position or constrain a different run.
+
+Vista recorded 55 moves of at least 30 ms totaling 2707 ms. In 52
+of them, 3060 serviced primary DMA intervals overlapped the move.
+Their full service spans sum to 384 ms including boundary overhang.
+Do not attribute the balance to storage. Win7 had no such slow calls.
+No change to the application, guest service priorities or disk policy.
+Do not repeat S25 P36 read deferral or P49 RTC selection deferral.
+
+Manual staging now describes the actual host/DLL pair, configuration,
+memory units, Overlay selection and optional kit path. Checked against
+the product parser, the integration staging helper and the two real
+Overlay launches. No installed media writes or new acceptance claim.
