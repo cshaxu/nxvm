@@ -95,8 +95,7 @@ Logs and frame notifications do not print directly over a partially typed line.
 ASCII gameplay displays the normal game image as character cells, with optional
 cell colors. Core supplies that text rendition; kvm-console displays text frames
 only. It presents the same running machine without changing NES hardware mode.
-The `display=window|console` setting in `mynes.ini` selects Core's published
-representation at startup; `console_control=0|1` independently enables or
+The DLL produces graphics at startup. KVM routes graphics to Window. In [common], `console_control=0|1` independently enables or
 disables the cooked monitor handoff. Emulator continues its ordinary
 frame-kind-driven mode switching.
 Conversion and routing ownership are defined in [Architecture](ARCHITECTURE.md).

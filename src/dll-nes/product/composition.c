@@ -25,7 +25,6 @@ typedef struct dll_nes_product_composition
     lib_u8 graphics_console_status[EMULATOR_SESSION_TEXT_CAPACITY];
     const nxvm_backend_product *product;
     lib_bool console_control;
-    kvm_types_session_selection display;
     lib_bool initial_full_screen;
 } dll_nes_product_composition;
 
@@ -183,7 +182,8 @@ static lib_status dll_nes_product_composition_configure(void *opaque,
             sizeof(composition->graphics_console_status)) != LIB_STATUS_OK)
         return LIB_STATUS_LIMIT_EXCEEDED;
     out_options->presentation = (emulator_session_presentation_options){
-        .kvm = {.display = composition->display, .window.full_screen = composition->initial_full_screen,
+        .kvm = {.display = composition->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE,
+                .window.full_screen = composition->initial_full_screen,
                 .window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = (const char *)composition->running_window_title,
         .paused_window_title = (const char *)composition->paused_window_title,
@@ -202,8 +202,6 @@ lib_i32 dll_nes_product_composition_run(const dll_nes_product_startup_config *co
     if (composition == LIB_NULL)
         return 1;
     if (dll_nes_machine_driver_create(&composition->driver, &(dll_nes_machine_driver_options){
-                                                     .text_output = config->display ==
-                                                                    KVM_TYPES_SESSION_CONSOLE,
                                                      .audio_enabled = LIB_TRUE}) != LIB_STATUS_OK)
     {
         lib_release(composition);
@@ -217,7 +215,6 @@ lib_i32 dll_nes_product_composition_run(const dll_nes_product_startup_config *co
     composition->command.cartridge_present = config->rom_path[0] != '\0';
     composition->product = product;
     composition->console_control = config->console_control;
-    composition->display = config->display;
     composition->initial_full_screen = config->initial_full_screen;
     if (composition->command.cartridge_present)
         lib_memory_copy(composition->startup_rom_path, config->rom_path,

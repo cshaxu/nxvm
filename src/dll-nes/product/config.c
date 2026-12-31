@@ -9,7 +9,6 @@ lib_bool dll_nes_product_config_parse(const nxvm_backend_request *request,
 {
     if (request->argc != 1) return LIB_FALSE;
     dll_nes_product_startup_config config = {
-        .display = request->display == 0 ? KVM_TYPES_SESSION_CONSOLE : KVM_TYPES_SESSION_WINDOW,
         .console_control = request->console_control != 0,
         .initial_full_screen = request->initial_full_screen == 1
     };

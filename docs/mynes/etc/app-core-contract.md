@@ -28,8 +28,7 @@ Emulator enum values explicitly and enqueue runtime/frame facts only. A failed
 enqueue latches a thread-safe composition failure and requests signal-only Core
 stop; no callback destroys a dependency or processes a command inline.
 
-The App maps `display=window|console` to Core's published representation and
-to Emulator Session's initial display target. It maps `console_control=0|1`
+The App publishes graphics. KVM opens Window for graphics even with the default Console preference. The host passes `console_control=0|1`
 directly to Session's cooked-monitor handoff policy; omitted configuration
 defaults to `1`. Graphics means Window plus cooked monitor when handoff is
 enabled; text means raw Console; no ready frame means cooked monitor. The
@@ -186,11 +185,9 @@ opcode metadata as CPU decode; illegal bytes render `.byte`, not invented code.
 
 ## App Commands, Defaults And Parsing
 
-Entry: `MyNes` accepts no command-line options. It loads `mynes.ini` from the
-same directory as its executable; unreadable or malformed configuration exits
-with code 2 before App/Emulator construction. The file accepts `rom = PATH`,
-`display = window|console` and `console_control = 0|1`; `display` defaults to
-window, `console_control` defaults to `1`, and a missing `rom` means no cartridge.
+The NES DLL accepts no command-line options. The host reads nxvm.ini.
+Use [nes] rom for the cartridge and [common] for backend, console_control
+and initial_full_screen. An omitted rom means no cartridge.
 No autorun: an initial ROM uses the same attachment helper as
 `rom insert`.
 Blank or ordinary non-assignment lines are ignored; semicolon and hash begin
@@ -256,8 +253,8 @@ second native reader. Output is bounded to 16383 bytes, primary prompt `> ` to 6
 worker printing and no App-owned monitor-text cache are permitted.
 
 Defaults: no cartridge, no autorun, zero RAM, 256/1024 execution slice,
-display=window, text=80x25/color, and the keyboard mapping in Hardware And
-Presentation. `mynes.ini` is the only startup configuration surface; monitor
+graphics output, text=80x25/color, and the keyboard mapping in Hardware And
+Presentation. `nxvm.ini` is the only startup configuration surface; monitor
 commands never alter configuration. Additional ini keys or CLI switches require
 their owning capability admission.
 
