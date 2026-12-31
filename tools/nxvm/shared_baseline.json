@@ -7,10 +7,10 @@
     "src/emulator": "66c9fcf3d529bc233a84a48c3f0431c9820ed70e",
     "src/x86-debug": "6cdb9bdef5a61db5a43f3dbae0b3887f09b6d19d",
     "src/ibmpc-product": "8e1a102796d8b2f4d065e8b1e01113f115b72256",
-    "test/lib": "7af0b3b057119c0411d70a8a75941aaed31badf8",
-    "test/kvm": "8ade47f022735fd3dfa2abd624fa23f0846b5996",
-    "test/emulator": "12563b35ad06c589b2bbdaa06bbda5b041740d5c",
-    "test/x86-debug": "eec644fbb7e1c37d8487f34f451b89d923b5f52c",
-    "test/ibmpc-product": "1a66df26ba36a9b708054579704686a2217aca46"
+    "test/lib": "39502ecbfaabb9c9efefe157c7a71a6e97d5b96a",
+    "test/kvm": "f2712b1916a10d982ca6feb347e54b67d574c9d9",
+    "test/emulator": "b45ebd7472282a55b1dae6f383f81c9973ec1edd",
+    "test/x86-debug": "dc9b783053632da825fcceb4b3e8df5bad09a05b",
+    "test/ibmpc-product": "93c61a1ca37075b5a456b4a2f162073195f1b292"
   }
 }
