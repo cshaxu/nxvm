@@ -108,7 +108,35 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S23 Defensive code cleanup
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S22. One active integration packet, serial checkpoints S23 through S30 with one final qualification. |
+| Admission And Approval | Owner approved all S22 recommendations and parallel helpers at c67c206d15. |
+| Objective | Remove redundant defensive work without losing functional checks. |
+| Non-goals | No AB changes, ABI changes, Linux builds, user INI or media changes. |
+| Reference Baseline | c67c206d15 and S21 full selection. |
+| Candidate Proposal | [S22 audit](../history/M5-T623-S22-defensive-review.md). |
+| Files And ABI Surface | Shared C/D, NXVM host and traditional PC DLLs, MyNES, MyRaidenII and runos production and tests. Internal contracts only. |
+| Applicable Rules | Four product guides, execution, architecture, coding and documentation. |
+| Verification | Inspect all changed callers and negative paths. One combined Windows delivery full all at code complete, eight private slots, three warm rounds, manifests, documentation and remote checks. |
+| Expected Markers | Common, L1, L2 and Checks pass with all profiles and installed digests. |
+| Asset Needs | Existing authorized Windows fixtures. Preserve local configuration. |
+| Reporting Requirements | Per-stage disposition, independent review, eight gates, times and limits. |
+| Stop Conditions | Unproved contract, scope collision or regression blocks that change. |
+| Exit Criteria | Integrated verification, scoped pushes and coordinator review. T623 remains open. |
+| Original Owner Request | Implement all S22 remediation with parallel agents. |
+| Similar-Issue Sweep | Private callbacks, dominated checks, repeated observations and transition guards. |
+
+S23 tests, S24 games, S25 hardware, S26 machine, S27 CPU,
+S28 traditional PCs, S29 RunOS and frontend, S30 combined review.
+CPU helper owns only x86-core-* src/test, hardware helper only
+ibmpc-hardware and ibmpc-machine src/test, guest helper only dll-nes,
+dll-raidenii and dll-runos src/test. Each reads S22 and immediate
+callers, updates matching manifests, no generated output, builds or Git
+writes. Coordinator owns remaining files and sole eight-slot build.
+Join at code complete before independent cross-review and verification.
 
 ### M5 Td S221 Local budget authority
 
