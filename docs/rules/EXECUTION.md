@@ -309,19 +309,19 @@ Git commit have exactly one declared target.
 
 - `NXVM` owns only NXVM code, configuration, documentation, tests, tools,
   artifacts and media declarations. `MyNES` owns the corresponding MyNES
-  surface. `MyRaidenII` owns src/dll-raidenii, test/dll-raidenii,
+  surface. `MyRaidenII` owns src/app-raidenii, test/app-raidenii,
   assets/myraidenii, docs/myraidenii and its own future tools/configuration.
-- `runos` owns `src/dll-runos/`, `test/dll-runos/`, `cmake/runos/`,
+- `runos` owns `src/app-runos/`, `test/app-runos/`, `cmake/runos/`,
   `tools/runos/`, `assets/runos/` and `docs/runos/` with an independent
   MTSP sequence. Until the layout migration lands, the existing
-  `dll-runos/` sources, matching tests and private build files retain
+  `app-runos/` sources, matching tests and private build files retain
   that ownership. Move each once and retire the old root at cutover.
   Root registration and shared selection or publication logic remain Shared.
 - `Shared` owns shared component source and tests, including `x86-core-*`,
   shared configuration and shared governance documents.
 
-The five PC-family Apps `dll-5160`, `dll-5170`,
-`dll-pc110`, `dll-ob300` and `dll-nxvm` share one `NXVM` change target
+The five PC-family Apps `app-5160`, `app-5170`,
+`app-pc110`, `app-ob300` and `app-default` share one `NXVM` change target
 and MTSP sequence. They have independent source, test and artifact roots
 and share `docs/nxvm`, `tools/nxvm` and the EXE product version declaration.
 This does not add commit-target names
