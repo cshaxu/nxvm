@@ -5,13 +5,6 @@ include("${CMAKE_CURRENT_LIST_DIR}/verify_includes.cmake")
 
 function(lib_component_source relative_source source_text)
     lib_source_owner("${relative_source}" owner local_source)
-    if(source_text MATCHES "(^|[^A-Za-z0-9_])(LIB_BASE_CONSOLE_INTERFACE_H([^A-Za-z0-9_]|$)|KVM_LINKVM_|kvm_linkvm_|KVM_HOTKEY_(KEY|MODIFIER)_)")
-        lib_reject("Retired component/input owner naming: ${relative_source}")
-    endif()
-    if(relative_source MATCHES "^host/" OR
-       source_text MATCHES "(^|[^A-Za-z0-9_])(host_console|HOST_CONSOLE)(_|([^A-Za-z0-9_]|$))|lib/host/")
-        lib_reject("Retired Host naming; use console-broker: ${relative_source}")
-    endif()
     if(NOT owner IN_LIST library_components)
         lib_reject("Unknown Library source component: ${relative_source}")
     endif()

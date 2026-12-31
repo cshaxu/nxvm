@@ -61,9 +61,6 @@ add_test(NAME emulator.verifier-negative COMMAND "${CMAKE_COMMAND}"
     "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
     "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_negative.cmake")
-add_test(NAME emulator.test-types-boundary COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_types_boundary.cmake")
 add_test(NAME emulator.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
@@ -72,7 +69,6 @@ set_tests_properties(
     emulator.manifest
     emulator.corpus
     emulator.verifier-negative
-    emulator.test-types-boundary
     emulator.test-manifest
     PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
 

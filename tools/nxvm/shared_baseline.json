@@ -1,19 +1,19 @@
 {
-  "softpc_base": "7f8beb0945b6e7fd1db83861fee41893f19582e1",
-  "revision": "225980f962878c042d93d8d38c8f6a5a5dec0cad",
+  "softpc_base": "d1b6cec018c722e62841afcd01865c9ecd9e1584",
+  "revision": "d1b6cec018c722e62841afcd01865c9ecd9e1584",
   "trees": {
-    "src/lib": "a1732eedc74a7a572224b7f348cd7d3faac310cb",
-    "src/kvm": "a3f66e204d251c2e5df0e185635c9e6626f7f20d",
+    "src/lib": "357e2eb42b91fc023b39e27fe45fae780f7b43a0",
+    "src/kvm": "a96ab18c72032c5c9bbe4c04a2ab927e18650748",
     "src/emulator": "758d0848d17d4e6923fae005e276a107fef1f80d",
-    "src/x86-debug": "4c0007e03f4dd64738272c2ef2a9cecc8ac20f02",
+    "src/x86-debug": "bd9bb92045c1a9c3073fffdfa730a46539aca334",
     "src/ibmpc-product": "b30ac78d30849df1a822f43381cb68905ba6b7d6",
-    "test/lib": "30a302deb623c104ff480a1654f928597975bec1",
-    "test/kvm": "ba49ca0a10c96d1631032e1ea9e50d2bd61cb02b",
-    "test/emulator": "adfa1748a1a8c814ddd26b6d904e288e4f9c1e76",
-    "test/x86-debug": "25468afd5f0242eb62a665514dc525e9bfbed395",
-    "test/ibmpc-product": "043b8f8e02ee546686f25b7e49aadfec0056aedf",
+    "test/lib": "a66ab72d9765fef58f0623bf6686334f3c66609e",
+    "test/kvm": "b3d49c244dbd78ed30a2a9a68d24d6fc8f12895d",
+    "test/emulator": "664d2242bf7e024110b3221f243b02885049d367",
+    "test/x86-debug": "64e220f3f5b481b7ccb9c17eb522ef1ebf698336",
+    "test/ibmpc-product": "382e28acdf1c05ca19bdf366de4485e7fabee8ef",
     "src/exe-nxvm": "7e53cce06aa03c451b5fd7db03d8c7396e9da733",
     "test/exe-nxvm": "ab482dc768bbb37715c931f6edaa9d1234f4fbae"
   },
-  "snapshot": "NXVM T623 native module loader over SoftPC 7f8beb09. Revision identifies the reviewed Git tree."
+  "snapshot": "SoftPC T107 S49 public AB snapshot, including consolidated L0 boundary checks."
 }

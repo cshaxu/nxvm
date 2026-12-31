@@ -3,15 +3,6 @@ include_guard(GLOBAL)
 include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_system_links.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/verify_names.cmake")
 
-# Standalone imports own all positive checks unless the root already runs them.
-function(lib_test_positive_check name owner)
-    get_property(embedded DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY SHARED_EMBEDDED_CHECKS)
-    if(NOT name IN_LIST embedded)
-        add_test(NAME "${name}" COMMAND "${CMAKE_COMMAND}" ${ARGN})
-        set_tests_properties("${name}" PROPERTIES LABELS "unit;${owner}" TIMEOUT 30)
-    endif()
-endfunction()
-
 function(lib_test_assertions target)
     if(MSVC)
         target_compile_options(${target} PRIVATE /UNDEBUG)

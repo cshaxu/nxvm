@@ -24,6 +24,8 @@ endfunction()
 function(x86_debug_check_source path source)
     lib_includes("${CORPUS_ROOT}/${path}" includes "${source}" tokens)
     get_filename_component(owner "${path}" DIRECTORY)
+    # Collapse column padding in instruction tables without joining tokens or lines.
+    string(REGEX REPLACE "[ \t][ \t]+" " " tokens "${tokens}")
     lib_check_shared_vocabulary("${path}" "${source}" HISTORICAL "${tokens}")
     lib_check_portable_unit("${path}" "${tokens}" "${includes}")
     foreach(include IN LISTS includes)

@@ -23,17 +23,16 @@ message(STATUS "x86-debug dependency negative coverage: OK")
 # Included and nested build descriptions obey the same package boundaries.
 set(probe "${PROBE_ROOT}/build-bypass")
 file(REMOVE_RECURSE "${probe}")
-file(MAKE_DIRECTORY "${probe}/nested")
+foreach(statement IN ITEMS
+        "LINK_LIBRARIES(emulator-machine)"
+        "set_property(TARGET x86-debug-xasm32 APPEND PROPERTY LINK_LIBRARIES\n emulator-machine)"
+        "set_target_properties(x86-debug-xasm32 PROPERTIES INTERFACE_LINK_LIBRARIES\n emulator-machine)")
+    lib_test_verify("Use explicit x86-debug target_link_libraries" x86_debug_check_build "${statement}")
+endforeach()
 foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
     file(WRITE "${probe}/CMakeLists.txt" "include(${build_file})\n")
-    foreach(statement IN ITEMS
-            "TaRgEt_LiNk_LiBrArIeS(x86-debug-xasm32 PRIVATE emulator-machine)"
-            "LINK_LIBRARIES(emulator-machine)"
-            "set_property(TARGET x86-debug-xasm32 APPEND PROPERTY LINK_LIBRARIES\n emulator-machine)"
-            "set_target_properties(x86-debug-xasm32 PROPERTIES INTERFACE_LINK_LIBRARIES\n emulator-machine)")
-        file(WRITE "${probe}/${build_file}" "${statement}\n")
-        x86_debug_test_reject("Forbidden x86-debug edge|Use explicit x86-debug target_link_libraries")
-    endforeach()
+    file(WRITE "${probe}/${build_file}" "TaRgEt_LiNk_LiBrArIeS(x86-debug-xasm32 PRIVATE emulator-machine)\n")
+    x86_debug_test_reject("Forbidden x86-debug edge")
     file(REMOVE "${probe}/${build_file}")
 endforeach()
 function(x86_debug_test_check_source)
@@ -48,7 +47,7 @@ string(CONCAT raw "int" "64_t")
 x86_debug_test_reject_source("size_t count;" "Raw scalar size_t")
 x86_debug_test_reject_source("unsigned flag = MEM_COMMIT;" "Platform implementation")
 x86_debug_test_reject_source("HANDLE event;" "Platform implementation")
-x86_debug_test_reject_source("void f(void) { fclose(0); }" "function/macro bypasses Types")
+x86_debug_test_reject_source("void f(void) { fclose  \t  (0); }" "function/macro bypasses Types")
 x86_debug_test_reject_source("${raw} value;" "Raw scalar ${raw}")
 x86_debug_test_reject_source("#include \"lib/types/private.h\"" "Private dependency")
 

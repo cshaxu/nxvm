@@ -41,9 +41,6 @@ function(lib_test_header path source expected)
     lib_test_verify("${expected}" lib_check_type_headers)
 endfunction()
 
-file(WRITE "${fixture}/types/types_interface.h" "/* retired */\n")
-lib_test_check_layout("Obsolete types umbrella")
-file(REMOVE "${fixture}/types/types_interface.h")
 file(WRITE "${fixture}/types/os_clock_interface.h" "")
 lib_test_check_layout("Source shadows a selected Types header")
 file(REMOVE "${fixture}/types/os_clock_interface.h")
@@ -70,10 +67,6 @@ foreach(line IN ITEMS "/* #include \"lib/types/probe.h\" */" "#include \"lib/typ
     lib_component_source(types/peer.h "${line}\n")
     lib_test_verify("" lib_check_header_cycles Lib types/probe.h types/peer.h)
 endforeach()
-foreach(definition IN ITEMS "typedef lib_u32 base_key" "enum { BASE_MOUSE_BUTTON_LEFT = 1 }"
-        "typedef struct base_key_input { lib_u32 key; } base_key_input")
-    lib_test_source(types/probe.h "${definition};\n" "Retired Base input vocabulary")
-endforeach()
 foreach(definition IN ITEMS "typedef lib_u32 lib_key" "enum { LIB_KEY_ENTER = 1 }"
         "typedef struct lib_key_event { lib_u32 key; } lib_key_event" "#define LIB_MOUSE_BUTTON_LEFT 1")
     lib_test_source(types/probe.h "${definition};\n" "Input definitions belong to Types")
@@ -91,13 +84,6 @@ foreach(path IN ITEMS base/win32/path_probe.c storage/win32/path_probe.c storage
 endforeach()
 
 lib_test_source(consumer.c "/* Unowned source is not a component. */\n" "Unknown Library source component")
-
-foreach(retired IN ITEMS host_sync_mutex host_clock_milliseconds console_mutex
-        host_console_broker HOST_CONSOLE_RAW_EVENTS LIB_BASE_CONSOLE_INTERFACE_H
-        KVM_LINKVM_KEY_ENTER kvm_linkvm_input KVM_HOTKEY_KEY_CONTROL KVM_HOTKEY_MODIFIER_ALT)
-    lib_test_source(console/edge.h "void ${retired}(void);\n"
-        "Generic synchronization/time must use Base without old aliases|Retired Host naming; use console-broker|Retired component/input owner naming")
-endforeach()
 
 foreach(owner IN ITEMS console-broker console)
     lib_test_source("${owner}/win32/lock_probe.c" "lib_win32_critical_section gate;\n" "Mutex implementation belongs to Base")

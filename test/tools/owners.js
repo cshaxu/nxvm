@@ -67,22 +67,6 @@ function checkGenerated() {
         graphs.get(selected[1].id).get(name).command[1] += '/different';
         assert.equal(partition(selected, graphs).length, 2);
     }
-    const name = 'kvm.naming-forbidden';
-    const selected = ['x64-default.kvm', 'x86-default.kvm'].map(id => ({ id, name, group: 'unit' }));
-    const files = [];
-    const graphs = new Map(selected.map(({ id }) => {
-        const cwd = root + '/negative/' + id;
-        const work = cwd + '/fixtures/naming';
-        fs.mkdirSync(work, { recursive: true });
-        files.push(work + '/input.h');
-        fs.writeFileSync(files.at(-1), 'original');
-        const command = ['cmake', '-DKVM_NAMING_ROOT=' + work, '-P', 'verify.cmake'];
-        const properties = [{ name: 'LABELS', value: ['kvm', 'unit'] }, { name: 'WORKING_DIRECTORY', value: cwd }];
-        return [id, new Map([[name, { name, properties, command }]])];
-    }));
-    assert.equal(partition(selected, graphs).length, 1);
-    fs.writeFileSync(files[1], 'changed');
-    assert.equal(partition(selected, graphs).length, 2);
 }
 
 // Both fixed boot matrices and individual observers use the PC media lane.

@@ -29,17 +29,16 @@ endforeach()
 # Included and nested build descriptions obey the same package boundaries.
 set(probe "${PROBE_ROOT}/build-bypass")
 file(REMOVE_RECURSE "${probe}")
-file(MAKE_DIRECTORY "${probe}/nested")
+foreach(statement IN ITEMS
+        "LINK_LIBRARIES(lib-base)"
+        "set_property(TARGET ibmpc-product APPEND PROPERTY LINK_LIBRARIES\n lib-base)"
+        "set_target_properties(ibmpc-product PROPERTIES INTERFACE_LINK_LIBRARIES\n lib-base)")
+    lib_test_verify("Use explicit ibmpc-product target_link_libraries" ibmpc_product_check_build "${statement}")
+endforeach()
 foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
     file(WRITE "${probe}/CMakeLists.txt" "include(${build_file})\n")
-    foreach(statement IN ITEMS
-            "TaRgEt_LiNk_LiBrArIeS(ibmpc-product PRIVATE lib-base)"
-            "LINK_LIBRARIES(lib-base)"
-            "set_property(TARGET ibmpc-product APPEND PROPERTY LINK_LIBRARIES\n lib-base)"
-            "set_target_properties(ibmpc-product PROPERTIES INTERFACE_LINK_LIBRARIES\n lib-base)")
-        file(WRITE "${probe}/${build_file}" "${statement}\n")
-        ibmpc_product_test_reject("Forbidden ibmpc-product edge|Use explicit ibmpc-product target_link_libraries")
-    endforeach()
+    file(WRITE "${probe}/${build_file}" "TaRgEt_LiNk_LiBrArIeS(ibmpc-product PRIVATE lib-base)\n")
+    ibmpc_product_test_reject("Forbidden ibmpc-product edge")
     file(REMOVE "${probe}/${build_file}")
 endforeach()
 function(ibmpc_product_test_check_source)

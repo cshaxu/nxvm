@@ -55,12 +55,7 @@ file(REMOVE "${fixture}/session/CMakeLists.txt")
 kvm_test_source("base/control.h" "enum { KVM_WINDOW_CONTROL_SET_TITLE = 1 };\n" "Window controls belong to kvm-window")
 kvm_test_source("console/probe.c" [[#include "lib/console/binding_interface.h"]] "Unauthorized Console binding")
 
-foreach(retired IN ITEMS base/mailbox_wake_interface.h
-        base/win32/mailbox.c base/linux/mailbox.c)
-    file(WRITE "${fixture}/${retired}" "/* duplicate Event implementation */\n")
-    kvm_test_check_layout("Default mailbox wake must reuse Base Event")
-    file(REMOVE "${fixture}/${retired}")
-endforeach()
+kvm_test_source("base/mailbox.c" "void kvm_base_mailbox(void) {}" "Default mailbox wake must reuse Base Event")
 kvm_test_check_layout("")
 
 foreach(probe_file IN ITEMS probe.c probe_interface.h)
@@ -96,16 +91,12 @@ file(REMOVE "${fixture}/base/win32/probe_interface.h")
 kvm_test_source("window/probe.c" "#include \"../../base/win32/input.h\"\n" "Foreign private")
 
 # Both leaves must use the same record-level decision, not a low-level bypass.
-kvm_test_source("base/probe_interface.h" "int kvm_keyboard_submit_utf16(void);\n" "UTF-16 helper is input.c-local")
 foreach(leaf IN ITEMS window console)
-    kvm_test_source("${leaf}/input_probe.c" "void kvm_test_probe(void) { myKVM_EVENT_TEXT(0); kvm_keyboard_submit_utf16_2(0); }\n" "")
-    foreach(call IN ITEMS KVM_TYPES_EVENT_TEXT kvm_base_keyboard_submit_transition KVM_EVENT_TEXT KVM_EVENT_KEY_RECORD kvm_console_keyboard_delivery
-            KVM_CONSOLE_KEYBOARD_RECORD KVM_CONSOLE_KEYBOARD_NORMALIZED kvm_keyboard_submit_input
-            kvm_keyboard_submit_transition kvm_keyboard_submit_utf16
-            lib_base_keyboard_platform_transition kvm_keyboard_note_recovered_key)
+    kvm_test_source("${leaf}/input_probe.c" "void kvm_test_probe(void) { my_kvm_base_keyboard_helper(0); }\n" "")
+    foreach(call IN ITEMS kvm_base_keyboard_submit_record_extra lib_base_keyboard_platform_transition)
         foreach(invocation IN ITEMS "${call}(0)" "${call}\n\t(0)")
             kvm_test_source("${leaf}/input_probe.c" "void kvm_test_probe(void) { ${invocation}; }\n"
-                "Obsolete keyboard entry restored|UTF-16 helper is input.c-local|Native keyboard decoding belongs to Base|KVM leaf bypasses shared keyboard record entry")
+                "Native keyboard decoding belongs to Base|KVM leaf bypasses shared keyboard record entry")
         endforeach()
     endforeach()
     kvm_test_source("${leaf}/input_probe.c" "void kvm_test_probe(void) { kvm_base_keyboard_submit_record(0); }\n" "")

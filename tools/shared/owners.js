@@ -1,8 +1,6 @@
 'use strict';
 
-const fs = require('node:fs');
 const path = require('node:path');
-const { hash } = require('./publication.js');
 const { apps, backend } = require('./layers.js');
 const ab = ['lib', 'kvm', 'emulator', 'host', 'x86-debug', 'ibmpc-product'];
 const cd = ['x86-core-base', 'x86-core-soft', 'x86-core-whp', 'ibmpc-hardware', 'ibmpc-machine'];
@@ -54,7 +52,7 @@ const sources = new Set([
     ...[...packages, 'exe-nxvm'].flatMap(p => [p + '.manifest', p + '.test-manifest']),
     'lib.component-dag-forbidden-include', 'lib.component-dag-relative-include', 'lib.component-dag-unknown-include',
     'x86-core-base.src-manifest', 'x86-core-soft.source-manifest',
-    'lib.linux-build-contract', 'lib.component-dag', 'kvm.naming',
+    'lib.linux-build-contract',
     'kvm.test-boundaries', 'kvm.corpus', 'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
     'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'ibmpc-machine.corpus', 'ibmpc-hardware.corpus', 'x86-core-soft.corpus',
     'x86-core-base.corpus', 'x86-core-base.corpus-negative',
@@ -97,21 +95,9 @@ function equivalence({ name, command, properties }, target) {
     const graph = graphScratch(cwd);
     const base = graph ? graph + '/' + target : cwd;
     let work;
-    let fixture;
     if (scratch.has(name)) {
         work = cwd + scratch.get(name);
         if (command.at(-1) !== work) return;
-    } else if (name === 'kvm.naming-forbidden') {
-        // Generated negative inputs are only equivalent with the same
-        // complete relative file set and bytes. Never erase a runner path.
-        const root = base + '/fixtures/naming';
-        work = '-DKVM_NAMING_ROOT=' + root;
-        if (!command.includes(work)) return;
-        if (fs.existsSync(root)) fixture = fs.readdirSync(root, { recursive: true, withFileTypes: true })
-            .map(entry => {
-                const file = path.join(entry.parentPath, entry.name);
-                return [path.relative(root, file), entry.isDirectory() ? null : hash(file)];
-            }).sort();
     } else if (!scripts.has(name)) {
         if (!command.includes('-P')) return;
         if (probes.has(name) && name.startsWith(target + '.')) work = '-DTEST_WORK_DIR=' + base;
@@ -122,7 +108,7 @@ function equivalence({ name, command, properties }, target) {
         else if (!sources.has(name) && name !== target + '.test-types-boundary') return;
         if (work && !command.includes(work)) return;
     }
-    return JSON.stringify([target, name, fixture, command.map(arg => arg === work ? null : arg),
+    return JSON.stringify([target, name, command.map(arg => arg === work ? null : arg),
         properties.filter(p => p.name !== 'WORKING_DIRECTORY')]);
 }
 

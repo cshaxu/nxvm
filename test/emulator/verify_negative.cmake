@@ -37,7 +37,7 @@ emulator_test_include(product/machine_interface.h emulator/session/result_interf
     "Forbidden Session dependency in Product value contract")
 emulator_test_include(product/machine_interface.h emulator/machine/machine_interface.h "")
 emulator_test_include(product/monitor.c emulator/machine/machine_interface.h "Forbidden Monitor dependency")
-# Retain an independent CLI rejection alongside the positive CLI case.
+# emulator.corpus covers the positive CLI. Check the relative-path rejection here.
 file(WRITE "${PROBE_ROOT}/machine/probe.c" "#include SELECTED_HEADER")
 file(RELATIVE_PATH relative_probe "${CMAKE_CURRENT_BINARY_DIR}" "${PROBE_ROOT}")
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DEMULATOR_ROOT=${relative_probe}"
@@ -129,17 +129,16 @@ lib_test_verify("Unknown Emulator link target: user32" emulator_check_build "tar
 lib_test_verify("Forbidden Emulator edge" emulator_check_build "target_link_libraries(emulator-machine PRIVATE kvm-session)\n")
 lib_test_verify("Forbidden Emulator edge" emulator_check_build "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE kvm-session)\n")
 lib_test_verify("must not select platform" lib_check_portable_build CMakeLists.txt "if(WIN32)\nendif()\n")
+foreach(build IN ITEMS
+        "LINK_LIBRARIES(kvm-session)"
+        "set_property(TARGET emulator-machine APPEND PROPERTY LINK_LIBRARIES\n kvm-session)"
+        "set_target_properties(emulator-machine PROPERTIES INTERFACE_LINK_LIBRARIES\n kvm-session)")
+    lib_test_verify("Use explicit Emulator" emulator_check_build "${build}")
+endforeach()
 foreach(path IN ITEMS nested/CMakeLists.txt nested/links.cmake)
-    file(MAKE_DIRECTORY "${PROBE_ROOT}/nested")
     file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "include(${path})\n")
-    foreach(build IN ITEMS
-            "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE kvm-session)"
-            "LINK_LIBRARIES(kvm-session)"
-            "set_property(TARGET emulator-machine APPEND PROPERTY LINK_LIBRARIES\n kvm-session)"
-            "set_target_properties(emulator-machine PROPERTIES INTERFACE_LINK_LIBRARIES\n kvm-session)")
-        file(WRITE "${PROBE_ROOT}/${path}" "${build}\n")
-        emulator_test_scan("Forbidden Emulator edge|Use explicit Emulator")
-    endforeach()
+    file(WRITE "${PROBE_ROOT}/${path}" "TARGET_LINK_LIBRARIES(emulator-machine PRIVATE kvm-session)\n")
+    emulator_test_scan("Forbidden Emulator edge")
     file(REMOVE "${PROBE_ROOT}/${path}")
 endforeach()
 foreach(path IN ITEMS probe.c machine/nested/probe.c)
@@ -153,12 +152,7 @@ file(WRITE "${PROBE_ROOT}/machine/probe.c"
     "lib_size size = LIB_SIZE_MAX;\n/* UINT_MAX */\nconst char *name = \"UINT32_MAX\";\n")
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt"
     "target_link_libraries(emulator-machine PRIVATE lib-types)\n")
-execute_process(COMMAND "${CMAKE_COMMAND}" -DEMULATOR_ROOT=${PROBE_ROOT}
-    -P "${EMULATOR_ROOT}/verify_corpus.cmake"
-    RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
-if(NOT result EQUAL 0)
-    message(FATAL_ERROR "Legal Types vocabulary rejected: ${output}${error}")
-endif()
+emulator_test_scan("")
 function(emulator_test_manifest entries expected)
     file(WRITE "${PROBE_ROOT}/MANIFEST.sha256" "# sha256-manifest-v1\n${entries}")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DEMULATOR_ROOT=${PROBE_ROOT}"

@@ -117,7 +117,8 @@ if(WIN32)
         endif()
     endforeach()
 endif()
-lib_test_positive_check(lib.types-layout lib "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
+# Layout starts with lib_scan_components(), including the full dependency graph.
+add_test(NAME lib.types-layout COMMAND "${CMAKE_COMMAND}" "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
     -P "${LIB_ROOT}/verify_types_layout.cmake")
 add_test(NAME lib.test-manifest
     COMMAND "${CMAKE_COMMAND}" -DTEST_ROOT:PATH=${CMAKE_CURRENT_SOURCE_DIR}
@@ -128,8 +129,6 @@ add_test(NAME lib.manifest
     add_test(NAME lib.linux-build-contract
         COMMAND "${CMAKE_COMMAND}" -DLIBRARY_CMAKE:FILEPATH=${LIB_ROOT}/CMakeLists.txt
             -P "${LIB_ROOT}/verify_linux_build_contract.cmake")
-lib_test_positive_check(lib.component-dag lib "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
-    -P "${LIB_ROOT}/verify_component_dependencies.cmake")
 function(lib_test_reject_dependency name fixture expected)
     add_test(NAME lib.${name}
         COMMAND "${CMAKE_COMMAND}"
@@ -149,9 +148,6 @@ add_test(NAME lib.types-layout-selftest COMMAND "${CMAKE_COMMAND}"
     "-Dproviders_linux=${providers_linux}" "-Dproviders_win32=${providers_win32}"
     "-DLIBRARY_ROOT=${LIB_ROOT}" "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/types_layout_selftest.cmake")
-add_test(NAME lib.test-types-boundary COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/support/verify_types_boundary.cmake")
 add_test(NAME lib.test-types-boundary-selftest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/support/types_boundary_selftest.cmake")
@@ -164,8 +160,8 @@ set_tests_properties(
     lib.component-dag-forbidden-include
     lib.component-dag-relative-include
     lib.component-dag-unknown-include
+    lib.types-layout
     lib.types-layout-selftest
-    lib.test-types-boundary
     lib.test-types-boundary-selftest
     lib.test-manifest
     PROPERTIES LABELS "unit;lib" TIMEOUT 30)

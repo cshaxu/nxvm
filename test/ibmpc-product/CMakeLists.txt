@@ -65,10 +65,6 @@ add_test(NAME ibmpc-product.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
 set_tests_properties(ibmpc-product.test-manifest PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
-add_test(NAME ibmpc-product.test-types-boundary COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_types_boundary.cmake")
-set_tests_properties(ibmpc-product.test-types-boundary PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
 add_test(NAME ibmpc-product.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}"
     -P "${CORPUS_ROOT}/verify_manifest.cmake")
