@@ -108,31 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T623 S12 Unified scheduler and S13 through S19 delivery
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S11 P4, sequential acceptance of the approved batches. |
-| Admission And Approval | Owner approved S11 through S19 in order, parallel research, no lower-slot comparisons. |
-| Objective | Restore eight private slots and target a three-run warm full median below 200 seconds. |
-| Non-goals | No Linux, changed guest behavior, reduced checks, stale results or user INI edits. |
-| Reference Baseline | 846e71f15a and S11 continuation 9b213589. |
-| Candidate Proposal | Owner-approved delivery sequence below. |
-| Files And ABI Surface | Shared and NXVM tools, PC110 service test and platform fixtures. No product ABI change. |
-| Applicable Rules | NXVM reading set, execution, coding, architecture, documentation and media policy. |
-| Verification | Windows delivery full all, eight isolated slots, all widths, host, DLLs and guest profiles. |
-| Expected Markers | Every layer reconciled, release digests, remote master and intact isolated workspaces. |
-| Asset Needs | Existing authorized fixtures, overlays and private desktops. |
-| Reporting Requirements | Record wall times, failures, resource constraints and eight findings. |
-| Stop Conditions | Lost isolation, coverage, media safety or ownership. |
-| Exit Criteria | Functional full proof and reviewed delivery. Record residual performance gap if any. |
-| Original Owner Request | Restore eight directly, govern continuously and deliver three warm measurements. |
-| Similar-Issue Sweep | All job limits, worker pools, CTest resources, build receivers and owner locks. |
-
-S11 measured eight. S12 scheduling, S13 resource locks,
-S14 inventory, S15 native units, S16 guest startup, S17 modal waits,
-S18 incremental build and S19 joint timing follow in order. Use the
-cumulative final full proof for unchanged inputs across the series.
+No active NXVM product task.
 
 ### M5 Td S219 Eight private slots
 
@@ -224,7 +200,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 | S11 [Eight slots](../history/M5-T623-public-units.md#s11-closure) closed. S10 [AB import](../history/M5-T623-public-units.md#s10-closure) closed. S9 [CD units](../history/M5-T623-public-units.md#s9-closure) closed. S8 [CD quality](../history/M5-T623-public-units.md#s8-closure) closed. [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 | S12 through S19 [Eight-slot qualification](../history/M5-T623-public-units.md#s12-through-s19-closure) closed. S11 [Eight slots](../history/M5-T623-public-units.md#s11-closure) closed. S10 [AB import](../history/M5-T623-public-units.md#s10-closure) closed. S9 [CD units](../history/M5-T623-public-units.md#s9-closure) closed. S8 [CD quality](../history/M5-T623-public-units.md#s8-closure) closed. [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |

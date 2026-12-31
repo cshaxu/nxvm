@@ -613,3 +613,98 @@ cumulative final full proof for unchanged inputs across the series.
 ## S11 closure
 
 Eight private slots after Td S219. P1 df6007982a, P2 494bde798c, P3 cf89962c81 and P4 846e71f15a verified on master. No smaller trial. Full 561bcd51 hit the historical PC110 service-resume stop at f699a. Same publication 17d69743 passed on continuation 9b213589, 1620 of 1620. No timing sample claimed. Investigate normal HLT servicing in S16. No Linux.
+
+### M5 T623 S12 Unified scheduler and S13 through S19 delivery
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S11 P4, sequential acceptance of the approved batches. |
+| Admission And Approval | Owner approved S11 through S19 in order, parallel research, no lower-slot comparisons. |
+| Objective | Restore eight private slots and target a three-run warm full median below 200 seconds. |
+| Non-goals | No Linux, changed guest behavior, reduced checks, stale results or user INI edits. |
+| Reference Baseline | 846e71f15a and S11 continuation 9b213589. |
+| Candidate Proposal | Owner-approved delivery sequence below. |
+| Files And ABI Surface | Shared and NXVM tools, PC110 service test and platform fixtures. No product ABI change. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture, documentation and media policy. |
+| Verification | Windows delivery full all, eight isolated slots, all widths, host, DLLs and guest profiles. |
+| Expected Markers | Every layer reconciled, release digests, remote master and intact isolated workspaces. |
+| Asset Needs | Existing authorized fixtures, overlays and private desktops. |
+| Reporting Requirements | Record wall times, failures, resource constraints and eight findings. |
+| Stop Conditions | Lost isolation, coverage, media safety or ownership. |
+| Exit Criteria | Functional full proof and reviewed delivery. Record residual performance gap if any. |
+| Original Owner Request | Restore eight directly, govern continuously and deliver three warm measurements. |
+| Similar-Issue Sweep | All job limits, worker pools, CTest resources, build receivers and owner locks. |
+
+S11 measured eight. S12 scheduling, S13 resource locks,
+S14 inventory, S15 native units, S16 guest startup, S17 modal waits,
+S18 incremental build and S19 joint timing follow in order. Use the
+cumulative final full proof for unchanged inputs across the series.
+
+## S12 through S19 closure
+
+The owner approved the complete sequence and concurrent research. The
+coordinator used one cumulative candidate for S12 through S19 after the
+S11 continuation. Shared implementation for S12 to S14 was reviewed
+together because the scheduler consumes the qualification request shape.
+No separate executable change was justified for S15 or S17. Full runs
+cover each batch. S11 remains in the preceding record. T623 stays open.
+
+| Stage | Evidence and disposition |
+| --- | --- |
+| S12 | Replaced the blocking pre-test pool with scheduled gate requests. Two x64 and one x86 slots at most for the paired checks. Count actual pending supplier batches once and prioritize long dependent chains. All marker checks retained. |
+| S13 | Removed inferred desktop ownership for KVM fixture units and duplicate INI locks under the XT and AT profile leases. Keep explicit native resource locks, MIDI, firmware, profile and two-child isolation checks. Owner tests cover scheduling, budgets and exclusion. |
+| S14 | Cold inventory uses bounded asynchronous capture on the private desktop. Parse and hash captured bytes directly. Read a warm cache once. Match the registration key and digest and archive the original bytes. Exercise cold, warm and corrupt-cache cases. |
+| S15 | Examined native startup cost. S11 continuation evidence showed about 7.2 cumulative seconds between CTest and JUnit across the native batches. Keep real processes, streams, timeouts and independent unit launches. Earlier large gaps did not recur consistently. |
+| S16 | PC110 halt handling now requests a Core deadline then the existing L1 fallback for ordinary waits. Leave true suspend and shutdown alone. Preserve 30000 and 100000 limits, F12, zero ticks, SMRAM and addresses 39333 and fdd11. All three measured rounds passed. Initial f699a cause not uniquely proved. Independent fresh boots and post-run host identity checks still cover distinct states. |
+| S17 | Advance platform prerequisites, retaining serialized real desktop validation. The two modal tests still cost about seven seconds each. No evidence supports dropping waits, reducing assertions or treating a successful timeout bound as an unconditional sleep. |
+| S18 | Run independent service and link inspections in a bounded pool. Warm build inspection found one link per image. Three RunOS probes also consume the refreshed product main object per Ninja. Keep those links and separate final publication digests. |
+| S19 | Three successive warm Windows full all entries on identical source and selection digests passed. Each independently built, published and ran the full suite. No Linux builds or lower-slot comparison. |
+
+### S19 wall times
+
+Preliminary candidate 107af86b took 199.109 seconds including the
+changed PC110 test build. Excluded from the three warm samples.
+Use delivery entry elapsed time in seconds, excluding Git handoff.
+
+| Run | Prepare | Build | Candidate | Discovery | Verified | Publish | Checkpoint | Tests | Finish | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| f38dd726 | 7.793 | 15.633 | 1.239 | 1.727 | 2.554 | 0.458 | 0.247 | 157.558 | 3.942 | 191.154 |
+| 40666b3d | 7.593 | 17.305 | 1.540 | 1.674 | 2.336 | 0.394 | 0.181 | 160.657 | 4.721 | 196.403 |
+| 91add1b3 | 8.221 | 18.224 | 1.189 | 1.613 | 2.287 | 0.409 | 0.186 | 155.321 | 4.143 | 191.595 |
+
+Median 191.595 seconds. Each had 38 inventory hits, 67 graph inputs,
+179 private batches and peak eight slots. Common 1188, L1 228, L2 163
+and Checks 41 passed in each run. Reconciled 1528 executed cases with
+92 same-run covers. Both widths ran both forbidden-link probes.
+One more equivalent naming fixture than S10 matched across widths.
+This measures the entire candidate on this host. Cache state, host load
+and slot count preclude attributing the change to one optimization.
+
+### Eight checks
+
+1. Performance meets the requested warm median. No stable cold bound.
+2. Complexity. Lexical function and branch estimates on the joint
+   candidate versus S11 count JS callbacks and C functions plus decisions
+   and short circuits. Scheduler 129 to 119, qualification 224 to 223,
+   coverage 95 to 97, entry 210 unchanged. PC110 37 to 43 and the two
+   harness tests 113 to 123 reflect explicit wait and negative coverage.
+   These are approximate source counts, not a compiler CFG measurement.
+3. Boundaries. Shared owns host orchestration. PC110 only exercises Core
+   through its published clock services. No runtime change.
+4. Simplicity. Remove discovery workers, redundant log reads, duplicate
+   inferred locks and repeated scans of pending units. Added regression
+   code and diagnostics. No overall line reduction claimed.
+5. Dependencies. Keep owner prerequisites across widths, real resource
+   locks, fresh binaries, independent gates and packaging.
+6. Test symmetry. No test removals. Confirmed cache invalidation,
+   eight-slot reservation, desktop exclusion and real guest transitions.
+7. Efficiency. Each sample used a fresh publication. Reuse only within
+   each run for equivalent checks. External input snapshots still guard
+   different moments in the publication lifecycle.
+8. Consistency. JS, CMake and documentation use the same eight-slot
+   ceiling. Preserve source ownership, local INI and private desktops.
+
+Admission 13582ea90e, Shared 8580f9de6b, NXVM e4144097fe, Shared
+861695c34b and release e8c2075d0e pushed and verified. All 16 installed
+SHA-256 values matched. Archived 32 runs and cleared current. Unrelated
+rc232-m0 remains outside this delivery.
