@@ -4,6 +4,12 @@ add_test(NAME host.config COMMAND exe-nxvm-test-config)
 set_tests_properties(host.config PROPERTIES LABELS "host;unit" TIMEOUT 30)
 add_dependencies(build-unit-tests exe-nxvm-test-config)
 
+add_executable(exe-nxvm-test-presentation presentation.c ../../src/exe-nxvm/product.c)
+target_link_libraries(exe-nxvm-test-presentation PRIVATE emulator-product)
+add_test(NAME host.presentation COMMAND exe-nxvm-test-presentation)
+set_tests_properties(host.presentation PROPERTIES LABELS "host;unit" TIMEOUT 30)
+add_dependencies(build-unit-tests exe-nxvm-test-presentation)
+
 foreach(variant IN ITEMS backend bad-abi old-layout no-query)
     set(target exe-nxvm-test-integration-${variant})
     add_library(${target} MODULE integration/backend.c)

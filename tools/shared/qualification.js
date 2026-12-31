@@ -259,7 +259,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         for (const key of ['x64-at', 'x64-xt'])
             if (!plans.has(key)) throw Error('Missing profile: ' + key);
         for (const width of ['x64', 'x86']) {
-            for (const name of ['host.config', 'repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
+            for (const name of ['host.config', 'host.presentation', 'repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
                 'mynes.integration/NROM', 'myraidenii.integration/window', 'nxvm.integration/window']) {
                 const key = width + '-default.' + name.split('.')[0];
                 if (!plans.get(key)?.has(name)) throw Error('Missing registration: ' + key + '/' + name);

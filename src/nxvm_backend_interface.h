@@ -5,13 +5,26 @@
 
 /* Native C ABI. Change the revision with any incompatible A or launch layout.
  * The host owns every borrowed string until synchronous launch returns. */
-#define NXVM_BACKEND_ABI "0.5.620.7"
+#define NXVM_BACKEND_ABI "0.5.623.4"
 
 typedef struct nxvm_backend_pair {
     const char *section;
     const char *key; /* NULL on each section header, including empty sections. */
     const char *value;
 } nxvm_backend_pair;
+
+struct emulator_session_command_result;
+struct emulator_session_options;
+struct kvm_base_hotkey_registry;
+struct exe_nxvm_presentation;
+
+typedef struct nxvm_backend_policy {
+    lib_bool whp;
+    lib_bool auto_start;
+    lib_bool default_console_control;
+    lib_bool adaptive;
+    lib_bool keep_capture;
+} nxvm_backend_policy;
 
 /* Immutable UI identity supplied by the executable for one launch. */
 typedef struct nxvm_backend_product {
@@ -21,6 +34,12 @@ typedef struct nxvm_backend_product {
     const char *machine;
     void (*show_banner)(const struct nxvm_backend_product *product, lib_bool whp);
     void (*show_machine)(const char *machine, lib_bool whp);
+    void (*prompt)(void *context, struct emulator_session_command_result *out);
+    struct exe_nxvm_presentation *presentation;
+    /* Configure after binding the Monitor provider as command context. */
+    lib_status (*present)(const struct nxvm_backend_product *product,
+        struct emulator_session_options *session,
+        const struct kvm_base_hotkey_registry *hotkeys, nxvm_backend_policy policy);
 } nxvm_backend_product;
 
 typedef struct nxvm_backend_request {
@@ -47,7 +66,7 @@ typedef struct nxvm_backend_descriptor {
 _Static_assert(sizeof(NXVM_BACKEND_ABI) <= sizeof(((nxvm_backend_descriptor *)0)->abi),
     "ABI revision must include the terminator");
 _Static_assert(sizeof(nxvm_backend_pair) == 3 * sizeof(void *) &&
-    sizeof(nxvm_backend_product) == 6 * sizeof(void *) &&
+    sizeof(nxvm_backend_product) == 9 * sizeof(void *) &&
     sizeof(nxvm_backend_request) == (sizeof(void *) == 8 ? 64 : 36) &&
     offsetof(nxvm_backend_request, pairs) == 5 * sizeof(void *) &&
     sizeof(nxvm_backend_descriptor) == (sizeof(void *) == 8 ? 56 : 40) &&
