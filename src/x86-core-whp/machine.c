@@ -55,7 +55,6 @@ static lib_u32 x86_core_whp_code_base(const x86_core_base_machine_cpu_execution_
 
 static lib_status x86_core_whp_set_smi(x86_core_base_machine_cpu_execution_context *cpu, lib_bool asserted)
 {
-    if (cpu == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (cpu->smi.attachment == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
     if (asserted && !cpu->smi.asserted) cpu->smi.pending = LIB_TRUE;
     cpu->smi.asserted = asserted;
@@ -128,13 +127,12 @@ lib_bool x86_core_base_machine_supports_execution(const x86_core_base_machine_ex
         (config->service_reset != X86_CORE_BASE_MACHINE_SERVICE_RESET_32 ||
             config->required_capabilities != (X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE |
                 X86_CORE_BASE_MACHINE_CAP_LOCAL_APIC))) return LIB_FALSE;
-    return (config->required_capabilities & X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE) != 0u &&
+    return config->retirement_time_contract == X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE &&
         (!(config->required_capabilities & X86_CORE_BASE_MACHINE_CAP_SX_EXTERNAL_SMI) ||
             config->service_reset == X86_CORE_BASE_MACHINE_SERVICE_RESET_32) &&
         (!(config->required_capabilities & X86_CORE_BASE_MACHINE_CAP_SXLV_EXTERNAL_SMI) ||
             (config->service_reset == X86_CORE_BASE_MACHINE_SERVICE_RESET_24 &&
                 !(config->required_capabilities & X86_CORE_BASE_MACHINE_CAP_STOP_CLOCK))) &&
-        config->retirement_time_contract == X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE &&
         config->time_axis.ticks_per_second <= LIB_UINT32_MAX &&
         config->protected_data_reload_policy == X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT &&
         config->ticks_per_instruction == 0u && cost->base_ticks == 0u &&

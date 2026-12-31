@@ -214,8 +214,9 @@ lib_status x86_core_base_machine_cpu_bus_special_cycle(void *opaque,
     x86_core_base_cpu_special_cycle cycle, lib_bool *acknowledged);
 void x86_core_base_machine_cpu_bus_cancel_special_cycle(void *opaque,
     x86_core_base_cpu_special_cycle cycle);
-/* The selected processor admits capabilities before allocation. Machine
- * owns any partial initialization and publishes only a complete instance. */
+/* The selected processor gets a structurally valid configuration with
+ * supported capability bits. Machine owns partial initialization and
+ * publishes only a complete instance. */
 lib_bool x86_core_base_machine_supports_execution(const x86_core_base_machine_executor_config *config);
 lib_status x86_core_base_machine_initialize_processor(x86_core_base_machine_context *machine,
     const x86_core_base_machine_executor_config *config);

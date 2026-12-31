@@ -6,8 +6,7 @@ static lib_bool x86_core_soft_machine_cpu_bus_read_prefetch_span(void *opaque,
 {
     x86_core_base_machine_context *machine = opaque;
 
-    if (machine == LIB_NULL || destination == LIB_NULL || bytes < 3u)
-        return LIB_FALSE;
+    if (destination == LIB_NULL) return LIB_FALSE;
     x86_core_base_machine_transaction_state *state = &machine->transaction;
 
     if (!observe_only &&

@@ -1,10 +1,6 @@
 #include "lib/types/scalar_interface.h"
 
-#include "x86-core-base/machine/clock_interface.h"
-
-static const x86_core_base_machine_clock_ratio x86_core_base_machine_clock_identity = {
-    1u, 1u, 0u
-};
+#include "x86-core-base/machine/clock.h"
 
 lib_i32 x86_core_base_machine_clock_ratio_is_valid(const x86_core_base_machine_clock_ratio *ratio)
 {
@@ -18,16 +14,10 @@ lib_i32 x86_core_base_machine_clock_ratio_is_valid(const x86_core_base_machine_c
 lib_status x86_core_base_machine_clock_domain_initialize(x86_core_base_machine_clock_domain *domain,
     const x86_core_base_machine_clock_ratio *ratio)
 {
-    const x86_core_base_machine_clock_ratio *resolved = ratio;
-
     if (domain == LIB_NULL || !x86_core_base_machine_clock_ratio_is_valid(ratio)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (ratio->numerator == 0u) resolved = &x86_core_base_machine_clock_identity;
-    domain->numerator = resolved->numerator;
-    domain->denominator = resolved->denominator;
-    domain->reset_phase = resolved->reset_phase;
-    x86_core_base_machine_clock_domain_reset(domain);
+    *domain = x86_core_base_machine_clock_from_valid_ratio(ratio);
     return LIB_STATUS_OK;
 }
 

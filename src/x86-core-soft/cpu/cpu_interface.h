@@ -89,6 +89,7 @@ typedef struct x86_core_soft_cpu_bus_provider {
         lib_bool *acknowledged);
     void (*cancel_special_cycle)(void *context, x86_core_base_cpu_special_cycle cycle);
     /* Optional all-or-none instruction prefetch on a 16-bit bus.
+     * The CPU requests spans of at least three bytes.
      * Accept proven spans without omitted lane side effects.
      * A preview must not publish a transaction. Live spans preserve lane accounting.
      * On false the CPU runs the ordinary reads. No reset, locks, independent

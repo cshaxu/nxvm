@@ -1,5 +1,6 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/atomic_interface.h"
+#include "x86-core-base/machine/clock.h"
 #include "x86-core-base/machine/memory.h"
 #include "x86-core-base/machine/yield_interface.h"
 #include "x86-core-base/machine/runtime_interface.h"
@@ -79,11 +80,7 @@ lib_status x86_core_base_machine_neutral_create(const x86_core_base_machine_exec
     machine->l1_compatibility_policy = config->l1_compatibility_policy;
     machine->dma_cycle_bus_ready = LIB_TRUE;
     machine->cpu_cycle_bus_ready = LIB_TRUE;
-    if (x86_core_base_machine_clock_domain_initialize(&machine->provider_clock,
-            &config->provider_clock) != LIB_STATUS_OK) {
-        lib_release(machine);
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
+    machine->provider_clock = x86_core_base_machine_clock_from_valid_ratio(&config->provider_clock);
     lib_atomic_i32_initialize(&machine->stop_requested, 0);
     lib_atomic_i32_initialize(&machine->yield_budget, 0);
     lib_atomic_i32_initialize(&machine->destroy_pending, 0);
