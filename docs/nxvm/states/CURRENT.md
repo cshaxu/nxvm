@@ -108,14 +108,21 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+No active NXVM product task.
+
 ### M5 Td S228 RunOS desktop choice
 
-Governance after S227 at owner direction against 83b962731f. NXVM P1
-admits the RunOS-only exception. Shared P2 aligns execution and the
-Windows guide. NXVM P3 records review. Preserve private desktops for
-other products and shared checks, supervision, deadlines and leases.
-Review L0 self-test attribution, four documentation gates, links,
-whitespace and remote. No implementation, ABI or artifact changes.
+Closed after S227 at owner direction against 83b962731f. Shared
+ed762d131d permits either desktop for RunOS tests under the
+[execution rule](../../rules/EXECUTION.md#isolated-windows-tests).
+Other owners retain private desktops. Reviewed guide, links, four
+documentation gates and whitespace. No launcher or product changes.
+
+S63 registration and JUnit review found nine distinct L0 self-tests
+(Lib four, KVM two, Emulator, x86-debug and ibmpc-product one each).
+Both widths register them. Each of the three joint runs executed nine,
+with the equivalent width accounted for once. Keep package-local checks
+and distinguish infrastructure assertions from real input gates.
 
 ### M5 Td S227 Build foundation and private desktop policy
 
