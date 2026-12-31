@@ -122,7 +122,7 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
-T622 S1 implements the [four-layer plan](../proposals/m5-delivery.md#four-verification-layers).
+T622 S1 closed after implementing the [four-layer plan](../proposals/m5-delivery.md#four-verification-layers).
 
 T621 withdrawn before implementation at owner request. Admission b8a57c33d7 remains in Git.
 
