@@ -188,7 +188,7 @@ async function build(cmake, supervisor, targets, from, selection) {
         if (!row.whp) return;
         await audit(row.app + '-links', ['-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DOWNER=x86-core-whp', '-DBINARY=' + row.binary], 'test/verify_machine_links.cmake',
-            row.app === 'runos' && 'x86-core-whp.links/dll-runos');
+            row.app === 'runos' && 'x86-core-whp.links/app-runos');
     });
     mark('candidates');
     if (action === 'build') await check(state);
@@ -270,7 +270,8 @@ async function main() {
         if (args.length) throw Error('Expected a single public component or all');
         return units(dir, cmake, supervisor, action, whole ? undefined : id);
     }
-    const app = action === 'app' || (!delivery && action === 'stack') ? id : undefined;
+    const { products } = require('./layers.js');
+    const app = action === 'app' || (!delivery && action === 'stack') ? products([id])[0] : undefined;
     if (['app', 'stack'].includes(action) && (!app || args.length > (delivery ? 0 : 1)))
         throw Error('Expected an eligible App name and supported scope');
     if (action === 'stack') {
@@ -301,10 +302,9 @@ async function main() {
                 throw Error('Expected failed tests of the same publication');
         }
     }
-    const { products } = require('./layers.js');
     let targets;
     let options = rest;
-    if (app) targets = products([app]);
+    if (app) targets = [app];
     else if (action === 'l2' || action === 'l3') {
         targets = whole || !rest.length ? 'all' : products(rest);
         if (action === 'l2' && targets.includes('host')) throw Error('Use L0 for exe-nxvm units');

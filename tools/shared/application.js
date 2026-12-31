@@ -5,7 +5,7 @@
 
 const { component } = require('./layers.js');
 function owns(app, arch, name, labels) {
-    if (app === 'runos') return name.startsWith('runos.') || name === 'x86-core-whp.links/dll-runos' || name === 'x86-core-soft.links/dll-runos-test-soft-check';
+    if (app === 'runos') return name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === 'x86-core-soft.links/app-runos-test-soft-check';
     if (name === 'repository.myob300-desktop-data') return app === 'myob300';
     if (labels.includes('unit')) return labels.includes(app) || labels.includes(component(app));
     if (!labels.includes('integration')) return false;

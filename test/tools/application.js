@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { owns, graphsForApp } = require('../../tools/shared/application.js');
 const apps = ['nxvm', 'my5160', 'my5170', 'mypc110', 'myob300', 'mynes', 'myraidenii', 'runos'];
 for (const app of apps) {
-    const labels = ['unit', 'dll-' + app.replace(/^my/, '')];
+    const labels = ['unit', 'app-' + (app === 'nxvm' ? 'default' : app.replace(/^my/, ''))];
     const name = app + '.unit';
     assert.deepEqual(apps.filter(a => owns(a, 'x64', name, labels)), [app]);
 }
@@ -12,7 +12,7 @@ assert(owns('nxvm', 'x64', 'nxvm-whp.integration/window', ['integration', 'nxvm-
 assert(!owns('nxvm', 'x64', 'ibmpc-machine.integration/backend_contract_whp', ['integration', 'ibmpc-machine']));
 assert(owns('my5170', 'x64', 'integration.session-ini-status-smoke', ['integration', 'ibmpc-machine']));
 assert(!owns('my5170', 'x86', 'integration.session-ini-status-smoke', ['integration', 'ibmpc-machine']));
-assert(owns('runos', 'x64', 'x86-core-whp.links/dll-runos', ['unit', 'x86-core-whp']));
+assert(owns('runos', 'x64', 'x86-core-whp.links/app-runos', ['unit', 'x86-core-whp']));
 assert(!owns('myob300', 'x64', 'x86-core-soft.cpu/cpu_v30_emulation', ['unit', 'x86-core-soft']));
 const row = { id: 'x64-default', arch: 'x64', tree: 'shared' };
 const graphs = graphsForApp([row, row], 'mypc110');
@@ -40,7 +40,7 @@ assert(affected([manifest]).includes('runos'));
 
 for (const app of apps) {
     assert.deepEqual(outward([app]), [app]);
-    assert.deepEqual(affected(['src/dll-' + app.replace(/^my/, '') + '/main.c']), [app]);
+    assert.deepEqual(affected(['src/app-' + (app === 'nxvm' ? 'default' : app.replace(/^my/, '')) + '/main.c']), [app]);
 }
 const soft = outward(['x86-core-soft']);
 const whp = outward(['x86-core-whp']);
@@ -51,8 +51,8 @@ assert(!outward(['ibmpc-hardware']).includes('x86-core-base'));
 assert.deepEqual(new Set(outward(['ibmpc-machine']).filter(a => apps.includes(a))), new Set(apps.slice(0, 5)));
 assert(outward(['ibmpc-hardware']).includes('runos'));
 assert.deepEqual(new Set(outward(['lib']).filter(a => apps.includes(a))), new Set(apps));
-assert.deepEqual(affected(['src/dll-nes/a.c', 'tools/shared/entry.js']), []);
-assert.deepEqual(new Set(affected(['test/dll-ob300/integration/desktop_native.c'])),
+assert.deepEqual(affected(['src/app-nes/a.c', 'tools/shared/entry.js']), []);
+assert.deepEqual(new Set(affected(['test/app-ob300/integration/desktop_native.c'])),
     new Set(['myob300', 'mypc110']));
 
 const { receivers, ownerTrees, preflightProofs } = require('../../tools/shared/qualification.js');

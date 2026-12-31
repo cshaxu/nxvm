@@ -15,7 +15,7 @@ lib_test_verify("Noncanonical interface parameter order" x86_core_base_check_sou
     "void query(lib_u32 *out_value, lib_bool enable)")
 set(targets "${core}")
 lib_test_verify("Forbidden" lib_component_links probe.cmake x86_core_base_check_link
-    "target_link_libraries(${core} PRIVATE dll-runos)")
+    "target_link_libraries(${core} PRIVATE app-runos)")
 if(core STREQUAL "x86-core-base")
     lib_test_verify("cannot depend on Machine" x86_core_base_check_source cpu/probe.c
         [[#include "x86-core-base/machine/clock_interface.h"]])

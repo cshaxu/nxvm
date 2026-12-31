@@ -59,7 +59,7 @@ function packagePath(file) {
 function violations(file, source, bindings) {
     const [root, owner] = packagePath(file).split('/');
     const migrated = ['ibmpc-machine', 'ibmpc-hardware', 'x86-core-base', 'x86-core-soft', 'x86-core-whp'].includes(owner) ||
-        ['dll-nxvm', 'dll-5160', 'dll-5170', 'dll-pc110', 'dll-ob300', 'dll-nes', 'dll-raidenii', 'dll-runos'].includes(owner);
+        ['app-default', 'app-5160', 'app-5170', 'app-pc110', 'app-ob300', 'app-nes', 'app-raidenii', 'app-runos'].includes(owner);
     const path = migrated ? packagePath(file).split('/').slice(2, -1) : [];
     const prefix = file === 'src/exe-nxvm/nxvm_backend_interface.h' ? 'nxvm_backend_' :
         [owner, ...(root === 'test' ? ['test'] : []), ...path]
@@ -100,7 +100,7 @@ function audit() {
     return {
         check(file, source) {
             const [root, owner] = packagePath(file).split('/');
-            if (!/^(src|test)\/(?:dll-|exe-|ibmpc-machine|ibmpc-hardware|x86-core-)[^/]*\/.*\.[ch]$/.test(packagePath(file))) return;
+            if (!/^(src|test)\/(?:app-|exe-|ibmpc-machine|ibmpc-hardware|x86-core-)[^/]*\/.*\.[ch]$/.test(packagePath(file))) return;
             const key = root + '/' + owner;
             if (!debt.has(key)) debt.set(key, []);
             debt.get(key).push(...violations(file, source, bindings));
@@ -132,15 +132,15 @@ assert.equal(violations(productProbe, 'int ibmpc_machine_test_backend_demo;', ne
 
 assert.equal(violations('src/x86-core-soft/cpu/cpu_instructions.c',
     'X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(INSB, transfer, 1)\nstatic void bad(void) {}', new Set()).length, 2);
-const probe = 'test/dll-demo/demo.c';
+const probe = 'test/app-demo/demo.c';
 const sample = 'static int old(void) { int local = 1; return local; }';
 assert.deepEqual(violations(probe, sample, new Set()), [probe + ' function old']);
-assert.deepEqual(violations(probe, sample.replace('old', 'dll_demo_test_check'), new Set()), []);
+assert.deepEqual(violations(probe, sample.replace('old', 'app_demo_test_check'), new Set()), []);
 assert.deepEqual(violations(probe, sample, new Set([probe + ' function old'])), []);
 assert.equal(violations(probe, sample, new Set([probe + ' object old'])).length, 1);
-assert.equal(violations(probe, sample, new Set(['src/dll-demo/demo.c function old'])).length, 1);
+assert.equal(violations(probe, sample, new Set(['src/app-demo/demo.c function old'])).length, 1);
 assert.equal(violations(probe, '#define BAD 1\ntypedef enum bad { FIRST, NEXT } old_t;\nextern int x;', new Set()).length, 6);
-assert.equal(violations(probe, 'int dll_demo_bad(void);', new Set()).length, 1);
+assert.equal(violations(probe, 'int app_demo_bad(void);', new Set()).length, 1);
 assert.equal(violations(probe, '/* int bad(void); */ int main(void) {}', new Set()).length, 0);
 assert.deepEqual(violations(probe, 'typedef lib_status (*callback)(int);', new Set()), [probe + ' type callback']);
 
@@ -149,7 +149,7 @@ assert.deepEqual(violations(probe, 'typedef lib_status (*callback)(int);', new S
 function verifyTarget(file, target) {
     const [, owner, ...tail] = file.split('/');
     const prefix = owner + '-test-';
-    if (/^(exe-|dll-)/.test(owner) && !target.startsWith(prefix))
+    if (/^(exe-|app-)/.test(owner) && !target.startsWith(prefix))
         throw Error(file + ' compiled by foreign App target ' + target);
     if (!file.endsWith('_smoke.c')) return;
     const stem = tail.join('/').replace(/^unit\//, '').slice(0, -8).replace(/[/_]/g, '-');
@@ -165,14 +165,14 @@ function verifyGraph(graph) {
     const commands = JSON.parse(require('node:fs').readFileSync(path.join(graph, 'compile_commands.json'), 'utf8'));
     for (const { file, output } of commands) {
         const source = packagePath(path.relative(process.cwd(), file).replaceAll('\\', '/'));
-        if (!/^test\/(?:dll-|exe-|ibmpc-machine|ibmpc-hardware|x86-core-)/.test(source)) continue;
+        if (!/^test\/(?:app-|exe-|ibmpc-machine|ibmpc-hardware|x86-core-)/.test(source)) continue;
         const target = output.replaceAll('\\', '/').match(/\/CMakeFiles\/([^/]+)\.dir\//);
         if (!target) throw Error('Missing object target for ' + source);
         verifyTarget(source, target[1]);
     }
 }
 
-verifyTarget('test/dll-demo/unit/core/io_smoke.c', 'dll-demo-test-core-io');
-assert.throws(() => verifyTarget('test/dll-demo/helper.c', 'demo-helper'), /foreign/);
+verifyTarget('test/app-demo/unit/core/io_smoke.c', 'app-demo-test-core-io');
+assert.throws(() => verifyTarget('test/app-demo/helper.c', 'demo-helper'), /foreign/);
 assert.throws(() => verifyTarget('test/ibmpc-machine/runtime/io_smoke.c', 'ibmpc-machine-test-io'), /expected/);
 module.exports = { audit, violations, fingerprint, verifyGraph };

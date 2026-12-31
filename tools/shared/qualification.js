@@ -13,9 +13,9 @@ const { hash } = require('./publication.js');
 // The remaining product tests use the software variant.
 const nativeTests = new Map([
     ['ibmpc-machine.integration/backend_contract_whp', 'x86-core-whp'],
-    ['integration.dll-nxvm-test-integration-dos-nxvm-control-lifecycle-whp', 'nxvm'],
-    ['integration.dll-nxvm-test-integration-hdd-nxvm-int13-pio-whp', 'nxvm'],
-    ['integration.dll-nxvm-test-diagnostic-linear-hardware', 'nxvm'],
+    ['integration.app-default-test-integration-dos-nxvm-control-lifecycle-whp', 'nxvm'],
+    ['integration.app-default-test-integration-hdd-nxvm-int13-pio-whp', 'nxvm'],
+    ['integration.app-default-test-diagnostic-linear-hardware', 'nxvm'],
     ['nxvm-whp.integration/window', 'nxvm'],
     ['nxvm-whp.integration/dos', 'nxvm'],
     ['myob300.integration/desktop', 'myob300'],
@@ -32,13 +32,13 @@ function graphs(dir, rows, layers) {
         if (id.endsWith('-common')) result.set(id, { tree, required: ['unit'] });
         else if (id.endsWith('-default')) result.set(id, { tree, required: ['unit', 'integration', 'gate'] });
         else if (id.endsWith('-runos')) result.set(id, { tree, required: ['unit', 'integration', 'gate'],
-            applies: name => name.startsWith('runos.') || name === 'x86-core-whp.links/dll-runos' || name === 'x86-core-soft.links/dll-runos-test-soft-check' });
+            applies: name => name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === 'x86-core-soft.links/app-runos-test-soft-check' });
         else result.set(id, { tree, required: id.startsWith('x64-') ? ['unit', 'integration'] : ['unit'] });
     }
     const softCheck = path.join(dir, 'soft-check.txt');
     if (fs.existsSync(softCheck)) result.set('x64-runos', {
         tree: fs.readFileSync(softCheck, 'utf8').trim(), required: ['unit', 'integration'],
-        applies: name => name === 'runos.soft' || name === 'x86-core-soft.links/dll-runos-test-soft-check'
+        applies: name => name === 'runos.soft' || name === 'x86-core-soft.links/app-runos-test-soft-check'
     });
     const machineUnits = path.join(dir, 'machine-units.txt');
     if (fs.existsSync(machineUnits))

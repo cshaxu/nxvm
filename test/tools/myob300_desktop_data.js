@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {inflateSync, crc32} = require('node:zlib');
-const {post102, png, stagedIni, options} = require('../dll-ob300/integration/desktop_probe');
+const {post102, png, stagedIni, options} = require('../app-ob300/integration/desktop_probe');
 const blink = ['640/400/481bc974', '640/400/d92cec49'];
 assert(post102(blink[0], blink[1]) && post102(blink[1], blink[0]));
 assert(!post102(blink[0], '640/475/68a22286'));

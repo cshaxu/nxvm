@@ -19,7 +19,7 @@ function owner(id, name, labels) {
     if (labels.includes('nxvm-whp')) return 'nxvm';
     if (labels.includes('host') || labels.includes('exe-nxvm')) return 'host';
     if (labels.includes('repository')) return 'repository';
-    const owners = labels.map(l => l.startsWith('dll-') ? backend(l.slice(4)) : l).filter(l => apps.has(l) || packages.includes(l));
+    const owners = labels.map(l => backend(l) || l).filter(l => apps.has(l) || packages.includes(l));
     if (owners.length !== 1) throw Error('Unassigned or ambiguous test: ' + id + '/' + name);
     return owners[0];
 }
@@ -130,7 +130,7 @@ function lane(target, name) {
     if (target === 'mypc110' && /^mypc110\.integration\/real-firmware-(fdc-reset|resume-boot-handoff|cold-boot-handoff)$/.test(name))
         return '-firmware';
     if (target === 'mynes' && name.startsWith('mynes.integration/')) return '-rom';
-    if (target === 'nxvm' && (name.startsWith('integration.dll-nxvm-test-integration-') ||
+    if (target === 'nxvm' && (name.startsWith('integration.app-default-test-integration-') ||
         name.startsWith('integration.vm-profile-floppy-boot-matrix.'))) return '-media';
     return '';
 }

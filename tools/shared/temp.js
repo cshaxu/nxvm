@@ -7,8 +7,12 @@ const cache = path.join(repo, 'build');
 const ini = path.join(repo, 'temp.ini');
 
 function parse(text) {
-    const match = /^\[temp\]\r?\nPath=(Z:[\\/]nxvm)\r?\nMaxMB=([1-9]\d*)\r?\n?$/i.exec(text);
-    if (!match) throw Error('Expected temp.ini [temp], Path=Z:\\nxvm and positive MaxMB');
+    const match = /^\[temp\]\r?\nPath=([^\r\n]+)\r?\nMaxMB=([1-9]\d*)\r?\n?$/.exec(text);
+    if (!match || !(process.platform === 'win32'
+        ? /^Z:[\\/]nxvm$/i.test(match[1])
+        : path.isAbsolute(match[1]) && path.normalize(match[1]) === match[1] &&
+          path.basename(match[1]) === 'nxvm' && match[1] !== repo))
+        throw Error('Expected temp.ini [temp], dedicated absolute nxvm path and positive MaxMB');
     return { root: path.normalize(match[1]), limit: BigInt(match[2]) * 1048576n };
 }
 

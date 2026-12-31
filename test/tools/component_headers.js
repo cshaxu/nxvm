@@ -8,12 +8,12 @@ const assert = require('node:assert/strict');
 
 function owner(file) {
     const [root, layer, part, sub] = file.split('/');
-    if (layer === 'dll-runos')
-        return 'dll-runos/' + (part === 'integration' ? part + '/' + sub : part);
+    if (layer === 'app-runos')
+        return 'app-runos/' + (part === 'integration' ? part + '/' + sub : part);
     if (root === 'tools') return 'tools';
     switch (layer) {
-    case 'dll-nes':
-    case 'dll-raidenii':
+    case 'app-nes':
+    case 'app-raidenii':
         return layer + '/' + (part === 'unit' ? sub : part);
     case 'ibmpc-machine':
     case 'ibmpc-hardware':
@@ -28,7 +28,7 @@ function owner(file) {
     case 'lib':
         return layer + '/' + (part === 'audio' ? sub : part);
     default:
-        return /^dll-/.test(layer) && /^(integration|support|diagnostic|firmware)$/.test(part)
+        return /^app-/.test(layer) && /^(integration|support|diagnostic|firmware)$/.test(part)
             ? layer + '/' + part : layer;
     }
 }
@@ -43,8 +43,8 @@ function resolve(files, file, name) {
     }
     const roots = [path.dirname(file), '.', 'src', 'test'];
     roots.push('src/' + file.split('/')[1], 'src/x86-core-base/machine');
-    if (/^test\/dll-runos\/addon\/wddm\/(allocation|mode|runtime|transfer)\.c$/.test(file))
-        roots.push('src/dll-runos/addon/wddm');
+    if (/^test\/app-runos\/addon\/wddm\/(allocation|mode|runtime|transfer)\.c$/.test(file))
+        roots.push('src/app-runos/addon/wddm');
     for (const root of roots) {
         const candidate = path.join(root, name);
         if (files.has(candidate)) return candidate;
@@ -58,14 +58,14 @@ function includes(source) {
 }
 
 const dependencies = {
-    'dll-nes/product': ['core', 'machine'],
-    'dll-nes/machine': ['core'],
-    'dll-raidenii/product': ['core', 'machine'],
-    'dll-raidenii/machine': ['core'],
-    'dll-runos/product': ['machine', 'board', 'network'],
-    'dll-runos/machine': ['board', 'firmware'],
-    'dll-runos/firmware': ['board'],
-    'dll-runos/board': ['storage', 'network']
+    'app-nes/product': ['core', 'machine'],
+    'app-nes/machine': ['core'],
+    'app-raidenii/product': ['core', 'machine'],
+    'app-raidenii/machine': ['core'],
+    'app-runos/product': ['machine', 'board', 'network'],
+    'app-runos/machine': ['board', 'firmware'],
+    'app-runos/firmware': ['board'],
+    'app-runos/board': ['storage', 'network']
 };
 
 function isTest(file) {
@@ -79,7 +79,7 @@ const hostFixtures = {
     'kvm/window/retirement': ['kvm_window_retirement']
 };
 
-const isApp = owner => /^(dll-|exe-)/.test(owner);
+const isApp = owner => /^(app-|exe-)/.test(owner);
 
 function verify(file, target) {
     if (file.startsWith('test/integration/shared/') && isTest(target)) {
@@ -104,28 +104,28 @@ function verify(file, target) {
     if (target === 'src/exe-nxvm/nxvm_backend_interface.h') {
         if (file === 'src/ibmpc-machine/backend/startup_interface.h' ||
             file === 'src/ibmpc-machine/backend/pc_interface.h' ||
-            /^src\/dll-[^/]+\/(?:product\/|main[.]c$)/.test(file) ||
+            /^src\/app-[^/]+\/(?:product\/|main[.]c$)/.test(file) ||
             file === 'test/integration/exe-nxvm/backend.c') return;
         throw Error('launch ABI outside App composition');
     }
     if (target === 'src/exe-nxvm/nxvm_storage_interface.h' &&
-        (file.startsWith('src/dll-') || file === 'test/integration/exe-nxvm/backend.c')) return;
+        (file.startsWith('src/app-') || file === 'test/integration/exe-nxvm/backend.c')) return;
     if (file === 'src/ibmpc-machine/backend/pc_interface.h' &&
         !target.startsWith('src/ibmpc-machine/backend/') && !target.startsWith('src/lib/types/'))
         throw Error('PC launch outside composition');
     if (target === 'src/ibmpc-machine/backend/pc_interface.h' &&
-        !/^src\/dll-(?:nxvm|5160|5170|ob300|pc110)\/main[.]c$/.test(file))
+        !/^src\/app-(?:default|5160|5170|ob300|pc110)\/main[.]c$/.test(file))
         throw Error('PC launch outside PC entry');
     if ((file === 'src/exe-nxvm/config.c' || file === 'test/ibmpc-machine/backend/setup/ini_fixture_interface.h') && target === 'src/lib/ini/ini_interface.h') return;
-    if (file === 'test/dll-nes/integration/native_host.c' &&
+    if (file === 'test/app-nes/integration/native_host.c' &&
         target === 'src/exe-nxvm/product_interface.h') return;
-    if (file === 'test/dll-runos/integration/product/main.c' &&
+    if (file === 'test/app-runos/integration/product/main.c' &&
         ['src/exe-nxvm/config_interface.h', 'src/exe-nxvm/product_interface.h'].includes(target)) return;
     if (from === 'exe-nxvm' &&
         !target.startsWith('src/lib/') && !target.startsWith('src/kvm/') && !target.startsWith('src/emulator/'))
         throw Error('host imports guest code');
     if (to === 'lib/ini' || to === 'emulator/snapshot') {
-        if (target === 'src/emulator/snapshot/snapshot_interface.h' && from === 'dll-nes/product') return;
+        if (target === 'src/emulator/snapshot/snapshot_interface.h' && from === 'app-nes/product') return;
         throw Error('unauthorized INI or snapshot');
     }
     if (from.startsWith('ibmpc-machine/') && from !== 'ibmpc-machine/backend' &&
@@ -134,9 +134,9 @@ function verify(file, target) {
         from.split('/')[0] !== to.split('/')[0]) throw Error('foreign App');
     if (!isApp(from) && isApp(to)) throw Error('upward App import');
     // The guest driver consumes the Board wire protocol, never the device implementation.
-    if (file === 'src/dll-runos/addon/wddm/contract.h' &&
-        target === 'src/dll-runos/board/transfer_interface.h') return;
-    if (!test && !isTest(file) && /^(dll-(nes|raidenii|runos))\//.test(from) &&
+    if (file === 'src/app-runos/addon/wddm/contract.h' &&
+        target === 'src/app-runos/board/transfer_interface.h') return;
+    if (!test && !isTest(file) && /^(app-(nes|raidenii|runos))\//.test(from) &&
         to.split('/')[0] === from.split('/')[0] &&
         !dependencies[from]?.includes(to.split('/')[1])) throw Error('upward import');
     if (target === 'src/x86-core-base/machine/runtime_interface.h' &&
@@ -147,7 +147,7 @@ function verify(file, target) {
 }
 
 function check(files, file, source) {
-    if (/^src\/(?:dll-[^/]+|ibmpc-(?:machine|product))\//.test(file) &&
+    if (/^src\/(?:app-[^/]+|ibmpc-(?:machine|product))\//.test(file) &&
         /\b(?:emulator_product_run|emulator_product_definition|emulator_session_presentation_options|emulator_product_monitor_format_window_(?:status|titles)|emulator_product_monitor_provider_open|initial_full_screen|console_control|ini_path|lib_ini_next)\b|(?:->|\.)presentation\b|"(?:common|\[common\]|nxvm\.ini)"/.test(source))
         throw Error('Host presentation outside exe-nxvm: ' + file);
     if (file.startsWith('src/exe-nxvm/') && /(?:->|\.)handle_window_close\s*=[^=]/.test(source))
@@ -155,10 +155,10 @@ function check(files, file, source) {
     for (const [, raw] of includes(source)) {
         const match = /^(?:"([^"]+)"|<([^>]+)>)\s*$/.exec(raw);
         if (raw === 'VM_PRODUCT_BINDING_HEADER' &&
-            file === 'test/dll-5170/integration/ini_cmos_seed_smoke.c') {
-            for (const app of ['nxvm', '5160', '5170']) {
-                const dir = 'src/dll-' + app;
-                const binding = 'dll-' + app + '/product_binding_interface.h';
+            file === 'test/app-5170/integration/ini_cmos_seed_smoke.c') {
+            for (const app of ['default', '5160', '5170']) {
+                const dir = 'src/app-' + app;
+                const binding = 'app-' + app + '/product_binding_interface.h';
                 assert(fs.readFileSync(dir + '/CMakeLists.txt', 'utf8').includes('set(NXVM_PRODUCT_BINDING_HEADER ' + binding + ')'));
                 assert(files.has('src/' + binding));
             }
@@ -169,9 +169,9 @@ function check(files, file, source) {
         if (name.includes('\\')) throw Error('backslash include ' + name);
         const target = resolve(files, file, name);
         if (!target) {
-            if (match[2] && !name.startsWith('.') && !/^(src|test|dll-|exe-|lib|emulator|x86-)/.test(name)) continue;
-            if (file === 'src/dll-runos/machine/gpu.c' && name === 'runos_shaders.h') continue;
-            if (file === 'test/dll-runos/integration/firmware/check.c' && name === 'memory_rom.h') continue;
+            if (match[2] && !name.startsWith('.') && !/^(src|test|app-|exe-|lib|emulator|x86-)/.test(name)) continue;
+            if (file === 'src/app-runos/machine/gpu.c' && name === 'runos_shaders.h') continue;
+            if (file === 'test/app-runos/integration/firmware/check.c' && name === 'memory_rom.h') continue;
             if (/^test\/ibmpc-hardware\/board-base\/qualification\/machine_(8086|80186|80286|80386)_timing_manifest_runner\.c$/.test(file) &&
                 name === 'cpu_timing_manifest_metadata_catalog.inc') continue;
             throw Error('unknown include ' + name);
@@ -224,35 +224,35 @@ assert.throws(() => verify('src/exe-nxvm/nxvm_backend_interface.h',
     'src/ibmpc-machine/backend/ini_interface.h'), /non-scalar launch/);
 assert.throws(() => verify('src/ibmpc-machine/backend/pc_interface.h',
     'src/ibmpc-hardware/chips/video/video_interface.h'), /PC launch outside/);
-verify('src/dll-nxvm/main.c', 'src/ibmpc-machine/backend/pc_interface.h');
-assert.throws(() => verify('src/dll-nes/product/main.c',
+verify('src/app-default/main.c', 'src/ibmpc-machine/backend/pc_interface.h');
+assert.throws(() => verify('src/app-nes/product/main.c',
     'src/ibmpc-machine/backend/pc_interface.h'), /PC launch outside/);
 assert.throws(() => verify('src/lib/base/process.c',
     'src/exe-nxvm/nxvm_backend_interface.h'), /launch ABI outside/);
-assert.throws(() => verify('src/dll-runos/board/pci.c',
+assert.throws(() => verify('src/app-runos/board/pci.c',
     'src/exe-nxvm/nxvm_backend_interface.h'), /launch ABI outside/);
 verify('src/exe-nxvm/config_interface.h', 'src/exe-nxvm/nxvm_backend_interface.h');
-verify('test/dll-runos/integration/product/main.c', 'src/exe-nxvm/config_interface.h');
-assert.throws(() => verify('src/dll-runos/product/main.c',
+verify('test/app-runos/integration/product/main.c', 'src/exe-nxvm/config_interface.h');
+assert.throws(() => verify('src/app-runos/product/main.c',
     'src/exe-nxvm/config_interface.h'), /foreign App/);
-for (const guest of ['dll-nxvm', 'x86-core-soft', 'ibmpc-product', 'ibmpc-hardware'])
+for (const guest of ['app-default', 'x86-core-soft', 'ibmpc-product', 'ibmpc-hardware'])
     assert.throws(() => verify('src/exe-nxvm/main.c',
         'src/' + guest + '/probe_interface.h'), /host imports guest code/);
-const wire = 'src/dll-runos/addon/wddm/contract.h';
-verify(wire, 'src/dll-runos/board/transfer_interface.h');
-assert.throws(() => verify(wire, 'src/dll-runos/board/display_interface.h'), /upward import/);
-assert.throws(() => verify('src/dll-nes/product/composition.c', 'src/exe-nxvm/product_interface.h'), /foreign App/);
-assert.throws(() => verify('test/dll-nes/integration/native_console_smoke.c', 'src/exe-nxvm/config_interface.h'), /foreign App/);
+const wire = 'src/app-runos/addon/wddm/contract.h';
+verify(wire, 'src/app-runos/board/transfer_interface.h');
+assert.throws(() => verify(wire, 'src/app-runos/board/display_interface.h'), /upward import/);
+assert.throws(() => verify('src/app-nes/product/composition.c', 'src/exe-nxvm/product_interface.h'), /foreign App/);
+assert.throws(() => verify('test/app-nes/integration/native_console_smoke.c', 'src/exe-nxvm/config_interface.h'), /foreign App/);
 for (const code of ['request->ini_path', 'settings.console_control', '"common"', 'emulator_product_run(p)'])
-    assert.throws(() => check(files, 'src/dll-nes/product/config.c', code), /Host presentation/);
+    assert.throws(() => check(files, 'src/app-nes/product/config.c', code), /Host presentation/);
 assert.throws(() => check(files, 'src/exe-nxvm/product.c', 'command.handle_window_close = close;'),
     /Window close belongs to products/);
 assert.throws(() => check(files, wire, '#include "runos_shaders.h"'), /unknown include/);
-for (const app of ['dll-runos', 'dll-nes', 'dll-raidenii'])
+for (const app of ['app-runos', 'app-nes', 'app-raidenii'])
     assert.throws(() => verify('src/' + app + '/product/config.c',
         'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
 for (const layer of ['machine', 'board', 'firmware', 'storage'])
-    assert.throws(() => verify('src/dll-runos/' + layer + '/bad.c',
+    assert.throws(() => verify('src/app-runos/' + layer + '/bad.c',
         'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
 assert.throws(() => verify('src/ibmpc-machine/backend/ini.c',
     'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
@@ -262,13 +262,13 @@ assert.throws(() => verify('src/ibmpc-machine/backend/ini.c',
     'src/emulator/snapshot/snapshot_interface.h'), /unauthorized INI or snapshot/);
 assert.throws(() => verify('src/ibmpc-product/command.c',
     'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
-assert.throws(() => verify('src/dll-runos/product/config.c',
+assert.throws(() => verify('src/app-runos/product/config.c',
     'src/emulator/snapshot/snapshot_interface.h'), /unauthorized INI or snapshot/);
 assert.throws(() => verify('src/lib/ini/ini.c',
-    'src/dll-nes/product/command_interface.h'), /upward App import/);
-const probe = 'src/dll-nes/core/probe_interface.h';
-const headers = new Set(['src/dll-nes/machine/driver_interface.h', 'test/setup/console_process_interface.h',
-    'src/dll-nes/machine/driver.h', 'src/dll-nes/machine/driver.c', 'src/lib/types/scalar_interface.h']);
+    'src/app-nes/product/command_interface.h'), /upward App import/);
+const probe = 'src/app-nes/core/probe_interface.h';
+const headers = new Set(['src/app-nes/machine/driver_interface.h', 'test/setup/console_process_interface.h',
+    'src/app-nes/machine/driver.h', 'src/app-nes/machine/driver.c', 'src/lib/types/scalar_interface.h']);
 check(headers, probe, '#include "lib/types/scalar_interface.h"');
 for (const [line, expected] of [
     ['#include "machine/driver.c"', /implementation/],

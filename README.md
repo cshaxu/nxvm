@@ -1,7 +1,7 @@
 # NXVM
 
 Neko's x86 Virtual Machine has one Windows frontend per bitness.
-Choose a backend DLL by filename in `assets/nxvm.ini`. The frontend
+Choose a native App module by filename in `assets/nxvm.ini`. The frontend
 displays the NXVM version and its build time followed by the current
 machine and execution mode. The backend owns machine-specific settings.
 
@@ -91,7 +91,7 @@ manual-project, Autotools, and Makefile instructions are retired.
    For MyNES select nes64.dll and set [nes] with a single
    `rom=../../nxvm-assets/roms-mynes/tmnt3.nes` entry for your own ROM.
    Resolve paths relative to the installed INI, including when adapting
-   examples from test/dll-*/integration.
+   examples from test/app-*/integration.
 3. In the NXVM Console, use `help` to inspect available commands.
 4. Supply only your own legally obtained boot media when experimenting with a
    guest; the repository does not provide or distribute guest media.
@@ -178,3 +178,13 @@ use `ob300.cmos`. Exit normally to save. CMOS files stay local.
 For NES, run from `assets` and use `load nes.snapshot` while stopped.
 From another working directory pass the path to the snapshot. Use
 `save <file>` with a new filename to preserve the supplied snapshot.
+
+## Native App names
+
+Use the exact platform filename in [common], for example backend=nes64.dll
+on Windows or backend=nes.so on Linux. The host never adds a suffix or
+selects a width. Build a single Windows App with `tools\build.cmd app-nes --no-pause`.
+For native Linux CMake graphs use REPOSITORY_PRODUCTS_ONLY=ON and a
+dedicated absolute temp.ini Path ending in /nxvm outside the repository.
+WHP and RunOS require Windows. Linux module support is unqualified and
+does not provide interactive Console or Window support yet.

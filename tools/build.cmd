@@ -14,6 +14,10 @@ if /i "%product%"=="--no-pause" (
     set "product=all"
     set "wait=0"
 )
+if /i "%product:~0,4%"=="app-" (
+    set "component=%product%"
+    set "product=--from"
+)
 if not defined product set "product=all"
 if /i "%~2"=="--no-pause" set "wait=0"
 if not "%~2"=="" if /i not "%~2"=="--no-pause" exit /b 2

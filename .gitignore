@@ -25,7 +25,7 @@
 
 # MyNES integration ROM fixtures are owner-local BYOROM inputs.  Tests may
 # discover them locally, but no ROM bytes are repository artifacts.
-/test/dll-nes/roms/*.nes
+/test/app-nes/roms/*.nes
 
 # Local Windows workspace policy
 /temp.ini

@@ -18,18 +18,17 @@ const consumers = {
 const apps = new Set(Object.values(consumers).flat().filter(k => !Object.hasOwn(consumers, k)));
 
 // Profiles and ownership records retain their independent product IDs.
-const stem = app => app.replace(/^my/, '');
-const imageStem = app => app === 'nxvm' ? 'default' : stem(app);
-const component = app => app === 'host' ? 'exe-nxvm' : 'dll-' + stem(app);
-const byStem = new Map([...apps].map(app => [stem(app), app]));
-const backend = name => byStem.get(name);
+const imageStem = app => app === 'nxvm' ? 'default' : app.replace(/^my/, '');
+const component = app => app === 'host' ? 'exe-nxvm' : 'app-' + imageStem(app);
+const byComponent = new Map([...apps].map(app => [component(app), app]));
+const backend = name => byComponent.get(name);
 // CLI names describe components, independent of the installed DLL filename.
 function products(names) {
     const all = ['host', ...apps];
     if (!names.length) return all;
     const ids = names.map(name => all.find(id => name === component(id) || name === id));
     if (ids.includes(undefined) || new Set(ids).size !== ids.length)
-        throw Error('Expected distinct exe-nxvm or dll-* targets: ' + names);
+        throw Error('Expected distinct exe-nxvm or app-* targets: ' + names);
     return ids;
 }
 
@@ -49,13 +48,13 @@ function roots(files) {
         const path = file.split('/');
         if (path[0] === 'docs' || path[0] === 'assets') continue;
         // The desktop reader and its JS driver serve both portable machines.
-        if (/^test\/dll-ob300\/integration\/desktop_(native\.c|probe\.js)$/.test(file))
+        if (/^test\/app-ob300\/integration\/desktop_(native\.c|probe\.js)$/.test(file))
             owners.add('mypc110');
-        if (/^test\/dll-nxvm\/diagnostic\/product\//.test(file))
+        if (/^test\/app-default\/diagnostic\/product\//.test(file))
             for (const pc of ['my5160', 'my5170']) owners.add(pc);
         if (['src', 'test'].includes(path[0])) {
             if (Object.hasOwn(consumers, path[1])) owners.add(path[1]);
-            else if (path[1].startsWith('dll-') && backend(path[1].slice(4))) owners.add(backend(path[1].slice(4)));
+            else if (byComponent.has(path[1])) owners.add(backend(path[1]));
             else return [];
         } else if (['cmake', 'tools'].includes(path[0]) && path[1] === 'runos') owners.add('runos');
         else return [];
@@ -66,6 +65,7 @@ function roots(files) {
 // Preserve the reason for reaching each dual-backend receiver. An App
 // or board root contributes both variants even in a mixed change.
 function selection(owners) {
+    owners = owners.map(owner => backend(owner) || owner);
     const layers = outward(owners);
     const unrestricted = outward(owners.filter(k => !['x86-core-soft', 'x86-core-whp'].includes(k)));
     const dual = consumers['x86-core-whp'].filter(app => !unrestricted.includes(app));
@@ -99,7 +99,7 @@ function changes(files) {
 }
 
 const affected = files => changes(files).layers;
-module.exports = { products, changes, outward, affected, apps, roots, selection, stem, imageStem, component, backend };
+module.exports = { products, changes, outward, affected, apps, roots, selection, imageStem, component, backend };
 
 if (require.main === module) {
     const { cmake } = require('./cmake.js');

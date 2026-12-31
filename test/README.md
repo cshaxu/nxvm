@@ -16,8 +16,8 @@ Independent package instances retain their own graph identity.
 | [ibmpc-machine/backend](ibmpc-machine/backend/) | PC composition, configuration and extensions. |
 | [kvm](kvm/) | Host input and display coordination. |
 | x86-core-base, x86-core-soft, x86-core-whp | CPU contracts and execution backends. |
-| dll-5160, dll-5170, dll-nxvm | Fixed-App assertions and App-owned integration/diagnostic cases. |
-| [dll-nes](dll-nes/) | MyNES unit, integration and diagnostic cases; no PC-package dependency. |
+| app-5160, app-5170, app-default | Fixed-App assertions and App-owned integration/diagnostic cases. |
+| [app-nes](app-nes/) | MyNES unit, integration and diagnostic cases; no PC-package dependency. |
 
 Each shared package owns an independent CMake registration and its own
 fixtures. Tests may consume inward production APIs and the common registration,

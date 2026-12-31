@@ -90,7 +90,7 @@ function impact(base, delivery, from, requested) {
             if (hashes[index] !== trees[dir]) throw new Error('Changed frozen tree: ' + dir);
     }
     if (delivery && baseProof.reliable && inputs.length && layers.length &&
-        inputs.every(f => /^test\/dll-[^/]+\//.test(f))) scope.testOnly = true;
+        inputs.every(f => /^test\/app-[^/]+\//.test(f))) scope.testOnly = true;
     if (delivery && !requested && !from && baseProof.reliable && !inputs.length &&
         changed.some(f => f.startsWith('assets/')) && !images.length) scope.assetsOnly = true;
     const excluded = all.filter(f => scope.testOnly || !outputs.includes(f));

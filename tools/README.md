@@ -40,20 +40,20 @@ tools\test.cmd integration
 tools\test.cmd full
 tools\delivery.cmd small
 tools\delivery.cmd full all
-tools\delivery.cmd small dll-nes
-tools\delivery.cmd full exe-nxvm dll-nes dll-5160
+tools\delivery.cmd small app-nes
+tools\delivery.cmd full exe-nxvm app-nes app-5160
 tools\test.cmd L0 all
 tools\test.cmd L0 exe-nxvm
 tools\test.cmd L1 ibmpc-machine
-tools\test.cmd L2 dll-5160 dll-5170
-tools\test.cmd L3 exe-nxvm dll-nes
+tools\test.cmd L2 app-5160 app-5170
+tools\test.cmd L3 exe-nxvm app-nes
 ```
 
 Use small for units and applicable checks or full to include every
 selected integration. Active task headings never filter another App.
 The sole explicit scope all means the entire repository within the chosen
 layer or suite. A list names one or more distinct product components
-(exe-nxvm and/or dll-* directory names). Never mix all with names.
+(exe-nxvm and/or app-* directory names). Never mix all with names.
 Without a scope, test defaults to the complete requested suite or layer.
 Delivery defaults to full with automatic change impact. An explicit
 target list must cover the proven impact for delivery. Use full all
@@ -248,8 +248,8 @@ delivery or prove that unrelated changes are safe to omit.
 | Run its complete unit suite | `tools\test.cmd component lib full` |
 | Compile a component and outward consumers | `tools\build.cmd --from ibmpc-hardware --no-pause` |
 | Run outward tests | `tools\test.cmd --from x86-core-soft full` |
-| Build one App | `tools\build.cmd --from runos --no-pause` |
-| Test only one App | `tools\test.cmd app mynes unit` |
+| Build one App | `tools\build.cmd app-runos --no-pause` |
+| Test only one App | `tools\test.cmd app app-nes unit` |
 
 Use lib, kvm, emulator, x86-debug, ibmpc-product, x86-core-base,
 x86-core-soft, x86-core-whp (x64 only), ibmpc-hardware or ibmpc-machine. The last five live outside the

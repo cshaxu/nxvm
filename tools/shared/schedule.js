@@ -17,7 +17,7 @@ function resources(row, test) {
     // transitions and native lifecycle probes can stall on this host.
     if (/\.integration\/(desktop|window|kvm_window_modal)$/.test(name) ||
         /^runos\.guest-(native|sp2)$/.test(name)) locks.add('window-lifecycle');
-    if (/native-(window|console)-smoke|dll-nxvm-test-nxvm-runner-display-cadence/.test(name) ||
+    if (/native-(window|console)-smoke|app-default-test-nxvm-runner-display-cadence/.test(name) ||
         name === 'myraidenii.integration/window') locks.add('desktop');
     // KVM units use fixtures. Their real native drivers declare RESOURCE_LOCK.
     if (row.owner === 'lib' && /console/.test(name)) locks.add('desktop');
@@ -27,7 +27,7 @@ function resources(row, test) {
     if (name.startsWith('mynes.integration.')) locks.add(row.id + ':nes-work');
     // Private owner sessions use their own desktop and overlay. Only
     // registrations sharing a writable profile need a profile lease.
-    if (name.includes('dll-nxvm-test-diagnostic-linear-')) locks.add('linear-display');
+    if (name.includes('app-default-test-diagnostic-linear-')) locks.add('linear-display');
     // RunOS pipe probes and service machines have private process state.
     if (row.owner === 'runos' || name.endsWith('/desktop') || name.endsWith('/window')) return [...locks].sort();
     if (row.owner === 'my5160' || row.owner === 'my5170') locks.add(row.owner + ':profile');
@@ -48,11 +48,11 @@ function laneKey(row, name, locks) {
         return 'unit:' + locks.join(',');
     }
     if (row.group === 'integration' && !locks.length &&
-        /^(runos\.(service|bar|memory|acpi|machine|soft|rom|cleanup\.)|mypc110\.integration\/(dstn-firmware|service-admission|product-composition|artifact-)|integration\.dll-nxvm-test-integration-dos-nxvm-(timer-firmware|dos-|fdc-read-track))/.test(name))
+        /^(runos\.(service|bar|memory|acpi|machine|soft|rom|cleanup\.)|mypc110\.integration\/(dstn-firmware|service-admission|product-composition|artifact-)|integration\.app-default-test-integration-dos-nxvm-(timer-firmware|dos-|fdc-read-track))/.test(name))
         return 'short';
     if (row.group === 'integration' && !locks.includes('desktop') &&
         (/^mynes\.integration\./.test(name) || /^x86-core-whp\.integration\//.test(name) ||
-        /^integration\.dll-nxvm-test-integration-(dos|hdd)-nxvm-(debug-pause|unified-debug|cga-|no-media-video|ega-|mouse-driver|hdc-hdd|default-profile|full-pc|int13-|ata-pio)/.test(name)))
+        /^integration\.app-default-test-integration-(dos|hdd)-nxvm-(debug-pause|unified-debug|cga-|no-media-video|ega-|mouse-driver|hdc-hdd|default-profile|full-pc|int13-|ata-pio)/.test(name)))
         return 'short:' + locks.join(',');
     return name;
 }

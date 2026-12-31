@@ -34,9 +34,9 @@ for (const [scope, groups] of Object.entries({
     assert.equal(new Set(rows.map(row => row.id + '/' + row.name)).size, rows.length);
 }
 const { products } = require('../../tools/shared/layers.js');
-assert.deepEqual(products(['exe-nxvm', 'dll-nes']), ['host', 'mynes']);
+assert.deepEqual(products(['exe-nxvm', 'app-nes']), ['host', 'mynes']);
 assert.equal(products([]).length, 9);
-for (const ids of [['unknown'], ['mynes', 'dll-nes'], ['all', 'exe-nxvm']])
+for (const ids of [['unknown'], ['mynes', 'app-nes'], ['all', 'exe-nxvm']])
     assert.throws(() => products(ids));
 assert.throws(() => select(new Map([['x64-default.lib', plan]]), 'full'), /requires unit/);
 const layers = new Map([['x64-default.lib', parse(unit)], ['x64-default.x86-core-base', parse(unit)], ['x64-default.platform', parse(real)], ['x64-default.host', plan],

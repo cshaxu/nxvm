@@ -89,11 +89,11 @@ function checkGenerated() {
 {
     const graph = 'x64-default.nxvm';
     const media = ['integration.vm-profile-floppy-boot-matrix.example.ini',
-        'integration.dll-nxvm-test-integration-dos-nxvm-dos-prompt'];
-    const linear = 'integration.dll-nxvm-test-diagnostic-linear-hardware';
+        'integration.app-default-test-integration-dos-nxvm-dos-prompt'];
+    const linear = 'integration.app-default-test-diagnostic-linear-hardware';
     const cases = [...media, linear];
     const tests = new Map(cases.map(name => [name, { name, command: ['example'],
-        properties: [{ name: 'LABELS', value: ['integration', 'dll-nxvm'] }] }]));
+        properties: [{ name: 'LABELS', value: ['integration', 'app-default'] }] }]));
     const rows = partition(cases.map(name => ({ id: graph, name, group: 'integration' })),
         new Map([[graph, tests]]));
     assert.deepEqual(rows.find(row => row.task.endsWith('-media')).expected, media);
