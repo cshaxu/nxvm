@@ -43,8 +43,9 @@ static void dll_runos_test_integration_machine_finish(void *context)
 static void dll_runos_test_integration_machine_wait_for(emulator_machine *host, emulator_machine_state state)
 {
     for (lib_u32 n = 0; n < 2000; ++n) {
-        if (emulator_machine_state_get(host) == state) return;
-        lib_test_assert(emulator_machine_state_get(host) != EMULATOR_MACHINE_ERROR);
+        const emulator_machine_state current = emulator_machine_state_get(host);
+        if (current == state) return;
+        lib_test_assert(current != EMULATOR_MACHINE_ERROR);
         lib_base_sync_sleep_milliseconds(1u);
     }
     lib_test_assert(0 && "Emulator transition timeout");
@@ -396,13 +397,8 @@ static void dll_runos_test_integration_machine_exercise(lib_bool halt, lib_bool 
     dll_runos_machine_wake_destroy(&engine);
 }
 
-void dll_runos_test_board_check_usb_serial(void);
-void dll_runos_test_storage_check_optical_window(void);
-
 int main(int argc, char **argv)
 {
-    dll_runos_test_board_check_usb_serial();
-    dll_runos_test_storage_check_optical_window();
     const lib_bool audit = argc == 2 && lib_text_compare(argv[1], "--qualify") == 0;
     lib_test_assert(argc == 1 || audit);
     if (audit) lib_c_printf("halt,hz,span_qpc,cpu_100ns,reset_qpc,pause_qpc,resume_qpc,stop_qpc,elapsed_ns,lag_ns\n");

@@ -1,0 +1,6 @@
+#ifndef DLL_RUNOS_TEST_STORAGE_OPTICAL_WINDOW_INTERFACE_H
+#define DLL_RUNOS_TEST_STORAGE_OPTICAL_WINDOW_INTERFACE_H
+
+void dll_runos_test_storage_check_optical_window(void);
+
+#endif

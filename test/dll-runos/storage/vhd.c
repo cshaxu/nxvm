@@ -1,5 +1,6 @@
 #include "storage/vhd_interface.h"
 #include "lib/types/test_interface.h"
+#include "lib/types/memory_interface.h"
 
 #ifdef DLL_RUNOS_TEST_STORAGE_FAULTS
 #include "lib/types/file_interface.h"
@@ -53,10 +54,48 @@ static void dll_runos_test_storage_check_storage_faults(const char *file)
 }
 #endif
 
+static void dll_runos_test_storage_check_footer(const char *file)
+{
+    static const struct {
+        lib_u8 offset, mask;
+        lib_status status;
+    } cases[] = {
+        {64, 1, LIB_STATUS_INVALID_ARGUMENT}, {63, 1, LIB_STATUS_UNSUPPORTED},
+        {48, 1, LIB_STATUS_INVALID_ARGUMENT}, {16, 255, LIB_STATUS_INVALID_ARGUMENT}
+    };
+    lib_storage_medium *medium;
+    lib_u8 original[DLL_RUNOS_STORAGE_VHD_SECTOR_BYTES], footer[sizeof(original)];
+    lib_test_assert(lib_storage_medium_open(file, LIB_STORAGE_MEDIUM_DIRECT, &medium) == LIB_STATUS_OK);
+    lib_size position = lib_storage_medium_byte_count(medium) - sizeof(original);
+    lib_test_assert(lib_storage_medium_read_at(medium, position, sizeof(original), original) == LIB_STATUS_OK);
+    for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        lib_memory_copy(footer, original, sizeof(footer));
+        footer[cases[i].offset] ^= cases[i].mask;
+        if (cases[i].offset != 64) {
+            /* Preserve a valid checksum when testing type, payload size or data offset. */
+            lib_u32 checksum = LIB_UINT32_MAX;
+            lib_memory_set(footer + 64, 0, 4);
+            for (lib_size j = 0; j < sizeof(footer); ++j) checksum -= footer[j];
+            for (unsigned j = 0; j < 4; ++j) footer[67 - j] = (lib_u8)(checksum >> (8 * j));
+        }
+        lib_test_assert(lib_storage_medium_write_at(medium, position, footer, sizeof(footer)) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
+        lib_u32 sectors = 0;
+        dll_runos_storage_vhd disk = {0};
+        lib_test_assert(dll_runos_storage_vhd_probe(file, &sectors) == cases[i].status && !sectors);
+        lib_test_assert(dll_runos_storage_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &disk) == cases[i].status);
+        lib_test_assert(!disk.medium && !disk.sectors);
+        lib_test_assert(lib_storage_medium_open(file, LIB_STORAGE_MEDIUM_DIRECT, &medium) == LIB_STATUS_OK);
+    }
+    lib_test_assert(lib_storage_medium_write_at(medium, position, original, sizeof(original)) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
+}
+
 int main(int argc, char **argv)
 {
     lib_test_assert(argc == 2);
     const char *file = argv[1];
+    dll_runos_test_storage_check_footer(file);
     lib_u32 sectors;
     lib_test_assert(dll_runos_storage_vhd_probe(file, &sectors) == LIB_STATUS_OK &&
         sectors == 10080u);

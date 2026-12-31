@@ -1,0 +1,6 @@
+#ifndef DLL_RUNOS_TEST_BOARD_USB_SERIAL_INTERFACE_H
+#define DLL_RUNOS_TEST_BOARD_USB_SERIAL_INTERFACE_H
+
+void dll_runos_test_board_check_usb_serial(void);
+
+#endif

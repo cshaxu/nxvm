@@ -1,3 +1,4 @@
+#include "usb_serial_interface.h"
 #include "board/usb_serial.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"

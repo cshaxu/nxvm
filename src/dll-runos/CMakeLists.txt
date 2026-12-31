@@ -22,8 +22,9 @@ if(REPOSITORY_BUILD_WHP)
     dll_runos_objects(bus board/pci.c board/transfer.c board/bar.c board/net.c board/peer.c)
     dll_runos_objects(display board/display.c board/control.c)
     dll_runos_objects(capture machine/console.c)
+    dll_runos_objects(devices board/usb_serial.c storage/optical.c)
     dll_runos_objects(control board/input.c
-        board/ide.c board/optical_pci.c board/ohci.c board/usb_serial.c storage/optical.c machine/driver.c machine/heartbeat.c)
+        board/ide.c board/optical_pci.c board/ohci.c machine/driver.c machine/heartbeat.c)
     set_source_files_properties(machine/gpu.c PROPERTIES COMPILE_DEFINITIONS COBJMACROS)
     # Compile the fixed host programs once for both the product and fixtures.
     add_executable(dll-runos-shaders "${PROJECT_SOURCE_DIR}/tools/runos/shaders.c")
@@ -52,6 +53,7 @@ if(REPOSITORY_BUILD_WHP)
         $<TARGET_OBJECTS:dll-runos-display-objects>
         $<TARGET_OBJECTS:dll-runos-capture-objects>
         $<TARGET_OBJECTS:dll-runos-control-objects>
+        $<TARGET_OBJECTS:dll-runos-devices-objects>
         $<TARGET_OBJECTS:dll-runos-gpu-objects>
         $<TARGET_OBJECTS:dll-runos-memory-objects>)
     set(runos_all_objects "${runos_all_objects}" PARENT_SCOPE)

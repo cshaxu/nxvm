@@ -1,5 +1,7 @@
 #include "board/resources_interface.h"
+#include "usb_serial_interface.h"
 #include "../product/resources_interface.h"
+#include "../storage/optical_window_interface.h"
 #include "lib/types/test_interface.h"
 
 #define DLL_RUNOS_TEST_BOARD_COUNT(a) (sizeof(a) / sizeof((a)[0]))
@@ -69,6 +71,8 @@ int main(void)
 {
     dll_runos_test_product_host_ports();
     dll_runos_test_product_config();
+    dll_runos_test_board_check_usb_serial();
+    dll_runos_test_storage_check_optical_window();
     lib_test_assert(DLL_RUNOS_BOARD_PROFILE_VERSION == 1u);
     dll_runos_test_board_check_memory();
     dll_runos_test_board_check_ports();

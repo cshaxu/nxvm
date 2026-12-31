@@ -59,17 +59,11 @@ async function exercise() {
         .replace('[runos]', '; startup\n[ runos ]\nboot_sequence="hdd, fdd, cdrom, usb"')
         .replace(/fixed_disk0 = (.*)/, 'fixed_disk0 = "$1"'))
     const end = footer(payload.length)
-    for (const change of [
-        f => f[64] ^= 1,
-        f => { f[63] = 3; checksum(f) },
-        f => { f[48] = 1; checksum(f) },
-        f => { f[16] = 0; checksum(f) }
-    ]) {
-        const bad = Buffer.from(end)
-        change(bad)
-        fs.writeFileSync(disk, Buffer.concat([payload, bad]))
-        reject(/valid fixed VHD/)
-    }
+    const bad = Buffer.from(end)
+    bad[64] ^= 1
+    fs.truncateSync(disk, payload.length)
+    fs.appendFileSync(disk, bad)
+    reject(/valid fixed VHD/)
     assemble('ata').copy(payload)
     const image = Buffer.concat([payload, end])
     fs.writeFileSync(disk, image)

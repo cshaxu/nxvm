@@ -1,3 +1,4 @@
+#include "optical_window_interface.h"
 #include "storage/optical_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/win32/file_interface.h"

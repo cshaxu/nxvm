@@ -54,11 +54,12 @@ if(TARGET dll-runos)
         set_tests_properties(runos.${kind} PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     endforeach()
 
-    add_executable(dll-runos-test-resources-check board/resources.c product/host_ports.c product/config.c
+    add_executable(dll-runos-test-resources-check board/resources.c board/usb_serial.c storage/optical.c
+        product/host_ports.c product/config.c $<TARGET_OBJECTS:dll-runos-devices-objects>
         $<TARGET_OBJECTS:dll-runos-host-ports-objects> $<TARGET_OBJECTS:dll-runos-config-objects>)
     target_include_directories(dll-runos-test-resources-check PRIVATE ../../src/dll-runos)
     target_link_libraries(dll-runos-test-resources-check PRIVATE cfgmgr32 ibmpc-hardware-board-at
-        lib-storage exe-nxvm-storage lib-base)
+        ibmpc-hardware-chip-optical lib-storage exe-nxvm-storage lib-base)
     target_compile_options(dll-runos-test-resources-check PRIVATE $<TARGET_PROPERTY:dll-runos-product-objects,COMPILE_OPTIONS>
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
     add_test(NAME runos.resources COMMAND dll-runos-test-resources-check)
@@ -83,7 +84,8 @@ if(TARGET dll-runos)
     endfunction()
     dll_runos_test_integration(service integration/machine/busy.c integration/machine/wake.c)
     set(display_objects $<TARGET_OBJECTS:dll-runos-display-objects>)
-    dll_runos_test_integration(control storage/optical.c board/usb_serial.c $<TARGET_OBJECTS:dll-runos-capture-objects> $<TARGET_OBJECTS:dll-runos-control-objects> $<TARGET_OBJECTS:dll-runos-gpu-objects> $<TARGET_OBJECTS:dll-runos-power-objects>
+    dll_runos_test_integration(control $<TARGET_OBJECTS:dll-runos-devices-objects>
+        $<TARGET_OBJECTS:dll-runos-capture-objects> $<TARGET_OBJECTS:dll-runos-control-objects> $<TARGET_OBJECTS:dll-runos-gpu-objects> $<TARGET_OBJECTS:dll-runos-power-objects>
         $<TARGET_OBJECTS:dll-runos-scanout-objects> $<TARGET_OBJECTS:dll-runos-bus-objects> ${display_objects})
     target_link_libraries(dll-runos-test-control-check PRIVATE d3d11 ibmpc-hardware-adapter ibmpc-hardware-chip-optical ibmpc-hardware-chip-svga ibmpc-hardware-chip-uart16550 ibmpc-hardware-ata-dma emulator-machine kvm-base ibmpc-hardware-board-base)
     target_link_libraries(dll-runos-test-service-check PRIVATE ibmpc-hardware-chip-svga ibmpc-hardware-board-base ibmpc-hardware-chip-uart16550)
