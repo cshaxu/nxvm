@@ -13,9 +13,11 @@ function resources(row, test) {
         locks.add('cmake-mutations');
     for (const key of test.properties.find(p => p.name === 'RESOURCE_LOCK')?.value || [])
         locks.add(key === 'native_desktop' ? 'desktop' : key);
-    // Separate desktops isolate input, but overlapping modal loops, window
-    // transitions and native lifecycle probes can stall on this host.
-    if (/\.integration\/(desktop|window|kvm_window_modal)$/.test(name) ||
+    // Portable probes address their own child on a per-process desktop.
+    // Keep one writer per machine and serialize the remaining modal probes.
+    if (name === 'mypc110.integration/desktop' || name === 'myob300.integration/desktop')
+        locks.add(row.owner + ':lifecycle');
+    else if (/\.integration\/(desktop|window|kvm_window_modal)$/.test(name) ||
         /^runos\.guest-(native|sp2)$/.test(name)) locks.add('window-lifecycle');
     if (/native-(window|console)-smoke|app-default-test-nxvm-runner-display-cadence/.test(name) ||
         name === 'myraidenii.integration/window') locks.add('desktop');
@@ -105,13 +107,23 @@ function split(requests, registrations, isolated = false) {
 // Prioritize long native probes as soon as their supplying units finish.
 // A slot returns after each case or bounded suite, including on failure.
 function priority(row, suppliers) {
+    // A two-slot isolation check can starve once every slot has a
+    // single-job successor. Admit it before filling the first wave.
+    if (row.expected.includes('repository.coverage')) return 9;
+    if (row.owner === 'mypc110' || row.owner === 'myob300') {
+        if (row.group === 'unit') return 9;
+        if (row.expected[0].endsWith('/desktop')) return 10;
+    }
     if (row.budget) return 8;
     if (row.locks.includes('cmake-mutations')) return 6;
     if (row.group === 'gate') return 4;
     if (row.group === 'unit') {
-        if (['repository', 'mypc110', 'myob300', 'my5160', 'my5170', 'runos'].includes(row.owner)) return 6;
+        if (row.owner === 'repository') return 7;
+        if (['my5160', 'my5170', 'runos'].includes(row.owner)) return 6;
         if (suppliers.has(row.owner)) return 5;
-        return row.owner === 'x86-core-soft' || row.owner === 'ibmpc-hardware' ? 2 : 1;
+        if (row.owner === 'x86-core-soft' || row.owner === 'ibmpc-hardware')
+            return row.capacity > 1 ? 3.5 : 2;
+        return 1;
     }
     const name = row.expected[0];
     if (name.endsWith('/desktop') || row.locks.includes('pc110-firmware')) return 7;
@@ -125,7 +137,11 @@ async function schedule(requests, slots, execute) {
     const suppliers = new Set();
     const queue = requests.map(row => {
         const needs = [];
-        if (row.group === 'unit') pending.set(row.owner, (pending.get(row.owner) || 0) + 1);
+        // These Git simulations operate solely inside disposable repositories.
+        // They still block acceptance, but supply no runtime fixture.
+        const prerequisite = row.group === 'unit' && !(row.owner === 'repository' &&
+            row.expected.every(name => name === 'repository.handoff' || name === 'repository.impact'));
+        if (prerequisite) pending.set(row.owner, (pending.get(row.owner) || 0) + 1);
         if (row.group === 'integration') {
             needs.push('repository', row.owner);
             if (row.owner === 'platform')
@@ -134,7 +150,7 @@ async function schedule(requests, slots, execute) {
         }
         // The slot isolation regression deliberately launches two children.
         const weight = row.budget || (row.expected.includes('repository.coverage') ? 2 : 1);
-        return { row, needs, weight: Math.min(slots, weight) };
+        return { row, needs, prerequisite, weight: Math.min(slots, weight) };
     });
     for (const item of queue) item.rank = priority(item.row, suppliers);
     queue.sort((a, b) => b.rank - a.rank);
@@ -147,7 +163,7 @@ async function schedule(requests, slots, execute) {
     while (queue.length || running.size) {
         const index = failure || !free.length ? -1 : queue.findIndex(item => item.weight <= free.length && ready(item));
         if (index >= 0) {
-            const [{ row, weight }] = queue.splice(index, 1);
+            const [{ row, weight, prerequisite }] = queue.splice(index, 1);
             for (const key of row.locks) locks.add(key);
             // Share spare slots across runnable queues. The supervisor
             // retains the complete lease until CTest exits.
@@ -160,7 +176,7 @@ async function schedule(requests, slots, execute) {
             }).then(() => {
                 free.push(...reserved);
                 free.sort((a, b) => a - b);
-                if (row.group === 'unit') pending.set(row.owner, pending.get(row.owner) - 1);
+                if (prerequisite) pending.set(row.owner, pending.get(row.owner) - 1);
                 for (const key of row.locks) locks.delete(key);
                 running.delete(row.task);
             });

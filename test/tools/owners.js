@@ -187,9 +187,29 @@ async function check() {
         return split([{ ...rows[0], owner, expected: [name] }], new Map([[id, cases]]))[0].locks;
     };
     for (const [owner, name] of [['runos', 'runos.guest-native'], ['runos', 'runos.guest-sp2'],
-        ['mypc110', 'mypc110.integration/desktop'], ['nxvm', 'nxvm-whp.integration/window'],
+        ['nxvm', 'nxvm-whp.integration/window'],
         ['platform', 'kvm.integration/kvm_window_modal']])
         assert(resource(owner, name).includes('window-lifecycle'));
+    const portable = ['mypc110', 'myob300'].map(owner => {
+        const name = owner + '.integration/desktop';
+        const locks = resource(owner, name);
+        assert.deepEqual(locks, [owner + ':lifecycle']);
+        return { ...desktop, owner, expected: [name], locks, task: owner };
+    });
+    const simulation = { ...gate, owner: 'repository', expected: ['repository.impact'] };
+    const activeOwners = new Set();
+    await assert.rejects(schedule([...portable, simulation], 3, async row => {
+        activeOwners.add(row.owner);
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(activeOwners.size, 3);
+        if (row.owner === 'repository') throw Error('simulation failure');
+    }), /simulation failure/);
+    let finished = false;
+    await schedule([simulation, ...portable], 1, row => {
+        if (row.owner === 'repository') finished = true;
+        else assert(!finished);
+    });
+    assert(finished);
     const fixture = 'kvm.window/geometry';
     assert.deepEqual(resource('kvm', fixture), []);
     assert.deepEqual(resource('kvm', fixture, cases.get(probes[1]).properties), ['desktop']);
