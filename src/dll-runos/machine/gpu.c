@@ -1154,6 +1154,31 @@ static lib_bool dll_runos_machine_image_program(const dll_runos_board_program *p
 
 /* Packed UV pairs feed a separable eight-tap RGB filter. Check every
  * operand, including masks and modifiers, before using the native path. */
+/* Eight independent UVs, two vectors of scalar weights and a final
+ * colour interpolation. Match every operand before specializing. */
+static lib_bool dll_runos_machine_unpacked_filter(const dll_runos_board_instruction *ops)
+{
+    static const unsigned char sample[] = {0,7,2,9,4,11,6,1};
+    static const unsigned char sum[] = {8,10,0,2,4,8,3,10};
+    static const dll_runos_board_instruction finish[] = {
+        {1,5,8,0,{{19,0xff,1,0}}},
+        {2,0,8,0,{{5,0xff,0,0},{16,0,0,0}}},
+        {1,10,8,0,{{16,0,0,0}}},
+        {4,2,15,0,{{10,0xe4,0,0},{0,0xff,0,0},{19,0xe4,0,0}}},
+        {1,48,15,0,{{2,0xe4,0,0}}}
+    };
+    for (unsigned i = 0; i < 8; ++i) {
+        const dll_runos_board_instruction fetch = {66,sample[i],15,0,
+            {{i ? 15 + i : 12,0xe4,0,i != 0}}};
+        const dll_runos_board_instruction weight = {i ? 4 : 5,sum[i],7,0,
+            {{sample[i],0xe4,0,0},{17 + i / 4,0x55 * (i % 4),0,0},
+             {i ? sum[i - 1] : 0,i ? 0xe4 : 0,0,0}}};
+        if (lib_memory_compare(ops + i, &fetch, sizeof(fetch)) ||
+            lib_memory_compare(ops + 8 + i, &weight, sizeof(weight))) return LIB_FALSE;
+    }
+    return !lib_memory_compare(ops + 16, finish, sizeof(finish));
+}
+
 static lib_bool dll_runos_machine_filter_program(const dll_runos_board_program *program)
 {
     static const unsigned char order[] = {0, 4, 5, 1, 6, 2, 7, 3};
@@ -1166,6 +1191,7 @@ static lib_bool dll_runos_machine_filter_program(const dll_runos_board_program *
         {2, 0, 7, 0, {{0, 0xe4, 0, 0}, {27, 0xe4, 0, 0}}}
     };
     const unsigned n = program->count;
+    if (n == 21) return dll_runos_machine_unpacked_filter(program->code);
     if (n != 26 && n != 32) return LIB_FALSE;
     const dll_runos_board_instruction *ops = program->code;
     const dll_runos_board_instruction alpha = {1, 0, 8, 0, {{16, n == 26 ? 0 : 0xff, 0, 0}}};
@@ -1243,6 +1269,25 @@ static lib_bool dll_runos_machine_atlas_point(float uv[2], float rows[2][4])
 static unsigned dll_runos_machine_uv_slot(const dll_runos_board_strip *strip, unsigned taps, unsigned *atlas)
 {
     const dll_runos_board_program *vs = &strip->vertex;
+    if (taps == 8 && strip->pixel.count == 21) {
+        static const dll_runos_board_instruction transform[] = {
+            {5,11,15,0,{{12,0,0,0},{16,0xe4,0,0}}},
+            {4,11,15,0,{{12,0x55,0,0},{17,0xe4,0,0},{11,0xe4,0,0}}},
+            {4,11,15,0,{{12,0xaa,0,0},{18,0xe4,0,0},{11,0xe4,0,0}}},
+            {2,48,15,0,{{19,0xe4,0,0},{11,0xe4,0,0}}},
+            {1,58,15,0,{{13,0xe4,0,0}}}
+        };
+        if (vs->count != 13 || lib_memory_compare(vs->code, transform, sizeof(transform))) return 0;
+        float rows[4][4];
+        lib_memory_copy(rows, strip->constants[0], sizeof(rows));
+        for (unsigned i = 0; i < 4; ++i)
+            if (rows[i][3] != (float)(i == 3)) return 0;
+        for (unsigned i = 0; i < taps; ++i) {
+            const dll_runos_board_instruction move = {1,i ? 50 + i : 49,3,0,{{16 + i,0xe4,0,1}}};
+            if (lib_memory_compare(vs->code + 5 + i, &move, sizeof(move))) return 0;
+        }
+        return 2;
+    }
     const unsigned first = dll_runos_machine_unit_projection(strip);
     if (!first) return 0;
     if (taps == 1 && strip->pixel.code[0].source[0].slot == 12) {

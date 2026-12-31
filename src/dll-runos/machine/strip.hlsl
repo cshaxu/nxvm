@@ -245,6 +245,12 @@ float4 psImage(V v) : SV_Target {
 /* Each pair contains the positive and negative coordinates of a tap.
  * Accumulate in program order, including its optional colour transform. */
 float4 psFilter(V v) : SV_Target {
+    if (len2.y == 21) {
+        float3 sum = image[0].SampleBias(smp[0], v.link[0].xy, 0).rgb * pc[1].x;
+        [unroll] for (uint j = 1; j < 8; ++j)
+            sum = image[0].SampleBias(smp[0], v.link[j].xy, 0).rgb * pc[1 + j / 4][j % 4] + sum;
+        return float4(sum, pc[0].x) * (pc[0].x - pc[3].w) + pc[3];
+    }
     float2 uv[8] = {v.link[1].zw, v.link[1].xy, v.link[2].xy, v.link[2].zw,
                     v.link[3].xy, v.link[3].zw, v.link[4].xy, v.link[4].zw};
     float3 c = image[0].SampleBias(smp[0], uv[0], 0).rgb * pc[1].rgb;

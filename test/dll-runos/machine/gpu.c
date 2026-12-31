@@ -1702,6 +1702,71 @@ static void dll_runos_test_machine_gpu_coverage(dll_runos_machine_engine *engine
     lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels + 28 * 4, pixels + 92, 4));
 }
 
+static void dll_runos_test_machine_gpu_unpacked(dll_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    dll_runos_board_control *control = &engine->display.control;
+    dll_runos_board_strip *strip = &control->strip;
+    const lib_u32 before = control->completed;
+    dll_runos_test_machine_gpu_strip(strip);
+    control->packets = 1 + DLL_RUNOS_BOARD_WIDE_BYTES / sizeof(dll_runos_board_packet);
+    control->render = (dll_runos_board_render){.pitch = 20, .rows = 4, .operand = 80,
+        .source_width = 8, .source_height = 1, .source_pitch = 32};
+    strip->vertex = (dll_runos_board_program){.count = 13, .code = {
+        {5,11,15,0,{{12,0},{16,0xe4}}},
+        {4,11,15,0,{{12,0x55},{17,0xe4},{11,0xe4}}},
+        {4,11,15,0,{{12,0xaa},{18,0xe4},{11,0xe4}}},
+        {2,48,15,0,{{19,0xe4},{11,0xe4}}},
+        {1,58,15,0,{{13,0xe4}}}
+    }};
+    for (unsigned i = 0; i < 8; ++i)
+        strip->vertex.code[5+i] = (dll_runos_board_instruction){1,i ? 50+i : 49,3,0,{{16+i,0xe4,0,1}}};
+    const float identity[4][4] = {{1},{0,1},{0,0,1},{0,0,0,1}};
+    const float weights[4][4] = {{1},{0},{0,0,0,1},{0,0,0,0.5f}};
+    lib_memory_copy(strip->constants[0], identity, sizeof(identity));
+    lib_memory_copy(strip->constants[1], weights, sizeof(weights));
+    for (unsigned i = 0; i < 4; ++i) {
+        for (unsigned tap = 0; tap < 7; ++tap) strip->extra_inputs[i][tap][0] = 0x3f000000u;
+        strip->extra_inputs[i][7][0] = 0x3f800000u;
+    }
+    strip->pixel = (dll_runos_board_program){.count = 21, .code = {
+        {66,0,15,0,{{12,0xe4}}},
+        {66,7,15,0,{{16,0xe4,0,1}}},
+        {66,2,15,0,{{17,0xe4,0,1}}},
+        {66,9,15,0,{{18,0xe4,0,1}}},
+        {66,4,15,0,{{19,0xe4,0,1}}},
+        {66,11,15,0,{{20,0xe4,0,1}}},
+        {66,6,15,0,{{21,0xe4,0,1}}},
+        {66,1,15,0,{{22,0xe4,0,1}}},
+        {5,8,7,0,{{0,0xe4},{17,0}}},
+        {4,10,7,0,{{7,0xe4},{17,0x55},{8,0xe4}}},
+        {4,0,7,0,{{2,0xe4},{17,0xaa},{10,0xe4}}},
+        {4,2,7,0,{{9,0xe4},{17,0xff},{0,0xe4}}},
+        {4,4,7,0,{{4,0xe4},{18,0},{2,0xe4}}},
+        {4,8,7,0,{{11,0xe4},{18,0x55},{4,0xe4}}},
+        {4,3,7,0,{{6,0xe4},{18,0xaa},{8,0xe4}}},
+        {4,10,7,0,{{1,0xe4},{18,0xff},{3,0xe4}}},
+        {1,5,8,0,{{19,0xff,1,0}}},
+        {2,0,8,0,{{5,0xff},{16,0}}},
+        {1,10,8,0,{{16,0}}},
+        {4,2,15,0,{{10,0xe4},{0,0xff},{19,0xe4}}},
+        {1,48,15,0,{{2,0xe4}}}
+    }};
+    pixels[27] = 0xff4468aau;
+    dll_runos_test_machine_gpu_submit(engine);
+    dll_runos_test_machine_gpu_finish(engine, before + 1);
+    lib_test_assert(pixels[6] == 0xff223455u);
+    pixels[20] ^= 0x00ffffffu;
+    pixels[27] = 0xff224466u;
+    dll_runos_test_machine_gpu_submit(engine);
+    dll_runos_test_machine_gpu_finish(engine, before + 2);
+    lib_test_assert(pixels[6] == 0xff112233u);
+    lib_test_assert(lib_memory_compare(engine->gpu.input[0].pixels, pixels + 20, 4));
+    strip->pixel.code[15].source[1].swizzle = 0;
+    dll_runos_test_machine_gpu_submit(engine);
+    dll_runos_test_machine_gpu_finish(engine, before + 3);
+    lib_test_assert(pixels[6] == 0xff000000u);
+}
+
 static void dll_runos_test_machine_gpu_image(dll_runos_machine_engine *engine, lib_u32 *pixels)
 {
     dll_runos_board_control *control = &engine->display.control;
@@ -2154,6 +2219,7 @@ int dll_runos_test_machine_gpu(void)
     dll_runos_test_machine_gpu_blend(&engine, pixels);
     dll_runos_test_machine_gpu_refresh(&engine, pixels);
     dll_runos_test_machine_gpu_image(&engine, pixels);
+    dll_runos_test_machine_gpu_unpacked(&engine, pixels);
     dll_runos_test_machine_gpu_coverage(&engine, pixels);
     dll_runos_test_machine_gpu_batch(&engine, pixels);
     dll_runos_test_machine_gpu_mesh(&engine, pixels);

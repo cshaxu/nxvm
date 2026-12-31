@@ -3407,3 +3407,47 @@ resume28v before the call. This suggests competing kernel work,
 not an exclusive time charge or proof the move called fileinfo.
 No service changes. Diagnostic only, production and test LOC
 unchanged. S28 open.
+
+### S28 P13 independent-coordinate filter
+
+Vista SP2 uses eight separate UVs and scalar weights. Match all 21
+pixel instructions, including the final alpha and colour blend.
+Reuse psFilter. Only narrow verification for the exact 13-instruction
+affine vertex transform with unit output W, clamped sampling and
+the existing texture and vertex guards. Compare current guest bytes
+in the union of all taps. Preserve later visibility outside the box.
+No protocol, scheduling, ownership, upload order or Fence change.
+
+Private native 1080p overlapping Glass Overlay, 1.16. Both captures
+completed 4560 moves with composition on, zero timing errors, S5
+exit. Central 60 s. No old binary rerun. unpack28v selected the
+pixel program, but compared integer register bits to floating point
+one and never narrowed the texture. Corrected by reading the float
+layout. bound28v omitted auxiliary port, texture metadata and wake
+tags. Other inputs varied, including a 1920-wide texture height.
+Wall intervals include host scheduling. Do not infer paired gains.
+
+| Metric | unpack28v | bound28v |
+| --- | ---: | ---: |
+| 960x273 compares, bounded | 6751, 0 | 13582, 13582 |
+| Same content hits | 0 | 4924 |
+| Compare and shadow wall ms | 1081.81 | 128.20 |
+| Issue to Flip median / p95 ms | 7.534 / 8.474 | 7.079 / 8.031 |
+| DWM frames / refreshes | 3599 / 3599 | 3599 / 3599 |
+| Flips / paints / ROI changes | 3377 / 3370 / 3369 | 3395 / 3392 / 3393 |
+| Changes per s | 56.15 | 56.55 |
+| ROI p95 / p99 / max ms | 32.060 / 49.866 / 68.160 | 18.688 / 48.775 / 82.788 |
+| Above 33.3 / 50 ms | 105 / 29 | 90 / 22 |
+| Process CPU s | 56.891 | 56.141 |
+| RTC merges | 242 | 159 |
+
+Bounded verification repeats at another draw because it does not
+authorize reuse of the whole image. All 205 complete scan intervals
+without a Flip lacked first issue. In 184 of 3598 interior intervals
+the preceding scan interval also lacked a move entry. No observed
+2:1 episode. QPC -0.00016 percent. Stable 60 remains open.
+
+Production +51 lines, tests +66. Existing shader compiler, GPU unit
+and Overlay link passed. Check last tap only, blend, changed last
+texel, untouched out-of-range shadow and changed weight swizzle
+returning to the interpreter. No frozen or stored disk changes.
