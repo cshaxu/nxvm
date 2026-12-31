@@ -124,7 +124,7 @@ Preserve the Soft acceptance criteria.
 
 T621 withdrawn before implementation at owner request. Admission b8a57c33d7 remains in Git.
 
-T620 S7 corrects the S6 release number. T620 S6 closed with [common] and eight product sections. T620 completed follow-ups after [S1](../history/M5-T620-unified-product.md#s1-closure) for ownership, ABI, lifecycle and Windows release.
+T620 S7 closed with release 0.5.620.6 and three common keys. T620 S6 closed with [common] and eight product sections. T620 completed follow-ups after [S1](../history/M5-T620-unified-product.md#s1-closure) for ownership, ABI, lifecycle and Windows release.
 
 [T619](../history/M5-T619-independent-delivery.md) completed independent Windows delivery.
 

@@ -274,3 +274,57 @@ defaultwhp.dll with unchanged host names.
 | Exit Criteria | Targeted proof and eight-point review. Integrated Windows qualification at S6. |
 | Original Owner Request | Only change backend to switch machines. Keep [common] and all eight backend sections active. |
 | Similar-Issue Sweep | Five PC Apps, MyNES, MyRaidenII and RunOS including WHP, storage modes, resource roots, preview and shared changes. |
+
+## S7 closure
+
+S7 corrects the S6 publication. The owner selected 0.5.620.6 without
+a P suffix. P1–P6 corrected version gates and startup. P7–P11 removed
+display from the common keys and launch ABI. P12–P13 applied the final
+one-line gap. Per owner approval the T620 rule update and coordinated
+release used one shared image commit P14 3b9dc79dd5 after review of
+f19cd723fe3002120cacc47b3b43a2144f01e961. Remote master verified.
+
+Earlier attempts exposed a five-field CMake guard, an occupied DLL
+(publication rolled back), an illegal RunOS test include and a stale
+Machine manifest. Corrected each before final Windows Large
+run-5781f060-b219-4f83-a79a-bb7771faecfa. Passed in 212.277 s including
+15.233 s build and 177.572 s tests. Reconciled 185 owners and 83 covered
+entries to 1,411 unit, 163 integration and 37 checks. All 16 installed
+SHA-256 values and version tags matched. Verified the Default x64 console
+in isolation with control enabled. Machine and hint started two rows
+apart. No automatic help page. Explicit help showed commands and hotkeys.
+Both widths passed exact loader output. No Linux builds. Archived 14 runs,
+cleared current and preserved existing rc232-m0.
+
+Eight-point review. Removed startup help formatting and display parsing.
+Two boolean options use one parser. Host owns the hint and prompt policy.
+Removed redundant display fields and configuration rejection branches.
+Kept A/B unchanged and verified launch layout, service exports and imports.
+Updated loader, parser, product fixtures and both Machine manifests.
+Qualified both widths together. The release, INI examples and UI rules
+agree on Console by default, automatic graphics and explicit fullscreen.
+Use the complete published set together. Intermediate local candidates
+predating the request layout change are not compatible.
+
+## S7 brief
+
+### M5 T620 S7 Correct S6 release numbering
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T620 S6. |
+| Admission And Approval | Owner requires 0.5.620.6, excluding P. |
+| Objective | Correct the issued S6 version to 0.5.620.6 across hosts, backends and verification. |
+| Non-goals | Preserve local values unless specifically approved. No Linux builds or A/B changes. |
+| Reference Baseline | c3f946bfa2. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | Shared ABI tag, release checks and rule, RunOS native expectation, all Windows images. Separate the EXE startup hint from Current Machine by one blank line. Remove display from the launch request and rebuild every receiver. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Record the S6 correction and version checks. |
+| Stop Conditions | Mixed versions, conflicting work or weakened obligations. |
+| Exit Criteria | Windows Large, all 16 image versions and digests, eight-point review and remote verification. |
+| Original Owner Request | Use the S6 version 0.5.620.6 without P. Print the help hint directly under Current Machine instead of the full help page. Limit [common] to backend, console_control and initial_full_screen. |
+| Similar-Issue Sweep | Check CMake, JS, RunOS and all Windows receivers. |
