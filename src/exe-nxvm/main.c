@@ -64,7 +64,7 @@ static lib_i32 exe_nxvm_launch(exe_nxvm_config *config)
         return 4;
     }
     /* The process owns the module reference until exit, even on a failed join. */
-    const lib_i32 result = exe_nxvm_product_launch(backend, &config->request, __DATE__ " " __TIME__);
+    const lib_i32 result = exe_nxvm_product_launch(backend, config, __DATE__ " " __TIME__);
     if (result)
         lib_c_fprintf(lib_c_stderr, "nxvm: %s returned exit code %d. Configuration: %s\n",
             config->backend, (int)result, config->ini_path);

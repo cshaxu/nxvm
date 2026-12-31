@@ -57,8 +57,6 @@ lib_status ibmpc_machine_backend_configure_machine(const ibmpc_machine_backend_m
     const ibmpc_machine_backend_request *request, ibmpc_machine_runtime_config *out_config);
 lib_status ibmpc_machine_backend_compose_machine(const ibmpc_machine_backend_machine_binding *binding,
     const ibmpc_machine_backend_request *request, ibmpc_machine_backend_machine *out_machine);
-lib_status ibmpc_machine_backend_configure_ui(const ibmpc_machine_backend_request *request,
-    ibmpc_product_ui_options *out_ui);
 
 /* NXVM-family commands are registered by each App; shared Product dispatch
  * has no INFO, SPEED or floppy cases. */

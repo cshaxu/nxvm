@@ -15,6 +15,7 @@ typedef lib_status (*ibmpc_machine_test_backend_setup_ini_session_overlay_transf
 
 struct ibmpc_machine_test_backend_setup_ini_session {
     ibmpc_machine_backend_request request;
+    lib_bool configured;
     ibmpc_machine_runtime_instance *session;
     emulator_machine *emulator_machine;
     lib_atomic_u32 paused_count;

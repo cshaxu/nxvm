@@ -30,7 +30,6 @@ static const char *exe_nxvm_option(lib_i32 *option, const char *value)
 
 static const char *exe_nxvm_setting(exe_nxvm_config *config, const char *key, const char *value)
 {
-    nxvm_backend_request *request = &config->request;
     if (!lib_text_compare(key, "backend")) {
         if (config->backend) return "duplicate option";
         if (!exe_nxvm_backend_name(value)) return "expected a DLL filename without a path";
@@ -38,9 +37,9 @@ static const char *exe_nxvm_setting(exe_nxvm_config *config, const char *key, co
         return LIB_NULL;
     }
     if (!lib_text_compare(key, "console_control"))
-        return exe_nxvm_option(&request->console_control, value);
+        return exe_nxvm_option(&config->console_control, value);
     if (!lib_text_compare(key, "initial_full_screen"))
-        return exe_nxvm_option(&request->initial_full_screen, value);
+        return exe_nxvm_option(&config->initial_full_screen, value);
     return "unknown option";
 }
 
@@ -125,9 +124,9 @@ lib_status exe_nxvm_config_load(exe_nxvm_config *config, lib_i32 argc, char **ar
     config->directory[prefix] = '\0';
     config->request = (nxvm_backend_request){
         .argc = argc, .argv = argv, .directory = config->directory,
-        .ini_path = config->ini_path, .pairs = config->pairs,
-        .console_control = -1, .initial_full_screen = -1
+        .pairs = config->pairs
     };
+    config->console_control = config->initial_full_screen = -1;
     status = lib_storage_file_read_text(config->ini_path, EXE_NXVM_CONFIG_MAX_BYTES,
         &config->document);
     if (status != LIB_STATUS_OK) return status;

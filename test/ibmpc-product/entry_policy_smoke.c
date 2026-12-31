@@ -52,7 +52,8 @@ static lib_i32 ibmpc_product_test_check_optional_extensions(const ibmpc_product_
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
         "floppy eject", &result);
     if (lib_text_find_substring(result.text, "Unknown command.") == LIB_NULL) return 36;
-    provider.open(provider.context, &result);
+    if (provider.open) return 40;
+    provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED, "help", &result);
     if (lib_text_find_substring(result.text, "floppy") != LIB_NULL ||
         lib_text_find_substring(result.text, "Ctrl+Alt+W") != LIB_NULL ||
         lib_text_find_substring(result.text, "Ctrl+Alt+O") != LIB_NULL) return 19;
@@ -119,7 +120,7 @@ static lib_i32 ibmpc_product_test_check_help(emulator_session_command_provider p
     if (!ibmpc_product_test_check_hotkey_order(result.text) ||
         lib_text_find_substring(result.text, "fixture action") == LIB_NULL ||
         lib_text_find_substring(result.text, "fixture App input") == LIB_NULL) return 23;
-    provider.open(provider.context, &result);
+    if (provider.open) return 40;
     if (lib_text_find_substring(result.text,
             "Control your virtual machine:") == LIB_NULL ||
         !ibmpc_product_test_check_hotkey_order(result.text) ||

@@ -20,6 +20,6 @@ typedef struct ibmpc_machine_backend_settings {
 lib_status ibmpc_machine_backend_ini_set(ibmpc_machine_backend_settings *settings,
     const char *key, const char *value);
 lib_status ibmpc_machine_backend_ini_apply(const ibmpc_machine_backend_settings *settings,
-    const char *name, const char *anchor, ibmpc_machine_backend_request *out_request);
+    const char *anchor, ibmpc_machine_backend_request *out_request);
 
 #endif

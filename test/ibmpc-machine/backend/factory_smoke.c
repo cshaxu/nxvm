@@ -96,13 +96,6 @@ lib_status ibmpc_machine_runtime_set_speed(ibmpc_machine_runtime_instance *machi
 
 lib_i32 main(void)
 {
-    ibmpc_product_ui_options ui = {0};
-    const ibmpc_machine_backend_request display = {
-        .console_control = 1, .full_screen = LIB_TRUE
-    };
-    if (ibmpc_machine_backend_configure_ui(&display, &ui) != LIB_STATUS_OK ||
-        !ui.console_control || ui.kvm.display != KVM_TYPES_SESSION_WINDOW ||
-        !ui.kvm.window.full_screen) return 20;
     const ibmpc_machine_backend_machine_binding binding = {.name = "fixture", .cpu = X86_CORE_BASE_CPU_PROFILE_80386,
         .initial_speed = IBMPC_MACHINE_RUNTIME_SPEED_TURBO,
         .floppy_format = IBMPC_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K, .bios_count = 2u, .prepare = ibmpc_machine_test_backend_prepare,

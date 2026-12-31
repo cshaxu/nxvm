@@ -8,7 +8,7 @@
  * callbacks retain their original machine context. */
 typedef struct ibmpc_machine_backend_lifetime {
     ibmpc_machine_backend_machine machine;
-    const nxvm_backend_product *product;
+    ibmpc_product_context product;
     lib_bool destroy_failed;
 } ibmpc_machine_backend_lifetime;
 
@@ -17,13 +17,7 @@ static lib_status ibmpc_machine_backend_bind_composed(void *opaque, emulator_mac
     ibmpc_machine_backend_lifetime *lifetime = opaque;
     ibmpc_machine_backend_machine *machine = &lifetime->machine;
     lib_status status = machine->composition.bind(machine->composition.machine, emulator);
-    if (status == LIB_STATUS_OK && emulator != LIB_NULL) {
-        const ibmpc_machine_backend_machine_binding *binding = machine->context;
-        const nxvm_backend_product *product = lifetime->product;
-        machine->configuration_save_ready = LIB_TRUE;
-        product->show_machine(product->machine, binding->execution != LIB_NULL &&
-            (binding->execution->required_capabilities & X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE) != 0u);
-    }
+    if (status == LIB_STATUS_OK && emulator != LIB_NULL) machine->configuration_save_ready = LIB_TRUE;
     return status;
 }
 
@@ -46,20 +40,26 @@ static lib_status ibmpc_machine_backend_destroy_composed(void *opaque)
     return machine->composition.destroy(machine->composition.machine);
 }
 
-static lib_status ibmpc_machine_backend_configure_extensions(const emulator_product_machine *machine,
-    ibmpc_product_extensions *extensions)
+static lib_status ibmpc_machine_backend_configure(void *context, emulator_machine *emulator,
+    emulator_session_command_provider *command, kvm_base_hotkey_registry *hotkeys)
 {
-    ibmpc_machine_backend_machine *product;
-    const ibmpc_machine_backend_machine_binding *binding;
+    ibmpc_machine_backend_lifetime *lifetime = context;
+    ibmpc_machine_backend_machine *machine = &lifetime->machine;
+    const ibmpc_machine_backend_machine_binding *binding = machine->context;
+    ibmpc_product_extensions extensions = {0};
+    lib_status status = binding->configure_extensions
+        ? binding->configure_extensions(binding->context, machine, &extensions)
+        : ibmpc_machine_backend_configure_standard_extensions(machine, &extensions);
+    if (status != LIB_STATUS_OK) return status;
+    status = ibmpc_product_initialize(&lifetime->product, emulator, &extensions, command);
+    if (status == LIB_STATUS_OK) *hotkeys = lifetime->product.hotkey.registry;
+    return status;
+}
 
-    if (machine == LIB_NULL || machine->machine == LIB_NULL || extensions == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    product = &((ibmpc_machine_backend_lifetime *)machine->machine)->machine;
-    binding = product->context;
-    if (binding == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    if (binding->configure_extensions != LIB_NULL)
-        return binding->configure_extensions(binding->context, product, extensions);
-    return ibmpc_machine_backend_configure_standard_extensions(product, extensions);
+static void ibmpc_machine_backend_unconfigure(void *context)
+{
+    ibmpc_machine_backend_lifetime *lifetime = context;
+    ibmpc_product_dispose(&lifetime->product);
 }
 
 lib_status ibmpc_machine_backend_ini_executable_path(const char *name, lib_u8 *path,
@@ -79,21 +79,18 @@ lib_status ibmpc_machine_backend_ini_executable_path(const char *name, lib_u8 *p
 lib_i32 ibmpc_machine_backend_run(const nxvm_backend_product *product,
     const ibmpc_machine_backend_request *request, const ibmpc_machine_backend_machine_binding *binding)
 {
-    ibmpc_product_definition definition = {0};
-    ibmpc_machine_backend_lifetime lifetime = {.product = product};
-    lib_i32 result;
-
-    if (ibmpc_machine_backend_configure_ui(request, &definition.ui) != LIB_STATUS_OK ||
-        ibmpc_machine_backend_compose_machine(binding, request, &lifetime.machine) != LIB_STATUS_OK)
+    ibmpc_machine_backend_lifetime lifetime = {0};
+    if (ibmpc_machine_backend_compose_machine(binding, request, &lifetime.machine) != LIB_STATUS_OK)
         return 1;
-    definition.machine = lifetime.machine.composition;
-    definition.machine.machine = &lifetime;
-    definition.machine.bind = ibmpc_machine_backend_bind_composed;
-    definition.machine.destroy = ibmpc_machine_backend_destroy_composed;
-    definition.name = product->name;
-    definition.banner = product->banner;
-    definition.build_timestamp = product->build_timestamp;
-    definition.configure_extensions = ibmpc_machine_backend_configure_extensions;
-    result = ibmpc_product_run(&definition);
+    emulator_product_machine machine = lifetime.machine.composition;
+    machine.machine = &lifetime;
+    machine.bind = ibmpc_machine_backend_bind_composed;
+    machine.destroy = ibmpc_machine_backend_destroy_composed;
+    const lib_i32 result = product->run(product->host, &(nxvm_backend_definition){
+        .machine = &machine, .context = &lifetime,
+        .configure = ibmpc_machine_backend_configure,
+        .unconfigure = ibmpc_machine_backend_unconfigure,
+        .whp = binding->execution != LIB_NULL &&
+            (binding->execution->required_capabilities & X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE) != 0u});
     return lifetime.destroy_failed ? 1 : result;
 }

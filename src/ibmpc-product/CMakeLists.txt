@@ -38,7 +38,7 @@ target_include_directories(ibmpc-product-command PUBLIC ${CMAKE_CURRENT_SOURCE_D
 target_link_libraries(ibmpc-product-command PUBLIC emulator-product-monitor x86-debug-product lib-types)
 add_library(ibmpc-product-entry STATIC entry.c)
 target_include_directories(ibmpc-product-entry PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(ibmpc-product-entry PUBLIC emulator-product lib-types
+target_link_libraries(ibmpc-product-entry PUBLIC lib-types
     ibmpc-product-command ibmpc-product-hotkey)
 add_library(ibmpc-product INTERFACE)
 target_link_libraries(ibmpc-product INTERFACE ibmpc-product-entry)

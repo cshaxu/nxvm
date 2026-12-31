@@ -174,14 +174,3 @@ static lib_status ibmpc_machine_backend_write_speed(void *machine, ibmpc_machine
 {
     return ibmpc_machine_runtime_set_speed(machine, speed);
 }
-
-lib_status ibmpc_machine_backend_configure_ui(const ibmpc_machine_backend_request *request,
-    ibmpc_product_ui_options *out_ui)
-{
-    if (request == LIB_NULL || out_ui == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    out_ui->console_control = request->console_control != 0;
-    out_ui->kvm.display = request->full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE;
-    out_ui->kvm.window.full_screen = request->full_screen;
-    return LIB_STATUS_OK;
-}

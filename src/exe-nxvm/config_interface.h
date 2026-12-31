@@ -8,6 +8,7 @@
 
 typedef struct exe_nxvm_config {
     nxvm_backend_request request;
+    lib_i32 console_control, initial_full_screen; /* -1 means unspecified. */
     const char *backend;
     char *document;
     nxvm_backend_pair pairs[EXE_NXVM_PAIR_CAPACITY];

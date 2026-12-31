@@ -1,18 +1,31 @@
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0a00
+#endif
 #include "exe-nxvm/product_interface.h"
 #include "exe-nxvm/version.h"
 #include "lib/types/file_interface.h"
+#include "lib/types/text_interface.h"
+#include "lib/types/win32/console_interface.h"
+#include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
-#include "emulator/session/session_interface.h"
 
-struct exe_nxvm_presentation {
-    const nxvm_backend_request *request;
+#define EXE_NXVM_BANNER EXE_NXVM_PRODUCT_NAME " [" EXE_NXVM_PRODUCT_VERSION "]\n" EXE_NXVM_PRODUCT_COPYRIGHT
+
+struct exe_nxvm_host {
+    const exe_nxvm_config *config;
+    const char *build_timestamp;
+};
+
+typedef struct exe_nxvm_presentation {
+    const struct exe_nxvm_host *host;
+    const nxvm_backend_definition *definition;
     char running[256];
     char paused[256];
     char status[EMULATOR_SESSION_TEXT_CAPACITY];
-};
+} exe_nxvm_presentation;
 
 /* The host opens the prompt. The monitor still handles explicit help. */
-void exe_nxvm_monitor_open(void *context, emulator_session_command_result *out)
+static void exe_nxvm_monitor_open(void *context, emulator_session_command_result *out)
 {
     (void)context;
     *out = (emulator_session_command_result){
@@ -27,10 +40,10 @@ static void exe_nxvm_show_machine(const char *machine, lib_bool whp)
 }
 
 /* A non-interactive backend has no Emulator Product startup. */
-static void exe_nxvm_show_banner(const nxvm_backend_product *product, lib_bool whp)
+static void exe_nxvm_show_banner(const struct exe_nxvm_host *host, lib_bool whp)
 {
-    lib_c_printf("%s\n\nBuilt on %s\n\n", product->banner, product->build_timestamp);
-    exe_nxvm_show_machine(product->machine, whp);
+    lib_c_printf("%s\n\nBuilt on %s\n\n", EXE_NXVM_BANNER, host->build_timestamp);
+    exe_nxvm_show_machine(host->config->request.product->machine, whp);
 }
 
 static void exe_nxvm_start_guest(void *context, emulator_session_command_result *out)
@@ -39,57 +52,103 @@ static void exe_nxvm_start_guest(void *context, emulator_session_command_result 
         EMULATOR_PRODUCT_MONITOR_COMMAND_START, EMULATOR_SESSION_MACHINE_STOPPED, out);
 }
 
-static lib_status exe_nxvm_present(const nxvm_backend_product *product,
-    emulator_session_options *session, const kvm_base_hotkey_registry *hotkeys,
-    nxvm_backend_policy policy)
+lib_bool exe_nxvm_pause(void *context, emulator_session_machine_state state,
+    const lib_u8 *identifier, emulator_session_command_result *out)
 {
-    struct exe_nxvm_presentation *ui = product->presentation;
+    if (lib_text_compare((const char *)identifier, "pause-toggle")) return LIB_FALSE;
+    emulator_session_request request;
+    if (!emulator_session_request_pause_toggle(state, &request))
+        request = EMULATOR_SESSION_REQUEST_PAUSE;
+    return emulator_product_monitor_request_lifecycle(context,
+        request == EMULATOR_SESSION_REQUEST_RESUME ? EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME :
+            EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE, state, out);
+}
+
+static lib_status exe_nxvm_configure(void *context, emulator_machine *machine,
+    emulator_session_options *session)
+{
+    exe_nxvm_presentation *ui = context;
+    const nxvm_backend_definition *policy = ui->definition;
+    const exe_nxvm_config *config = ui->host->config;
+    kvm_base_hotkey_registry hotkeys = {0};
+    lib_status status = policy->configure(policy->context, machine, &session->command, &hotkeys);
+    if (status != LIB_STATUS_OK) return status;
+    if (policy->pause_key) {
+        if (session->command.handle_hotkey) return LIB_STATUS_INVALID_ARGUMENT;
+        status = kvm_base_hotkey_registry_register(&hotkeys,
+            &(kvm_base_hotkey_registration){policy->pause_key, 0u, "pause-toggle", LIB_FALSE});
+        if (status != LIB_STATUS_OK) return status;
+        session->command.handle_hotkey = exe_nxvm_pause;
+    }
     const emulator_product_monitor_provider *monitor = session->command.context;
-    lib_status status = emulator_product_monitor_format_window_titles(product->name,
+    status = emulator_product_monitor_format_window_titles(EXE_NXVM_PRODUCT_NAME,
         ui->running, sizeof(ui->running), ui->paused, sizeof(ui->paused));
     if (status != LIB_STATUS_OK) return status;
-    status = emulator_product_monitor_format_window_status(product->name, monitor->hotkeys,
+    status = emulator_product_monitor_format_window_status(EXE_NXVM_PRODUCT_NAME, monitor->hotkeys,
         ui->status, sizeof(ui->status));
     if (status != LIB_STATUS_OK) return status;
 
-    const lib_bool full_screen = ui->request->initial_full_screen == 1;
-    session->console_control = ui->request->console_control < 0
-        ? policy.default_console_control : ui->request->console_control == 1;
-    session->command.open = policy.auto_start ? exe_nxvm_start_guest : product->prompt;
+    const lib_bool full_screen = config->initial_full_screen == 1;
+    session->console_control = config->console_control < 0
+        ? policy->prefer_monitor : config->console_control == 1;
+    session->command.open = policy->auto_start ? exe_nxvm_start_guest : exe_nxvm_monitor_open;
     session->presentation = (emulator_session_presentation_options){
         .kvm = {
             .display = full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE,
             .window.full_screen = full_screen,
-            .window.keep_mouse_capture_on_unfocus = policy.keep_capture,
-            .window.component.hotkeys = *hotkeys,
-            .console.hotkeys = *hotkeys},
+            .window.keep_mouse_capture_on_unfocus = policy->keep_capture,
+            .window.component.hotkeys = hotkeys,
+            .console.hotkeys = hotkeys},
         .running_window_title = ui->running,
         .paused_window_title = ui->paused,
         .graphics_console_status_text = ui->status};
-    if (policy.adaptive)
+    if (policy->adaptive)
         session->presentation.kvm.window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
-    exe_nxvm_show_machine(product->machine, policy.whp);
+    exe_nxvm_show_machine(config->request.product->machine, policy->whp);
     return LIB_STATUS_OK;
 }
 
-lib_i32 exe_nxvm_product_launch(const nxvm_backend_descriptor *backend,
-    nxvm_backend_request *request, const char *build_timestamp)
+static void exe_nxvm_unconfigure(void *context)
 {
-    struct exe_nxvm_presentation ui = {.request = request};
+    const exe_nxvm_presentation *ui = context;
+    ui->definition->unconfigure(ui->definition->context);
+}
+
+static lib_i32 exe_nxvm_run(const struct exe_nxvm_host *host, const nxvm_backend_definition *definition)
+{
+    exe_nxvm_presentation ui = {.host = host, .definition = definition};
+    return emulator_product_run(&(emulator_product_definition){
+        .banner = EXE_NXVM_BANNER, .build_timestamp = host->build_timestamp,
+        .machine = *definition->machine, .context = &ui, .configure = exe_nxvm_configure,
+        .unconfigure = definition->unconfigure ? exe_nxvm_unconfigure : LIB_NULL});
+}
+
+static lib_u32 exe_nxvm_workspace(void)
+{
+    (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    RECT area;
+    RECT frame = {0};
+    if (!SystemParametersInfoW(SPI_GETWORKAREA, 0, &area, 0) ||
+        !AdjustWindowRectEx(&frame, WS_OVERLAPPEDWINDOW, FALSE, 0))
+        return 0;
+    const LONG width = area.right - area.left - (frame.right - frame.left);
+    const LONG height = area.bottom - area.top - (frame.bottom - frame.top);
+    if (width <= 0 || height <= 0) return 0;
+    return (lib_u32)width | ((lib_u32)height << 16);
+}
+
+lib_i32 exe_nxvm_product_launch(const nxvm_backend_descriptor *backend,
+    exe_nxvm_config *config, const char *build_timestamp)
+{
+    DWORD mode;
+    const struct exe_nxvm_host host = {config, build_timestamp};
     const nxvm_backend_product product = {
-        .presentation = &ui,
-        .present = exe_nxvm_present,
-        .prompt = exe_nxvm_monitor_open,
-        .name = EXE_NXVM_PRODUCT_NAME,
-        .banner = EXE_NXVM_PRODUCT_NAME " [" EXE_NXVM_PRODUCT_VERSION "]\n"
-            EXE_NXVM_PRODUCT_COPYRIGHT,
-        .build_timestamp = build_timestamp,
-        .machine = backend->identity,
-        .show_banner = exe_nxvm_show_banner,
-        .show_machine = exe_nxvm_show_machine
-    };
-    request->product = &product;
-    const lib_i32 result = backend->launch(request);
-    request->product = LIB_NULL;
+        .host = &host, .machine = backend->identity, .run = exe_nxvm_run,
+        .show_banner = exe_nxvm_show_banner, .workspace = exe_nxvm_workspace,
+        .native_console = GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &mode) &&
+            GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode)};
+    config->request.product = &product;
+    const lib_i32 result = backend->launch(&config->request);
+    config->request.product = LIB_NULL;
     return result;
 }

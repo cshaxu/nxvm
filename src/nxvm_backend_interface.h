@@ -5,7 +5,7 @@
 
 /* Native C ABI. Change the revision with any incompatible A or launch layout.
  * The host owns every borrowed string until synchronous launch returns. */
-#define NXVM_BACKEND_ABI "0.5.623.4"
+#define NXVM_BACKEND_ABI "0.5.623.6"
 
 typedef struct nxvm_backend_pair {
     const char *section;
@@ -13,33 +13,37 @@ typedef struct nxvm_backend_pair {
     const char *value;
 } nxvm_backend_pair;
 
-struct emulator_session_command_result;
-struct emulator_session_options;
+struct emulator_machine;
+struct emulator_product_machine;
+struct emulator_session_command_provider;
 struct kvm_base_hotkey_registry;
-struct exe_nxvm_presentation;
+struct exe_nxvm_host;
 
-typedef struct nxvm_backend_policy {
+/* The command context must point to the backend's Monitor provider.
+ * Only configure borrows the emulator. Pair every attempt with unconfigure
+ * when supplied. Machine destruction remains with its original owner. */
+typedef struct nxvm_backend_definition {
+    const struct emulator_product_machine *machine;
+    lib_status (*configure)(void *context, struct emulator_machine *machine,
+        struct emulator_session_command_provider *command,
+        struct kvm_base_hotkey_registry *hotkeys);
+    void (*unconfigure)(void *context);
+    void *context;
+    lib_u32 pause_key; /* Zero when the product provides its own dispatch. */
     lib_bool whp;
     lib_bool auto_start;
-    lib_bool default_console_control;
+    lib_bool prefer_monitor;
     lib_bool adaptive;
     lib_bool keep_capture;
-} nxvm_backend_policy;
+} nxvm_backend_definition;
 
-/* Immutable UI identity supplied by the executable for one launch. */
 typedef struct nxvm_backend_product {
-    const char *name;
-    const char *banner;
-    const char *build_timestamp;
+    const struct exe_nxvm_host *host;
     const char *machine;
-    void (*show_banner)(const struct nxvm_backend_product *product, lib_bool whp);
-    void (*show_machine)(const char *machine, lib_bool whp);
-    void (*prompt)(void *context, struct emulator_session_command_result *out);
-    struct exe_nxvm_presentation *presentation;
-    /* Configure after binding the Monitor provider as command context. */
-    lib_status (*present)(const struct nxvm_backend_product *product,
-        struct emulator_session_options *session,
-        const struct kvm_base_hotkey_registry *hotkeys, nxvm_backend_policy policy);
+    lib_i32 (*run)(const struct exe_nxvm_host *host, const nxvm_backend_definition *definition);
+    void (*show_banner)(const struct exe_nxvm_host *host, lib_bool whp);
+    lib_u32 (*workspace)(void);
+    lib_bool native_console;
 } nxvm_backend_product;
 
 typedef struct nxvm_backend_request {
@@ -47,12 +51,8 @@ typedef struct nxvm_backend_request {
     lib_i32 argc;
     char **argv;
     const char *directory; /* Absolute, with trailing separator. */
-    const char *ini_path;
-    const nxvm_backend_pair *pairs;
+    const nxvm_backend_pair *pairs; /* Backend sections only. The host owns [common]. */
     lib_size count;
-    /* -1 means unspecified. */
-    lib_i32 console_control;
-    lib_i32 initial_full_screen;
 } nxvm_backend_request;
 
 typedef struct nxvm_backend_descriptor {
@@ -66,9 +66,10 @@ typedef struct nxvm_backend_descriptor {
 _Static_assert(sizeof(NXVM_BACKEND_ABI) <= sizeof(((nxvm_backend_descriptor *)0)->abi),
     "ABI revision must include the terminator");
 _Static_assert(sizeof(nxvm_backend_pair) == 3 * sizeof(void *) &&
-    sizeof(nxvm_backend_product) == 9 * sizeof(void *) &&
-    sizeof(nxvm_backend_request) == (sizeof(void *) == 8 ? 64 : 36) &&
-    offsetof(nxvm_backend_request, pairs) == 5 * sizeof(void *) &&
+    sizeof(nxvm_backend_product) == 6 * sizeof(void *) &&
+    sizeof(nxvm_backend_definition) == (sizeof(void *) == 8 ? 48 : 28) &&
+    sizeof(nxvm_backend_request) == (sizeof(void *) == 8 ? 48 : 24) &&
+    offsetof(nxvm_backend_request, pairs) == 4 * sizeof(void *) &&
     sizeof(nxvm_backend_descriptor) == (sizeof(void *) == 8 ? 56 : 40) &&
     offsetof(nxvm_backend_descriptor, identity) == (sizeof(void *) == 8 ? 32 : 28),
     "Review the Windows launch ABI before changing layout");

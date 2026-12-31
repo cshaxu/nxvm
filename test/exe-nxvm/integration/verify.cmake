@@ -11,6 +11,7 @@ if(EXISTS "${WORK}" OR IS_SYMLINK "${WORK}" OR NOT WORK MATCHES "/host-loader$")
     message(FATAL_ERROR "Refusing to reuse an existing or foreign loader fixture")
 endif()
 file(MAKE_DIRECTORY "${WORK}/cwd")
+file(WRITE "${WORK}/cwd/owned.bin" "fixture")
 get_filename_component(name "${HOST}" NAME)
 set(exe "${WORK}/${name}")
 file(COPY_FILE "${HOST}" "${exe}")
@@ -32,7 +33,7 @@ function(exe_nxvm_test_check expected marker)
         else()
             message(FATAL_ERROR "Unexpected host name: ${name}")
         endif()
-        string(CONCAT banner "^Neko's x86 Virtual Machine [[]0[.]5[.]623[.]4[]]\n"
+        string(CONCAT banner "^Neko's x86 Virtual Machine [[]0[.]5[.]623[.]6[]]\n"
             "Copyright [(]c[)] 2012-2026 Xu Ha[.]\n\n"
             "Built on [A-Z][a-z][a-z] [ 0-9][0-9] [0-9]+ [0-9]+:[0-9]+:[0-9]+\n\n"
             "Current Machine: fixture [(]${width}[)]\n\n"
@@ -64,7 +65,7 @@ exe_nxvm_test_check(3 "cannot load")
 file(COPY_FILE "${NO_QUERY}" "${dll}")
 exe_nxvm_test_check(4 "incompatible backend")
 file(COPY_FILE "${OLD_LAYOUT}" "${dll}")
-exe_nxvm_test_check(4 "expected ABI 0[.]5[.]623[.]4")
+exe_nxvm_test_check(4 "expected ABI 0[.]5[.]623[.]6")
 file(COPY_FILE "${BAD_ABI}" "${dll}")
 exe_nxvm_test_check(4 "incompatible backend")
 if(DEFINED OTHER_BACKEND)

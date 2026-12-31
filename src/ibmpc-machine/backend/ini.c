@@ -66,11 +66,9 @@ lib_status ibmpc_machine_backend_ini_set(ibmpc_machine_backend_settings *setting
 }
 
 lib_status ibmpc_machine_backend_ini_apply(const ibmpc_machine_backend_settings *settings,
-    const char *name, const char *anchor, ibmpc_machine_backend_request *out_request)
+    const char *anchor, ibmpc_machine_backend_request *out_request)
 {
     ibmpc_machine_backend_request request = {0};
-    if (!ibmpc_machine_backend_ini_copy(request.file_name, sizeof(request.file_name),
-            (const lib_u8 *)name)) return LIB_STATUS_INVALID_ARGUMENT;
     if (settings->memory && !ibmpc_machine_backend_ini_memory((const lib_u8 *)settings->memory,
             &request.memory_bytes)) {
         lib_c_fprintf(lib_c_stderr, "nxvm.ini [%s] memory_kib=%.256s: expected an unsigned KiB count.\n",

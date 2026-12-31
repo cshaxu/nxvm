@@ -50,7 +50,7 @@ if(IBMPC_MACHINE_BUILD_BACKEND)
 
     add_library(ibmpc-machine-backend STATIC backend/extensions.c backend/factory.c backend/ini.c backend/startup.c)
     target_include_directories(ibmpc-machine-backend PUBLIC ${NXVM_SOURCE_ROOT})
-    target_link_libraries(ibmpc-machine-backend PUBLIC ibmpc-machine ibmpc-product emulator-product lib-types lib-storage lib-base PRIVATE ibmpc-product-floppy)
+    target_link_libraries(ibmpc-machine-backend PUBLIC ibmpc-machine ibmpc-product lib-types lib-storage lib-base PRIVATE ibmpc-product-floppy)
 endif()
 
 add_custom_target(ibmpc-machine-verify

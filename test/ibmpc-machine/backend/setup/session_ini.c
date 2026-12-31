@@ -54,7 +54,7 @@ lib_status ibmpc_machine_test_backend_setup_ini_session_restart(ibmpc_machine_te
     ibmpc_machine_backend_machine composed = {0};
     lib_status status;
 
-    if (session == LIB_NULL || !session->request.file_name[0]) return LIB_STATUS_INVALID_ARGUMENT;
+    if (session == LIB_NULL || !session->configured) return LIB_STATUS_INVALID_ARGUMENT;
     status = ibmpc_machine_test_backend_setup_ini_session_release(session);
     if (status != LIB_STATUS_OK) return status;
     status = ibmpc_machine_backend_compose_machine(&vm_app_machine, &session->request, &composed);
@@ -201,6 +201,7 @@ lib_status ibmpc_machine_test_backend_setup_ini_session_open_with_overlay_transf
             file_name);
         return LIB_STATUS_UNSUPPORTED;
     }
+    out_session->configured = LIB_TRUE;
     out_session->transform = transform;
     out_session->transform_opaque = opaque;
     status = ibmpc_machine_test_backend_setup_ini_session_restart(out_session);

@@ -97,26 +97,11 @@ lib_i32 main(void)
         ibmpc_machine_test_backend_setup_ini_parse(oversized, (const lib_u8 *)"p.ini", relative,
             &request) != LIB_STATUS_INVALID_ARGUMENT) return 1;
 
-    static const char *const boolean_values[] = {
-        "0", "1", "true", "false", "TRUE", "FALSE", "2", "-1", "01", "", "yes", "on"
-    };
-    for (lib_size i = 0u; i < sizeof(boolean_values) / sizeof(boolean_values[0]); ++i) {
-        lib_u8 text[80];
-        lib_c_snprintf((char *)text, sizeof(text), "[common]\nconsole_control=%s\n",
-            boolean_values[i]);
-        lib_memory_set(&request, 0xff, sizeof(request));
-        if (i < 2u) {
-            if (!ibmpc_machine_test_backend_parse(text, &request) || request.console_control != (i == 1u)) return 1;
-        } else if (ibmpc_machine_test_backend_parse(text, &request) ||
-            lib_memory_compare(&request, &cleared_request, sizeof(request))) return 1;
-    }
-
     lib_memory_set(&request, 0xff, sizeof(request));
     if (ibmpc_machine_test_backend_setup_ini_load(LIB_NULL, &request) != LIB_STATUS_INVALID_ARGUMENT ||
         lib_memory_compare(&request, &cleared_request, sizeof(request)) ||
         ibmpc_machine_test_backend_setup_ini_load((const lib_u8 *)"product.ini", LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
         !ibmpc_machine_test_backend_parse(valid, &request) || request.memory_bytes != 640u * 1024u ||
-        !request.console_control ||
         request.floppy_count != 2u || request.fixed_disk_count != 2u ||
         !ibmpc_machine_test_backend_text_equal(request.floppy[0u], "unit-root/boot.img") ||
         !ibmpc_machine_test_backend_text_equal(request.floppy[1u], "C:/owner/second.img") ||

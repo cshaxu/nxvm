@@ -35,7 +35,6 @@ set(headers_hotkey_policy "lib/types/[^/]+|ibmpc-product/(hotkey|hotkey_policy)|
 set(headers_command "lib/types/[^/]+|ibmpc-product/(command|command_extensions)|x86-debug/product/debug|emulator/session/session")
 set(headers_command_extensions "emulator/(machine/machine|session/result|product/monitor)")
 set(headers_extensions "ibmpc-product/(command_extensions|hotkey_policy)")
-set(headers_ui "kvm/session/session")
 
 file(GLOB_RECURSE paths RELATIVE "${CORPUS_ROOT}" "${CORPUS_ROOT}/*")
 foreach(path IN LISTS paths)
@@ -58,7 +57,7 @@ foreach(path IN LISTS paths)
     lib_check_portable_unit("${path}" "${source}" "${includes}")
     foreach(include IN LISTS includes)
         string(REGEX REPLACE ".*[<\"]([^>\"]+)[>\"]" "\\1" header "${include}")
-        if(path MATCHES "^(floppy|hotkey|hotkey_policy|command|command_extensions|extensions|ui)([.]c|_interface[.]h)$")
+        if(path MATCHES "^(floppy|hotkey|hotkey_policy|command|command_extensions|extensions)([.]c|_interface[.]h)$")
             set(allowed "${headers_${CMAKE_MATCH_1}}")
             if(NOT header MATCHES "^(${allowed})_interface[.]h$")
                 lib_reject("Forbidden PC policy include: ${path} -> ${header}")
@@ -109,6 +108,7 @@ foreach(build IN LISTS builds)
             endif()
             if((target MATCHES "^ibmpc-product-(command|hotkey)$" AND dependency_target MATCHES "^ibmpc-product(-|$)") OR
                dependency_target STREQUAL "ibmpc-product-floppy" OR
+               (target STREQUAL "ibmpc-product-entry" AND NOT dependency_target MATCHES "^(ibmpc-product-command|ibmpc-product-hotkey|lib-types)$") OR
                (target STREQUAL "ibmpc-product-command" AND NOT dependency_target MATCHES "^(emulator-product-monitor|x86-debug-product|lib-types)$") OR
                (target STREQUAL "ibmpc-product-floppy" AND NOT dependency_target MATCHES "^(emulator-machine|lib-storage|lib-base|lib-types)$") OR
                (target STREQUAL "ibmpc-product-hotkey" AND NOT dependency_target MATCHES "^(emulator-machine|emulator-product-monitor|kvm-base|lib-types)$"))

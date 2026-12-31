@@ -145,7 +145,6 @@ lib_status ibmpc_product_command_initialize(ibmpc_product_command_context *comma
     monitor->extension_commands = command->extensions.help;
     monitor->submit_fixed = ibmpc_product_command_submit_fixed;
     monitor->submit_extension = ibmpc_product_command_submit_extension;
-    provider->open = emulator_product_monitor_provider_open;
     provider->reject_line = ibmpc_product_command_reject_line;
     provider->submit_line = ibmpc_product_command_submit_line;
     provider->note_runtime = ibmpc_product_command_note_runtime;

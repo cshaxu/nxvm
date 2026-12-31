@@ -115,6 +115,8 @@ function verify(file, target) {
         !/^src\/dll-(?:nxvm|5160|5170|ob300|pc110)\/main[.]c$/.test(file))
         throw Error('PC launch outside PC entry');
     if ((file === 'src/exe-nxvm/config.c' || file === 'test/ibmpc-machine/backend/setup/ini_fixture_interface.h') && target === 'src/lib/ini/ini_interface.h') return;
+    if (/^test\/dll-nes\/integration\/native_(console|window)_smoke[.]c$/.test(file) &&
+        target === 'src/exe-nxvm/product_interface.h') return;
     if (file === 'test/dll-runos/integration/product/main.c' &&
         ['src/exe-nxvm/config_interface.h', 'src/exe-nxvm/product_interface.h'].includes(target)) return;
     if (from === 'exe-nxvm' && target !== 'src/nxvm_backend_interface.h' &&
@@ -144,6 +146,11 @@ function verify(file, target) {
 }
 
 function check(files, file, source) {
+    if (/^src\/(?:dll-[^/]+|ibmpc-(?:machine|product))\//.test(file) &&
+        /\b(?:emulator_product_run|emulator_product_definition|emulator_session_presentation_options|emulator_product_monitor_format_window_(?:status|titles)|emulator_product_monitor_provider_open|initial_full_screen|console_control|ini_path|lib_ini_next)\b|(?:->|\.)presentation\b|"(?:common|\[common\]|nxvm\.ini)"/.test(source))
+        throw Error('Host presentation outside exe-nxvm: ' + file);
+    if (file.startsWith('src/exe-nxvm/') && /(?:->|\.)handle_window_close\s*=[^=]/.test(source))
+        throw Error('Window close belongs to products: ' + file);
     for (const [, raw] of includes(source)) {
         const match = /^(?:"([^"]+)"|<([^>]+)>)\s*$/.exec(raw);
         if (raw === 'VM_PRODUCT_BINDING_HEADER' &&
@@ -233,6 +240,12 @@ for (const guest of ['dll-nxvm', 'x86-core-soft', 'ibmpc-product', 'ibmpc-hardwa
 const wire = 'src/dll-runos/addon/wddm/contract.h';
 verify(wire, 'src/dll-runos/board/transfer_interface.h');
 assert.throws(() => verify(wire, 'src/dll-runos/board/display_interface.h'), /upward import/);
+assert.throws(() => verify('src/dll-nes/product/composition.c', 'src/exe-nxvm/product_interface.h'), /foreign App/);
+assert.throws(() => verify('test/dll-nes/integration/native_console_smoke.c', 'src/exe-nxvm/config_interface.h'), /foreign App/);
+for (const code of ['request->ini_path', 'settings.console_control', '"common"', 'emulator_product_run(p)'])
+    assert.throws(() => check(files, 'src/dll-nes/product/config.c', code), /Host presentation/);
+assert.throws(() => check(files, 'src/exe-nxvm/product.c', 'command.handle_window_close = close;'),
+    /Window close belongs to products/);
 assert.throws(() => check(files, wire, '#include "runos_shaders.h"'), /unknown include/);
 for (const app of ['dll-runos', 'dll-nes', 'dll-raidenii'])
     assert.throws(() => verify('src/' + app + '/product/config.c',

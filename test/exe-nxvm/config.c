@@ -2,6 +2,7 @@
 #include "lib/base/process_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/types/memory_interface.h"
+#include "lib/types/file_interface.h"
 #include "lib/types/text_interface.h"
 #undef NDEBUG
 #include "lib/types/test_interface.h"
@@ -58,15 +59,17 @@ static void exe_nxvm_test_valid(void)
         lib_test_assert(exe_nxvm_config_load(&config, 2, argv) == LIB_STATUS_OK);
         const nxvm_backend_request *request = &config.request;
         lib_test_assert(exe_nxvm_test_queries == i + 1u);
-        lib_test_assert(!lib_text_compare(request->ini_path, roots[i].path));
+        lib_test_assert(!lib_text_compare(config.ini_path, roots[i].path));
         lib_size prefix = lib_text_length(roots[i].path) - (sizeof("nxvm.ini") - 1u);
         lib_test_assert(lib_text_length(request->directory) == prefix &&
             !lib_text_compare_n(request->directory, roots[i].path, prefix));
         lib_test_assert(request->argc == 2 && request->argv == argv);
         lib_test_assert(!lib_text_compare(config.backend, "custom.DLL"));
-        lib_test_assert(request->console_control == 0 &&
-            request->initial_full_screen == 1);
+        lib_test_assert(config.console_control == 0 &&
+            config.initial_full_screen == 1);
         const nxvm_backend_pair *pairs = request->pairs;
+        for (lib_size j = 0; j < request->count; ++j)
+            lib_test_assert(lib_text_compare(pairs[j].section, "common") != 0);
         lib_test_assert(request->count == 5u && !lib_text_compare(pairs[0].section, "empty"));
         lib_test_assert(!pairs[0].key && !pairs[0].value && !pairs[1].key && !pairs[3].key);
         lib_test_assert(!lib_text_compare(pairs[2].section, "extension") &&
@@ -77,8 +80,8 @@ static void exe_nxvm_test_valid(void)
     }
     exe_nxvm_test_document = "[common]\nbackend=unlisted.dll";
     lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_OK);
-    lib_test_assert(!config.request.count && config.request.console_control == -1 &&
-        config.request.initial_full_screen == -1);
+    lib_test_assert(!config.request.count && config.console_control == -1 &&
+        config.initial_full_screen == -1);
     lib_release(config.document);
 }
 
@@ -103,6 +106,16 @@ static void exe_nxvm_test_invalid(void)
     for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         exe_nxvm_test_document = invalid[i];
         lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_INVALID_ARGUMENT);
+        lib_release(config.document);
+    }
+    const char *const values[] = {"0", "1", "true", "false", "TRUE", "FALSE", "2", "-1", "01", "", "yes", "on"};
+    for (lib_size i = 0; i < sizeof(values) / sizeof(values[0]); ++i) {
+        char text[96];
+        (void)lib_c_snprintf(text, sizeof(text), "[common]\nbackend=x.dll\nconsole_control=%s\n", values[i]);
+        exe_nxvm_test_document = text;
+        lib_test_assert(exe_nxvm_config_load(&config, 1, argv) ==
+            (i < 2 ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT));
+        if (i < 2) lib_test_assert(config.console_control == (lib_i32)i);
         lib_release(config.document);
     }
     exe_nxvm_test_document = LIB_NULL;
