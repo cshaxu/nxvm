@@ -2,7 +2,10 @@
 
 Run from CMD in the repository. See the [entry boundaries](../docs/rules/ARCHITECTURE.md#windows-entry-ownership)
 and [delivery contract](../docs/rules/EXECUTION.md#verification-tiers).
-Use an idle desktop and one writer. The commands report a run-* ID.
+Use one writer per workspace. The commands report a run-* ID.
+Follow [isolated Windows tests](../docs/rules/EXECUTION.md#isolated-windows-tests)
+even for a single diagnostic or retry. Keep the interactive desktop free
+for the user. Never run a probe directly on it.
 
 ## Local workspace
 
@@ -157,11 +160,13 @@ tools\test.cmd app runos
 ```
 
 These are independent commands. The build command compiles public
-libraries without a product, test execution or publication. Test foundation prepares selected resources and
-necessary self-tests once. L0 runs the independent AB packages including
+libraries without a product, test execution or publication. Build foundation
+owns infrastructure self-tests across all layers. L0 runs the independent AB packages including
 exe-nxvm. L1 runs the CD packages. Each accepts all or one package.
 Component NAME full and component NAME unit run that package's units.
-L2 runs private units including tools for all or selected DLL units.
+L2 covers private App units for all or selected DLLs. Current reports
+still include repository self-tests in L2 and package verifier self-tests
+under their registered owners. Count each obligation only once.
 L3 all includes product scenarios and platform integrations (native
 audio, desktop, WHP and machine binding). Named products select their
 own integrations. Delivery includes applicable repository gates outside
