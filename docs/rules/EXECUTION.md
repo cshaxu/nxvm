@@ -925,7 +925,8 @@ suite. A historical restricted receipt cannot qualify another owner.
 
 ### Isolated Windows tests
 
-Run every automated Windows test batch on a fresh private desktop using
+Except for the RunOS choice below, run every automated Windows test
+batch on a fresh private desktop using
 the repository launcher. This includes build foundation self-tests,
 discovery, gates, L0 through L3, individual cases, diagnostics, negative
 probes, retries and resumed work, including direct commands outside the
@@ -942,6 +943,14 @@ interactive desktop or require the user to stop working. Preserve process
 tree supervision, deadlines, resource leases and cleanup on every exit.
 Verify the launch path and include parent and child desktop identity
 checks in launcher acceptance.
+
+**RunOS exception.** RunOS tests and their test children may use either
+a private desktop or the user's interactive desktop. Select the desktop
+before launch. Interactive RunOS tests may present their own windows and
+accept input directed to them. Keep unrelated user activity untouched.
+Shared checks and other products in the same run remain isolated. A
+failed private launch never authorizes an automatic switch. Preserve
+supervision, deadlines, resource leases and cleanup in either mode.
 
 ### Verification depth
 

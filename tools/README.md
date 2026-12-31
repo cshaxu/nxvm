@@ -4,8 +4,8 @@ Run from CMD in the repository. See the [entry boundaries](../docs/rules/ARCHITE
 and [delivery contract](../docs/rules/EXECUTION.md#verification-tiers).
 Use one writer per workspace. The commands report a run-* ID.
 Follow [isolated Windows tests](../docs/rules/EXECUTION.md#isolated-windows-tests)
-even for a single diagnostic or retry. Keep the interactive desktop free
-for the user. Never run a probe directly on it.
+even for a single diagnostic or retry. RunOS tests alone may also use
+the user's desktop when selected before launch.
 
 ## Local workspace
 
@@ -213,7 +213,7 @@ checks share only identical command and property inputs. See owners.json for
 the executing case and each covered registration.
 
 `NXVM_JOBS` accepts 1 through 8. Build, test and delivery default to eight slots total across widths.
-Each build, discovery, check and test batch runs on a fresh private Windows desktop.
+The standard launcher uses a fresh private Windows desktop for each batch.
 Creation failure stops the batch. The launcher never switches the interactive desktop. Use 1 for a serial timing. Discovery and independent
 component work use up to four disjoint trees. The aggregate uses the
 requested budget. The scheduler leases shared writable profiles and native devices per case. Each occupied slot owns one private CTest root until its child exits. Per-task outputs remain distinct.
