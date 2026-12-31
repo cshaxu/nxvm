@@ -81,11 +81,16 @@ function split(requests, registrations, isolated = false) {
         }
         const parts = [];
         for (const [key, names] of lanes) {
-            const size = key === 'dependent' ? names.length : 48;
+            // Keep a long standalone L0 lane from occupying one worker
+            // after the short probes finish. Never split linked cases.
+            const balance = key === 'unit:' && row.id.endsWith('-common.' + row.owner) &&
+                (row.owner === 'lib' || row.owner === 'kvm') && names.length > 20 &&
+                independent({ ...row, expected: names }, tests);
+            const size = key === 'dependent' ? names.length : balance ? 20 : 48;
             // Neighboring CPU vectors and board probes have correlated costs.
             // Distribute independent cases across the same number of leases.
             const count = Math.ceil(names.length / size);
-            const spread = count > 1 && key === 'unit:' &&
+            const spread = balance || count > 1 && key === 'unit:' &&
                 (row.owner === 'x86-core-soft' || row.owner === 'ibmpc-hardware') &&
                 independent({ ...row, expected: names }, tests);
             const batches = Array.from({ length: count }, () => []);

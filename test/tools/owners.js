@@ -108,6 +108,17 @@ async function check() {
     checkEquivalence();
     assert.deepEqual(requests.map(r => r.owner), names);
     const { split } = require('../../tools/shared/schedule.js');
+    for (const owner of ['lib', 'kvm']) {
+        const id = 'x64-common.' + owner;
+        const expected = Array.from({ length: 31 }, (_, i) => owner + '.case-' + i);
+        const entries = new Map(expected.map(name => [name, { name, properties: [] }]));
+        const row = { id, owner, group: 'unit', task: id, expected, covers: [], purposes: {} };
+        const lanes = () => split([row], new Map([[id, entries]])).map(x => x.expected);
+        assert.deepEqual(lanes().map(x => x.length), [16, 15]);
+        assert.deepEqual(lanes().flat().sort(), [...expected].sort());
+        entries.get(expected[0]).properties.push({ name: 'FIXTURES_REQUIRED', value: ['input'] });
+        assert.deepEqual(lanes(), [expected]);
+    }
     const tests = ['runos.guest-dos', 'runos.guest-pci', 'runos.rom', 'runos.control'];
     const graph = 'x64-runos';
     const plan = new Map([[graph, new Map(tests.map(name => [name, {
