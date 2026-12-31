@@ -1,6 +1,6 @@
 # Native App modules
 
-Owner-approved architecture, queued for implementation. Baseline
+Owner-approved architecture delivered in [T623 S42 through S46](../history/M5-T623-S42-S46-apps.md). Baseline
 5fa1075fe5. Keep the shared exe-nxvm host and its product-independent
 loader. Apply each rename together to src, test and the primary target.
 

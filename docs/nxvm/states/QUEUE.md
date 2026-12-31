@@ -187,7 +187,7 @@ T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-prod
 1. [Guest execution and isolated App budgets](../proposals/m5-guest-execution-and-isolated-app-budgets.md)
 2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
-[Native App modules](../proposals/m5-native-app-modules.md) admitted under T623 S42 through S46.
+[Native App modules](../proposals/m5-native-app-modules.md) closed under T623 S42 through S46. See [Native App delivery](../history/M5-T623-S42-S46-apps.md).
 
 Plan stages from evidence at admission. Track context, owner, evidence
 and disposition for each obligation. Resolve blockers before claiming
