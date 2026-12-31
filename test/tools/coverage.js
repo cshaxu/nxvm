@@ -157,6 +157,13 @@ async function isolatedWriters() {
         for (const result of results) if (result.status === 'rejected') throw result.reason;
         assert.notEqual(results[0].value, results[1].value);
         const original = fs.readFileSync(path.join(dir, 'top.xml'));
+        const { readCases } = require('../../tools/shared/coverage.js');
+        const log = fs.readFileSync(path.join(dir, 'top.log'), 'utf8');
+        for (const name of ['unit.fdc-boundary-negative', 'ibmpc-hardware.cpu-bus-boundary-negative',
+            'x86-core-soft.cpu/instructions-boundary']) {
+            assert.throws(() => readCases(original.toString().replaceAll('top', name),
+                log.replaceAll('top', name)), /missing (DMA|FDC|CPU)/);
+        }
         assert.equal(await run('other', 0, other), results[0].value);
         assert.deepEqual(fs.readFileSync(path.join(dir, 'top.xml')), original);
         for (const tree of [graph, other]) assert(!fs.existsSync(path.join(tree, 'Testing')));

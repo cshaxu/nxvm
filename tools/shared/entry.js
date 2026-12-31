@@ -41,7 +41,7 @@ function checkpoint(state) {
     receipt.publication = publication;
     console.log('Publication', publication);
     require('./baseline.js').recordPublication(file, record);
-    return { publication, leaves: state.binding.leaves, probes: state.binding.probes };
+    return { publication, leaves: state.binding.leaves };
 }
 
 function prior(id, phases) {
@@ -69,7 +69,6 @@ async function bindTests(state, recovery) {
         state.binding = current;
     }
     recovery.leaves = current.leaves;
-    recovery.probes = current.probes;
 }
 
 async function check(state, recovery) {
@@ -167,8 +166,10 @@ async function build(cmake, supervisor, targets, from, selection) {
     mark('build');
     state.rows = matrix(dir, delivery && !scope.testOnly, outputs);
     state.graph = graphFiles(dir, state.rows);
+    const caches = new Map();
     for (const row of state.rows) {
-        const cache = fs.readFileSync(path.join(row.tree, 'CMakeCache.txt'), 'utf8');
+        if (!caches.has(row.tree)) caches.set(row.tree, fs.readFileSync(path.join(row.tree, 'CMakeCache.txt'), 'utf8'));
+        const cache = caches.get(row.tree);
         const tool = key => cache.match(new RegExp('^CMAKE_' + key + ':FILEPATH=(.+)$', 'm'))[1];
         execute(dir, path.basename(row.target) + '-services', [receipt.tools.desktop, cmake, '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DIMAGE=' + row.binary, '-DWIDTH=' + (row.arch === 'x64' ? 64 : 32),
@@ -275,10 +276,6 @@ async function main() {
     let recovery;
     if (staged && action === 'test') {
         recovery = { publication: id };
-        if (args[0] === 'full' && args[1] === '--reuse-verifiers') {
-            args.splice(1, 1);
-            recovery.reuse = true;
-        }
         if (args.at(-2) === '--resume') {
             const failed = args.pop();
             args.pop();

@@ -12,6 +12,17 @@ function check(condition, message) {
     if (!condition) throw new Error(message);
 }
 
+const boundaryMarkers = new Map([
+    ['ibmpc-hardware.cpu-bus-boundary-negative', [
+        'CPU/PIC lifecycle and chip boundary: OK', 'baseline and eight orthogonal controls pass',
+        'five negative controls pass', 'four dependency-class controls pass']],
+    ['unit.fdc-boundary-negative', [
+        'FDC-STATE-MACHINE-BOUNDARY:OK', 'DMA-FDC-BOUNDARY:OK', 'baseline and seven negative controls pass']],
+    ['x86-core-soft.cpu/instructions-boundary', [
+        'CPU host arithmetic boundary: OK', 'CPU decode admission boundary: OK',
+        'CPU address/span owner boundary: OK', 'CPU stack frame owner boundary: OK']]
+]);
+
 // Limited to the project's CTest JUnit dialect. Ignore escaped program output.
 function readCases(xml, log, failed) {
     const text = xml.toString('utf8');
@@ -40,6 +51,9 @@ function readCases(xml, log, failed) {
             check(failed && body.includes('<failure message="Failed"/>'), 'unrecoverable failure');
             failed.add(name);
         } else check(/\sstatus="run"/.test(tag) && !/<failure\b/.test(body), 'not a pass');
+        if (!bad && boundaryMarkers.has(name))
+            for (const marker of boundaryMarkers.get(name))
+                check(body.includes(marker), name + ' missing ' + marker);
         times.set(name, seconds);
     }
     check(times.size === total && text.split('</testcase>').length === total + 1,

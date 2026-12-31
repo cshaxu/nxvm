@@ -37,6 +37,21 @@ function checkEquivalence() {
     assert.deepEqual(plan[1].expected, [source, probe]);
 }
 
+function checkSharedBoundaries() {
+    const name = 'repository.shared-boundaries';
+    const selected = ['x64-default.repository', 'x86-default.repository'].map(id => ({ id, name, group: 'checks' }));
+    const plans = new Map(selected.map(({ id }) => {
+        const cwd = root + '/' + id;
+        const properties = [{ name: 'LABELS', value: ['checks', 'repository'] },
+            { name: 'WORKING_DIRECTORY', value: cwd }];
+        const command = ['cmake', '-DTEST_WORK_DIR=' + cwd + '/shared-boundaries', '-P', 'shared_boundaries.cmake'];
+        return [id, new Map([[name, { name, properties, command }]])];
+    }));
+    assert.deepEqual(partition(selected, plans)[0].covers, selected.slice(1));
+    plans.get(selected[1].id).get(name).command.push('changed');
+    assert.equal(partition(selected, plans).length, 2);
+}
+
 function checkGenerated() {
     for (const name of ['kvm.corpus', 'kvm.test-boundaries', 'kvm.corpus-selftest', 'kvm.test-boundaries-selftest']) {
         const selected = ['x64-default.kvm', 'x86-default.kvm'].map(id => ({ id, name, group: 'unit' }));
@@ -104,6 +119,7 @@ function checkNative() {
 
 async function check() {
     checkNative();
+    checkSharedBoundaries();
     checkGenerated();
     checkEquivalence();
     assert.deepEqual(requests.map(r => r.owner), names);

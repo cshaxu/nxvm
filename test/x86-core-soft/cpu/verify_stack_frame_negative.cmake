@@ -1,11 +1,9 @@
 cmake_minimum_required(VERSION 3.23)
-include("${CMAKE_CURRENT_LIST_DIR}/verify_stack_frame.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/verify_instructions.cmake")
 
 set(valid "static void x86_core_soft_cpu_s_test_ss_frame(void)\n{\nx86_core_soft_cpu_m_test_logical();\n}\nstatic void x86_core_soft_cpu_pusha(void)\n{\nx86_core_soft_cpu_s_test_ss_frame();\nx86_core_soft_cpu_e_push();\n}\nstatic void x86_core_soft_cpu_popa(void)\n{\nx86_core_soft_cpu_s_test_ss_frame();\nx86_core_soft_cpu_kec_pop();\n}\nstatic void x86_core_soft_cpu_enter(void)\n{\nx86_core_soft_cpu_s_test_ss_frame();\nx86_core_soft_cpu_e_push();\nswitch (X86_CORE_SOFT_CPU_GET_STACK_SIZE)\n}\n")
 function(x86_core_soft_test_check source accepted)
-    string(REPLACE ";" "\\;" lines "${source}")
-    string(REPLACE "\n" ";" lines "${lines}")
-    x86_core_soft_test_stack_frame("${lines}")
+    x86_core_soft_test_instruction_owners("${source}")
     if(accepted AND problem)
         message(FATAL_ERROR "Rejected valid input: ${problem}")
     elseif(NOT accepted AND NOT problem MATCHES "^Stack boundary:")

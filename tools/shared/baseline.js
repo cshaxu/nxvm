@@ -17,7 +17,7 @@ const recordPath = (ref = branch()) => path.join(ledger(), createHash('sha256')
 const read = file => JSON.parse(fs.readFileSync(file));
 const empty = reason => ({ reason, baseline: null, reliable: false });
 
-function selectBase(explicit, verifierKey) {
+function selectBase(explicit) {
     if (explicit) return { baseline: explicit, reliable: true, explicit: true, reason: 'explicit task baseline' };
     try {
         const ref = branch();
@@ -34,12 +34,10 @@ function selectBase(explicit, verifierKey) {
                 proof.state.acceptance?.depth !== 'full' ||
                 proof.state.head !== record.head ||
                 proof.state.pushed !== record.head || proof.state.ref !== ref) continue;
-            if (verifierKey && proof.state.acceptance.results?.verifiers?.key !== verifierKey) continue;
             if (git('merge-base', record.head, 'HEAD') !== record.head) continue;
             const { test, results } = proof.state.acceptance;
             const selection = temp.evidence(path.resolve(path.dirname(record.file), '..', test, 'selection.json'));
             if (!results?.total || !fs.existsSync(selection) || hash(selection) !== results.selection) continue;
-            if (verifierKey) return results.verifiers;
             return { baseline: record.head, reliable: true, reason: 'verified ' + file };
         }
         return empty('no accepted ancestor after history or receipt change');

@@ -9,7 +9,9 @@ set(local_layers ibmpc-hardware ibmpc-machine x86-core-base x86-core-soft x86-co
 if(TEST_LAYER IN_LIST portable)
     # The portable verifier owns source symmetry, fixture authorization,
     # private access, platform rules and all edges inside the five packages.
-    include("${CMAKE_CURRENT_LIST_DIR}/lib/support/verify_test_boundaries.cmake")
+    if(NOT build_edges_only)
+        include("${CMAKE_CURRENT_LIST_DIR}/lib/support/verify_test_boundaries.cmake")
+    endif()
     # The portable fixture whitelist also rejects every C/D header path.
 elseif(TEST_LAYER IN_LIST local_layers)
     set(allowed_ibmpc-hardware lib kvm x86-core-base x86-core-soft ibmpc-hardware)

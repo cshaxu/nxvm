@@ -90,12 +90,13 @@ try {
     write(proof, JSON.stringify(receipt));
     recordPush(proof, receipt);
     assert.equal(selectBase().baseline, base);
-    assert.equal(selectBase(undefined, 'new').reliable, false);
+    // Legacy evidence may select an ancestor but cannot supply test verdicts.
     results.verifiers = { key: 'exact', tasks: {} };
     write(proof, JSON.stringify(receipt));
     recordPush(proof, receipt);
-    assert.deepEqual(selectBase(undefined, 'exact'), results.verifiers);
-    assert.equal(selectBase(undefined, 'changed').reliable, false);
+    const legacy = selectBase();
+    assert.equal(legacy.baseline, base);
+    assert(!('tasks' in legacy) && !('verifiers' in legacy));
     assert.deepEqual(impact(undefined, true, undefined, 'runos').outputs, [products[0]]);
     assert.throws(() => impact(undefined, true, undefined, 'lib'), /Cannot isolate/);
     write('assets/nxvm.ini', '[common]');

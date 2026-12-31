@@ -335,17 +335,14 @@ first. Add --tasks-exited --apply only after verifying every producer and
 consumer has exited. Preserve configuration, build outputs, CTest cost
 data, Git, receipts, compiler cache and all other persistent content.
 
-### Mutation suite history
+### Same-run evidence
 
-Use `tools\delivery.cmd test PUBLICATION full` for fresh execution. For incremental
-delivery use `tools\delivery.cmd test PUBLICATION full --reuse-verifiers`
-before optional `--resume RUN`. Only the six frozen CMake mutation suites listed in tools/shared/owners.js can
-reuse a matching verified ancestor. The original JUnit, log and task receipt
-must still reconcile. The result records tasks, original runs and reused keys
-under `acceptance.results.verifiers`. Missing proof runs the check. Source
-gates still run. Report these separately from same-run equivalence, failed
-attempt continuation and focused developer tests.
+Each new qualification executes every selected check once per distinct input,
+including the first use on a warm build. Share only source-equivalent checks
+inside the same run. Keep native ABI and configuration-specific tests separate.
+An explicit failed-run continuation requires the same publication and intact
+matching evidence. Earlier deliveries never supply passes for a new run.
 
 ### Qualification workload
 
-Run `node tools/shared/workload.js run-TEST-ID` after a fresh Windows acceptance and before changing the Ninja trees. It reads existing receipts and compiler databases only. The producers and links fields report graph rules and actual link counts. Each source maps to its actual Ninja compile actions (including potential ccache hits). Each case lists its graph, discovery origin and executing batch. A different execution ID identifies equivalent coverage. Unselected registrations have no batch. Use fresh qualification for execution counts, never infer fresh runs from recovery or verifier history. Joint full builds reuse the default ABI producer objects. Private builds and standalone packages keep independent inputs.
+Run `node tools/shared/workload.js run-TEST-ID` after a fresh Windows acceptance and before changing the Ninja trees. It reads existing receipts and compiler databases only. The producers and links fields report graph rules and actual link counts. Each source maps to its actual Ninja compile actions (including potential ccache hits). Each case lists its graph, discovery origin and executing batch. A different execution ID identifies equivalent coverage. Unselected registrations have no batch. Use fresh qualification for execution counts, never infer fresh runs from recovery. Joint full builds reuse the default ABI producer objects. Private builds and standalone packages keep independent inputs.

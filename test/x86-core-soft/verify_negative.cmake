@@ -4,8 +4,8 @@ if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
 endif()
 get_filename_component(CORPUS_ROOT "${CORPUS_ROOT}" ABSOLUTE)
 get_filename_component(PROBE_ROOT "${PROBE_ROOT}" ABSOLUTE)
-file(MAKE_DIRECTORY "${PROBE_ROOT}/cpu")
-file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "")
+file(MAKE_DIRECTORY "${PROBE_ROOT}/machine")
+file(REMOVE "${PROBE_ROOT}/CMakeLists.txt" "${PROBE_ROOT}/nested.cmake" "${PROBE_ROOT}/machine/probe.c")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
 set(real_root "${CORPUS_ROOT}")
 set(CORPUS_ROOT "${PROBE_ROOT}")
@@ -31,7 +31,6 @@ x86_core_soft_test_source(cpu "void probe(void) { if (profile >= X86_CORE_BASE_C
 x86_core_soft_test_source(cpu "#include \"x86-core-base/machine/machine_interface.h\"\n"
     "CPU/FPU cannot depend on Machine")
 x86_core_soft_test_source(cpu "#include \"x86-core-soft/fpu/fpu.h\"\n" "Private chip header")
-file(MAKE_DIRECTORY "${PROBE_ROOT}/machine")
 x86_core_soft_test_source(machine "#include \"x86-core-soft/cpu/cpu.h\"\n" "Private chip header")
 function(x86_core_soft_test_expect_rejected marker)
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${PROBE_ROOT}"
@@ -47,8 +46,7 @@ foreach(link IN ITEMS
         "target_link_libraries\n(x86-core-soft-cpu PRIVATE dll-probe)"
         "target_link_libraries(x86-core-soft-fpu PRIVATE x86-core-soft-cpu)"
         "TARGET_LINK_LIBRARIES(x86-core-soft-cpu PRIVATE base)")
-    file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "${link}\n")
-    x86_core_soft_test_expect_rejected("Forbidden x86-core-soft build dependency")
+    lib_test_verify("Forbidden x86-core-soft build dependency" x86_core_soft_check_build "CMakeLists.txt" "${link}")
 endforeach()
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "include(nested.cmake)\n")
 file(WRITE "${PROBE_ROOT}/nested.cmake" "target_link_libraries(x86-core-soft-cpu PRIVATE lib-storage)\n")
@@ -57,11 +55,9 @@ foreach(build IN ITEMS
         "LINK_LIBRARIES(storage)"
         "set_property(TARGET x86-core-soft-cpu APPEND PROPERTY LINK_LIBRARIES\n storage)"
         "set_target_properties(x86-core-soft-cpu PROPERTIES INTERFACE_LINK_LIBRARIES\n storage)")
-    file(WRITE "${PROBE_ROOT}/nested.cmake" "${build}\n")
-    x86_core_soft_test_expect_rejected("Use explicit x86-core-soft target_link_libraries")
+    lib_test_verify("Use explicit x86-core-soft target_link_libraries" x86_core_soft_check_build "nested.cmake" "${build}")
 endforeach()
 file(REMOVE "${PROBE_ROOT}/nested.cmake")
-file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "")
 file(WRITE "${PROBE_ROOT}/MANIFEST.sha256" "# sha256-manifest-v1\n")
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${PROBE_ROOT}"
     -P "${CORPUS_ROOT}/verify_manifest.cmake" RESULT_VARIABLE result

@@ -47,7 +47,6 @@ async function inputs(outputs, binding) {
     const names = [...new Set(files.split('\0'))].filter(f => f && !skip.has(f)).sort();
     const digest = createHash('sha256');
     const fixed = binding && createHash('sha256');
-    const probes = binding && createHash('sha256');
     if (binding) binding.leaves = {};
     // Bound simultaneous opens. Keep the original byte order across job counts.
     const jobs = Number(process.env.NXVM_JOBS || 4);
@@ -60,10 +59,6 @@ async function inputs(outputs, binding) {
             const prefix = name + '\0' + content.length + '\0';
             digest.update(prefix).update(content);
             if (fixed) {
-                // The frozen CMake mutation suites depend only on these
-                // sources, registration rules and the qualification harness.
-                if (/^((src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/|test\/[^/]+\.cmake$|tools\/shared\/(owners|coverage|recovery|qualification|handoff|schedule|baseline)\.js$|docs\/rules\/)/.test(name))
-                    probes.update(prefix).update(content);
                 if (leaf.test(name) || name === 'tools/nxvm/session-readiness-state.tsv')
                     binding.leaves[name] = createHash('sha256').update(content).digest('hex');
                 else fixed.update(prefix).update(content);
@@ -71,7 +66,6 @@ async function inputs(outputs, binding) {
         }
     }
     console.log('Input scan', names.length, 'paths', ((performance.now() - start) / 1000).toFixed(3), 's');
-    if (binding) binding.probes = probes.digest('hex');
     if (fixed) binding.fixed = fixed.digest('hex');
     return digest.digest('hex');
 }

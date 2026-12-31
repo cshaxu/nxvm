@@ -181,16 +181,21 @@ static inline lib_i32 x86_core_soft_test_cpu_support_v30_memory_check_plan(const
     }
     if (fixture->invalid || fixture->reads != reads || fixture->writes != writes ||
         fixture->phase_count != 2u*used || refused != failed || (!failed && used != plan->count)) return 1;
+    /* Only accepted writes can supersede the original byte. The latest
+     * one wins even for overlapping transfers and partially refused plans. */
+    const lib_u8 committed = writes ? (lib_u8)(used - refused) : 0u;
     for (lib_u8 index = 0u; index < plan->count; ++index) {
         const x86_core_soft_test_cpu_support_v30_memory_expected_transfer *transfer = &plan->transfers[index];
         for (lib_u8 byte = 0u; byte < transfer->bytes; ++byte) {
             const lib_u32 address = transfer->address+byte;
             lib_u8 value = (lib_u8)(transfer->initial >> (8u*byte));
-            for (lib_u8 write = 0u; write < used; ++write) {
-                const x86_core_soft_test_cpu_support_v30_memory_expected_transfer *prior = &plan->transfers[write];
-                if (prior->write && !(refused && write+1u == used) &&
-                    address >= prior->address && address-prior->address < prior->bytes)
+            for (lib_u8 write = committed; write > 0u; --write) {
+                const x86_core_soft_test_cpu_support_v30_memory_expected_transfer *prior = &plan->transfers[write - 1u];
+                if (prior->write &&
+                    address >= prior->address && address-prior->address < prior->bytes) {
                     value = (lib_u8)(prior->value >> (8u*(address-prior->address)));
+                    break;
+                }
             }
             if (fixture->memory[address] != value) return 1;
         }

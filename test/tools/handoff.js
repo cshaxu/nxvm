@@ -110,7 +110,7 @@ async function exercise() {
     await inputs([], original);
     fs.writeFileSync('test/register.cmake', 'modified');
     await inputs([], changed);
-    assert.notEqual(original.probes, changed.probes);
+    assert(!('probes' in original) && !('probes' in changed));
     assert.notEqual(original.fixed, changed.fixed);
 }
 

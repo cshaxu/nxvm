@@ -71,8 +71,8 @@ static void x86_core_soft_test_cpu_v30_block_restart_cpu(x86_core_soft_test_cpu_
         .read_memory = x86_core_soft_test_cpu_v30_block_read, .write_memory = x86_core_soft_test_cpu_v30_block_write,
         .interrupt_pending = x86_core_soft_test_cpu_support_bus_pending, .acknowledge_interrupt = x86_core_soft_test_cpu_support_bus_acknowledge
     };
-    lib_memory_set(&fixture->records, 0,
-        sizeof(*fixture) - lib_offsetof(x86_core_soft_test_cpu_v30_block_fixture, records));
+    lib_memory_set(&fixture->count, 0,
+        sizeof(*fixture) - lib_offsetof(x86_core_soft_test_cpu_v30_block_fixture, count));
     x86_core_soft_test_cpu_support_bus_prepare(&fixture->bus, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture->bus.execution.bus = &provider;
     fixture->bus.execution.bus_context = fixture;

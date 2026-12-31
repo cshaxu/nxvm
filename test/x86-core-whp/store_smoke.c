@@ -64,19 +64,20 @@ HRESULT WINAPI __wrap_WHvTranslateGva(WHV_PARTITION_HANDLE partition, UINT32 vp,
 {
     (void)partition;
     (void)vp;
-    if (flags == WHvTranslateGvaFlagValidateExecute) ++x86_core_whp_test_fetches;
-    if (x86_core_whp_test_deny_execute && flags == WHvTranslateGvaFlagValidateExecute) {
-        result->ResultCode = WHvTranslateGvaResultPrivilegeViolation;
-        return S_OK;
+    if (flags == WHvTranslateGvaFlagValidateExecute) {
+        ++x86_core_whp_test_fetches;
+        if (x86_core_whp_test_deny_execute) {
+            result->ResultCode = WHvTranslateGvaResultPrivilegeViolation;
+            return S_OK;
+        }
     }
     if ((va >> 12u) == 4u) ++x86_core_whp_test_stack_walks;
     if (x86_core_whp_test_denied && (flags & WHvTranslateGvaFlagValidateWrite)) return E_FAIL;
     result->ResultCode = WHvTranslateGvaResultSuccess;
-    *physical = va;
-    if (x86_core_whp_test_apic_page && (va >> 12) == 5u) {
+    if (x86_core_whp_test_apic_page && (va >> 12u) == 5u) {
         *physical = 0xfee00000u + (va & 4095u);
         x86_core_whp_test_apic_translated = *physical == 0xfee00080u;
-    }
+    } else *physical = va;
     return S_OK;
 }
 

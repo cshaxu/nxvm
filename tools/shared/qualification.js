@@ -7,7 +7,7 @@ const { Worker, workerData, isMainThread } = require('node:worker_threads');
 const { desktop } = require('./desktop.js');
 const { execute, executeBatch, inventory, select } = require('./coverage.js');
 const { schedule, split } = require('./schedule.js');
-const { partition, mutations, owner, packages, profiles } = require('./owners.js');
+const { partition, owner, packages, profiles } = require('./owners.js');
 const { hash } = require('./publication.js');
 
 // These integrations consume native binaries under the App or Board label.
@@ -302,6 +302,9 @@ function privateRoot(dir, slot, tree) {
 function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations, graph) {
     const root = privateRoot(work, slot, tree);
     const env = { ...process.env, NXVM_DESKTOP_LAUNCHER: desktop(), NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work };
+    delete env.NXVM_COMMON_BOUNDARIES;
+    if (expected.includes('repository.shared-boundaries') && graph.commonBoundaries)
+        env.NXVM_COMMON_BOUNDARIES = '1';
     if (expected.includes('repository.automation')) {
         env.NXVM_AUTOMATION_COMMANDS = path.join(dir, id + '-automation.txt');
         const commands = [...registrations].filter(([key]) => key.startsWith(graph.id + '.'))
@@ -318,67 +321,44 @@ function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, s
         '--output-junit', path.join(dir, task + '.xml')], expected, env);
 }
 
-// Carry only self-contained mutation checks. Production source checks
-// and every native binary still execute. The verified push binds the
-// original receipt, even when intervening deliveries were App-only.
-function verifierProofs(dir, requests, session, recovery) {
-    const { completed } = require('./recovery.js');
-    const temp = require('./temp.js');
-    const { ledger } = session;
-    const rows = requests.filter(r => r.expected.length === 1 && mutations.has(r.expected[0]));
-    if (!rows.length) return;
-    const key = recovery.probes + ':' + ledger.system;
-    const prior = recovery.reuse && require('./baseline.js').selectBase(undefined, key);
-    const tasks = {};
-    for (const row of rows) {
-        const old = prior?.tasks?.[row.task];
-        const current = ledger.tasks[row.task];
-        if (!current.from && old?.input === current.input &&
-            completed(temp.evidence(path.join(temp.root, old.run)), row, old)) {
-            current.from = old.run;
-            tasks[row.task] = old;
-        }
-    }
-    const reused = Object.keys(tasks);
-    console.log('Verifier history', reused.length, '/', rows.length,
-        recovery.reuse ? 'matched intact proofs' : 'fresh requested');
-    return () => {
-        for (const { task } of rows) {
-            const { input, receipt } = ledger.tasks[task];
-            if (receipt) tasks[task] = { run: path.basename(dir), input, receipt };
-        }
-        return { key, tasks, reused };
-    };
-}
-
 async function prove(dir, supervisor, { chosen, trees, requests, registrations }, jobs = 4, app, layers = [], recovery) {
     const { cmake, ctest } = require('./cmake.js');
     fs.writeFileSync(path.join(dir, 'selection.json'), JSON.stringify(chosen));
     fs.writeFileSync(path.join(dir, 'owners.json'), JSON.stringify(requests));
     const widths = ['x64', 'x86'].filter(width =>
         !app && !layers.length && chosen.some(row => row.id === width + '-default.repository'));
+    for (const row of requests.filter(r => r.expected.includes('repository.shared-boundaries'))) {
+        const profile = row.id.split('.')[0];
+        trees.get(row.id).commonBoundaries = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product'].every(owner =>
+            chosen.some(c => c.id === profile + '.' + owner && c.name === owner + '.test-boundaries'));
+    }
     const { measure, save } = require('./report.js').report(dir, requests, widths);
     let session;
     try {
+        const checks = widths.length === 2 ?
+            require('../nxvm/verification_pair.js').joint(trees, requests, registrations) : null;
+        if (checks) fs.writeFileSync(path.join(dir, 'specialized.json'), JSON.stringify(checks));
         const lanes = Math.min(jobs, widths.length);
         await pool(widths.map((width, i) => ({ width, i })), lanes, async ({ width, i }) => {
             const { root: tree } = trees.get(width + '-default.repository');
+            const targets = !checks ? ['verify-current-specialized-gates'] :
+                i ? checks.separate : [...checks.separate, ...checks.common];
             const budget = String(Math.floor((jobs + lanes - 1 - i) / lanes));
             const request = { owner: 'repository', id: width + '-specialized', slot: 0, task: width + '-checks' };
             await measure(request.task, () => require('./workspace.js').batch(dir, request, async work => {
                 const log = await executeBatch(dir, width + '-checks',
                     [supervisor, '--tray=false', '--timeout', '7200s', '--', desktop(), cmake, '--build', tree,
-                        '--parallel', budget, '--target', 'verify-current-specialized-gates'],
+                        '--parallel', budget, '--target', ...targets],
                     undefined, { ...process.env, NXVM_JOBS: budget, NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work });
-                for (const marker of [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
-                    /Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred/,
-                    /Verified [1-9]\d* code and script files, 29 scalar probes/])
+                const markers = [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
+                    /Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred/];
+                if (!i) markers.push(/Verified [1-9]\d* code and script files, 29 scalar probes/);
+                for (const marker of markers)
                     if (!marker.test(log)) throw new Error('Missing audit marker: ' + marker);
             }));
         });
         session = recovery && require('./recovery.js').session(dir, recovery.source,
             recovery.publication, requests, registrations, jobs, [supervisor, desktop()], recovery.leaves);
-        const proofs = recovery?.probes && verifierProofs(dir, requests, session, recovery);
         const work = session ? requests.filter(r => session.needs(r)) : requests;
         await schedule(work, jobs, request => measure(request.task, async () => {
             const { tree, scratch } = trees.get(request.id);
@@ -392,11 +372,11 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
             }
             session?.done(request);
         }));
-        return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length, verifiers: proofs?.() };
+        return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length, checks };
     } finally {
         session?.save();
         save(session);
     }
 }
 
-module.exports = { prove, validate, privateRoot, discoverTree, verifierProofs, receivers, ownerTrees };
+module.exports = { prove, validate, privateRoot, discoverTree, receivers, ownerTrees };

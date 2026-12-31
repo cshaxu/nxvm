@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
-include("${CMAKE_CURRENT_LIST_DIR}/verify_host_arithmetic.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/verify_instructions.cmake")
 
 function(x86_core_soft_test_check source accepted)
     x86_core_soft_test_host_arithmetic("${source}")

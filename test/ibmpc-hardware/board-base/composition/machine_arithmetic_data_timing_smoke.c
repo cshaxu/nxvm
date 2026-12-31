@@ -2,15 +2,7 @@
 #include "lib/types/scalar_interface.h"
 #include "ibmpc-hardware/board-base/machine_board_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "../board_board_fixture_interface.h"
-
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_ARITHMETIC_DATA_TIMING_RESET_LINEAR 0xfffffff0u
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_ARITHMETIC_DATA_TIMING_RESET_PHYSICAL 0x000ffff0u
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_ARITHMETIC_DATA_TIMING_WINDOW_BYTES 16u
-
-typedef struct ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state {
-    lib_u64 advanced_ticks;
-} ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state;
+#include "timing_fixture.h"
 
 typedef lib_i32 (*ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_setup)(x86_core_base_machine_context *machine, void *opaque);
 
@@ -23,60 +15,16 @@ typedef struct ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     lib_i32 write_memory;
 } ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_word_seed;
 
-static void ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_reset(void *opaque)
-{
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state *state = (ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state *)opaque;
-
-    if (state != LIB_NULL) state->advanced_ticks = 0u;
-}
-
-static void ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_advance(void *opaque,
-    lib_u64 elapsed_ticks)
-{
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state *state = (ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state *)opaque;
-
-    if (state != LIB_NULL) state->advanced_ticks += elapsed_ticks;
-}
-
-static const x86_core_base_machine_execution_provider ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_provider = {
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_reset,
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_advance
-};
-
-static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(x86_core_base_cpu_profile profile,
-    x86_core_base_machine_context **out_machine, ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state *state)
-{
-    const ibmpc_hardware_board_base_config config = { .cpu_profile = profile };
-    x86_core_base_machine_context *machine = LIB_NULL;
-
-    if (out_machine == LIB_NULL || state == LIB_NULL ||
-        ibmpc_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
-        machine == LIB_NULL ||
-        ibmpc_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
-            IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_ARITHMETIC_DATA_TIMING_RESET_LINEAR, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_ARITHMETIC_DATA_TIMING_RESET_PHYSICAL,
-            IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_ARITHMETIC_DATA_TIMING_WINDOW_BYTES) != LIB_STATUS_OK ||
-        ibmpc_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0x00001000u,
-            0x00001000u, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_ARITHMETIC_DATA_TIMING_WINDOW_BYTES) != LIB_STATUS_OK ||
-        !ibmpc_hardware_test_board_base_machine_fixture_bind_freeze_reset(machine,
-            &ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_provider, state)) {
-        x86_core_base_machine_destroy(machine);
-        return 0;
-    }
-    *out_machine = machine;
-    return 1;
-}
-
 static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_run_with_setup(x86_core_base_machine_context *machine,
     const lib_u8 *program, lib_size program_bytes,
-    lib_u64 expected_ticks, ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state *state,
+    lib_u64 expected_ticks, ibmpc_hardware_test_board_base_composition_timing_state *state,
     ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_setup setup, void *opaque)
 {
     const x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result result = { 0 };
-    lib_i32 passed = machine != LIB_NULL && program != LIB_NULL && state != LIB_NULL &&
-        x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
+    lib_i32 passed = x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
         (setup == LIB_NULL || setup(machine, opaque)) &&
-        x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_ARITHMETIC_DATA_TIMING_RESET_LINEAR, program,
+        x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_TIMING_RESET_LINEAR, program,
             program_bytes) == LIB_STATUS_OK &&
         x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
         result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET && result.executed == 1u &&
@@ -87,15 +35,15 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
         lib_c_printf(" timing expected=%llu actual=%llu executed=%llu reason=%d advanced=%llu opcode=%02x\n",
             (unsigned long long)expected_ticks, (unsigned long long)result.ticks,
             (unsigned long long)result.executed, (lib_i32)result.reason,
-            state == LIB_NULL ? 0ull : (unsigned long long)state->advanced_ticks,
-            program == LIB_NULL ? 0u : program[0]);
+            (unsigned long long)state->advanced_ticks,
+            program[0]);
     }
     return passed;
 }
 
 static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_run(x86_core_base_machine_context *machine,
     const lib_u8 *program, lib_size program_bytes,
-    lib_u64 expected_ticks, ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state *state)
+    lib_u64 expected_ticks, ibmpc_hardware_test_board_base_composition_timing_state *state)
 {
     return ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_run_with_setup(machine, program, program_bytes,
         expected_ticks, state, LIB_NULL, LIB_NULL);
@@ -115,7 +63,6 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
 {
     const ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_word_seed *seed = (const ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_word_seed *)opaque;
 
-    if (machine == LIB_NULL || seed == LIB_NULL) return 0;
     return ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EAX, seed->ax) &&
         ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, seed->cx) &&
         ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EDX, seed->dx) &&
@@ -141,9 +88,10 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     static const lib_u8 cwd[] = { 0x99u };
     const lib_u16 memory_value = 1u;
     lib_u32 value;
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(profile, &machine, &state);
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(profile, 16u,
+        &machine, &state);
 
     if (!failed) {
         failed |= !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_run(machine, add_register, sizeof(add_register),
@@ -186,9 +134,9 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
         0x0fu, 0x95u, 0x06u, 0x00u, 0x10u
     };
     lib_u32 value;
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386,
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386, 16u,
         &machine, &state);
 
     if (!failed) {
@@ -226,9 +174,10 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     lib_u32 index;
 
     for (index = 0u; index < sizeof(profiles) / sizeof(profiles[0u]); ++index) {
-        ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state state = { 0u };
+        ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
         x86_core_base_machine_context *machine = LIB_NULL;
-        lib_i32 failed = !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(profiles[index], &machine, &state);
+        lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(profiles[index], 16u,
+            &machine, &state);
 
         if (!failed) {
             failed |= !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_run_with_setup(machine, add_memory,
@@ -254,9 +203,9 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     const ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_word_seed multiplier = {
         0u, 16u, 0u, 0u, 0u, LIB_FALSE
     };
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386,
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386, 16u,
         &machine, &state);
 
     if (!failed) {
@@ -294,10 +243,10 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     };
     const x86_core_base_machine_run_budget insufficient = { 1u, 105u };
     const x86_core_base_machine_run_budget sufficient = { 1u, 106u };
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_run_result result;
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(X86_CORE_BASE_CPU_PROFILE_8086,
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(X86_CORE_BASE_CPU_PROFILE_8086, 16u,
         &machine, &state);
 
     if (!failed) {
@@ -310,9 +259,8 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     x86_core_base_machine_destroy(machine);
     machine = LIB_NULL;
     if (failed) return 1;
-    state.advanced_ticks = 0u;
-    failed |= !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80186, &machine,
-        &state);
+    failed |= !ibmpc_hardware_test_board_base_composition_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80186, 16u,
+        &machine, &state);
     if (!failed) {
         failed |= !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_run_with_setup(machine, not_register,
             sizeof(not_register), 3u, &state, ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_seed_words,
@@ -323,9 +271,8 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     x86_core_base_machine_destroy(machine);
     machine = LIB_NULL;
     if (failed) return 1;
-    state.advanced_ticks = 0u;
-    failed |= !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80286, &machine,
-        &state);
+    failed |= !ibmpc_hardware_test_board_base_composition_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80286, 16u,
+        &machine, &state);
     if (!failed) {
         failed |= !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_run_with_setup(machine, not_register,
             sizeof(not_register), 2u, &state, ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_seed_words,
@@ -344,9 +291,8 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     x86_core_base_machine_destroy(machine);
     machine = LIB_NULL;
     if (failed) return 1;
-    state.advanced_ticks = 0u;
-    failed |= !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine,
-        &state);
+    failed |= !ibmpc_hardware_test_board_base_composition_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386, 16u,
+        &machine, &state);
     if (!failed) {
         failed |= !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_run_with_setup(machine, not_register,
             sizeof(not_register), 2u, &state, ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_seed_words,
@@ -363,7 +309,7 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     if (!failed) {
         failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
             !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_seed_words(machine, (void *)&seed) ||
-            x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_ARITHMETIC_DATA_TIMING_RESET_LINEAR,
+            x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_TIMING_RESET_LINEAR,
                 idiv_memory, sizeof(idiv_memory)) != LIB_STATUS_OK ||
             x86_core_base_machine_run(machine, insufficient, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 0u ||
@@ -409,9 +355,9 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     static const lib_u8 locked_add[] = {
         0xf0u, 0x01u, 0x0eu, 0x00u, 0x10u
     };
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386,
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386, 16u,
         &machine, &state);
 
     if (!failed) {
@@ -441,9 +387,9 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_arithmetic_data_timing
     static const lib_u8 program[] = {
         0x26u, 0x01u, 0x0eu, 0x00u, 0x10u
     };
-    ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_arithmetic_data_timing_prepare(X86_CORE_BASE_CPU_PROFILE_8086,
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(X86_CORE_BASE_CPU_PROFILE_8086, 16u,
         &machine, &state);
 
     if (!failed) {

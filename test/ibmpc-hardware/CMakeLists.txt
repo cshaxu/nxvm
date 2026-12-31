@@ -100,7 +100,5 @@ set_tests_properties(
     ibmpc-hardware.verifier-negative
     ibmpc-hardware.test-manifest
     PROPERTIES LABELS "unit;ibmpc-hardware" TIMEOUT 30)
-# Whole-corpus negative probes copy the corpus and run without competition.
-set_tests_properties(ibmpc-hardware.verifier-negative PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 
 shared_verify_test_links(ibmpc-hardware)

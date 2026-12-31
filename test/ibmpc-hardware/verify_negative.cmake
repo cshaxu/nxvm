@@ -62,29 +62,33 @@ set(ownership_probe "${PROBE_ROOT}/test-ownership")
 file(REMOVE_RECURSE "${ownership_probe}")
 file(MAKE_DIRECTORY "${ownership_probe}/board-at" "${ownership_probe}/nested")
 file(WRITE "${ownership_probe}/CMakeLists.txt" "include(\"\${CMAKE_CURRENT_LIST_DIR}/nested/tests.cmake\")\n")
+function(ibmpc_hardware_test_ownership)
+    set(TEST_ROOT "${ownership_probe}")
+    set(TEST_LAYER ibmpc-hardware)
+    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../verify_test_boundaries.cmake")
+endfunction()
+
+# One real process per verifier checks the failure exit. Exercise the other
+# nested files through the same scanners in this process.
+file(WRITE "${ownership_probe}/nested/tests.cmake" "TARGET_LINK_LIBRARIES(probe PRIVATE app-probe)\n")
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOT=${ownership_probe}" -DTEST_LAYER=ibmpc-hardware
+    -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake"
+    RESULT_VARIABLE result OUTPUT_QUIET ERROR_VARIABLE error)
+if(result EQUAL 0 OR NOT error MATCHES "Outward test link")
+    message(FATAL_ERROR "Nested test link not rejected: ${error}")
+endif()
 foreach(build IN ITEMS
-        "TARGET_LINK_LIBRARIES(probe PRIVATE app-probe)"
         "shared_test_suite(ibmpc-hardware probe LINK app-probe CASES board-base/probe)"
         "lib_test_register(ibmpc-hardware probe app-probe)")
     file(WRITE "${ownership_probe}/nested/tests.cmake" "${build}\n")
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOT=${ownership_probe}" -DTEST_LAYER=ibmpc-hardware
-        -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake"
-        RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
-    if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "Outward test link")
-        message(FATAL_ERROR "Nested test link not rejected: ${output}${error}")
-    endif()
+    lib_test_verify("Outward test link" ibmpc_hardware_test_ownership)
 endforeach()
 file(WRITE "${ownership_probe}/nested/tests.cmake" "")
 file(MAKE_DIRECTORY "${ownership_probe}/board-base")
 file(WRITE "${ownership_probe}/board-base/pic_fixture.h" "")
 foreach(header IN ITEMS ibmpc-hardware/board-base/pic_bus_interface.h ../board-base/pic_fixture.h)
     file(WRITE "${ownership_probe}/board-at/probe.c" "#include \"${header}\"\n")
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOT=${ownership_probe}" -DTEST_LAYER=ibmpc-hardware
-        -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake"
-        RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
-    if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "Outward test component include")
-        message(FATAL_ERROR "Outward fixture not rejected: ${output}${error}")
-    endif()
+    lib_test_verify("Outward test component include" ibmpc_hardware_test_ownership)
 endforeach()
 file(REMOVE "${ownership_probe}/board-at/probe.c")
 
@@ -94,21 +98,20 @@ string(REGEX MATCH "function\\(ibmpc_hardware_add_chip[^)]*\\)[^#]*endfunction\\
 set(build_probe "${PROBE_ROOT}/build-bypass")
 file(REMOVE_RECURSE "${build_probe}")
 file(MAKE_DIRECTORY "${build_probe}/nested")
+function(ibmpc_hardware_test_build)
+    set(CORPUS_ROOT "${build_probe}")
+    include("${real_root}/verify_corpus.cmake")
+endfunction()
 foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
+    file(WRITE "${build_probe}/CMakeLists.txt" "${corpus_probe_cmake}\ninclude(${build_file})\n")
     foreach(statement IN ITEMS
             "TaRgEt_LiNk_LiBrArIeS(ibmpc-hardware-chip-video PRIVATE ibmpc-machine-backend)"
             "LINK_LIBRARIES(ibmpc-machine-backend)"
             "set_property(TARGET ibmpc-hardware-chip-video APPEND PROPERTY LINK_LIBRARIES\n ibmpc-machine-backend)"
             "set_target_properties(ibmpc-hardware-chip-video PROPERTIES INTERFACE_LINK_LIBRARIES\n ibmpc-machine-backend)")
-        file(WRITE "${build_probe}/CMakeLists.txt" "${corpus_probe_cmake}\ninclude(${build_file})\n")
         file(WRITE "${build_probe}/${build_file}" "${statement}\n")
-        execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${build_probe}"
-            -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
-            OUTPUT_VARIABLE output ERROR_VARIABLE error)
-        if(result EQUAL 0 OR NOT "${output}${error}" MATCHES
-                "Forbidden ibmpc-hardware edge|Use explicit ibmpc-hardware target_link_libraries")
-            message(FATAL_ERROR "Build bypass not rejected: ${statement}: ${output}${error}")
-        endif()
+        lib_test_verify("Forbidden ibmpc-hardware edge|Use explicit ibmpc-hardware target_link_libraries"
+            ibmpc_hardware_test_build)
     endforeach()
     file(REMOVE "${build_probe}/${build_file}")
 endforeach()

@@ -2,7 +2,7 @@
 
 static lib_i32 x86_core_base_test_machine_rational_clock_deadline_contract(void)
 {
-    const struct { x86_core_base_machine_clock_ratio ratio; lib_u64 delivered, source; } cases[] = {
+    static const struct { x86_core_base_machine_clock_ratio ratio; lib_u64 delivered, source; } cases[] = {
         {{3u, 2u, 1u}, 1u, 1u}, {{3u, 2u, 1u}, 2u, 1u},
         {{3u, 2u, 1u}, 3u, 2u}, {{1u, 3u, 2u}, 1u, 1u},
         {{1u, 3u, 2u}, 2u, 4u}, {{0u, 0u, 0u}, 5u, 5u},
@@ -47,7 +47,7 @@ static lib_i32 x86_core_base_test_machine_rational_clock_deadline_contract(void)
 
 static lib_i32 x86_core_base_test_machine_rational_clock_selected_horizon(void)
 {
-    const struct {
+    static const struct {
         x86_core_base_machine_clock_ratio ratio;
         lib_u64 ticks;
         lib_u32 phase;
@@ -99,5 +99,7 @@ static lib_i32 x86_core_base_test_machine_clock_observation(void)
 
 lib_i32 main(void)
 {
-    return x86_core_base_test_machine_clock_observation() || x86_core_base_test_machine_rational_clock_deadline_contract() || x86_core_base_test_machine_rational_clock_selected_horizon();
+    return x86_core_base_test_machine_clock_observation() ||
+        x86_core_base_test_machine_rational_clock_deadline_contract() ||
+        x86_core_base_test_machine_rational_clock_selected_horizon();
 }

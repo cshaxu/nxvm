@@ -2,15 +2,7 @@
 #include "lib/types/scalar_interface.h"
 #include "ibmpc-hardware/board-base/machine_board_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "../board_board_fixture_interface.h"
-
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_LINEAR 0xfffffff0u
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_PHYSICAL 0x000ffff0u
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR 0x00001000u
-
-typedef struct ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_state {
-    lib_u64 advanced_ticks;
-} ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_state;
+#include "timing_fixture.h"
 
 typedef struct ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_case {
     x86_core_base_cpu_profile profile;
@@ -20,57 +12,17 @@ typedef struct ibmpc_hardware_test_board_base_composition_legacy_timing_normaliz
     lib_i32 memory;
 } ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_case;
 
-static void ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_reset(void *opaque)
-{
-    ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_state *state = (ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_state *)opaque;
-
-    if (state != LIB_NULL) state->advanced_ticks = 0u;
-}
-
-static void ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_advance(void *opaque, lib_u64 ticks)
-{
-    ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_state *state = (ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_state *)opaque;
-
-    if (state != LIB_NULL) state->advanced_ticks += ticks;
-}
-
-static const x86_core_base_machine_execution_provider ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_provider = {
-    ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_reset, ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_advance
-};
-
-static lib_i32 ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_prepare(x86_core_base_cpu_profile profile,
-    x86_core_base_machine_context **out_machine, ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_state *state)
-{
-    const ibmpc_hardware_board_base_config config = { .cpu_profile = profile };
-    x86_core_base_machine_context *machine = LIB_NULL;
-
-    if (out_machine == LIB_NULL || state == LIB_NULL ||
-        ibmpc_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
-        ibmpc_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
-            IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_LINEAR, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_PHYSICAL, 16u) !=
-            LIB_STATUS_OK ||
-        ibmpc_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
-            IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR, 64u) !=
-            LIB_STATUS_OK ||
-        !ibmpc_hardware_test_board_base_machine_fixture_bind_freeze_reset(machine,
-            &ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_provider, state)) {
-        x86_core_base_machine_destroy(machine);
-        return 0;
-    }
-    *out_machine = machine;
-    return 1;
-}
-
 static lib_i32 ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_run_case(const ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_case *test_case)
 {
     const x86_core_base_machine_run_budget budget = { 1u, 0u };
-    const lib_u16 operand = 2u;
+    /* Overlapping little-endian words at offsets zero and one. */
+    const lib_u8 operands[] = { 2u, 2u, 0u };
     x86_core_base_machine_run_result result = {0};
-    ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = test_case == LIB_NULL || !ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_prepare(test_case->profile,
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(test_case->profile, 64u,
         &machine, &state) || x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_LINEAR,
+        x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_TIMING_RESET_LINEAR,
             test_case->program, test_case->program_bytes) != LIB_STATUS_OK;
 
     if (!failed) {
@@ -78,10 +30,8 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_legacy_timing_normaliz
         ibmpc_hardware_test_board_base_composition_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 2u);
         ibmpc_hardware_test_board_base_composition_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EDX, 0u);
         failed |= test_case->memory && x86_core_base_machine_memory_write(machine,
-            IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR, &operand, sizeof(operand)) != LIB_STATUS_OK;
-        failed |= test_case->memory && x86_core_base_machine_memory_write(machine,
-            IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_OPERAND_LINEAR + 1u, &operand, sizeof(operand)) !=
-            LIB_STATUS_OK;
+            IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_TIMING_OPERAND_LINEAR,
+            operands, sizeof(operands)) != LIB_STATUS_OK;
     }
     if (!failed) {
         failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
@@ -90,7 +40,7 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_legacy_timing_normaliz
             result.elapsed_ticks != test_case->ticks ||
             state.advanced_ticks != test_case->ticks;
     }
-    if (failed && test_case != LIB_NULL) {
+    if (failed) {
         lib_c_printf("legacy timing normalization profile=%d expected=%llu actual=%llu executed=%llu reason=%d advanced=%llu opcode=%02x\n",
             (lib_i32)test_case->profile, (unsigned long long)test_case->ticks,
             (unsigned long long)result.ticks, (unsigned long long)result.executed,
@@ -233,11 +183,11 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_legacy_timing_normaliz
     static const lib_u16 vector[] = { 0x0100u, 0x0000u };
     const x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result result;
-    ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_legacy_timing_normalization_prepare(X86_CORE_BASE_CPU_PROFILE_80186,
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80186, 64u,
         &machine, &state) || x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_LEGACY_TIMING_NORMALIZATION_RESET_LINEAR,
+        x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_TIMING_RESET_LINEAR,
             divide_by_zero, sizeof(divide_by_zero)) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_write(machine, 0u, vector, sizeof(vector)) !=
             LIB_STATUS_OK || x86_core_base_machine_memory_write(machine, 0x0100u,

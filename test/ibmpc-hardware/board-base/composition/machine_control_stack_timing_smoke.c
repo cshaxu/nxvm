@@ -2,15 +2,7 @@
 #include "lib/types/scalar_interface.h"
 #include "ibmpc-hardware/board-base/machine_board_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
-#include "../board_board_fixture_interface.h"
-
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_LINEAR 0xfffffff0u
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_PHYSICAL 0x000ffff0u
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_WINDOW_BYTES 16u
-
-typedef struct ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state {
-    lib_u64 advanced_ticks;
-} ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state;
+#include "timing_fixture.h"
 
 typedef lib_i32 (*ibmpc_hardware_test_board_base_composition_control_stack_timing_setup)(x86_core_base_machine_context *machine, void *opaque);
 
@@ -19,52 +11,9 @@ typedef struct ibmpc_hardware_test_board_base_composition_control_stack_timing_i
     lib_i32 set_overflow;
 } ibmpc_hardware_test_board_base_composition_control_stack_timing_interrupt_setup;
 
-static void ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_reset(void *opaque)
-{
-    ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state *state = (ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state *)opaque;
-
-    if (state != LIB_NULL) state->advanced_ticks = 0u;
-}
-
-static void ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_advance(void *opaque,
-    lib_u64 elapsed_ticks)
-{
-    ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state *state = (ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state *)opaque;
-
-    if (state != LIB_NULL) state->advanced_ticks += elapsed_ticks;
-}
-
-static const x86_core_base_machine_execution_provider ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_provider = {
-    ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_reset,
-    ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_advance
-};
-
-static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_prepare(x86_core_base_cpu_profile profile,
-    x86_core_base_machine_context **out_machine, ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state *state)
-{
-    const ibmpc_hardware_board_base_config config = { .cpu_profile = profile };
-    x86_core_base_machine_context *machine = LIB_NULL;
-
-    if (out_machine == LIB_NULL || state == LIB_NULL ||
-        ibmpc_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
-        machine == LIB_NULL ||
-        ibmpc_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
-            IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_LINEAR, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_PHYSICAL,
-            IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_WINDOW_BYTES) != LIB_STATUS_OK ||
-        ibmpc_hardware_test_board_base_machine_fixture_register_reset_mapping(machine, 0x00001000u,
-            0x00001000u, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_WINDOW_BYTES) != LIB_STATUS_OK ||
-        !ibmpc_hardware_test_board_base_machine_fixture_bind_freeze_reset(machine,
-            &ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_provider, state)) {
-        x86_core_base_machine_destroy(machine);
-        return 0;
-    }
-    *out_machine = machine;
-    return 1;
-}
-
 static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_run(x86_core_base_machine_context *machine,
     const lib_u8 *program, lib_size program_bytes,
-    lib_u64 expected_ticks, ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state *state,
+    lib_u64 expected_ticks, ibmpc_hardware_test_board_base_composition_timing_state *state,
     ibmpc_hardware_test_board_base_composition_control_stack_timing_setup setup, void *opaque)
 {
     const x86_core_base_machine_run_budget budget = { 1u, 0u };
@@ -77,13 +26,12 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_r
             [X86_CORE_BASE_CPU_DEBUG_EIP] = 0xfff0u }
     };
 
-    return machine != LIB_NULL && program != LIB_NULL && state != LIB_NULL &&
-        x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
+    return x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
         x86_core_base_machine_get_cpu_profile(machine, &profile) == LIB_STATUS_OK &&
         (profile >= X86_CORE_BASE_CPU_PROFILE_80286 ||
             x86_core_base_machine_debug_patch_registers(machine, &entry) == LIB_STATUS_OK) &&
         (setup == LIB_NULL || setup(machine, opaque)) &&
-        x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_LINEAR, program,
+        x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_TIMING_RESET_LINEAR, program,
             program_bytes) == LIB_STATUS_OK &&
         x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
         result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET && result.executed == 1u &&
@@ -115,7 +63,6 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_s
     const lib_u16 value = 0x1234u;
 
     (void)opaque;
-    if (machine == LIB_NULL) return 0;
     if (!ibmpc_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ESP, 0x1000u)) return 0;
     return x86_core_base_machine_memory_write(machine, 0x1000u, &value, sizeof(value)) ==
         LIB_STATUS_OK;
@@ -124,7 +71,6 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_s
 static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_seed_loop_not_taken(x86_core_base_machine_context *machine, void *opaque)
 {
     (void)opaque;
-    if (machine == LIB_NULL) return 0;
     if (!ibmpc_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 1u)) return 0;
     return 1;
 }
@@ -135,7 +81,6 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_s
     const lib_u8 nop = 0x90u;
 
     (void)opaque;
-    if (machine == LIB_NULL) return 0;
     if (!ibmpc_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EAX, target)) return 0;
     if (!ibmpc_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ESP, 0x1020u)) return 0;
     return x86_core_base_machine_memory_write(machine, 0x1000u, &target,
@@ -154,7 +99,6 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_s
     const lib_u8 nop = 0x90u;
     lib_u32 vector;
 
-    if (machine == LIB_NULL || setup == LIB_NULL) return 0;
     vector = (lib_u32)setup->vector * 4u;
     if (setup->set_overflow) {
         lib_u32 flags;
@@ -179,7 +123,6 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_s
     const lib_u8 nop = 0x90u;
 
     (void)opaque;
-    if (machine == LIB_NULL) return 0;
     if (!ibmpc_hardware_test_board_base_composition_control_stack_timing_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ESP, 0x1020u)) return 0;
     return x86_core_base_machine_memory_write(machine, 0x1020u, frame,
         sizeof(frame)) == LIB_STATUS_OK &&
@@ -204,9 +147,10 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_t
     static const lib_u8 loop_not_taken[] = { 0xe2u, 0x00u, 0x90u };
     static const lib_u8 jcxz_not_taken[] = { 0xe3u, 0x00u, 0x90u };
     static const lib_u8 hlt[] = { 0xf4u };
-    ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_control_stack_timing_prepare(profile, &machine, &state);
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(profile, 16u,
+        &machine, &state);
 
     if (!failed) {
         failed |= !ibmpc_hardware_test_board_base_composition_control_stack_timing_run(machine, call_near, sizeof(call_near),
@@ -241,7 +185,7 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_t
         x86_core_base_machine_run_result result;
 
         failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_CONTROL_STACK_TIMING_RESET_LINEAR, hlt,
+            x86_core_base_machine_memory_write(machine, IBMPC_HARDWARE_TEST_BOARD_BASE_COMPOSITION_TIMING_RESET_LINEAR, hlt,
                 sizeof(hlt)) != LIB_STATUS_OK ||
             x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -271,9 +215,10 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_t
     lib_u32 index;
 
     for (index = 0u; index < sizeof(profiles) / sizeof(profiles[0u]); ++index) {
-        ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
+        ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
         x86_core_base_machine_context *machine = LIB_NULL;
-        lib_i32 failed = !ibmpc_hardware_test_board_base_composition_control_stack_timing_prepare(profiles[index], &machine, &state);
+        lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(profiles[index], 16u,
+            &machine, &state);
 
         if (!failed) {
             failed |= !ibmpc_hardware_test_board_base_composition_control_stack_timing_run(machine, pusha, sizeof(pusha),
@@ -312,9 +257,10 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_t
     static const lib_u8 pop_memory[] = {
         0x8fu, 0x06u, 0x00u, 0x10u
     };
-    ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_control_stack_timing_prepare(profile, &machine, &state);
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(profile, 16u,
+        &machine, &state);
 
     if (!failed) {
         failed |= !ibmpc_hardware_test_board_base_composition_control_stack_timing_run(machine, call_register, sizeof(call_register),
@@ -363,9 +309,10 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_t
     static const lib_u8 jmp_far[] = {
         0xeau, 0xf5u, 0xffu, 0x00u, 0xf0u
     };
-    ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_control_stack_timing_prepare(profile, &machine, &state);
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(profile, 16u,
+        &machine, &state);
 
     if (!failed) {
         failed |= !ibmpc_hardware_test_board_base_composition_control_stack_timing_run(machine, call_far, sizeof(call_far), call_ticks,
@@ -396,9 +343,10 @@ static lib_i32 ibmpc_hardware_test_board_base_composition_control_stack_timing_t
     static const ibmpc_hardware_test_board_base_composition_control_stack_timing_interrupt_setup int_setup = { 0x20u, 0 };
     static const ibmpc_hardware_test_board_base_composition_control_stack_timing_interrupt_setup int3_setup = { 0x03u, 0 };
     static const ibmpc_hardware_test_board_base_composition_control_stack_timing_interrupt_setup into_setup = { 0x04u, 1 };
-    ibmpc_hardware_test_board_base_composition_control_stack_timing_timing_state state = { 0u };
+    ibmpc_hardware_test_board_base_composition_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_control_stack_timing_prepare(profile, &machine, &state);
+    lib_i32 failed = !ibmpc_hardware_test_board_base_composition_timing_prepare(profile, 16u,
+        &machine, &state);
 
     if (!failed) {
         failed |= !ibmpc_hardware_test_board_base_composition_control_stack_timing_run(machine, int_immediate, sizeof(int_immediate),

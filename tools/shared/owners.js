@@ -60,8 +60,9 @@ const sources = new Set([
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
     'ibmpc-machine.test-ownership',
     'ibmpc-hardware.test-ownership', 'ibmpc-hardware.app-test-support-boundary',
-    'x86-core-soft.cpu/address-span-boundary', 'x86-core-soft.cpu/decode-admission-boundary',
-    'x86-core-soft.cpu/host-arithmetic-boundary', 'x86-core-soft.cpu/stack-frame-boundary',
+    'x86-core-soft.cpu/instructions-boundary',
+    'x86-core-soft.cpu/host-arithmetic-verifier-negative', 'x86-core-soft.cpu/stack-frame-verifier-negative',
+    'ibmpc-hardware.cpu-bus-boundary-negative', 'unit.fdc-boundary-negative',
     'x86-core-soft.machine/chip-boundary'
 ]);
 const scratch = new Map([
@@ -80,15 +81,11 @@ const fixtureDirs = new Map([
 
 const workDirs = new Map([
     ['unit.nxvm-firmware-embedding', 'test/nxvm-firmware-embedding'],
-    ['ibmpc-hardware.cpu-bus-boundary-negative', 'cpu-bus-boundary-negative'],
-    ['unit.fdc-boundary-negative', 'fdc-boundary-negative'],
     ['ibmpc-hardware.test-route-partition-negative', 'route-partition-probe'],
     ['ibmpc-hardware.dependency-dag-negative', 'dependency-dag-negative']
 ]);
 const probeDirs = new Map([
     ['ibmpc-product.corpus-negative', 'corpus-negative'],
-    ['x86-core-soft.cpu/host-arithmetic-verifier-negative', 'host-arithmetic-negative'],
-    ['x86-core-soft.cpu/stack-frame-verifier-negative', 'stack-frame-negative'],
     ['emulator.verifier-negative', 'verifier-probe'],
     ['x86-debug.corpus-negative', 'corpus-negative'],
     ['ibmpc-hardware.verifier-negative', 'verifier-probe'],
@@ -127,6 +124,7 @@ function equivalence({ name, command, properties }, target) {
     } else if (!checks.has(name)) {
         if (!command.includes('-P')) return;
         if (probes.has(name) && name.startsWith(target + '.')) work = '-DTEST_WORK_DIR=' + base;
+        else if (name === 'repository.shared-boundaries') work = '-DTEST_WORK_DIR=' + (graph || cwd) + '/shared-boundaries';
         else if (probeDirs.has(name)) {
             work = '-DPROBE_ROOT=' + base + '/' + probeDirs.get(name);
         } else if (workDirs.has(name)) work = '-DWORK=' + (graph || cwd) + '/' + workDirs.get(name);

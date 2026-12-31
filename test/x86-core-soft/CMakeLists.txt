@@ -161,9 +161,10 @@ shared_test_suite(x86-core-soft control LINK x86-core-soft-cpu CASES
     cpu/cpu_eflags_local
     cpu/cpu_execution_context)
 
+file(MAKE_DIRECTORY "${test_work}/results")
 foreach(profile IN ITEMS 80186 80286 80386)
     set(target "x86-core-soft-inventory-${profile}")
-    add_executable(${target} "cpu/cpu_${profile}_decoder_inventory_runner.c")
+    add_executable(${target} "cpu/cpu_decoder_inventory_runner.c")
     target_link_libraries(${target} PRIVATE x86-core-soft-cpu)
     if(MSVC)
         target_compile_options(${target} PRIVATE /UNDEBUG)
@@ -171,22 +172,17 @@ foreach(profile IN ITEMS 80186 80286 80386)
         target_compile_options(${target} PRIVATE -UNDEBUG)
     endif()
     set(output "${test_work}/results/${profile}-decoder-inventory.json")
-    file(MAKE_DIRECTORY "${test_work}/results")
-    target_compile_definitions(${target} PRIVATE PROJECT_TEST_${profile}_DECODER_PATH="${output}")
-    add_test(NAME "x86-core-soft.cpu/inventory-${profile}" COMMAND "${CMAKE_COMMAND}"
-        "-DRUNNER=$<TARGET_FILE:${target}>" "-DINVENTORY=${output}"
-        "-DLOCAL_COPY=${test_work}/decoder-${profile}.json"
-        -P "${CMAKE_CURRENT_LIST_DIR}/decoder_inventory.cmake")
+    target_compile_definitions(${target} PRIVATE
+        PROJECT_TEST_DECODER_PROFILE=X86_CORE_BASE_CPU_PROFILE_${profile}
+        PROJECT_TEST_DECODER_PATH="${output}")
+    add_test(NAME "x86-core-soft.cpu/inventory-${profile}" COMMAND ${target})
     set_tests_properties("x86-core-soft.cpu/inventory-${profile}" PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
     list(APPEND SHARED_X86_CORE_SOFT_TEST_TARGETS ${target})
 endforeach()
 
-foreach(check IN ITEMS address_span decode_admission host_arithmetic stack_frame)
-    string(REPLACE "_" "-" name "${check}")
-    add_test(NAME "x86-core-soft.cpu/${name}-boundary" COMMAND "${CMAKE_COMMAND}"
-        "-DX86_ROOT=${X86_CORE_ROOT}" -P "${CMAKE_CURRENT_LIST_DIR}/cpu/verify_${check}.cmake")
-    set_tests_properties("x86-core-soft.cpu/${name}-boundary" PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
-endforeach()
+add_test(NAME x86-core-soft.cpu/instructions-boundary COMMAND "${CMAKE_COMMAND}"
+    "-DX86_ROOT=${X86_CORE_ROOT}" -P "${CMAKE_CURRENT_LIST_DIR}/cpu/verify_instructions.cmake")
+set_tests_properties(x86-core-soft.cpu/instructions-boundary PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
 foreach(check IN ITEMS host_arithmetic stack_frame)
     string(REPLACE "_" "-" name "${check}")
     add_test(NAME "x86-core-soft.cpu/${name}-verifier-negative" COMMAND "${CMAKE_COMMAND}"

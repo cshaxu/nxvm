@@ -1,5 +1,4 @@
 #include "lib/types/text_interface.h"
-#include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 #include "ibmpc-hardware/board-base/machine_board_interface.h"
@@ -8,10 +7,8 @@
 static lib_status ibmpc_machine_test_runtime_configure(void *owner, x86_core_base_machine_firmware_context *firmware)
 {
     /* Reset vector to F000:0000. Disable interrupts, then halt. */
-    static const lib_u8 jump[] = {0xea, 0, 0, 0, 0xf0};
-    lib_u8 image[65536] = {0xfa, 0xf4};
+    static const lib_u8 image[65536] = {0xfa, 0xf4, [0xfff0u] = 0xea, [0xfff4u] = 0xf0};
     (void)owner;
-    lib_memory_copy(image + 0xfff0u, jump, sizeof(jump));
     return x86_core_base_machine_firmware_register_immutable_rom(firmware,
         0xf0000u, image, sizeof(image));
 }
@@ -40,7 +37,8 @@ static void ibmpc_machine_test_runtime_release(void *owner)
     ++test->releases;
 }
 
-static void ibmpc_machine_test_runtime_session_contract(ibmpc_hardware_board_base_config config, lib_u32 capability)
+static void ibmpc_machine_test_runtime_session_contract(ibmpc_hardware_board_base_config config,
+    lib_u32 capability, lib_bool supported)
 {
     ibmpc_machine_test_runtime_session_probe test = {0};
     const x86_core_base_machine_firmware_provider firmware = {ibmpc_machine_test_runtime_configure, ibmpc_machine_test_runtime_reset, LIB_NULL};
@@ -51,7 +49,7 @@ static void ibmpc_machine_test_runtime_session_contract(ibmpc_hardware_board_bas
     };
     ibmpc_machine_runtime_instance *session = LIB_NULL;
     lib_status status = ibmpc_machine_runtime_create(&runtime, &construction, &session);
-    if (!(x86_core_base_machine_execution_capabilities() & capability)) {
+    if (!supported) {
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED && session == LIB_NULL &&
             test.core == LIB_NULL && test.releases == 1u);
         return;
@@ -81,7 +79,8 @@ static lib_status ibmpc_machine_test_runtime_after_run(void *owner, x86_core_bas
     return *(lib_status *)owner;
 }
 
-static void ibmpc_machine_test_runtime_exercise(ibmpc_hardware_board_base_config config, lib_u32 capability)
+static void ibmpc_machine_test_runtime_exercise(ibmpc_hardware_board_base_config config,
+    lib_u32 capability, lib_bool supported)
 {
     static const x86_core_base_machine_firmware_provider firmware = {ibmpc_machine_test_runtime_configure, ibmpc_machine_test_runtime_reset, ibmpc_machine_test_runtime_after_run};
     lib_status completion = LIB_STATUS_OK;
@@ -90,9 +89,9 @@ static void ibmpc_machine_test_runtime_exercise(ibmpc_hardware_board_base_config
     x86_core_base_machine_run_result result;
     x86_core_base_cpu_state cpu;
     lib_u32 mask;
-    ibmpc_machine_test_runtime_session_contract(config, capability);
+    ibmpc_machine_test_runtime_session_contract(config, capability, supported);
     lib_status status = ibmpc_hardware_board_base_create(&config, &machine, &board);
-    if (!(x86_core_base_machine_execution_capabilities() & capability)) {
+    if (!supported) {
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED && machine == LIB_NULL &&
             board == LIB_NULL);
         return;
@@ -139,7 +138,6 @@ static void ibmpc_machine_test_runtime_exercise(ibmpc_hardware_board_base_config
 static void ibmpc_machine_test_runtime_check_service_profiles(ibmpc_hardware_board_base_config source)
 {
     const lib_u32 service = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE;
-    if (!(x86_core_base_machine_execution_capabilities() & service)) return;
 
     const lib_u32 sxlv = service | X86_CORE_BASE_MACHINE_CAP_SXLV_EXTERNAL_SMI;
     source.cpu_profile = X86_CORE_BASE_CPU_PROFILE_AM386SXLV;
@@ -168,14 +166,11 @@ static void ibmpc_machine_test_runtime_check_service_profiles(ibmpc_hardware_boa
 
 static void ibmpc_machine_test_runtime_check_routing(ibmpc_hardware_board_base_config config)
 {
-    if (!(x86_core_base_machine_execution_capabilities() & X86_CORE_BASE_MACHINE_CAP_LOCAL_APIC)) return;
     config.required_capabilities = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE | X86_CORE_BASE_MACHINE_CAP_LOCAL_APIC;
     x86_core_base_machine_context *machine = LIB_NULL;
     ibmpc_hardware_board_base_state *board = LIB_NULL;
     lib_test_assert(ibmpc_hardware_board_base_create(&config, &machine, &board) == LIB_STATUS_OK);
-    lib_u8 image[4096] = {0};
-    const lib_u8 jump[] = {0xea, 0x00, 0x01, 0x00, 0x00};
-    lib_memory_copy(image + 0xff0u, jump, sizeof(jump));
+    static const lib_u8 image[4096] = {[0xff0u] = 0xea, [0xff2u] = 0x01};
     lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping(machine,
         0xf0000u, image, sizeof(image)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping_reset_window(
@@ -241,16 +236,20 @@ int main(void)
         .clock_plan.pit = {1u, 1u, 0u},
         .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 25000000u}
     };
-    ibmpc_machine_test_runtime_check_service_profiles(config);
+    const lib_u32 capabilities = x86_core_base_machine_execution_capabilities();
+    const lib_bool budget = (capabilities & X86_CORE_BASE_MACHINE_CAP_INSTRUCTION_BUDGET) != 0u;
+    const lib_bool service = (capabilities & X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE) != 0u;
+    if (service) ibmpc_machine_test_runtime_check_service_profiles(config);
     ibmpc_hardware_board_base_config historical = config;
     historical.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386;
     historical.time_axis = (x86_core_base_machine_time_axis){0};
     historical.instruction_timing.base_ticks = 1u;
-    ibmpc_machine_test_runtime_session_contract(historical, X86_CORE_BASE_MACHINE_CAP_INSTRUCTION_BUDGET);
-    ibmpc_machine_test_runtime_exercise(config, X86_CORE_BASE_MACHINE_CAP_INSTRUCTION_BUDGET);
+    ibmpc_machine_test_runtime_session_contract(historical, X86_CORE_BASE_MACHINE_CAP_INSTRUCTION_BUDGET, budget);
+    ibmpc_machine_test_runtime_exercise(config, X86_CORE_BASE_MACHINE_CAP_INSTRUCTION_BUDGET, budget);
     config.retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
     config.ticks_per_instruction = 0u;
-    ibmpc_machine_test_runtime_exercise(config, X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE);
-    ibmpc_machine_test_runtime_check_routing(config);
+    ibmpc_machine_test_runtime_exercise(config, X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE, service);
+    if (capabilities & X86_CORE_BASE_MACHINE_CAP_LOCAL_APIC)
+        ibmpc_machine_test_runtime_check_routing(config);
     return 0;
 }
