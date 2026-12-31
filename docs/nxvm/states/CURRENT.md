@@ -110,6 +110,27 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 No active NXVM product task.
 
+### M5 Td S216 Four-slot private Windows execution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance after Td S215. |
+| Admission And Approval | Owner requests four slots and isolated desktops at 6a7715c653. |
+| Objective | Align the Windows budget and desktop policy. |
+| Non-goals | No product behavior, ABI, Linux, or coverage changes. |
+| Reference Baseline | 6a7715c653. Independent checkout while presentation work proceeds. |
+| Candidate Proposal | Direct owner instruction. |
+| Files And ABI Surface | Shared execution policy only. Implementation follows separately. |
+| Applicable Rules | Execution and documentation governance. |
+| Verification | Four documentation gates, whitespace and diff review. |
+| Expected Markers | One four-slot ceiling and no interactive desktop fallback. |
+| Asset Needs | None. |
+| Reporting Requirements | Policy, implementation boundary and remote. |
+| Stop Conditions | Conflicting governance allocation. |
+| Exit Criteria | Policy reviewed and recorded. |
+| Original Owner Request | Four slots, all on isolated desktops. |
+| Similar-Issue Sweep | Build, test, delivery and diagnostic routes. |
+
 ### M5 Td S215 Public unit policy
 
 Governance after S214. Owner required unit-only public packages. Closed
