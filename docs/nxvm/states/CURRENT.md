@@ -115,10 +115,10 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Identifier Mode | Continuation after S20 P4. Owner expressly kept T623 open and corrected the requested number to S21. |
 | Admission And Approval | Owner approved the latest ten-tree import, full suite and timing. |
 | Objective | Align the Lib layout probe with the actual single-process test budget. |
-| Non-goals | No production, ABI, user configuration, Linux, media or RunOS task changes. |
+| Non-goals | No behavior, ABI, user configuration, Linux, media or RunOS task changes. |
 | Reference Baseline | NXVM 7ddedddb4d and SoftPC 02c98f1c752b445aa712722322376b80cb409861. |
 | Candidate Proposal | Direct owner request after S20. |
-| Files And ABI Surface | Shared Lib test registration and manifest, Windows delivery and NXVM records. |
+| Files And ABI Surface | Shared Lib test registration and manifest, WHP direct atomic include and manifest after d782d575, local budget alignment, Windows delivery and NXVM records. |
 | Applicable Rules | NXVM reading set, source policy, execution, architecture, coding and documentation. |
 | Verification | Compare five source and test pairs. Time three warm Windows delivery full all runs with eight private slots. |
 | Expected Markers | Unchanged selection, real layout selftest, four layers and installed hashes. |
@@ -128,6 +128,13 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Exit Criteria | Reviewed import, full qualification, timing and remote confirmation. |
 | Original Owner Request | Import current SoftPC public ten directories unchanged and measure full delivery. |
 | Similar-Issue Sweep | Check CTest registration and NXVM scheduling on both widths. |
+
+### M5 Td S220 Temporary storage budget
+
+Governance after S219. Owner permanently raised the dedicated local
+workspace budget to 12 GiB and retained all archives. Check four guides,
+execution policy, documentation gates, diff and remote. Keep path, cache,
+media and isolation rules unchanged. S21 implements the approved limit.
 
 ### M5 Td S219 Eight private slots
 
