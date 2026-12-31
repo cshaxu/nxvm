@@ -46,6 +46,44 @@ symmetric for construction, publication, failure outputs and teardown.
 Apply these boundaries to public and internal includes, build visibility,
 fixtures, checks and documentation as well as production calls.
 
+## Test ownership from L0 through L5
+
+Assign each assertion to the innermost owner that can reproduce the
+behavior through its real contract. Test depth follows the production
+dependency graph. It does not impose serial execution.
+
+- L0 (Common) is the public component unit suite. Subdivide it within
+  each component along its actual dependency edges. Test leaf logic,
+  state transitions, limits and failure outputs at their source. Test
+  a composed unit for the decisions and connections it adds. Keep
+  packages independently runnable with their declared dependencies.
+- L1 through L5 surround that core. L1 owns EXE and DLL unit logic,
+  including their private policies and errors. L2 owns integration.
+  At each wider scope prove the additional interaction or outcome
+  observable there. Define the distinct scope and evidence of any
+  further level before claiming it. See [verification depth](EXECUTION.md#verification-depth)
+  for runnable selections. Checks is orthogonal. Product evidence
+  grades and timing model levels have separate meanings.
+- As scope grows, prefer short representative user journeys with
+  observable outcomes. Exercise lower layers as needed without
+  repeating their assertion matrices. Keep a negative scenario outside
+  only for a distinct risk such as loader compatibility, real host
+  failure, recovery across owners or a user-visible diagnostic.
+  Put exhaustive combinations, contrived inputs and fault permutations
+  at the smallest faithful boundary. Before thinning an outer test,
+  establish equivalent inner coverage and retain each distinct outer
+  obligation.
+
+When a wider test or user finds a defect, identify the first violated
+contract. A missed inner defect is a coverage gap at that owner. Add
+or strengthen the smallest regression there, demonstrate failure before
+the fix and success afterwards, and recheck the original path. Record
+the discovery, owner, regression and results with the fix. Where the
+failure requires real composition or cannot be reproduced in isolation,
+document why and test the narrowest faithful interaction. Record any
+unverified reproduction and remaining gap explicitly. Never substitute
+a mock for a required real-system observation.
+
 ## Windows entry ownership
 
 Repository composition owns three thin CMD entries. Shared facilities own
