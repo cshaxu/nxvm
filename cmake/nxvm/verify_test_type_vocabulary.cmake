@@ -17,10 +17,10 @@ endfunction()
 
 # Exercise each forbidden token independently. A first failure must not mask
 # missing coverage of the pointer, least, fast or size families.
-if(DEFINED probe)
-    check_source("CMakeLists.txt" "\"//\" ${probe} value;")
-    return()
-endif()
+include("${root}/test/lib/support/verify_diagnostic.cmake")
+function(check_probe)
+    check_source("CMakeLists.txt" "\"//\" ${token} value;")
+endfunction()
 set(fixtures "${CMAKE_CURRENT_LIST_DIR}/fixtures")
 file(READ "${fixtures}/test-type-vocabulary-clean.txt" clean)
 check_source("positive fixture" "${clean}")
@@ -32,12 +32,7 @@ if(NOT count EQUAL 29)
     message(FATAL_ERROR "Incomplete scalar negative fixture")
 endif()
 foreach(token IN LISTS probes)
-    execute_process(COMMAND "${CMAKE_COMMAND}"
-        "-DPROJECT_TEST_TYPE_VOCABULARY_SOURCE_DIR=${root}" "-Dprobe=${token}"
-        -P "${CMAKE_CURRENT_LIST_FILE}" RESULT_VARIABLE status ERROR_VARIABLE error)
-    if(status EQUAL 0 OR NOT error MATCHES "Raw scalar ${token} ")
-        message(FATAL_ERROR "Missing scalar rejection for ${token}: ${error}")
-    endif()
+    lib_test_verify("Raw scalar ${token} " check_probe)
 endforeach()
 
 find_program(git git REQUIRED)

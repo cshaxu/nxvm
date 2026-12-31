@@ -7,12 +7,10 @@ endif()
 
 owner_test(ibmpc-hardware ibmpc-hardware.cpu-bus-boundary-negative "${CMAKE_COMMAND}"
     "-DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
-    "-DWORK=${REPOSITORY_TEST_WORK}/cpu-bus-boundary-negative"
     -P "${CMAKE_CURRENT_LIST_DIR}/tests/cpu_bus_boundary_negative.cmake")
 owner_properties(ibmpc-hardware.cpu-bus-boundary-negative PROPERTIES LABELS "unit;ibmpc-hardware" TIMEOUT 600)
 owner_test(ibmpc-hardware unit.fdc-boundary-negative "${CMAKE_COMMAND}"
     "-DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
-    "-DWORK=${REPOSITORY_TEST_WORK}/fdc-boundary-negative"
     -P "${CMAKE_CURRENT_LIST_DIR}/tests/fdc_boundary_negative.cmake")
 owner_properties(unit.fdc-boundary-negative PROPERTIES LABELS "unit;ibmpc-hardware" TIMEOUT 30)
 owner_test(ibmpc-hardware ibmpc-hardware.test-route-partition "${CMAKE_COMMAND}"

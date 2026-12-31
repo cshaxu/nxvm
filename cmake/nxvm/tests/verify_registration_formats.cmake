@@ -11,7 +11,7 @@ endforeach()
 
 function(check profile expected)
     file(WRITE "${root}/test/x86-core-soft/CTestTestfile.cmake"
-        "add_test(${left}x86-core-soft.cpu/inventory-80186${right} \"cmake.exe\" \"-DRUNNER=x86-core-soft-inventory-${profile}.exe\" \"-DINVENTORY=db\" \"-P\" \"test/decoder_inventory.cmake\")\n")
+        "add_test(${left}x86-core-soft.cpu/inventory-80186${right} \"x86-core-soft-inventory-${profile}.exe\")\n")
     execute_process(COMMAND "${CMAKE_COMMAND}"
         "-DPROJECT_UNIT_TEST_CURRENT_TARGETS_FILE=${root}/targets"
         "-DPROJECT_UNIT_TEST_AUXILIARY_TESTS_FILE=${root}/auxiliary"

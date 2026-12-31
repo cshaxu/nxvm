@@ -187,11 +187,17 @@ set(project_fixture_shapes_constructor_sources ${project_fixture_shapes_inventor
     "test/x86-core-soft/machine/machine_protected_iret_smoke.c"
     "test/ibmpc-hardware/board-base/composition/dma_route_rollback_smoke.c"
     "test/ibmpc-hardware/board-base/composition/machine_firmware_capability_smoke.c")
+macro(fixture_read name output)
+    if(NOT DEFINED "fixture_${name}")
+        file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${name}" "fixture_${name}")
+    endif()
+    set(${output} "${fixture_${name}}")
+endmacro()
 foreach(instruction IN ITEMS enter_leave gpr_mov gpr_push_pop legacy_sreg_stack
         les_lds_board les_lds lss_lfs_lgs moffs prefix_attributes push_immediate
         pusha_popa sreg_mov xchg)
     set(receiver "test/ibmpc-hardware/board-base/board_${instruction}_smoke.c")
-    file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${receiver}" content)
+    fixture_read("${receiver}" content)
     if(NOT content MATCHES "support/instruction_fixture[.]h" OR
        NOT content MATCHES "ibmpc_hardware_test_board_base_support_instruction_prepare[ \t\r\n]*\\(" OR
        content MATCHES "ibmpc_hardware_board_base_create[ \t\r\n]*\\(")
@@ -201,13 +207,35 @@ foreach(instruction IN ITEMS enter_leave gpr_mov gpr_push_pop legacy_sreg_stack
 endforeach()
 list(APPEND project_fixture_shapes_constructor_sources
     "test/ibmpc-hardware/board-base/support/instruction_fixture.c")
+# Three historical receivers construct through one private fixture.
+set(timing_root "test/ibmpc-hardware/board-base/composition")
+set(timing_helper "${timing_root}/timing_fixture.h")
+foreach(case IN ITEMS control_stack_timing arithmetic_data_timing legacy_timing_normalization)
+    set(receiver "${timing_root}/machine_${case}_smoke.c")
+    fixture_read("${receiver}" content)
+    if(NOT content MATCHES "timing_fixture[.]h" OR
+       NOT content MATCHES "ibmpc_hardware_test_board_base_composition_timing_prepare[ \t\r\n]*[(]" OR
+       NOT content MATCHES "x86_core_base_machine_reset[ \t\r\n]*[(]" OR
+       content MATCHES "ibmpc_hardware_board_base_create[ \t\r\n]*[(]")
+        message(FATAL_ERROR "Invalid shared timing setup: ${receiver}")
+    endif()
+    list(REMOVE_ITEM project_fixture_shapes_constructor_sources "${receiver}")
+endforeach()
+fixture_read("${timing_helper}" content)
+foreach(operation IN ITEMS ibmpc_hardware_board_base_create x86_core_base_machine_bind_execution_provider
+        x86_core_base_machine_freeze_execution_providers)
+    if(NOT content MATCHES "${operation}[ \t\r\n]*[(]")
+        message(FATAL_ERROR "Timing fixture omits ${operation}")
+    endif()
+endforeach()
+list(APPEND project_fixture_shapes_constructor_sources "${timing_helper}")
 list(LENGTH project_fixture_shapes_constructor_sources project_fixture_shapes_constructor_count)
-if(NOT project_fixture_shapes_constructor_count EQUAL 124)
-    message(FATAL_ERROR "Fixture-shape constructor-source classification must contain 124 entries.")
+if(NOT project_fixture_shapes_constructor_count EQUAL 122)
+    message(FATAL_ERROR "Fixture-shape constructor-source classification must contain 122 entries.")
 endif()
 list(REMOVE_DUPLICATES project_fixture_shapes_constructor_sources)
 list(LENGTH project_fixture_shapes_constructor_sources project_fixture_shapes_constructor_unique_count)
-if(NOT project_fixture_shapes_constructor_unique_count EQUAL 124)
+if(NOT project_fixture_shapes_constructor_unique_count EQUAL 122)
     message(FATAL_ERROR "Fixture-shape constructor-source classification contains a duplicate source.")
 endif()
 
@@ -363,14 +391,14 @@ list(APPEND project_fixture_shapes_machine_sources
     "test/ibmpc-hardware/board-base/board_display_authority_smoke.c"
     "test/ibmpc-hardware/board-base/board_ega_external_port_smoke.c"
 )
+list(APPEND project_fixture_shapes_machine_sources "${timing_helper}")
 list(REMOVE_DUPLICATES project_fixture_shapes_machine_sources)
 list(APPEND project_fixture_shapes_machine_sources
     "test/ibmpc-hardware/board-base/support/instruction_fixture.c"
     "test/ibmpc-hardware/board-base/chips/cpu/support/protected_pic_machine_fixture.h")
 set(project_fixture_shapes_direct_sources)
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_machine_sources)
-    file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
-        project_fixture_shapes_content)
+    fixture_read("${project_fixture_shapes_source}" project_fixture_shapes_content)
     if(project_fixture_shapes_content MATCHES "(x86_core_base_machine_neutral_create|ibmpc_hardware_board_base_create)[ \t\r\n]*\\(")
         list(APPEND project_fixture_shapes_direct_sources "${project_fixture_shapes_source}")
     endif()
@@ -383,8 +411,8 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_direct_sou
         message(FATAL_ERROR "Fixture-shape direct constructor is unclassified: ${project_fixture_shapes_source}")
     endif()
 endforeach()
-if(NOT project_fixture_shapes_direct_count EQUAL 124)
-    message(FATAL_ERROR "Fixture-shape expected 124 classified direct machine constructors, found ${project_fixture_shapes_direct_count}.")
+if(NOT project_fixture_shapes_direct_count EQUAL 122)
+    message(FATAL_ERROR "Fixture-shape expected 122 classified direct machine constructors, found ${project_fixture_shapes_direct_count}.")
 endif()
 
 # These six tests share one public board setup rather than copying a
@@ -398,8 +426,7 @@ set(project_fixture_shapes_public_limit_sources
     "test/ibmpc-hardware/board-base/board_setcc_smoke.c")
 set(project_fixture_shapes_limit_helper
     "test/ibmpc-hardware/board-base/cpu_board_limit_fixture.h")
-file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_limit_helper}"
-    project_fixture_shapes_limit_helper_content)
+fixture_read("${project_fixture_shapes_limit_helper}" project_fixture_shapes_limit_helper_content)
 foreach(operation ibmpc_hardware_board_base_create x86_core_base_machine_freeze_execution_providers
         x86_core_base_machine_reset x86_core_base_machine_debug_patch_registers)
     if(NOT project_fixture_shapes_limit_helper_content MATCHES "${operation}[ \t\r\n]*\\(")
@@ -407,8 +434,7 @@ foreach(operation ibmpc_hardware_board_base_create x86_core_base_machine_freeze_
     endif()
 endforeach()
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_public_limit_sources)
-    file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
-        project_fixture_shapes_content)
+    fixture_read("${project_fixture_shapes_source}" project_fixture_shapes_content)
     if(NOT project_fixture_shapes_content MATCHES "cpu_board_limit_fixture[.]h" OR
         NOT project_fixture_shapes_content MATCHES "ibmpc_hardware_test_board_base_cpu_board_limit_prepare[ \t\r\n]*\\(" OR
         project_fixture_shapes_content MATCHES "ibmpc_hardware_board_base_create[ \t\r\n]*\\(")
@@ -426,8 +452,7 @@ set(project_fixture_shapes_protected_bootstrap_sources
     "test/ibmpc-hardware/board-base/composition/board_protected_16_outer_iret_board_smoke.c"
     "test/ibmpc-hardware/board-base/composition/board_call_gate_privilege_entry_board_smoke.c")
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_protected_bootstrap_sources)
-    file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
-        project_fixture_shapes_content)
+    fixture_read("${project_fixture_shapes_source}" project_fixture_shapes_content)
     if(NOT project_fixture_shapes_content MATCHES "support/protected_16_bootstrap_fixture[.]h" OR
         project_fixture_shapes_content MATCHES "ibmpc_hardware_board_base_create[ \\t\\r\\n]*\\(")
         message(FATAL_ERROR "Fixture-shape protected bootstrap is not uniquely shared: ${project_fixture_shapes_source}")
@@ -435,8 +460,7 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_protected_
 endforeach()
 
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_migrated_sources)
-    file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
-        project_fixture_shapes_content)
+    fixture_read("${project_fixture_shapes_source}" project_fixture_shapes_content)
     if(NOT project_fixture_shapes_content MATCHES "ibmpc_hardware_test_board_base_machine_fixture_bind_freeze_reset" OR
         project_fixture_shapes_content MATCHES "x86_core_base_machine_bind_execution_provider" OR
         project_fixture_shapes_content MATCHES "x86_core_base_machine_freeze_execution_providers")
@@ -445,8 +469,7 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_migrated_s
 endforeach()
 
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_core_owner_sources)
-    file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
-        project_fixture_shapes_content)
+    fixture_read("${project_fixture_shapes_source}" project_fixture_shapes_content)
     if(project_fixture_shapes_content MATCHES "dll-nxvm|support/board_board_fixture" OR
         NOT project_fixture_shapes_content MATCHES "x86_core_base_machine_freeze_execution_providers" OR
         NOT project_fixture_shapes_content MATCHES "x86_core_base_machine_reset")
@@ -454,4 +477,4 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_core_owner
     endif()
 endforeach()
 
-message(STATUS "Fixture-shape contracts passed: 124 classified direct constructors, retaining 97 historical identities (13 share one board instruction fixture) and the separate neutral FPU, shared video, KBC, RTC, board timing, attachment phases, controller authority, DMA competition, Core port rollback, parity, CPU identity, public port-owner, neutral port-registration, public video-rollback, public PIC Machine and independent qualification recipe receivers.")
+message(STATUS "Fixture-shape contracts passed: 122 classified direct constructors, retaining 97 historical identities (13 share one board instruction fixture, three share one timing fixture) and the separate neutral FPU, shared video, KBC, RTC, board timing, attachment phases, controller authority, DMA competition, Core port rollback, parity, CPU identity, public port-owner, neutral port-registration, public video-rollback, public PIC Machine and independent qualification recipe receivers.")

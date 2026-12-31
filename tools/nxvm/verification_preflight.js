@@ -62,7 +62,7 @@ function run(args, report) {
     report.batch = { command, ms: Math.round(performance.now() - start), status: child.status,
         signal: child.signal, passed, stdoutSha256: digest(output) };
     if (child.stderr) process.stderr.write(child.stderr);
-    if (child.error || child.status !== 0 || passed.length !== 19 || new Set(passed).size !== 19 ||
+    if (child.error || child.status !== 0 || passed.length !== 13 || new Set(passed).size !== passed.length ||
         started.length !== passed.length || started.some((name, i) => name !== passed[i])) {
         process.stderr.write(output);
         throw child.error || new Error('failed or incomplete boundary batch');

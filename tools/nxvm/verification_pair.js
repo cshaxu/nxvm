@@ -17,7 +17,7 @@ const graphs = ['x64', 'x86'].map(width => 'build/.ninja/gcc-' + width + '-relea
 function plan(snapshot) {
     const rows = snapshot.rows.filter(r => r.group === 'literal-review');
     const signature = rows.map(r => [r.target, r.file, r.scriptSha256]);
-    if (sha(JSON.stringify(signature)) !== 'dce263201c38d3deb57271b910d6328156710040e9c176996d57a1f75931d241')
+    if (sha(JSON.stringify(signature)) !== '72e103e042c3b3bc94f70b7f6957c2f9dbcd76866a9f505386dda6df12250dcd')
         throw new Error('Static cohort changed. Review scripts and run individual gates.');
     const argumentsOf = row => row.command.replace(/^(?:"[^"]+"|\S+)/, '');
     const base = root.replaceAll('\\', '/');
@@ -80,7 +80,52 @@ function run(report) {
     report.covered = { x64: rows.length, x86: rows.length };
 }
 
-module.exports = { plan, accept, verifyFiles };
+// The two CTest suites include the unmodified source checks before injection.
+// Their success markers are reconciled by the same JUnit reader as native cases.
+function joint(trees, requests, registrations) {
+    for (const width of ['x64', 'x86']) {
+        const dir = trees.get(width + '-default.repository').root;
+        if (path.resolve(dir) !== path.dirname(path.resolve(root, graphs[width === 'x64' ? 0 : 1])))
+            throw Error('Unreviewed qualification graph ' + dir);
+    }
+    const snapshot = inventory(true);
+    const batch = plan(snapshot);
+    const covered = new Set();
+    const base = root.replaceAll('\\', '/');
+    for (const [name, script, targets] of [
+        ['ibmpc-hardware.cpu-bus-boundary-negative', 'cpu_bus', ['verify-core-cpu-pic-authority']],
+        ['unit.fdc-boundary-negative', 'fdc', ['verify-fdc-state-machine-boundary', 'verify-dma-fdc-boundary']]
+    ]) {
+        const row = requests.find(r => r.owner === 'ibmpc-hardware' && r.expected.includes(name));
+        if (!row) continue;
+        const [tool, ...args] = registrations.get(row.id).get(name).command;
+        if (args.join('\n') !== ['-DPROJECT_SOURCE_DIR=' + base, '-P',
+            base + '/cmake/nxvm/tests/' + script + '_boundary_negative.cmake'].join('\n'))
+            throw Error('Changed boundary invocation ' + name);
+        for (const target of targets) {
+            const gate = snapshot.rows.find(r => r.target === target);
+            if (gate?.command?.replaceAll('\\', '/') !== tool + ' -DPROJECT_SOURCE_DIR:PATH=' + base + ' -P ' + base + '/' + gate.file)
+                throw Error('Changed boundary command ' + target);
+            covered.add(target);
+        }
+    }
+    const roots = ['PROJECT_SOURCE_DIR:PATH', 'PROJECT_SOURCE_DIR', 'REPOSITORY_ROOT',
+        'PROJECT_FIXTURE_SHAPES_SOURCE_DIR:PATH', 'PROJECT_TEST_TYPE_VOCABULARY_SOURCE_DIR']
+        .map(key => '-D' + key + '=' + base);
+    roots.push('-DREPOSITORY_ROOT=' + base + ' -DPRODUCT=nxvm');
+    const common = [], separate = [];
+    for (const row of snapshot.rows) {
+        if (row.group === 'different-command') separate.push(row.target);
+        else if (row.group === 'static-batch') continue;
+        else if (!row.file || !roots.some(args => row.command?.endsWith(' ' + args + ' -P ' + base + '/' + row.file)))
+            throw Error('Unreviewed check ' + row.target);
+        else if (!covered.has(row.target)) common.push(row.target);
+    }
+    if (!separate.length || !common.length || !batch.length) throw Error('Incomplete paired checks');
+    return { common, separate, boundaryUnits: [...covered] };
+}
+
+module.exports = { plan, accept, verifyFiles, joint };
 if (require.main === module) {
     const start = performance.now();
     const report = { diagnosticOnly: true };

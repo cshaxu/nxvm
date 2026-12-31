@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.23)
 if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
@@ -48,17 +49,18 @@ foreach(token IN ITEMS
         message(FATAL_ERROR "Board PIC signal contract is missing: ${token}")
     endif()
 endforeach()
-foreach(cpu_file cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions.h
-        cpu_timing.c cpu_timing.h cpu_timing_model.c cpu_trace.h)
-    file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/${cpu_file}" contents)
+include("${PROJECT_SOURCE_DIR}/src/lib/verify_diagnostic.cmake")
+
+# The caller supplies contents in scope so C source semicolons never pass through a list.
+function(nxvm_check_cpu_source cpu_file)
     if(contents MATCHES "core_machine_pic_|ibmpc_hardware_board_base_pic_|shared_pic_|bind_pic|pic8259/")
-        message(FATAL_ERROR "CPU retains a concrete PIC dependency: ${cpu_file}")
+        lib_reject("CPU retains a concrete PIC dependency: ${cpu_file}")
     endif()
     foreach(forbidden_dependency IN ITEMS t_ram t_port core_machine_transaction
             firmware_interrupt software_interrupt)
         string(FIND "${contents}" "${forbidden_dependency}" dependency_position)
         if(NOT dependency_position EQUAL -1)
-            message(FATAL_ERROR "CPU retains a board or firmware dependency: ${cpu_file}")
+            lib_reject("CPU retains a board or firmware dependency: ${cpu_file}")
         endif()
     endforeach()
     string(REGEX MATCHALL "#[ \t]*include[ \t]*[<\"][^>\"]+[>\"]" cpu_includes "${contents}")
@@ -80,9 +82,34 @@ foreach(cpu_file cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions
             continue()
         endif()
         if(NOT cpu_include MATCHES "[<\"](lib/types/[^>\"]+|x86-core-soft/fpu/fpu_interface\\.h|x86-core-soft/cpu/cpu(_interface|_instructions|_timing|_trace)?\\.h)[>\"]$")
-            message(FATAL_ERROR "CPU imports outside its neutral boundary: ${cpu_file}: ${cpu_include}")
+            lib_reject("CPU imports outside its neutral boundary: ${cpu_file}: ${cpu_include}")
         endif()
     endforeach()
+endfunction()
+
+function(nxvm_check_board_source board_source)
+    if(contents MATCHES "executor_cpu(_instructions|_execution)?[ \t\r\n]*(\\.|->)[ \t\r\n]*[a-zA-Z_]")
+        lib_reject("Board bypasses copied CPU operations: ${board_source}")
+    endif()
+    # CPU storage is private to cpu.c; no board header imports its layout.
+    if(NOT board_source STREQUAL "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" AND
+       contents MATCHES "#[ \t]*include[ \t]*[<\"]x86-core-soft/cpu/cpu(_instructions)?\\.h[>\"]")
+        lib_reject("Board imports private CPU layout: ${board_source}")
+    endif()
+endfunction()
+
+function(nxvm_check_board_test board_test)
+    if(contents MATCHES "executor_cpu|machine_cpu_fixture|x86-core-soft/cpu/cpu(_instructions)?\\.h")
+        lib_reject("Migrated board test bypasses CPU boundary: ${board_test}")
+    endif()
+endfunction()
+
+set(cpu_files cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions.h
+        cpu_timing.c cpu_timing.h cpu_timing_model.c cpu_trace.h)
+foreach(cpu_file IN LISTS cpu_files)
+    file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/cpu/${cpu_file}" contents)
+    nxvm_check_cpu_source("${cpu_file}")
+    set("cpu_${cpu_file}" "${contents}")
 endforeach()
 
 foreach(old_file pic.c pic.h pic_interface.h)
@@ -90,8 +117,7 @@ foreach(old_file pic.c pic.h pic_interface.h)
         message(FATAL_ERROR "Duplicate pre-extraction PIC path: ${old_file}")
     endif()
 endforeach()
-foreach(old_file cpu.c cpu.h cpu_interface.h cpu_instructions.c cpu_instructions.h
-        cpu_timing.c cpu_timing.h cpu_timing_model.c cpu_trace.h)
+foreach(old_file IN LISTS cpu_files)
     if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/${old_file}")
         message(FATAL_ERROR "Duplicate pre-extraction CPU path: ${old_file}")
     endif()
@@ -108,16 +134,34 @@ file(GLOB_RECURSE board_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-at/*.h"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.c"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.h")
-list(APPEND board_sources "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/cpu_bus.c")
-foreach(board_source IN LISTS board_sources)
-    file(READ "${board_source}" contents)
-    if(contents MATCHES "executor_cpu(_instructions|_execution)?[ \t\r\n]*(\\.|->)[ \t\r\n]*[a-zA-Z_]")
-        message(FATAL_ERROR "Board bypasses copied CPU operations: ${board_source}")
+file(GLOB_RECURSE board_fixtures
+    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.c"
+    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.h"
+    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.h")
+set(contents "${bus_source}")
+nxvm_check_board_source("${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/cpu_bus.c")
+foreach(consumer IN LISTS board_sources board_fixtures)
+    if(consumer STREQUAL "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/board_advance.c")
+        set(contents "${board_source}")
+    else()
+        file(READ "${consumer}" contents)
     endif()
-    # CPU storage is private to cpu.c; no board header imports its layout.
-    if(NOT board_source STREQUAL "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine.h" AND
-       contents MATCHES "#[ \t]*include[ \t]*[<\"]x86-core-soft/cpu/cpu(_instructions)?\\.h[>\"]")
-        message(FATAL_ERROR "Board imports private CPU layout: ${board_source}")
+    if(NOT consumer IN_LIST board_fixtures)
+        nxvm_check_board_source("${consumer}")
+    endif()
+    if(consumer MATCHES "/src/ibmpc-hardware/board-base/pic_bus\\.(c|h)$")
+        continue()
+    endif()
+    if(contents MATCHES "ibmpc-hardware/chips/pic8259/pic\\.h" OR
+       contents MATCHES "ibmpc-hardware/board-base/pic_bus\\.h" OR
+       contents MATCHES "(shared_pic_(master|slave)|pic_(master|slave))[ \\t]*(\\.|->)device" OR
+       contents MATCHES "irq[0-9]*_source[ \\t]*(\\.|->)(master|slave|irq|asserted)" OR
+       contents MATCHES "(shared_pic_(master|slave)|pic_(master|slave))[ \\t]*(\\.|->)data" OR
+       contents MATCHES "dll-nxvm/devices/pic(_interface)?\\.h")
+        message(FATAL_ERROR "Private/old PIC dependency: ${consumer}")
     endif()
 endforeach()
 foreach(board_test board_lea_smoke.c board_movx_smoke.c
@@ -139,41 +183,7 @@ foreach(board_test board_lea_smoke.c board_movx_smoke.c
         set(board_test_path "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-base/composition/${board_test}")
     endif()
     file(READ "${board_test_path}" contents)
-    if(contents MATCHES "executor_cpu|machine_cpu_fixture|x86-core-soft/cpu/cpu(_instructions)?\\.h")
-        message(FATAL_ERROR "Migrated board test bypasses CPU boundary: ${board_test}")
-    endif()
-endforeach()
-file(GLOB_RECURSE pic_consumers
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.h"
-    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/*.c"
-    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/*.h"
-    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-at/*.c"
-    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-at/*.h"
-    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.c"
-    "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.h")
-foreach(consumer IN LISTS pic_consumers)
-    if(consumer MATCHES "/src/ibmpc-hardware/board-base/pic_bus\\.(c|h)$")
-        continue()
-    endif()
-    file(READ "${consumer}" contents)
-    if(contents MATCHES "ibmpc-hardware/chips/pic8259/pic\\.h" OR
-       contents MATCHES "ibmpc-hardware/board-base/pic_bus\\.h" OR
-       contents MATCHES "(shared_pic_(master|slave)|pic_(master|slave))[ \\t]*(\\.|->)device" OR
-       contents MATCHES "irq[0-9]*_source[ \\t]*(\\.|->)(master|slave|irq|asserted)" OR
-       contents MATCHES "(shared_pic_(master|slave)|pic_(master|slave))[ \\t]*(\\.|->)data" OR
-       contents MATCHES "dll-nxvm/devices/pic(_interface)?\\.h")
-        message(FATAL_ERROR "Private/old PIC dependency: ${consumer}")
-    endif()
+    nxvm_check_board_test("${board_test}")
+    set("test_${board_test}" "${contents}")
 endforeach()
 message(STATUS "CPU/PIC lifecycle and chip boundary: OK")

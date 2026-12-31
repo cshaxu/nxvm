@@ -62,7 +62,6 @@ function workload(args, files) {
                checker === 'test/verify_test_boundaries.cmake') {
         for (const name of code) {
             if (!host.has(name) || checker === 'test/verify_types_boundary.cmake') add(name, 'read');
-            if (!host.has(name)) add(name, 'strings');
         }
     } else if (script === directory + '/verify_corpus.cmake' &&
                /^src\/(x86-core-soft|ibmpc-hardware|ibmpc-machine)$/.test(directory)) {
@@ -74,14 +73,13 @@ function workload(args, files) {
         }
     } else if (chip) {
         for (const name of code.filter(n => n.startsWith('machine/'))) {
-            add(name, 'strings');
             add(name, 'read');
         }
-    } else if (/^test\/x86-core-soft\/cpu\/verify_(address_span|stack_frame|decode_admission|host_arithmetic)\.cmake$/.test(script)) {
+    } else if (script === 'test/x86-core-soft/cpu/verify_instructions.cmake') {
         if (directory !== 'src/x86-core-soft' || !names.includes('cpu/cpu_instructions.c'))
             throw new Error('Unexpected CPU input');
         walks = 0;
-        add('cpu/cpu_instructions.c', /address_span|stack_frame/.test(script) ? 'strings' : 'read');
+        add('cpu/cpu_instructions.c', 'read');
     } else throw new Error('Unreviewed script ' + script);
     return { script, directory, walks, passes };
 }

@@ -96,6 +96,14 @@ function inspect(command) {
     const file = localFile(match[3]);
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     const row = { file, scriptSha256: digest(source) };
+    // This pinned gate adds only the shared diagnostic macro to literal reads.
+    if (file === 'cmake/nxvm/verify_dma_fdc_boundary.cmake' &&
+        row.scriptSha256 === '49edcb80491898f98aaf4d2e3f600dc77ea2c6d51f5e8c7ccf24c886f02c8fba') {
+        const inputs = [...source.matchAll(/^file\(READ "\$\{PROJECT_SOURCE_DIR\}\/([^"]+)"/gm)]
+            .map(m => localFile(m[1]));
+        inputs.push(localFile('src/lib/verify_diagnostic.cmake'));
+        return { ...row, group: 'literal-review', inputs };
+    }
     if (/^\s*(include|execute_process|find_program)\s*\(/im.test(source))
         return { ...row, group: 'nested' };
     if (/assets\/|states\/|\.ini\b/i.test(source)) return { ...row, group: 'live' };
@@ -129,7 +137,7 @@ function inventory(forPair = false) {
         else if (left.dependent || right.dependent) row.group = 'dependent';
         else if (row.target === 'verify-static-source-checks') row.group = 'static-batch';
         else Object.assign(row, inspect(left.command));
-        if (forPair && ['literal-review', 'static-batch'].includes(row.group)) row.command = left.command;
+        if (forPair && (row.file || row.group === 'static-batch')) row.command = left.command;
         for (const input of row.inputs || []) {
             if (!files.has(input)) files.set(input, digest(fs.readFileSync(path.join(root, input))));
         }
