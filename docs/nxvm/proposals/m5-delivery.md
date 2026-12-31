@@ -23,3 +23,13 @@ consumers before retirement. Preserve approved assets and live RunOS work.
 Old launchers remain in use for already-running work until the cutover.
 Coordinate one writer for every tree, the receiver set and Git. No new
 dependency on a neighboring checkout.
+
+## Four verification layers
+
+Use the existing graph, owner inventories and queue. Compare disjoint
+layer selections against e5105398d5 (1202 Common, 226 L1, 142 L2 and
+41 Checks). Keep both ABI trees, dedicated XT/AT and RunOS profiles,
+consumer escalation, unchanged receiver protection and resume checks.
+Test one, multiple and all products, invalid names, overlapping changes,
+report accounting, suite depth and full Windows delivery. Stop on lost
+coverage or unexpected writes. Tool-only work retains the release tag.

@@ -108,6 +108,8 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+No active NXVM product task.
+
 ### M5 Td S214 Windows qualification layers
 
 Identifier Mode: Governance after S213. Owner approved Common, L1, L2 and
@@ -116,6 +118,9 @@ product sets. Baseline e5105398d5. Preserve incremental and parallel
 delivery and all obligations. P1 admission, P2 Shared execution rules,
 P3 review and proposal. Verify four guides, RunOS governance, diff and
 remote. No implementation or artifact change in Td.
+
+Closed after cbe323316e and b2834db4a7. Reviewed four guides, RunOS
+governance, diff and [implementation plan](../proposals/m5-delivery.md#four-verification-layers).
 
 ### M5 Td S213 temporary output policy
 
