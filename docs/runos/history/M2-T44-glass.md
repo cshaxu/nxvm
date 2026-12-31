@@ -3673,3 +3673,36 @@ Native 1080p Glass, DWM 3599/3599, zero timing errors. 3414 Flips,
 32.056/34.041/50.845 ms, motion CPU 51.344 s. Submission to Flip
 p50/p95 8.292/11.886 ms. QPC error -0.06916 percent. No product
 or test LOC change. S28 remains open.
+
+### S28 P20 Rejected pre-latch row search
+
+Keep the single VP. In P17 lite28w, 95 intervals had neither a
+move entry in the preceding scan nor a new issue in the current
+scan. The median next move began 0.095 ms after VSync ACK. ACK
+does not establish when DWM consumed a position. Test reducing
+host work between latch and ACK without changing the clock.
+
+Private candidate only. Between VP entries after a posted Flip,
+search unchanged top and bottom rows of the 32-bit image. Leave
+history and publication untouched. Discard old primary sampling
+proof, recheck host invalidation, unique mapping, WHP dirty state
+and actual raster identity on latch. Fall back to whole scan.
+Temporary scanout unit passed six pixel checks including controlled
+clean result, changed backing content, host invalidation, cancelled
+and out-of-range posts. The first host display was 484 by 918 at
+32 Hz. Exclude that boot. No host setting changes.
+
+Win7 SP1 early20w, 1920 by 1080 at 60 Hz after display recovery,
+Overlay, composition on, 4560 moves, zero DWM timing errors, S5
+and exit zero. All 3410 prechecks reused, median 191 rows.
+Central 60 s, DWM 3599/3599, 3410 Flips, 3401 paints, 56.70
+ROI changes/s, gaps p50/p95/p99/max 16.735/32.040/33.699/65.725
+ms. 68 above 33.3 and three above 50 ms. Issue to Flip p50/p95
+7.554/9.099 ms. QPC +0.17935 percent, process CPU 45.375 s.
+
+Historical lite28w versus early20w, no control rerun. Median
+scan 0.775 to 0.451 ms, scan start to ACK 1.371 to 1.132 ms.
+Scan wall total 2.840 to 1.686 s plus 3.096 s new preparation.
+RTC merges 121 to 159. No pacing gain demonstrated even with
+full reuse. Do not adopt or expand to Vista. Zero production or
+test line delta. No frozen edits. S28 remains open.
