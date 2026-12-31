@@ -156,7 +156,17 @@ if (require.main === module) {
             fs.readFileSync(path.join(slot, '.lease'), 'utf8') !== String(owner.pid))
             throw Error('Unowned test output: ' + slot);
     }
-    check(slot);
+    // The coordinator checks the entire workspace on entry and exit.
+    // Its build children share that check only while the same run owns
+    // the lock. Standalone commands still account for the entire root.
+    const run = process.env.NXVM_QUALIFICATION_DIR;
+    if (!slot && run) {
+        const owner = JSON.parse(fs.readFileSync(path.join(root, '.qualification-lock', 'owner.json')));
+        if (owner.dir !== run || path.dirname(run) !== root) throw Error('Unowned qualification directory');
+        process.kill(owner.pid, 0);
+        checkCache(cache);
+        directory(current);
+    } else check(slot);
     console.log(root.replaceAll('\\', '/'));
 }
 

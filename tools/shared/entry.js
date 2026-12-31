@@ -363,6 +363,7 @@ async function start() {
         acquire();
         owned = true;
         save(path.join(lock, 'owner.json'), { pid: process.pid, dir });
+        process.env.NXVM_QUALIFICATION_DIR = dir;
         receipt.state = await main();
         require('./workspace.js').verify();
         temp.check();
