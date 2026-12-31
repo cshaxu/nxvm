@@ -151,5 +151,5 @@ lib_status dll_runos_product_config_disk(const nxvm_backend_request *request, ch
     const lib_size length = lib_text_length(disk);
     if (length >= capacity) return LIB_STATUS_LIMIT_EXCEEDED;
     lib_memory_copy(path, disk, length + 1u);
-    return lib_base_process_resolve(path, capacity, request->ini_path) ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
+    return lib_base_process_resolve(path, capacity, request->directory) ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
 }

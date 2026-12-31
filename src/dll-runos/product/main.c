@@ -28,42 +28,19 @@ static lib_status dll_runos_product_release_host(void *context)
     return engine->host ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
 }
 
-/* Let Windows scale the guest image. Measure both the work area and
- * window frame in the same logical units when recommending a mode. */
-static lib_u32 dll_runos_product_workspace(void)
-{
-    RECT area;
-    RECT frame = {0};
-    if (!SystemParametersInfoW(SPI_GETWORKAREA, 0, &area, 0) ||
-        !AdjustWindowRectEx(&frame, WS_OVERLAPPEDWINDOW, FALSE, 0))
-        return 0;
-    const LONG width = area.right - area.left - (frame.right - frame.left);
-    const LONG height = area.bottom - area.top - (frame.bottom - frame.top);
-    if (width <= 0 || height <= 0) return 0;
-    return (lib_u32)width | ((lib_u32)height << 16);
-}
-
 static lib_status dll_runos_product_present(void *context, dll_runos_machine_engine *engine,
     emulator_machine_driver driver)
 {
     dll_runos_product_controls *controls = context;
     controls->monitor.context = engine;
-    engine->display.workspace = dll_runos_product_workspace();
-    const emulator_product_definition product = {
-        .build_timestamp = controls->product->build_timestamp,
-        .banner = controls->product->banner,
-        .machine = {.machine = engine, .driver = driver, .bind = dll_runos_product_bind_host, .destroy = dll_runos_product_release_host},
-        .context = controls,
-        .configure = dll_runos_product_configure
+    engine->display.workspace = controls->product->workspace();
+    const nxvm_backend_definition definition = {
+        .whp = LIB_TRUE, .auto_start = LIB_TRUE, .adaptive = LIB_TRUE, .keep_capture = LIB_TRUE,
+        .machine = &(emulator_product_machine){.machine = engine, .driver = driver,
+            .bind = dll_runos_product_bind_host, .destroy = dll_runos_product_release_host},
+        .context = controls, .configure = dll_runos_product_configure
     };
-    return emulator_product_run(&product) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
-}
-
-static lib_bool dll_runos_product_native_console(void)
-{
-    DWORD mode;
-    return GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &mode) &&
-        GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode);
+    return controls->product->run(controls->product->host, &definition) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
 static lib_status dll_runos_product_disk_failure(const char *path, lib_status status)
@@ -145,7 +122,7 @@ static lib_status dll_runos_product_start(const char *path, const dll_runos_prod
         }
         if (status == LIB_STATUS_OK) {
             if (!native) {
-                controls->product->show_banner(controls->product, LIB_TRUE);
+                controls->product->show_banner(controls->product->host, LIB_TRUE);
                 lib_c_printf("WHP x64 preview | %u MiB | Console\n", (unsigned)config->memory_mib);
             }
             if (!native && media)
@@ -182,7 +159,7 @@ static lib_status dll_runos_product_start(const char *path, const dll_runos_prod
     return status;
 }
 
-static lib_i32 dll_runos_product_launch(const nxvm_backend_request *request, lib_bool native)
+static lib_i32 dll_runos_product_launch(const nxvm_backend_request *request)
 {
     if (!(x86_core_base_machine_execution_capabilities() & X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE)) {
         lib_c_fprintf(lib_c_stderr, "runos: host service unsupported\n");
@@ -198,7 +175,7 @@ static lib_i32 dll_runos_product_launch(const nxvm_backend_request *request, lib
     dll_runos_product_controls controls = {
         .product = request->product
     };
-    status = dll_runos_product_start(path, &config, &controls, native);
+    status = dll_runos_product_start(path, &config, &controls, request->product->native_console);
     if (status == LIB_STATUS_OK) return 0;
     lib_c_fprintf(lib_c_stderr, "runos: machine failed (%d)\n", (lib_i32)status);
     return 1;
@@ -212,10 +189,8 @@ static lib_i32 dll_runos_product_run(const nxvm_backend_request *request)
         .Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION,
         .ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED
     };
-    /* Match the guest scanout to physical pixels before the first window. */
-    (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     (void)SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &qos, sizeof(qos));
-    return dll_runos_product_launch(request, dll_runos_product_native_console());
+    return dll_runos_product_launch(request);
 }
 
 NXVM_BACKEND_DEFINE("RunOS", dll_runos_product_run)

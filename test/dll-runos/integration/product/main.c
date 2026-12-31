@@ -11,7 +11,7 @@ int main(int argc, char **argv)
         return backend->launch(&(nxvm_backend_request){.argc = argc, .argv = argv});
     exe_nxvm_config config;
     lib_status status = exe_nxvm_config_load(&config, argc, argv);
-    lib_i32 result = status == LIB_STATUS_OK ? exe_nxvm_product_launch(backend, &config.request, __DATE__ " " __TIME__) : 2;
+    lib_i32 result = status == LIB_STATUS_OK ? exe_nxvm_product_launch(backend, &config, __DATE__ " " __TIME__) : 2;
     lib_release(config.document);
     return result;
 }

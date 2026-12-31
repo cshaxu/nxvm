@@ -12,6 +12,6 @@ typedef struct dll_runos_product_controls {
 } dll_runos_product_controls;
 
 lib_status dll_runos_product_configure(void *context, emulator_machine *machine,
-    emulator_session_options *out);
+    emulator_session_command_provider *command, kvm_base_hotkey_registry *hotkeys);
 
 #endif

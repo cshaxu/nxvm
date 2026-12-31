@@ -312,13 +312,13 @@ static DWORD dll_runos_test_integration_product_window_mode(HANDLE process, BOOL
 
 static DWORD dll_runos_test_integration_product_monitor(HANDLE process)
 {
-    const char *status[] = {"Neko's x86 Virtual Machine [0.5.623.4]",
+    const char *status[] = {"Neko's x86 Virtual Machine [0.5.623.6]",
         "Copyright (c) 2012-2026 Xu Ha.", "Built on ", "Current Machine: RunOS (x64, WHP)",
         "Type 'help' to view available commands and hotkeys.", ">", NULL};
     DWORD error = dll_runos_test_integration_product_expect(process, status);
     if (error) return error;
     const char *screen = dll_runos_test_integration_product_screen;
-    const char *banner = lib_text_find_substring(screen, "Machine [0.5.623.4]");
+    const char *banner = lib_text_find_substring(screen, "Machine [0.5.623.6]");
     if (lib_text_find_substring(screen, "Machine ") != banner ||
         lib_text_find_substring(banner + 1, "Machine ") ||
         lib_text_find_substring(screen, "While the machine is running:") ||

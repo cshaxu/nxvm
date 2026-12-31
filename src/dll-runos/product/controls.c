@@ -46,8 +46,7 @@ static void dll_runos_product_note_runtime(void *context, emulator_session_machi
     emulator_session_machine_state completed, emulator_session_command_result *out)
 {
     if (completed == EMULATOR_SESSION_MACHINE_RUNNING) {
-        const dll_runos_product_controls *controls = context;
-        controls->product->prompt(context, out);
+        out->arm_prompt = LIB_TRUE;
         return;
     }
     emulator_product_monitor_provider_note_runtime(context, prior, completed, out);
@@ -70,26 +69,22 @@ static void dll_runos_product_note_runtime(void *context, emulator_session_machi
 }
 
 lib_status dll_runos_product_configure(void *context, emulator_machine *machine,
-    emulator_session_options *session)
+    emulator_session_command_provider *command, kvm_base_hotkey_registry *hotkeys)
 {
     dll_runos_product_controls *controls = context;
     emulator_product_monitor_provider *monitor = &controls->monitor;
     controls->keys.machine = machine;
     lib_status status = ibmpc_product_hotkey_configure(&controls->keys, monitor);
     if (status != LIB_STATUS_OK) return status;
-    *session = (emulator_session_options){
-        .command = {
-            .context = monitor,
-            .reject_line = emulator_product_monitor_provider_reject_line,
-            .submit_line = dll_runos_product_submit,
-            .note_runtime = dll_runos_product_note_runtime,
-            .handle_window_close = dll_runos_product_handle_window_close,
-            .note_viewport = dll_runos_product_note_viewport,
-            .handle_hotkey = dll_runos_product_handle_hotkey
-        }
+    *command = (emulator_session_command_provider){
+        .context = monitor,
+        .reject_line = emulator_product_monitor_provider_reject_line,
+        .submit_line = dll_runos_product_submit,
+        .note_runtime = dll_runos_product_note_runtime,
+        .handle_window_close = dll_runos_product_handle_window_close,
+        .note_viewport = dll_runos_product_note_viewport,
+        .handle_hotkey = dll_runos_product_handle_hotkey
     };
-
-    return controls->product->present(controls->product, session, &controls->keys.registry,
-        (nxvm_backend_policy){.whp = LIB_TRUE, .auto_start = LIB_TRUE,
-            .adaptive = LIB_TRUE, .keep_capture = LIB_TRUE});
+    *hotkeys = controls->keys.registry;
+    return LIB_STATUS_OK;
 }
