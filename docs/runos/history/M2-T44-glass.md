@@ -3273,3 +3273,49 @@ a median 3.354 and 1.987 ms after the silent interval starts.
 Do not classify all gaps as late GPU work. No CPU affinity,
 priority, clock or service changes. Production and test LOC delta
 zero for this evidence. S28 remains open.
+
+### S28 composition transitions and Vista preemption
+
+Read 44 completed guest motion buffers with the six DWM counters
+after word 36500, monotonic late counts and submitted within 30 of
+frame. Exclude incompatible scheduler layouts. Collapse repeated
+frame observations. Count consecutive advances where refresh delta
+equals twice frame delta, at least 12 frames, including startup
+and tail outside the central window. This is a descriptive screen.
+
+18 runs across 14 files. Win7 observed returns after 145, 145,
+151, 151, 153, 153, 156 and 158 frames. wrap28w still at half
+cadence after 608 frames at end of record. Vista wide24v resumed
+after 149, 417 and 194 frames. Six other Vista episodes run to
+the last observation, including filter28v after move 4229.
+Late frames in the preceding 60 moves range from zero to 25.
+wrap28w added 11 before entry and just one over the 608 frames.
+Zero new late counts during 150 or more half-rate frames did
+not guarantee recovery. No fixed time or late-count rule inferred.
+
+Four earlier Vista scheduler captures, central complete moves longer
+than 30 ms by TSC. Longest interval off CPU in Ready state for
+47/47 et26v, 38/38 life26v, 51/51 own26v and 56/56 svc26v.
+191 WrPreempted and one WrDispatchInt. Do not infer service
+ownership from the first switch alone.
+
+Vista SP2 sched28c, diagnostic Overlay, hardware composition on,
+4560 moves, zero timing errors, normal S5. Initial elevation missed
+and a later malformed launch concatenated two commands. Discard
+sched28v/b. The second screen reader overlapped the first 34.49 s
+of sched28c. Use only for diagnosis. 3429 Flips, 3418 ROI changes,
+gap p95/p99/max 25.552/40.977/149.726 ms, CPU 51.813 s.
+The VP buffer ends 66.39 s after central start. ETW start, stop and
+lost counts zero. In the central 60 s, ten slow moves. In nine the
+longest Ready interval started with a switch from priority 8 to
+DWM at 15. The thread switching back to the mover belonged to
+WMIADAP twice and a shared service process seven times. The other
+switch was 8 to 10, sidebar then Explorer at return. Thread IDs
+use snapshot mapping. No proof of continuous execution by any
+one service. Keep guest policy and single VP intact.
+
+FRAME_REMAINING reads use Q16 values 0 through 65536. The shared
+diagnostic tag also carries GPU durations with a nonzero high
+byte. All 4658 records across the session have a nonzero high
+byte, hence no such raster read. Do not change the raster clock
+on this evidence. No production or test source changes in P10.
