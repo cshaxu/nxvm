@@ -11,9 +11,8 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/x86-core-soft" x86-core-soft)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/dll-raidenii" myraidenii)
 endif()
-find_program(MYRAIDENII_NODE NAMES node REQUIRED)
 add_test(NAME myraidenii.unit.tools.rom-inventory
-    COMMAND "${MYRAIDENII_NODE}" "${CMAKE_CURRENT_LIST_DIR}/tools/rom_inventory_smoke.js"
+    COMMAND node "${CMAKE_CURRENT_LIST_DIR}/tools/rom_inventory_smoke.js"
         "${CMAKE_CURRENT_BINARY_DIR}/rom-inventory")
 set_tests_properties(myraidenii.unit.tools.rom-inventory PROPERTIES
     LABELS "unit;myraidenii" TIMEOUT 60)
