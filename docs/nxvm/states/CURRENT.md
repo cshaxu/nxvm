@@ -108,7 +108,15 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 Td S227 Build foundation and private desktop policy
+
+Governance after S226 at owner request against f52ee4df8d. P1 admits
+review across NXVM, MyNES, MyRaidenII and RunOS. Shared P2 aligns
+execution and architecture for all levels, independent tests and retries.
+NXVM P3 records the audit. Preserve package independence, eight slots,
+all proofs and direct user control of the interactive desktop. Review
+actual commands and S63 receipts, four documentation gates, links,
+whitespace and remote. No implementation, artifact or ABI changes.
 
 ### M5 Td S226 App path ownership
 
