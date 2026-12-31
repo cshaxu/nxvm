@@ -22,7 +22,7 @@ endfunction()
 
 # Select CNG or the portable provider without changing the public contract.
 function(lib_base_sources root output)
-    set(native clock.c input.c process.c sync.c)
+    set(native clock.c input.c module.c process.c sync.c)
     foreach(host IN ITEMS linux win32)
         set(expected ${native})
         if(host STREQUAL "win32")

@@ -9,11 +9,22 @@
 
 #define EXE_NXVM_CONFIG_MAX_BYTES (64u * 1024u)
 
+#ifdef _WIN32
+#define EXE_NXVM_MODULE_KIND "DLL"
+#else
+#define EXE_NXVM_MODULE_KIND "shared object"
+#endif
+
 static lib_bool exe_nxvm_backend_name(const char *name)
 {
     const lib_size length = lib_text_length(name);
+#ifdef _WIN32
     if (length <= 4u || !lib_base_text_ascii_equal(name + length - 4u, ".dll"))
         return LIB_FALSE;
+#else
+    if (length <= 3u || lib_text_compare(name + length - 3u, ".so"))
+        return LIB_FALSE;
+#endif
     for (const char *p = name; *p; ++p)
         if (lib_text_find_character("\\/:*?\"<>|", *p)) return LIB_FALSE;
     return LIB_TRUE;
@@ -32,7 +43,7 @@ static const char *exe_nxvm_setting(exe_nxvm_config *config, const char *key, co
 {
     if (!lib_text_compare(key, "backend")) {
         if (config->backend) return "duplicate option";
-        if (!exe_nxvm_backend_name(value)) return "expected a DLL filename without a path";
+        if (!exe_nxvm_backend_name(value)) return "expected a " EXE_NXVM_MODULE_KIND " filename without a path";
         config->backend = value;
         return LIB_NULL;
     }
@@ -86,7 +97,7 @@ static lib_status exe_nxvm_parse(exe_nxvm_config *config)
         const lib_ini_kind kind = lib_ini_next(&cursor, &key, &value);
         if (kind == LIB_INI_END)
             return config->backend ? LIB_STATUS_OK :
-                exe_nxvm_invalid("common", "backend", LIB_NULL, "missing DLL filename");
+                exe_nxvm_invalid("common", "backend", LIB_NULL, "missing " EXE_NXVM_MODULE_KIND " filename");
         if (kind == LIB_INI_INVALID)
             return exe_nxvm_invalid(section, LIB_NULL, LIB_NULL, "malformed INI entry");
         if (kind == LIB_INI_SECTION) {

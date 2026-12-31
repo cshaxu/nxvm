@@ -383,6 +383,9 @@ static lib_win32_dword LIB_WIN32_WINAPI lib_window_win32_worker(void *opaque)
     lib_i32 initial_width;
     lib_i32 initial_height;
 
+    /* Guest keys are physical. Avoid attaching a text service to this
+       transient worker and waiting for its broker during DestroyWindow. */
+    (void)lib_win32_imm_disable_ime(0);
     lib_win32_zero_memory(&klass, sizeof(klass));
     klass.style = LIB_WIN32_CS_DBLCLKS;
     klass.lpfnWndProc = lib_window_win32_proc;

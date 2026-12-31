@@ -321,7 +321,7 @@ lib_test_source(base/linux/mixed.c "lib_win32_handle handle;\n" "Wrong native pr
 # Check both selected lists independently of the signature checks.
 file(MAKE_DIRECTORY "${fixture}/base/linux" "${fixture}/base/win32")
 foreach(host IN ITEMS linux win32)
-    set(expected base/${host}/clock.c base/${host}/input.c base/${host}/process.c base/${host}/sync.c)
+    set(expected base/${host}/clock.c base/${host}/input.c base/${host}/module.c base/${host}/process.c base/${host}/sync.c)
     if(host STREQUAL "linux")
         list(APPEND expected base/sha256.c)
     else()

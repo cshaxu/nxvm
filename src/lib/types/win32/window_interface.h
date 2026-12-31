@@ -3,6 +3,8 @@
 
 /* Win32 window, pointer and drawing declarations. */
 #include <windows.h>
+#include <imm.h>
+#define lib_win32_imm_disable_ime ImmDisableIME
 
 typedef TIMERPROC lib_win32_timer_proc;
 typedef RAWINPUT lib_win32_raw_input;

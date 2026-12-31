@@ -30,7 +30,10 @@ foreach(tree IN ITEMS src test)
     set_tests_properties(${name} PROPERTIES LABELS "exe-nxvm;unit" TIMEOUT 30)
 endforeach()
 
-add_test(NAME exe-nxvm.services COMMAND "${CMAKE_COMMAND}"
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(elf_options -DELF=1 "-DNM=${CMAKE_NM}")
+endif()
+add_test(NAME exe-nxvm.services COMMAND "${CMAKE_COMMAND}" ${elf_options}
     "-DIMAGE=$<TARGET_FILE:exe-nxvm>" "-DOBJDUMP=${CMAKE_OBJDUMP}" "-DWIDTH=${repository_width}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_services.cmake")
 set_tests_properties(exe-nxvm.services PROPERTIES LABELS "exe-nxvm;unit" TIMEOUT 30)

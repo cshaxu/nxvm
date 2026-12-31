@@ -5,7 +5,9 @@
 #include "exe-nxvm/version.h"
 #include "lib/types/file_interface.h"
 #include "lib/types/text_interface.h"
+#ifdef _WIN32
 #include "lib/types/os_window_interface.h"
+#endif
 #include "emulator/session/session_interface.h"
 #include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
@@ -125,6 +127,7 @@ static lib_i32 exe_nxvm_run(const struct exe_nxvm_host *host, const nxvm_backend
 
 static lib_u32 exe_nxvm_workspace(void)
 {
+#ifdef _WIN32
     (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     RECT area;
     RECT frame = {0};
@@ -135,18 +138,26 @@ static lib_u32 exe_nxvm_workspace(void)
     const LONG height = area.bottom - area.top - (frame.bottom - frame.top);
     if (width <= 0 || height <= 0) return 0;
     return (lib_u32)width | ((lib_u32)height << 16);
+#else
+    return 0;
+#endif
 }
 
 lib_i32 exe_nxvm_product_launch(const nxvm_backend_descriptor *backend,
     exe_nxvm_config *config, const char *build_timestamp)
 {
+#ifdef _WIN32
     DWORD mode;
+#endif
     const struct exe_nxvm_host host = {config, build_timestamp};
     const nxvm_backend_product product = {
         .host = &host, .machine = backend->identity, .run = exe_nxvm_run,
         .show_banner = exe_nxvm_show_banner, .workspace = exe_nxvm_workspace,
+#ifdef _WIN32
         .native_console = GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &mode) &&
-            GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode)};
+            GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode)
+#endif
+    };
     config->request.product = &product;
     const lib_i32 result = backend->launch(&config->request);
     config->request.product = LIB_NULL;

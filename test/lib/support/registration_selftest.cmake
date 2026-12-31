@@ -81,6 +81,8 @@ set_property(TARGET native_helper PROPERTY INTERFACE_LINK_OPTIONS "-Wl,-Map=test
 lib_test_verify("" lib_test_check_unit_links native_inherited)
 lib_test_verify("" lib_check_native_link base bcrypt)
 lib_test_verify("" lib_check_native_link window gdi32)
+lib_test_verify("" lib_check_native_link window imm32)
+lib_test_verify("Unadmitted link" lib_check_native_link console imm32)
 lib_test_verify("Unadmitted link" lib_check_native_link console bcrypt)
 lib_test_verify("Unadmitted link" lib_check_native_link frontend user32)
 lib_test_link_probe(inner console lib-base "")

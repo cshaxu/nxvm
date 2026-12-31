@@ -59,7 +59,7 @@ typedef struct nxvm_backend_descriptor {
     lib_u32 size;
     char abi[24];
     const char *identity;
-    const char *build_timestamp; /* DLL provenance, never the product release. */
+    const char *build_timestamp; /* Module provenance, never the product release. */
     lib_i32 (*launch)(const nxvm_backend_request *request);
 } nxvm_backend_descriptor;
 
@@ -72,14 +72,20 @@ _Static_assert(sizeof(nxvm_backend_pair) == 3 * sizeof(void *) &&
     offsetof(nxvm_backend_request, pairs) == 4 * sizeof(void *) &&
     sizeof(nxvm_backend_descriptor) == (sizeof(void *) == 8 ? 56 : 40) &&
     offsetof(nxvm_backend_descriptor, identity) == (sizeof(void *) == 8 ? 32 : 28),
-    "Review the Windows launch ABI before changing layout");
+    "Review the native launch ABI before changing layout");
 
 typedef const nxvm_backend_descriptor *(*nxvm_backend_query_fn)(void);
 
 const nxvm_backend_descriptor *nxvm_backend_query(void);
 
+#ifdef _WIN32
+#define NXVM_BACKEND_EXPORT __declspec(dllexport)
+#else
+#define NXVM_BACKEND_EXPORT __attribute__((visibility("default")))
+#endif
+
 #define NXVM_BACKEND_DEFINE(id, fn) \
-    __declspec(dllexport) const nxvm_backend_descriptor *nxvm_backend_query(void); \
+    NXVM_BACKEND_EXPORT const nxvm_backend_descriptor *nxvm_backend_query(void); \
     const nxvm_backend_descriptor *nxvm_backend_query(void) \
     { \
         static const nxvm_backend_descriptor descriptor = { \
