@@ -108,12 +108,15 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+No active NXVM product task.
+
 ### M5 Td S219 Eight private slots
 
 Governance after S218. Owner approved eight slots directly with private
 desktops and no smaller-budget comparison. Review execution policy, all
 four guides, diff and remote. Leave deadlines, isolation and coverage
 intact. S11 implements the new ceiling. No artifact changes in Td.
+Closed after 72c215ab5f. Four documentation gates and remote passed.
 
 ### M5 Td S218 RunOS volume policy
 
