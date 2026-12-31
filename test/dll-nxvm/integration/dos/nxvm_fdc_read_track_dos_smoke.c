@@ -288,6 +288,5 @@ lib_i32 main(lib_i32 argc, char **argv)
     printf("NXVM:FDC-MOTOR:DOS:OK\n");
     printf("NXVM:DMA-GRANT:DOS:OK\n");
     printf("NXVM:FDC:DOS:OK\n");
-    printf("NXVM:FDC:DOS:OK\n");
-    printf("NXVM:FDC:DOS:OK\n"); return 0;
+    return 0;
 }

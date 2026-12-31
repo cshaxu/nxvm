@@ -115,8 +115,7 @@ int main(int argc, char **argv)
     bytes = LIB_NULL;
     if (lib_storage_file_read_owned(protected_path, sizeof(sentinel), &bytes, &count) !=
             LIB_STATUS_OK || count != sizeof(sentinel) ||
-        ((lib_u8 *)bytes)[0] != sentinel[0] || ((lib_u8 *)bytes)[1] != sentinel[1] ||
-        ((lib_u8 *)bytes)[2] != sentinel[2]) goto done;
+        lib_memory_compare(bytes, sentinel, count) != 0) goto done;
     result = 0;
 done:
     if (protected_path[0] != '\0') (void)DeleteFileA(protected_path);

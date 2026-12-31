@@ -15,13 +15,9 @@ static lib_i32 dll_nxvm_test_integration_dos_verify(const char *directory, const
         return -1;
     }
     session = ini_session.session;
-    if (
-        ibmpc_machine_test_runtime_support_session_running(session)) {
-        ibmpc_machine_test_backend_setup_ini_session_close(&ini_session);
-        return 1;
-    }
-    (void)ibmpc_machine_test_runtime_support_session_reset(session);
-    if (ibmpc_machine_test_runtime_support_session_eject_floppy(session) ||
+    if (ibmpc_machine_test_runtime_support_session_running(session) ||
+        !ibmpc_machine_test_runtime_support_session_reset(session) ||
+        ibmpc_machine_test_runtime_support_session_eject_floppy(session) ||
         ibmpc_machine_test_runtime_support_session_eject_disk(session) ||
         ibmpc_machine_runtime_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
         vector.cs != 0xf000u || vector.ip != 0xfff0u) {

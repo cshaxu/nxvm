@@ -21,14 +21,15 @@ static lib_u32 dll_nxvm_test_integration_hdd_hdc_hdd_boot_partition_lba(const ib
     lib_u8 entry[4];
     ibmpc_hardware_board_base_media_result result;
 
-    if (session == LIB_NULL || ibmpc_machine_test_runtime_support_session_read_disk(session, DLL_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_PARTITION_TABLE_OFFSET +
+    if (ibmpc_machine_test_runtime_support_session_read_disk(session, DLL_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_PARTITION_TABLE_OFFSET +
         DLL_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_PARTITION_LBA_OFFSET, entry, sizeof(entry), &result) !=
         LIB_STATUS_OK || result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) return 0u;
     return (lib_u32)entry[0u] | ((lib_u32)entry[1u] << 8u) |
         ((lib_u32)entry[2u] << 16u) | ((lib_u32)entry[3u] << 24u);
 }
 
-static lib_i32 dll_nxvm_test_integration_hdd_hdc_hdd_boot_matches_partition_vbr(const ibmpc_machine_runtime_instance *session)
+static lib_i32 dll_nxvm_test_integration_hdd_hdc_hdd_boot_matches_partition_vbr(const ibmpc_machine_runtime_instance *session,
+    const ibmpc_machine_test_runtime_support_session_view *view)
 {
     lib_u8 boot_sector[DLL_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_BYTES];
     lib_u32 partition_lba;
@@ -36,8 +37,7 @@ static lib_i32 dll_nxvm_test_integration_hdd_hdc_hdd_boot_matches_partition_vbr(
     ibmpc_hardware_board_base_media_result result;
     lib_size index;
 
-    if (session == LIB_NULL || ibmpc_machine_test_runtime_support_session_observe(session).core == LIB_NULL ||
-        x86_core_base_machine_debug_read_memory(ibmpc_machine_test_runtime_support_session_observe(session).core,
+    if (x86_core_base_machine_debug_read_memory(view->core,
             DLL_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_ADDRESS, boot_sector, sizeof(boot_sector)) !=
             LIB_STATUS_OK) {
         return 0;
@@ -68,7 +68,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     x86_core_base_cpu_diagnostic diagnostic;
     lib_status run_status;
     lib_u32 executed = 0u;
-    lib_i32 loaded = 0;
+    ibmpc_hardware_chips_hdc_observation hdc;
 
     if (argc != 3 || ibmpc_machine_test_backend_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
@@ -109,14 +109,16 @@ lib_i32 main(lib_i32 argc, char **argv)
                 !advanced) goto fail;
         }
         executed += result.executed;
-        if (ibmpc_hardware_test_board_base_support_hdc_observe(view.board).command_count >= 2u &&
-            ibmpc_hardware_test_board_base_support_hdc_observe(view.board).last_command == 0x20u &&
-            dll_nxvm_test_integration_hdd_hdc_hdd_boot_matches_partition_vbr(session)) {
-            loaded = 1;
-            break;
+        hdc = ibmpc_hardware_test_board_base_support_hdc_observe(view.board);
+        if (hdc.command_count >= 2u && hdc.last_command == 0x20u &&
+            dll_nxvm_test_integration_hdd_hdc_hdd_boot_matches_partition_vbr(session, &view)) {
+            printf("NXVM:HDD-ONLY-BOOT:OK command=20 reads=%u instructions=%u\n",
+                hdc.command_count, executed);
+            ibmpc_machine_test_backend_setup_ini_session_close(&ini_session);
+            return 0;
         }
     }
-    if (!loaded) {
+    {
         lib_u8 bytes[16] = {0};
         lib_u8 image_bytes[4] = {0};
         ibmpc_hardware_board_base_media_result image_result;
@@ -127,16 +129,10 @@ lib_i32 main(lib_i32 argc, char **argv)
             DLL_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_BYTES, image_bytes, sizeof(image_bytes), &image_result);
         fprintf(stderr,
             "NXVM:HDC:SYSTEM-NO-HANDOFF count=%u command=%02X memory=%02X%02X%02X%02X expected=%02X%02X%02X%02X\n",
-            ibmpc_hardware_test_board_base_support_hdc_observe(view.board).command_count,
-            ibmpc_hardware_test_board_base_support_hdc_observe(view.board).last_command,
+            hdc.command_count, hdc.last_command,
             bytes[0], bytes[1], bytes[2], bytes[3],
             image_bytes[0], image_bytes[1], image_bytes[2], image_bytes[3]);
-        goto fail;
     }
-    printf("NXVM:HDD-ONLY-BOOT:OK command=20 reads=%u instructions=%u\n",
-        ibmpc_hardware_test_board_base_support_hdc_observe(view.board).command_count, executed);
-    ibmpc_machine_test_backend_setup_ini_session_close(&ini_session);
-    return 0;
 
 fail:
     ibmpc_machine_test_backend_setup_ini_session_close(&ini_session);

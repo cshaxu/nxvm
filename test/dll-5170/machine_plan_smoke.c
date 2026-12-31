@@ -51,9 +51,11 @@ static lib_i32 dll_5170_test_ibm_5170_memory_options_stay_bounded(void)
         expanded.values.allowed_session_options != DLL_5170_SESSION_OPTION_MEMORY) {
         return 1;
     }
-    return dll_5170_plan_create_memory(1024u * 1024u, &rejected) ==
-        LIB_STATUS_OK || dll_5170_plan_create_memory(4u * 1024u * 1024u,
-            &rejected) == LIB_STATUS_OK;
+    return dll_5170_plan_create_memory(3u * 1024u * 1024u, &expanded) != LIB_STATUS_OK ||
+        expanded.values.core.configuration.memory_bytes != 3u * 1024u * 1024u ||
+        dll_5170_plan_create_memory(1024u * 1024u, &rejected) != LIB_STATUS_INVALID_ARGUMENT ||
+        dll_5170_plan_create_memory(1537u * 1024u, &rejected) != LIB_STATUS_INVALID_ARGUMENT ||
+        dll_5170_plan_create_memory(4u * 1024u * 1024u, &rejected) != LIB_STATUS_INVALID_ARGUMENT;
 }
 
 lib_i32 main(void)

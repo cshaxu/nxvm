@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 4.4.1)
+
+file(READ "${PROJECT_ARTIFACT_PATH}" image HEX)
+foreach(role IN ITEMS EXPECTED_BIOS FONT_FILE)
+    file(READ "${${role}}" expected HEX)
+    string(FIND "${image}" "${expected}" offset)
+    if(expected STREQUAL "" OR offset EQUAL -1)
+        message(FATAL_ERROR "PC110 artifact is missing ${role}")
+    endif()
+endforeach()
