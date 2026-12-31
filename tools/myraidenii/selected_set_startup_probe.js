@@ -61,14 +61,15 @@ function supervisor() {
 }
 
 function runBounded(supervisorPath, target, args, cwd) {
-    const result = spawnSync(supervisorPath, ['--tray=false', '--timeout', '180s', '--', target, ...args],
+    const result = spawnSync(supervisorPath, ['--tray=false', '--timeout', '180s', '--', require('../shared/desktop.js').desktop(), target, ...args],
         { cwd, windowsHide: true, stdio: 'inherit' });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Diagnostic failed: ${result.status ?? result.signal}`);
 }
 
 async function observe(target, cwd, seconds) {
-    const child = spawn(target, [], { cwd, stdio: 'ignore' });
+    const child = spawn(supervisor(), ['--tray=false', '--timeout', '180s', '--',
+        require('../shared/desktop.js').desktop(), target], { cwd, stdio: 'ignore', windowsHide: true });
     const closed = once(child, 'close');
     let timer;
     try {
