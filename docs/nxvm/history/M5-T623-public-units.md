@@ -583,3 +583,33 @@ S6 ownership, license, guest media or local INI change. No Linux build.
   different cache conditions. No isolated causal speedup claim.
 - Installed SHA-256 values verified. Archived eleven runs, emptied current,
   retained unrelated rc232-m0. P4 records S10 closure. T623 stays open.
+
+### M5 T623 S11 Eight-slot Windows delivery
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S10 P4 and Td S219. |
+| Admission And Approval | Owner approved S11 through S19 in order, parallel research, no lower-slot comparisons. |
+| Objective | Restore eight private slots and target a three-run warm full median below 200 seconds. |
+| Non-goals | No Linux, changed guest behavior, reduced checks, stale results or user INI edits. |
+| Reference Baseline | ab723a315d and S10 full b832b5c4. |
+| Candidate Proposal | Owner-approved delivery sequence below. |
+| Files And ABI Surface | Shared and NXVM build, verification, scheduling and test harnesses. No product ABI change. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture, documentation and media policy. |
+| Verification | Windows delivery full all, eight isolated slots, all widths, host, DLLs and guest profiles. |
+| Expected Markers | Every layer reconciled, release digests, remote master and intact isolated workspaces. |
+| Asset Needs | Existing authorized fixtures, overlays and private desktops. |
+| Reporting Requirements | Record wall times, failures, resource constraints and eight findings. |
+| Stop Conditions | Lost isolation, coverage, media safety or ownership. |
+| Exit Criteria | Functional full proof and reviewed delivery. Record residual performance gap if any. |
+| Original Owner Request | Restore eight directly, govern continuously and deliver three warm measurements. |
+| Similar-Issue Sweep | All job limits, worker pools, CTest resources, build receivers and owner locks. |
+
+S11 restores eight and measures full. S12 scheduling, S13 resource locks,
+S14 inventory, S15 native units, S16 guest startup, S17 modal waits,
+S18 incremental build and S19 joint timing follow in order. Use the
+cumulative final full proof for unchanged inputs across the series.
+
+## S11 closure
+
+Eight private slots after Td S219. P1 df6007982a, P2 494bde798c, P3 cf89962c81 and P4 846e71f15a verified on master. No smaller trial. Full 561bcd51 hit the historical PC110 service-resume stop at f699a. Same publication 17d69743 passed on continuation 9b213589, 1620 of 1620. No timing sample claimed. Investigate normal HLT servicing in S16. No Linux.
