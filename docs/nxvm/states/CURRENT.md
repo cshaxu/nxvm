@@ -129,6 +129,13 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Original Owner Request | Import current SoftPC public ten directories unchanged and measure full delivery. |
 | Similar-Issue Sweep | Check CTest registration and NXVM scheduling on both widths. |
 
+### M5 Td S221 Local budget authority
+
+Governance after S220. Owner requires temp.ini alone to set the budget.
+Supersede the fixed policy amount. Retain dedicated paths, actual usage
+checks and archives. Review all four documentation gates, diff and remote.
+S21 implements the parser and contract tests.
+
 ### M5 Td S220 Temporary storage budget
 
 Governance after S219. Owner permanently raised the dedicated local
