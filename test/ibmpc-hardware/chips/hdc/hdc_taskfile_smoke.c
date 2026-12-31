@@ -230,8 +230,9 @@ static lib_i32 ibmpc_hardware_test_chips_hdc_fixture_pio_interrupts(ibmpc_hardwa
             !(write ? ibmpc_hardware_test_chips_hdc_fixture_fill(hdc, 0x5a5au) : ibmpc_hardware_test_chips_hdc_fixture_drain(hdc, LIB_NULL)) ||
             ibmpc_hardware_chips_hdc_irq_pending(hdc) != (sector == 0u || write)) failed = 1;
     }
-    if (ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).sector_count != 0u ||
+    ibmpc_hardware_chips_hdc_observation snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    if (snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
+        snapshot.sector_count != 0u ||
         media.read_count != (write ? 0u : 2u) ||
         media.write_count != (write ? 2u : 0u)) failed = 1;
 
@@ -244,8 +245,9 @@ static lib_i32 ibmpc_hardware_test_chips_hdc_fixture_pio_interrupts(ibmpc_hardwa
         !ibmpc_hardware_test_chips_hdc_fixture_read(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, &status) ||
         ibmpc_hardware_chips_hdc_irq_pending(hdc) ||
         !ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_CONTROL, 0x04u) ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != 0x80u ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
+        ibmpc_hardware_chips_hdc_capture(hdc, &snapshot) != LIB_STATUS_OK ||
+        snapshot.status != 0x80u ||
+        snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
         !ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_CONTROL, 0u) ||
         ibmpc_hardware_test_chips_hdc_observe(hdc).status != 0x50u || ibmpc_hardware_chips_hdc_irq_pending(hdc)) failed = 1;
     ibmpc_hardware_chips_hdc_destroy(hdc);
@@ -262,6 +264,7 @@ static lib_i32 ibmpc_hardware_test_chips_hdc_fixture_identify_capability(lib_boo
     const ibmpc_hardware_chips_hdc_connection connection = {.context = &media, .query = ibmpc_hardware_test_chips_hdc_fixture_query,
         .read = ibmpc_hardware_test_chips_hdc_fixture_read_record, .write = ibmpc_hardware_test_chips_hdc_fixture_write_record};
     ibmpc_hardware_chips_hdc_device *hdc = LIB_NULL;
+    ibmpc_hardware_chips_hdc_observation snapshot;
     lib_u32 value = 0u, reads;
     lib_i32 failed = 0;
 
@@ -271,8 +274,9 @@ static lib_i32 ibmpc_hardware_test_chips_hdc_fixture_identify_capability(lib_boo
         !ibmpc_hardware_test_chips_hdc_fixture_command(hdc, 0x20u)) failed = 1;
     media.forced_read_result = IBMPC_HARDWARE_CHIPS_HDC_RECORD_RANGE;
     if (!ibmpc_hardware_test_chips_hdc_fixture_drain(hdc, LIB_NULL) ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).error != 0x10u ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).sectors_remaining != 1u) failed = 1;
+        ibmpc_hardware_chips_hdc_capture(hdc, &snapshot) != LIB_STATUS_OK ||
+        snapshot.error != 0x10u ||
+        snapshot.sectors_remaining != 1u) failed = 1;
     reads = media.read_count;
     media.forced_read_result = IBMPC_HARDWARE_CHIPS_HDC_RECORD_OK;
     if (!ibmpc_hardware_test_chips_hdc_fixture_command(hdc, 0xecu) ||
@@ -282,8 +286,9 @@ static lib_i32 ibmpc_hardware_test_chips_hdc_fixture_identify_capability(lib_boo
             (index == 49u && value != (lba ? 0x0200u : 0u)) || (index == 217u && value != 0u)) failed = 1;
     }
     ibmpc_hardware_test_chips_hdc_service(hdc);
-    if (ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).sectors_remaining != 0u ||
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    if (snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
+        snapshot.sectors_remaining != 0u ||
         media.read_count != reads || ibmpc_hardware_chips_hdc_irq_pending(hdc)) failed = 1;
     ibmpc_hardware_chips_hdc_destroy(hdc);
     if (failed) lib_c_fprintf(lib_c_stderr, "HDC Identify LBA=%u failed\n", (lib_u32)lba);
@@ -461,8 +466,9 @@ lib_i32 main(void)
         ibmpc_hardware_chips_hdc_destroy(hdc);
         return 1;
     }
-    if (ibmpc_hardware_test_chips_hdc_observe(hdc).error != 0x01u || ibmpc_hardware_test_chips_hdc_observe(hdc).sector_count != 1u ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).sector_number != 1u ||
+    ibmpc_hardware_chips_hdc_observation snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    if (snapshot.error != 0x01u || snapshot.sector_count != 1u ||
+        snapshot.sector_number != 1u ||
         !ibmpc_hardware_test_chips_hdc_fixture_write(hdc,
             IBMPC_HARDWARE_CHIPS_HDC_REGISTER_CONTROL,
             IBMPC_HARDWARE_CHIPS_HDC_DEVICE_CONTROL_NIEN) ||
@@ -540,22 +546,25 @@ lib_i32 main(void)
 
     if (!ibmpc_hardware_test_chips_hdc_fixture_program_chs(hdc) ||
         !ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, 0x20u) ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_COMMAND ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).next_service_tick != ibmpc_hardware_test_chips_hdc_observe(hdc).elapsed_ticks + 7u ||
+        ibmpc_hardware_chips_hdc_capture(hdc, &snapshot) != LIB_STATUS_OK ||
+        snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_COMMAND ||
+        snapshot.status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
+        snapshot.next_service_tick != snapshot.elapsed_ticks + 7u ||
         ibmpc_hardware_chips_hdc_irq_pending(hdc) ||
         !ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_NUMBER, 0u) ||
         ibmpc_hardware_test_chips_hdc_observe(hdc).sector_number != 1u) {
         failed |= 0x200;
     }
     ibmpc_hardware_test_chips_hdc_service(hdc);
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_DATA_READ ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).sector_number != 1u ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != (IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRDY |
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_DATA_READ ||
+        snapshot.sector_number != 1u ||
+        snapshot.status != (IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRDY |
             IBMPC_HARDWARE_CHIPS_HDC_STATUS_DSC | IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRQ) ||
         !ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, 0x30u) ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_DATA_READ ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != (IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRDY |
+        ibmpc_hardware_chips_hdc_capture(hdc, &snapshot) != LIB_STATUS_OK ||
+        snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_DATA_READ ||
+        snapshot.status != (IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRDY |
             IBMPC_HARDWARE_CHIPS_HDC_STATUS_DSC | IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRQ) ||
         !ibmpc_hardware_chips_hdc_irq_pending(hdc) ||
         !ibmpc_hardware_test_chips_hdc_fixture_read(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, &status);
@@ -563,13 +572,15 @@ lib_i32 main(void)
         failed |= !ibmpc_hardware_test_chips_hdc_fixture_read(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_DATA, &status);
         if (index == 0u) failed |= status != 0xa55au;
     }
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_READ_SECTOR ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).next_service_tick != ibmpc_hardware_test_chips_hdc_observe(hdc).elapsed_ticks + 3u ||
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_READ_SECTOR ||
+        snapshot.status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
+        snapshot.next_service_tick != snapshot.elapsed_ticks + 3u ||
         ibmpc_hardware_chips_hdc_irq_pending(hdc);
     ibmpc_hardware_test_chips_hdc_service(hdc);
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != (IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRDY |
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
+        snapshot.status != (IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRDY |
             IBMPC_HARDWARE_CHIPS_HDC_STATUS_DSC) || ibmpc_hardware_chips_hdc_irq_pending(hdc);
 
     if (!ibmpc_hardware_test_chips_hdc_fixture_program_chs(hdc) ||
@@ -583,9 +594,10 @@ lib_i32 main(void)
         failed |= !ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_DATA,
             index == 0u ? 0x5aa5u : 0u);
     }
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_WRITE_SECTOR ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).next_service_tick != ibmpc_hardware_test_chips_hdc_observe(hdc).elapsed_ticks + 3u ||
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_WRITE_SECTOR ||
+        snapshot.status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
+        snapshot.next_service_tick != snapshot.elapsed_ticks + 3u ||
         ibmpc_hardware_chips_hdc_irq_pending(hdc);
     ibmpc_hardware_test_chips_hdc_service(hdc);
     failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
@@ -604,11 +616,13 @@ lib_i32 main(void)
         failed |= !ibmpc_hardware_test_chips_hdc_fixture_read(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_DATA, &status);
         if (index == 0u) failed |= status != 0x5aa5u;
     }
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_READ_SECTOR ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY || ibmpc_hardware_chips_hdc_irq_pending(hdc);
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_READ_SECTOR ||
+        snapshot.status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY || ibmpc_hardware_chips_hdc_irq_pending(hdc);
     ibmpc_hardware_test_chips_hdc_service(hdc);
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_DATA_READ ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).sector_number != 2u || ibmpc_hardware_test_chips_hdc_observe(hdc).sector_count != 1u ||
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_DATA_READ ||
+        snapshot.sector_number != 2u || snapshot.sector_count != 1u ||
         !ibmpc_hardware_chips_hdc_irq_pending(hdc) ||
         !ibmpc_hardware_test_chips_hdc_fixture_read(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_CONTROL, &status) ||
         !ibmpc_hardware_chips_hdc_irq_pending(hdc) ||
@@ -618,11 +632,13 @@ lib_i32 main(void)
         failed |= !ibmpc_hardware_test_chips_hdc_fixture_read(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_DATA, &status);
         if (index == 0u) failed |= status != 0x5678u;
     }
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_READ_SECTOR ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY || ibmpc_hardware_chips_hdc_irq_pending(hdc);
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_READ_SECTOR ||
+        snapshot.status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY || ibmpc_hardware_chips_hdc_irq_pending(hdc);
     ibmpc_hardware_test_chips_hdc_service(hdc);
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).sector_count != 0u || ibmpc_hardware_chips_hdc_irq_pending(hdc) ||
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
+        snapshot.sector_count != 0u || ibmpc_hardware_chips_hdc_irq_pending(hdc) ||
         !ibmpc_hardware_test_chips_hdc_fixture_read(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, &status) ||
         ibmpc_hardware_chips_hdc_irq_pending(hdc);
 
@@ -636,12 +652,14 @@ lib_i32 main(void)
         failed |= !ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_DATA,
             index == 0u ? 0x2211u : 0u);
     }
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_WRITE_SECTOR ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_WRITE_SECTOR ||
+        snapshot.status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
         ibmpc_hardware_chips_hdc_irq_pending(hdc);
     ibmpc_hardware_test_chips_hdc_service(hdc);
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_DATA_WRITE ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).sector_number != 2u || ibmpc_hardware_test_chips_hdc_observe(hdc).sector_count != 1u ||
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_DATA_WRITE ||
+        snapshot.sector_number != 2u || snapshot.sector_count != 1u ||
         media.write_count != 4u || media.sector[0][0] != 0x11u ||
         media.sector[0][1] != 0x22u || !ibmpc_hardware_chips_hdc_irq_pending(hdc) ||
         !ibmpc_hardware_test_chips_hdc_fixture_read(hdc,
@@ -653,19 +671,22 @@ lib_i32 main(void)
         failed |= !ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_DATA,
             index == 0u ? 0x4433u : 0u);
     }
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_WRITE_SECTOR ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_WRITE_SECTOR ||
+        snapshot.status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
         ibmpc_hardware_chips_hdc_irq_pending(hdc);
     ibmpc_hardware_test_chips_hdc_service(hdc);
-    failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).sector_count != 0u || media.write_count != 5u ||
+    snapshot = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
+        snapshot.sector_count != 0u || media.write_count != 5u ||
         media.sector[1][0] != 0x33u || media.sector[1][1] != 0x44u ||
         !ibmpc_hardware_chips_hdc_irq_pending(hdc) ||
         !ibmpc_hardware_test_chips_hdc_fixture_read(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, &status) ||
         ibmpc_hardware_chips_hdc_irq_pending(hdc);
     if (!ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, 0xecu) ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_COMMAND ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY) {
+        ibmpc_hardware_chips_hdc_capture(hdc, &snapshot) != LIB_STATUS_OK ||
+        snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_PENDING_COMMAND ||
+        snapshot.status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY) {
         failed |= 0x1000;
     }
     ibmpc_hardware_test_chips_hdc_service(hdc);
@@ -687,12 +708,14 @@ lib_i32 main(void)
         !ibmpc_hardware_test_chips_hdc_fixture_write(hdc,
             IBMPC_HARDWARE_CHIPS_HDC_REGISTER_CONTROL,
             IBMPC_HARDWARE_CHIPS_HDC_DEVICE_CONTROL_SRST) ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
+        ibmpc_hardware_chips_hdc_capture(hdc, &snapshot) != LIB_STATUS_OK ||
+        snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
+        snapshot.status != IBMPC_HARDWARE_CHIPS_HDC_STATUS_BSY ||
         !ibmpc_hardware_test_chips_hdc_fixture_write(hdc,
             IBMPC_HARDWARE_CHIPS_HDC_REGISTER_CONTROL, 0u) ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
-        ibmpc_hardware_test_chips_hdc_observe(hdc).status != (IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRDY |
+        ibmpc_hardware_chips_hdc_capture(hdc, &snapshot) != LIB_STATUS_OK ||
+        snapshot.phase != IBMPC_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
+        snapshot.status != (IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRDY |
             IBMPC_HARDWARE_CHIPS_HDC_STATUS_DSC) || ibmpc_hardware_chips_hdc_irq_pending(hdc)) {
         failed |= 0x2000;
     }

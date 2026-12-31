@@ -1251,7 +1251,7 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80286_manifes
             0x2010u, target, sizeof(target));
     }
     if (status == LIB_STATUS_OK) {
-        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX, operand);
+        status = x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX, operand);
         if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EBP, 0x0800u);
         if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_ESI, 0x0800u);
         if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EIP, 0u);

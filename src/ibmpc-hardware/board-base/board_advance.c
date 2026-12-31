@@ -38,21 +38,18 @@ void ibmpc_hardware_board_base_reset_clocks(void *owner)
 lib_u64 ibmpc_hardware_board_base_dma_ticks(void *owner, lib_u64 source_ticks)
 {
     ibmpc_hardware_board_base_state *board = owner;
-    if (board == LIB_NULL) return 0u;
     return x86_core_base_machine_clock_domain_advance(&board->dma_clock, source_ticks);
 }
 
 lib_bool ibmpc_hardware_board_base_dma_request(void *owner)
 {
     const ibmpc_hardware_board_base_state *board = owner;
-    if (board == LIB_NULL) return LIB_FALSE;
     return ibmpc_hardware_board_base_dma_has_pending_request(board->shared_dma);
 }
 
 void ibmpc_hardware_board_base_dma_advance(void *owner, lib_u64 dma_ticks)
 {
     ibmpc_hardware_board_base_state *board = owner;
-    if (board == LIB_NULL) return;
     ibmpc_hardware_board_base_dma_advance_transaction(board->shared_dma,
         board->core, dma_ticks);
 }
@@ -64,7 +61,7 @@ void ibmpc_hardware_board_base_before_internal_advance(void *owner,
     lib_u64 primary_ticks;
     lib_u64 auxiliary_ticks;
 
-    if (board == LIB_NULL || source_ticks == 0u) return;
+    if (source_ticks == 0u) return;
     board->pit_advanced_through_tick = LIB_UINT64_MAX;
     primary_ticks = x86_core_base_machine_clock_domain_advance(&board->pit_clock,
         source_ticks);
@@ -103,7 +100,6 @@ void ibmpc_hardware_board_base_before_internal_advance(void *owner,
 lib_bool ibmpc_hardware_board_base_pic_pending(void *owner)
 {
     ibmpc_hardware_board_base_state *board = owner;
-    if (board == LIB_NULL) return LIB_FALSE;
     return ibmpc_hardware_board_base_pic_scan_interrupt(board->shared_pic_master,
         board->shared_pic_slave) ? LIB_TRUE : LIB_FALSE;
 }
@@ -111,7 +107,6 @@ lib_bool ibmpc_hardware_board_base_pic_pending(void *owner)
 lib_u8 ibmpc_hardware_board_base_pic_acknowledge(void *owner)
 {
     ibmpc_hardware_board_base_state *board = owner;
-    if (board == LIB_NULL) return 0u;
     return ibmpc_hardware_board_base_pic_get_interrupt(board->shared_pic_master,
         board->shared_pic_slave);
 }
@@ -127,7 +122,7 @@ void ibmpc_hardware_board_base_after_internal_advance(void *owner,
     lib_u64 vadp_ticks;
 
     (void)due_tick;
-    if (board == LIB_NULL || source_ticks == 0u) return;
+    if (source_ticks == 0u) return;
     rtc_ticks = x86_core_base_machine_clock_domain_advance(&board->rtc_clock, source_ticks);
     if (board->rtc_cmos_configured && rtc_ticks != 0u) {
         ibmpc_hardware_chips_rtc146818_advance(board->shared_rtc, rtc_ticks);

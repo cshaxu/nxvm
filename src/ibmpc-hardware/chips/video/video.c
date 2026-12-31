@@ -142,7 +142,6 @@ static void ibmpc_hardware_chips_video_graphics_palette(const ibmpc_hardware_chi
     lib_i32 alternate;
     lib_i32 intensified;
 
-    if (adapter == LIB_NULL || palette == LIB_NULL) return;
     alternate = (adapter->data.color_select &
         IBMPC_HARDWARE_CHIPS_VIDEO_COLOR_PALETTE_SELECT) != 0u;
     intensified = (adapter->data.color_select & 0x10u) != 0u;
@@ -167,7 +166,6 @@ static void ibmpc_hardware_chips_video_graphics_palette(const ibmpc_hardware_chi
 static void ibmpc_hardware_chips_video_high_res_palette(const ibmpc_hardware_chips_video_device *adapter,
     lib_u32 palette[IBMPC_HARDWARE_CHIPS_VIDEO_PALETTE_ENTRIES])
 {
-    if (adapter == LIB_NULL || palette == LIB_NULL) return;
     palette[0] = 0u;
     palette[1] = (adapter->data.mode_control & IBMPC_HARDWARE_CHIPS_VIDEO_MODE_VIDEO_ENABLE) != 0u ?
         ibmpc_hardware_chips_video_rgbi_color(adapter->data.color_select & 0x0fu) : 0u;

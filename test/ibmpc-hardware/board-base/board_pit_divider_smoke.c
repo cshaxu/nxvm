@@ -13,7 +13,7 @@ static void ibmpc_hardware_test_board_base_pit_divider_output(void *opaque, lib_
 {
     ibmpc_hardware_test_board_base_pit_divider_probe *probe = (ibmpc_hardware_test_board_base_pit_divider_probe *)opaque;
 
-    if (probe == LIB_NULL) return;
+    lib_test_assert(probe != LIB_NULL);
     if (asserted) ++probe->high_transitions;
     else ++probe->low_transitions;
 }
