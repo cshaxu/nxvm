@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S22 Defensive programming audit
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of open T623 after S21 P6. |
+| Admission And Approval | Owner request at d585ca71d5 corrected to S22. Parallel audit and NXVM records only. |
+| Objective | Identify redundant defensive work and distinguish required boundary checks. |
+| Non-goals | No AB review, code changes, builds, media, performance claims or publication. |
+| Reference Baseline | d585ca71d5 on master. |
+| Candidate Proposal | Direct owner request. |
+| Files And ABI Surface | NXVM states and history only. Inspect C/D, EXE, eight DLLs and test infrastructure without modifying consumers or ABI. |
+| Applicable Rules | NXVM reading set, execution, documentation, architecture and coding review gates. |
+| Verification | Inventory tracked production and test files, parallel source review, trace callers and negative cases, documentation gate, diff and remote. |
+| Expected Markers | Scope ledger, line references, preserved boundaries, ranked actions and limits. |
+| Asset Needs | None. |
+| Reporting Requirements | Separate proven duplication, conditional candidates and retained checks. |
+| Stop Conditions | Unresolved ownership or evidence gaps preclude removal advice. |
+| Exit Criteria | Reviewed audit record, coverage limits and verified remote. |
+| Original Owner Request | Parallel defensive programming audit of all production and tests outside AB. |
+| Similar-Issue Sweep | Check repeated work across wrappers, device paths, test fixtures and tooling. |
 
 ### M5 Td S221 Local budget authority
 
