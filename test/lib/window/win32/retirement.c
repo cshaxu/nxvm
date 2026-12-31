@@ -126,7 +126,24 @@ static lib_win32_bool lib_window_win32_test_flush_masks(void)
 #undef lib_win32_gdi_flush
 #define lib_win32_gdi_flush lib_window_win32_test_flush_masks
 #include "lib/window/win32/presentation.c"
+
+static lib_win32_dword LIB_WIN32_WINAPI lib_window_win32_test_join(lib_win32_handle worker, lib_win32_dword timeout)
+{
+    if (lib_window_win32_test_scenario == 24) {
+        /* Release the blocked worker only when destroy commits to an unbounded join. */
+        lib_test_assert(timeout == LIB_WIN32_INFINITE);
+        lib_test_assert(lib_win32_wait_for_single_object(worker, 0u) == LIB_WIN32_WAIT_TIMEOUT);
+        lib_test_assert(lib_win32_set_event(lib_window_win32_test_proceed));
+    }
+    return lib_win32_wait_for_single_object(worker, timeout);
+}
+
+#pragma push_macro("lib_win32_wait_for_single_object")
+#undef lib_win32_wait_for_single_object
+#define lib_win32_wait_for_single_object lib_window_win32_test_join
 #include "lib/window/win32/component.c"
+#pragma pop_macro("lib_win32_wait_for_single_object")
+
 static void lib_window_win32_test_paint_scenario(void)
 {
     lib_window *ctx=lib_window_win32_context(lib_window_win32_test_created);

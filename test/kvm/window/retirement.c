@@ -111,48 +111,22 @@ static void kvm_window_test_input_scenario(void *state)
         lib_test_assert(kvm_base_component_request_stop(&ctx->component->base) == LIB_STATUS_OK);
     }
 }
-typedef struct kvm_window_test_delayed_destroy_context {
-    kvm_window *window;
-    lib_base_sync_event *entered;
-    lib_base_sync_event *done;
-    lib_status status;
-} kvm_window_test_delayed_destroy_context;
-
-static void kvm_window_test_delayed_destroy_task(void *opaque, const lib_base_sync_task *task)
-{
-    kvm_window_test_delayed_destroy_context *context = opaque;
-    (void)task;
-    lib_test_assert(lib_base_sync_event_signal(context->entered) == LIB_STATUS_OK);
-    context->status = kvm_window_destroy(context->window);
-    lib_test_assert(lib_base_sync_event_signal(context->done) == LIB_STATUS_OK);
-}
 
 void kvm_window_test_delayed_destroy(void)
 {
-    kvm_window_test_delayed_destroy_context context = { 0 };
+    kvm_window *window;
     kvm_window_options options = { 0 };
     kvm_base_component_delivery callbacks = {0};
-    lib_base_sync_task *thread;
     kvm_window_test_scenario = 24;
     lib_window_test_retirement_setup(kvm_window_test_scenario, kvm_window_test_input_scenario);
-    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &context.entered) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &context.done) == LIB_STATUS_OK);
     kvm_window_test_retired = kvm_window_test_failures = kvm_window_test_ordinary = kvm_window_test_closes = 0;
     kvm_window_test_input_resets = 0u;
     callbacks.input_sink = kvm_window_test_input;
     callbacks.failure_sink = kvm_window_test_failed;
-    lib_test_assert(kvm_window_create(&options, &callbacks, "delayed retirement proof", LIB_FALSE, &context.window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_create(&options, &callbacks, "delayed retirement proof", LIB_FALSE, &window) == LIB_STATUS_OK);
     lib_test_assert(lib_window_test_retirement_ready() == 1u);
-    lib_test_assert(lib_base_sync_task_create(kvm_window_test_delayed_destroy_task, &context, &thread) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_event_wait(context.entered, LIB_UINT32_MAX) == LIB_BASE_SYNC_WAIT_SIGNALED);
-    /* Destroy must wait beyond the former five-second deadline. */
-    lib_test_assert(lib_base_sync_event_wait(context.done, 5100u) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
-    lib_window_test_retirement_proceed();
-    lib_test_assert(lib_base_sync_event_wait(context.done, LIB_UINT32_MAX) == LIB_BASE_SYNC_WAIT_SIGNALED);
-    lib_test_assert(context.status == LIB_STATUS_OK && kvm_window_test_retired == 1 && kvm_window_test_failures == 0);
-    lib_test_assert(lib_base_sync_task_destroy(thread) == LIB_STATUS_OK);
-    lib_base_sync_event_destroy(context.entered);
-    lib_base_sync_event_destroy(context.done);
+    lib_test_assert(kvm_window_destroy(window) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_test_retired == 1 && kvm_window_test_failures == 0);
     lib_window_test_retirement_dispose();
 }
 
