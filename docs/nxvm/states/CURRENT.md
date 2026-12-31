@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 Td S215 Public package unit boundary
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Governance after Td S214. |
+| Admission And Approval | Owner requires unit-only public packages and a portable SoftPC handoff. |
+| Objective | Separate repository integrations from ten independent public suites. |
+| Non-goals | No Linux builds, sibling writes or application behavior changes. |
+| Reference Baseline | 4e24f6d176. Preserve local INI. |
+| Candidate Proposal | Amend verification depth before admitting implementation. |
+| Files And ABI Surface | NXVM and Shared. Execution rule and packet only. No ABI change. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture, documentation and source policy. |
+| Verification | Four documentation guides, RunOS gates and manual review. |
+| Expected Markers | Unit-only packages and every former integration in L2. |
+| Asset Needs | Existing Windows fixtures only. |
+| Reporting Requirements | Review changed policy and remote. |
+| Stop Conditions | Lost tests, undeclared dependencies or unrelated publication. |
+| Exit Criteria | Rule changed and implementation scope handed off. |
+| Original Owner Request | Public components must have only unit tests. NXVM owns the cleanup for upstream reuse. |
+| Similar-Issue Sweep | Check directories, commands, incremental scopes, registration and scheduler. |
 
 ### M5 Td S214 Windows qualification layers
 
