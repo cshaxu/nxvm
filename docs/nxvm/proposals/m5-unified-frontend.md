@@ -88,7 +88,7 @@ No live backend swapping or arbitrary plugin discovery is assumed.
 
 S2 supersedes the S1 package layout and per-App INI proposal. The owner
 accepted the remaining direction. S3 supersedes S2 selection and section
-syntax and requires an App-independent host throughout. S4 reserves only [vm]
+syntax and requires an App-independent host throughout. S4 reserves only [common]
 for the frontend.
 
 S5 authorizes staged implementation. Installed receivers remain at the
@@ -134,7 +134,7 @@ backend roots and named implementation variants. No third-party SDK.
 ### Selection and identity
 
 The approved destination is a single assets directory. Both Windows hosts
-read the same assets/nxvm.ini. Use the exact DLL basename supplied by [vm] backend
+read the same assets/nxvm.ini. Use the exact DLL basename supplied by [common] backend
 beside the running EXE. Reject missing names, paths, redirection, missing
 files and incompatible PE width. Never infer a suffix, probe alternatives,
 scan directories, select a default or translate an ID. The host treats
@@ -167,39 +167,26 @@ objects, import libraries, tests and build tools stay outside assets.
 
 ### Single configuration
 
-One assets/nxvm.ini describes one launch. These are alternative examples.
-Replace the backend settings when changing to an incompatible schema.
+One assets/nxvm.ini holds all product sections. Switch only backend.
 
 ```ini
-[vm]
-backend=mypc110whp.dll
-console_control=1
-display=window
+[common]
+backend=default64.dll
+console_control=0
 initial_full_screen=0
 
-[machine]
-memory_kib=20480
-fixed_disk0=media/pc110.img
-floppy_disk0=media/boot.img
-```
+[default]
+fixed_disk0=media/pc.img
 
-```ini
-[vm]
-backend=mynes64.dll
-console_control=1
-display=window
-initial_full_screen=0
-
-[machine]
+[nes]
 rom=media/game.nes
 ```
 
-- Only [vm] belongs to the EXE. Put backend, console_control, display,
-  initial_full_screen and every other frontend setting there. The EXE
-  validates [vm] keys and values and owns their defaults. No other
+- Only [common] belongs to the EXE. Only the three keys above are accepted.
+  The EXE validates [common] keys and values and owns their defaults. No other
   section may override host settings. No section may carry an App prefix.
 - Read once with Lib INI. Apply common syntax and duplicate checks.
-  Pass all sections except [vm] in a bounded, borrowed read-only view
+  Pass all sections except [common] in a bounded, borrowed read-only view
   to the selected DLL before guest creation. Preserve section boundaries.
   The EXE neither requires [machine] nor recognizes any App section name.
   A new App section needs no host change. Only the DLL decides required
@@ -208,10 +195,10 @@ rom=media/game.nes
 - Standardize semantics in backend contracts and fixtures. Use lowercase
   keys, 0/1 booleans, unsigned decimal KiB and paths relative to the INI
   directory without chdir. Preserve absolute media paths. PC backends use
-  memory_kib, fixed_disk0 and floppy_disk0 in [machine], with separate
+  memory_kib, fixed_disk0 and floppy_disk0 in the selected section, with separate
   fixed_disk0_mode and floppy_disk0_mode where needed. Keep device limits,
   storage permissions, boot order and ROM checks in DLLs. MyNES accepts
-  only rom in [machine]. The EXE has no list of these machine fields.
+  only rom in [nes]. The EXE has no list of these machine fields.
 - Migrate the seven tracked settings files and local RunOS contract into
   alternative test inputs for one installed file. Convert MiB exactly to
   KiB, split path|mode, normalize floppy slot names and preserve resolved
@@ -231,7 +218,7 @@ Select an existing DLL again and verify its own menu and schema. Assert
 unchanged EXE hashes, no host build steps, no App inputs in the host graph
 and no guest registry in host source or generated resources. Test wrong
 width, path input and obsolete selectors. Verify the host rejects an
-unknown [vm] key and passes unfamiliar sections intact. Verify the DLL
+unknown [common] key and passes unfamiliar sections intact. Verify the DLL
 rejects unsupported sections, prefixed sections and foreign keys. Check
 that a same-named App key cannot affect any frontend setting.
 
@@ -273,7 +260,7 @@ nxvm_backend_query(void) -> borrowed descriptor pointer
 descriptor    = size, ABI revision, identity, launch
 launch(request) -> signed 32-bit process result
 request       = argc, argv, directory, ini_path, non-vm pairs, count,
-                console_control, display, initial_full_screen
+                console_control, initial_full_screen
 ```
 
 Validate sizes before reading fields. Bound strings, set maximum counts,

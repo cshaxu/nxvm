@@ -5,8 +5,11 @@ interaction model. At T618 cutover all use the same adjacent nxvm.ini and host p
 
 ## NXVM
 
-Only [common] selects a literal backend DLL and sets console_control, display
-and initial_full_screen. Each PC DLL reads only its own section ([default], [5160], [5170], [pc110] or [ob300]) and supplies startup memory, floppy/hard-disk paths and their independent
+Only [common] selects a literal backend DLL and sets console_control
+and initial_full_screen. These are the only three keys. Console is the default.
+Graphics use Window. Set initial_full_screen=1 to start in full-screen Window.
+Immediately below Current Machine print Type 'help' to view available commands and hotkeys.
+Show the full list on request. Each PC DLL reads only its own section ([default], [5160], [5170], [pc110] or [ob300]) and supplies startup memory, floppy/hard-disk paths and their independent
 readonly/direct/overlay modes, using separate path and mode keys. Firmware,
 CMOS seed, video ROM and font derive only from the build-fixed Profile and its
 build-provided BYOB asset root. Lib INI reads section names and key/value pairs. Start comments
