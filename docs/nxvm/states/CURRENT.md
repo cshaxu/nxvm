@@ -108,7 +108,11 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 Td S229 Component checker ownership
+
+Admitted after S228 at e64e5074ea by owner direction. P1 admission,
+Shared P2 align architecture and execution, P3 review and admit T623 S64.
+Review four guides, document gates, whitespace and remote. No build changes.
 
 ### M5 Td S228 RunOS desktop choice
 
