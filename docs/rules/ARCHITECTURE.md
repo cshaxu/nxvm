@@ -137,5 +137,5 @@ to the selected product's `etc/operations/policy/source-policy.md`.
 T618 permits only exe-nxvm bootstrap to use native Windows module
 validation, restricted loading and export lookup for the selected DLL.
 Keep general platform services in Lib. The shared launch header at
-src/nxvm_backend_interface.h is the only composition ABI between host
+src/exe-nxvm/nxvm_backend_interface.h is the only composition ABI between host
 and VM entry targets. No sibling App includes or private A copies.
