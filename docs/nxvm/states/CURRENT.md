@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S57 through S63 Windows L0
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S56 P3, S57 through S63 in order. |
+| Admission And Approval | Owner approved the L0 performance plan for NXVM, MyNES, MyRaidenII and RunOS. |
+| Objective | S57 quota accounting, S58 standalone proofs, S59 input reuse, S60 inventory, S61 scheduling, S62 build contracts, S63 acceptance. |
+| Non-goals | No Linux builds, AB edits, skipped cases, stale proof or quota exceptions. |
+| Reference Baseline | 380cc24870. |
+| Candidate Proposal | Direct owner approval after timing review. |
+| Files And ABI Surface | Shared qualification, build tools and tests. No ABI change. |
+| Applicable Rules | Product reading sets, architecture, coding, execution and documentation. |
+| Verification | Windows L0 hot runs, component checks, invalidation, full delivery, remote. |
+| Expected Markers | 284 dual-width L0 obligations, independent packages, three-run median below ten seconds. |
+| Asset Needs | Existing Windows fixtures and approved release paths. |
+| Reporting Requirements | Eight quality checks, timing, cache and platform limits. |
+| Stop Conditions | Missing coverage, unowned changes or unsafe publication. |
+| Exit Criteria | Verified acceptance, timing disposition and clean pushed tree. |
+| Original Owner Request | Optimize the complete warm dual-width L0 path. |
+| Similar-Issue Sweep | Inspect graph, inventory, workspace and scheduler consumers. |
 
 ### M5 Td S226 App path ownership
 
