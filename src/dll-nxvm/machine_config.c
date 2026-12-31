@@ -99,7 +99,6 @@ lib_status dll_nxvm_default_at_plan_create(
 
     if (request == LIB_NULL || out_profile == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(out_profile, 0, sizeof(*out_profile));
-    if ((request->requested_options & ~allowed) != 0u) return LIB_STATUS_INVALID_ARGUMENT;
     if ((request->requested_options & DLL_NXVM_DEFAULT_AT_SESSION_OPTION_CPU_FPU) != 0u) {
         cpu = request->cpu_profile;
         fpu = request->fpu_profile;

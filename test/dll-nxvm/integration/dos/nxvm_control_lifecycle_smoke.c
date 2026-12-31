@@ -110,7 +110,7 @@ int main(lib_i32 argc, char **argv)
             return 1;
         }
     }
-    if (ibmpc_machine_test_backend_setup_ini_session_resume(&ini_session, 2000u) != LIB_STATUS_OK ||
+    if (ibmpc_machine_test_backend_setup_ini_session_resume(&ini_session) != LIB_STATUS_OK ||
         ibmpc_machine_test_backend_setup_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_RUNNING, 2000u) == 0 || !dll_nxvm_test_integration_dos_wait_for_prompt(&ini_session, LIB_FALSE)) {
         ibmpc_machine_test_backend_setup_ini_session_close(&ini_session);

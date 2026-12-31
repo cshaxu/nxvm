@@ -15,14 +15,15 @@ static lib_i32 dll_nxvm_test_pcat_composition_reset_state_matches(ibmpc_machine_
     ibmpc_machine_runtime_reset_vector vector;
     lib_i32 nmi_masked = LIB_TRUE;
 
-    return session == LIB_NULL || ibmpc_machine_test_runtime_support_session_observe(session).core == LIB_NULL ||
+    const ibmpc_machine_test_runtime_support_session_view view = ibmpc_machine_test_runtime_support_session_observe(session);
+    return view.core == LIB_NULL ||
         !ibmpc_machine_test_runtime_support_session_active(session) ||
         ibmpc_machine_runtime_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
         vector.cs != 0xf000u || vector.ip != 0xfff0u ||
-        x86_core_base_machine_get_elapsed_ticks(ibmpc_machine_test_runtime_support_session_observe(session).core,
+        x86_core_base_machine_get_elapsed_ticks(view.core,
             &timeline) != LIB_STATUS_OK ||
         timeline != 0u ||
-        x86_core_base_machine_get_nmi_mask(ibmpc_machine_test_runtime_support_session_observe(session).core, &nmi_masked) !=
+        x86_core_base_machine_get_nmi_mask(view.core, &nmi_masked) !=
             LIB_STATUS_OK || nmi_masked;
 }
 
@@ -43,22 +44,22 @@ static lib_i32 dll_nxvm_test_pcat_composition_reset_rearms_selected_machine(
     lib_u64 timeline;
     lib_i32 nmi_masked = LIB_FALSE;
 
-    if (session == LIB_NULL || ibmpc_machine_test_runtime_support_session_observe(session).core == LIB_NULL ||
-        x86_core_base_machine_debug_patch_registers(ibmpc_machine_test_runtime_support_session_observe(session).core, &entry) !=
+    const ibmpc_machine_test_runtime_support_session_view view = ibmpc_machine_test_runtime_support_session_observe(session);
+    if (view.core == LIB_NULL ||
+        x86_core_base_machine_debug_patch_registers(view.core, &entry) !=
             LIB_STATUS_OK ||
-        x86_core_base_machine_memory_write(ibmpc_machine_test_runtime_support_session_observe(session).core, 0x1000u, &nop,
+        x86_core_base_machine_memory_write(view.core, 0x1000u, &nop,
             sizeof(nop)) != LIB_STATUS_OK ||
-        x86_core_base_machine_run(ibmpc_machine_test_runtime_support_session_observe(session).core, budget, &result) != LIB_STATUS_OK ||
+        x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.elapsed_ticks == 0u ||
-        x86_core_base_machine_get_elapsed_ticks(ibmpc_machine_test_runtime_support_session_observe(session).core,
+        x86_core_base_machine_get_elapsed_ticks(view.core,
             &timeline) != LIB_STATUS_OK || timeline == 0u) {
         return 1;
     }
-    const ibmpc_machine_test_runtime_support_session_view view = ibmpc_machine_test_runtime_support_session_observe(session);
     ibmpc_hardware_test_board_base_composition_write_port_after_run(view.core, 0x0070u, 0x80u);
     if (x86_core_base_machine_get_nmi_mask(view.core, &nmi_masked) !=
             LIB_STATUS_OK || !nmi_masked) return 1;
-    (void)ibmpc_machine_test_runtime_support_session_reset(session);
+    if (!ibmpc_machine_test_runtime_support_session_reset(session)) return 1;
     return dll_nxvm_test_pcat_composition_reset_state_matches(session);
 }
 

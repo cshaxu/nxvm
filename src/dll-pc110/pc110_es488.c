@@ -15,7 +15,6 @@ void dll_pc110_es488_reset(dll_pc110_es488 *device)
     ibmpc_hardware_board_base_dma_request_binding binding;
     ibmpc_hardware_board_base_pic_irq_source *irq;
     lib_u64 reset_epoch;
-    if (device == LIB_NULL) return;
     core = device->core;
     dma = device->dma;
     binding = device->dma_binding;
@@ -36,7 +35,7 @@ void dll_pc110_es488_reset(dll_pc110_es488 *device)
 static void dll_pc110_es488_dma_write(void *owner, ibmpc_hardware_board_base_latch *value)
 {
     dll_pc110_es488 *device = owner;
-    if (device == LIB_NULL || value == LIB_NULL || !device->requested ||
+    if (value == LIB_NULL || !device->requested ||
         !device->playing || device->sample_count >= DLL_PC110_ES488_SAMPLE_CAPACITY) return;
     const lib_u16 index = (device->sample_read + device->sample_count) %
         DLL_PC110_ES488_SAMPLE_CAPACITY;
@@ -82,7 +81,7 @@ lib_status dll_pc110_es488_initialize(dll_pc110_es488 *device,
 
 lib_bool dll_pc110_es488_next_deadline(dll_pc110_es488 *device, lib_u64 *out_tick)
 {
-    if (device == LIB_NULL || out_tick == LIB_NULL || !device->playing ||
+    if (!device->playing ||
         device->paused || device->requested ||
         device->sample_count == DLL_PC110_ES488_SAMPLE_CAPACITY) return LIB_FALSE;
     *out_tick = device->next_tick;
@@ -102,7 +101,7 @@ static lib_status dll_pc110_es488_read(void *owner, lib_u16 port,
 {
     dll_pc110_es488 *device = owner;
     (void)tick;
-    if (device == LIB_NULL || out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     switch (port) {
     case DLL_PC110_ES488_DATA_PORT:
         *out_value = device->response_index < device->response_count ?
@@ -142,7 +141,7 @@ static lib_status dll_pc110_es488_write(void *owner, lib_u16 port,
 {
     dll_pc110_es488 *device = owner;
     (void)access_bytes;
-    if (device == LIB_NULL || value > 0xffu) return LIB_STATUS_INVALID_ARGUMENT;
+    if (value > 0xffu) return LIB_STATUS_INVALID_ARGUMENT;
     if (port == DLL_PC110_ES488_RESET_PORT) {
         if ((value & 1u) != 0u) {
             device->reset_asserted = LIB_TRUE;

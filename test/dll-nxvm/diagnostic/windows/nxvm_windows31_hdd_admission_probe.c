@@ -123,8 +123,12 @@ lib_i32 main(lib_i32 argc, char **argv)
             dll_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_install_boot_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
+    ibmpc_machine_test_runtime_support_session_view view = {0};
+    ibmpc_hardware_chips_hdc_observation final_hdc = {0};
     session = ini_session.session;
-    if (session == LIB_NULL || ibmpc_machine_test_backend_setup_ini_session_overlay_read(&ini_session,
+    if (session == LIB_NULL) goto done;
+    view = ibmpc_machine_test_runtime_support_session_observe(session);
+    if (ibmpc_machine_test_backend_setup_ini_session_overlay_read(&ini_session,
             IBMPC_MACHINE_MEDIA_HDD_ID, (void **)&hdd_overlay, &hdd_overlay_count) !=
             LIB_STATUS_OK || hdd_overlay_count < 1024u * 1024u) goto done;
     lib_memory_copy(host_mbr, hdd_overlay, sizeof(host_mbr));
@@ -133,7 +137,6 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (lba == 0u || lba > (MAXDWORD / 512u) || (lib_size)lba * 512u +
             sizeof(host_vbr) > hdd_overlay_count) goto done;
     lib_memory_copy(host_vbr, hdd_overlay + (lib_size)lba * 512u, sizeof(host_vbr));
-    const ibmpc_machine_test_runtime_support_session_view view = ibmpc_machine_test_runtime_support_session_observe(session);
     if (x86_core_base_machine_debug_read_memory(view.core, 0x004cu, int13_vector,
             sizeof(int13_vector)) != LIB_STATUS_OK) goto done;
     for (instruction = 0u; instruction < DLL_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_BUDGET; ++instruction) {
@@ -148,11 +151,12 @@ lib_i32 main(lib_i32 argc, char **argv)
                 !advanced) goto done;
         }
         if (values[10] != 0u && first_command_count == 0u) {
-            first_sector_number = ibmpc_hardware_test_board_base_support_hdc_observe(view.board).sector_number;
-            first_cylinder_low = ibmpc_hardware_test_board_base_support_hdc_observe(view.board).cylinder_low;
-            first_cylinder_high = ibmpc_hardware_test_board_base_support_hdc_observe(view.board).cylinder_high;
-            first_drive_head = ibmpc_hardware_test_board_base_support_hdc_observe(view.board).drive_head;
-            first_command_count = ibmpc_hardware_test_board_base_support_hdc_observe(view.board).command_count;
+            const ibmpc_hardware_chips_hdc_observation first = ibmpc_hardware_test_board_base_support_hdc_observe(view.board);
+            first_sector_number = first.sector_number;
+            first_cylinder_low = first.cylinder_low;
+            first_cylinder_high = first.cylinder_high;
+            first_drive_head = first.drive_head;
+            first_command_count = first.command_count;
         }
         if (values[8] == 0xa55au) break;
     }
@@ -171,21 +175,22 @@ lib_i32 main(lib_i32 argc, char **argv)
     while (vbr_mismatch > 0u && guest_vbr[vbr_mismatch - 1u] ==
         host_vbr[vbr_mismatch - 1u]) --vbr_mismatch;
     passed = (values[5] & 1u) == 0u && (values[7] & 1u) == 0u &&
-        lib_memory_compare(guest_mbr, host_mbr, sizeof(guest_mbr)) == 0 &&
+        mbr_mismatch == 0u &&
         guest_mbr[510] == 0x55u && guest_mbr[511] == 0xaau &&
         (entry[4] == 1u || entry[4] == 4u || entry[4] == 6u) &&
         cylinder < 1024u && entry[1] == head && entry[2] ==
             (lib_u8)(sector | ((cylinder >> 2u) & 0xc0u)) && entry[3] ==
-            (lib_u8)cylinder && lib_memory_compare(guest_vbr, host_vbr,
-                sizeof(guest_vbr)) == 0;
+            (lib_u8)cylinder && vbr_mismatch == 0u;
 
 done:
-    if (session != LIB_NULL) (void)x86_core_base_machine_get_cpu_state(ibmpc_machine_test_runtime_support_session_observe(session).core,
-        &cpu);
+    if (session != LIB_NULL) {
+        (void)x86_core_base_machine_get_cpu_state(view.core, &cpu);
+        final_hdc = ibmpc_hardware_test_board_base_support_hdc_observe(view.board);
+    }
     if (passed) {
         printf("NXVM:HDD-ADMISSION:OK lba=%u chs=%u/%u/%u spt=%u heads=%u "
             "ata_commands=%u\n", lba, cylinder, head, sector, sectors_per_track,
-            heads, ibmpc_hardware_test_board_base_support_hdc_observe(ibmpc_machine_test_runtime_support_session_observe(session).board).command_count);
+            heads, final_hdc.command_count);
     } else {
         fprintf(stderr,
             "NXVM:HDD-ADMISSION:FAIL done=%04X ah08=%04X/%04X/%04X/%04X "
@@ -194,16 +199,16 @@ done:
             values[3], values[4], values[5], values[6], values[7], lba, cylinder,
             head, sector, entry == LIB_NULL ? 0u : entry[4], (lib_u32)mbr_mismatch,
             (lib_u32)vbr_mismatch, int13_vector[1], int13_vector[0],
-            session == LIB_NULL ? 0u : (lib_u32)(ibmpc_machine_test_runtime_support_session_observe(session).construction->firmware_provider != LIB_NULL), values[9],
+            session == LIB_NULL ? 0u : (lib_u32)(view.construction->firmware_provider != LIB_NULL), values[9],
             values[10], values[11], first_sector_number,
             first_cylinder_low, first_cylinder_high, first_drive_head, first_command_count,
             guest_mbr[0], guest_mbr[1], guest_mbr[2], guest_mbr[3],
             host_mbr[0], host_mbr[1], host_mbr[2], host_mbr[3], guest_vbr[0], guest_vbr[1],
             guest_vbr[2], guest_vbr[3], cpu.cs, cpu.eip, cpu.halted, (lib_u32)result.reason,
-            (lib_u32)(session == LIB_NULL ? 0u : ibmpc_hardware_test_board_base_support_hdc_observe(ibmpc_machine_test_runtime_support_session_observe(session).board).phase),
-            (lib_u32)(session == LIB_NULL ? 0u : ibmpc_hardware_test_board_base_support_hdc_observe(ibmpc_machine_test_runtime_support_session_observe(session).board).data_index),
-            session == LIB_NULL ? 0u : ibmpc_hardware_test_board_base_support_hdc_observe(ibmpc_machine_test_runtime_support_session_observe(session).board).status,
-            session == LIB_NULL ? 0u : ibmpc_hardware_test_board_base_support_hdc_observe(ibmpc_machine_test_runtime_support_session_observe(session).board).command_count);
+            (lib_u32)(final_hdc.phase),
+            (lib_u32)(final_hdc.data_index),
+            final_hdc.status,
+            final_hdc.command_count);
     }
     lib_release(hdd_overlay);
     ibmpc_machine_test_backend_setup_ini_session_close(&ini_session);

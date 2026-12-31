@@ -14,12 +14,17 @@ lib_i32 main(void)
     lib_u32 eax;
 
     if (dll_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &machine) != LIB_STATUS_OK ||
-        machine == LIB_NULL || ibmpc_machine_test_runtime_support_session_observe(machine).core == LIB_NULL ||
-        x86_core_base_machine_get_cpu_state(ibmpc_machine_test_runtime_support_session_observe(machine).core, &cpu) != LIB_STATUS_OK ||
+        machine == LIB_NULL) {
+        ibmpc_machine_runtime_destroy(machine);
+        return 1;
+    }
+    const ibmpc_machine_test_runtime_support_session_view view = ibmpc_machine_test_runtime_support_session_observe(machine);
+    if (view.core == LIB_NULL ||
+        x86_core_base_machine_get_cpu_state(view.core, &cpu) != LIB_STATUS_OK ||
         cpu.cs != 0xf000u || cpu.eip != 0xfff0u ||
-        x86_core_base_machine_debug_write_register(ibmpc_machine_test_runtime_support_session_observe(machine).core,
+        x86_core_base_machine_debug_write_register(view.core,
             X86_CORE_BASE_CPU_DEBUG_EAX, 0x12345678u) != LIB_STATUS_OK ||
-        x86_core_base_machine_debug_read_register(ibmpc_machine_test_runtime_support_session_observe(machine).core,
+        x86_core_base_machine_debug_read_register(view.core,
             X86_CORE_BASE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK || eax != 0x12345678u) {
         ibmpc_machine_runtime_destroy(machine);
         return 1;

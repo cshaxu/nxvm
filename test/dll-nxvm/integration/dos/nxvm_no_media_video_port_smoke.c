@@ -59,20 +59,21 @@ lib_i32 main(lib_i32 argc, char **argv)
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     if (session == LIB_NULL || !ibmpc_machine_test_runtime_support_session_active(session) ||
-        ibmpc_machine_test_runtime_support_session_observe(session).core == LIB_NULL) goto fail;
-    if (!ibmpc_machine_test_runtime_support_session_reset(session)) goto fail;
+        !ibmpc_machine_test_runtime_support_session_reset(session)) goto fail;
+    const ibmpc_machine_test_runtime_support_session_view view = ibmpc_machine_test_runtime_support_session_observe(session);
+    if (view.core == LIB_NULL) goto fail;
     for (instruction = 0u; instruction < DLL_NXVM_TEST_INTEGRATION_DOS_NO_MEDIA_PROBE_INSTRUCTION_BUDGET;
          ++instruction) {
-        if (x86_core_base_machine_capture_observation(ibmpc_machine_test_runtime_support_session_observe(session).core,
+        if (x86_core_base_machine_capture_observation(view.core,
                 &observation) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_read(ibmpc_machine_test_runtime_support_session_observe(session).core,
+            x86_core_base_machine_memory_read(view.core,
                 observation.cpu.cs_base + observation.cpu.eip, opcode,
                 sizeof(opcode)) != LIB_STATUS_OK) {
             goto fail;
         }
         if (opcode[0] == 0xcdu && opcode[1] == 0x10u) {
             ++int10_count;
-            if (x86_core_base_machine_debug_read_register(ibmpc_machine_test_runtime_support_session_observe(session).core,
+            if (x86_core_base_machine_debug_read_register(view.core,
                     X86_CORE_BASE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK) {
                 goto fail;
             }
@@ -80,15 +81,15 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         if (opcode[0] == 0xcdu && opcode[1] == 0xf2u) ++f2_count;
         if (opcode[0] == 0xb4u && opcode[1] == 0x11u) key_wait_seen = 1;
-        if (x86_core_base_machine_run(ibmpc_machine_test_runtime_support_session_observe(session).core, budget, &result) !=
+        if (x86_core_base_machine_run(view.core, budget, &result) !=
             LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
             goto fail;
         }
         if (key_wait_seen) break;
     }
-    if (x86_core_base_machine_memory_read(ibmpc_machine_test_runtime_support_session_observe(session).core, 0x0450u, &cursor,
+    if (x86_core_base_machine_memory_read(view.core, 0x0450u, &cursor,
             sizeof(cursor)) != LIB_STATUS_OK ||
-        ibmpc_hardware_board_base_capture_display_snapshot(ibmpc_machine_test_runtime_support_session_observe(session).board, &snapshot) !=
+        ibmpc_hardware_board_base_capture_display_snapshot(view.board, &snapshot) !=
             LIB_STATUS_OK || cursor != 0x0600u || !snapshot.cursor_visible ||
         snapshot.cursor_x != 0u || snapshot.cursor_y != 6u ||
         int10_count == 0u || f2_count != 0u ||

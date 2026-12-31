@@ -164,10 +164,13 @@ lib_i32 main(void)
     config.create_hdd_cylinders = 2u;
     if (!dll_nxvm_test_hdc_profile_contract_is_valid() ||
         dll_nxvm_test_support_rom_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || ibmpc_machine_test_runtime_support_session_observe(session).core == LIB_NULL) goto fail;
+        session == LIB_NULL) goto fail;
     const ibmpc_machine_test_runtime_support_session_view view = ibmpc_machine_test_runtime_support_session_observe(session);
-    invalid_lba = (lib_u32)ibmpc_machine_test_runtime_support_session_disk_info(session).geometry.cylinders * ibmpc_machine_test_runtime_support_session_disk_info(session).geometry.heads *
-        ibmpc_machine_test_runtime_support_session_disk_info(session).geometry.sectors_per_track;
+    if (view.core == LIB_NULL) goto fail;
+    const ibmpc_hardware_board_base_media_info disk =
+        ibmpc_machine_test_runtime_support_session_disk_info(session);
+    invalid_lba = (lib_u32)disk.geometry.cylinders * disk.geometry.heads *
+        disk.geometry.sectors_per_track;
     if (ibmpc_machine_test_runtime_support_session_query_disk(session,
             &media_info, &media_result) != LIB_STATUS_OK ||
         media_result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK || !media_info.present ||
@@ -274,12 +277,13 @@ lib_i32 main(void)
     session = LIB_NULL;
 
     if (failed || dll_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &no_media) != LIB_STATUS_OK ||
-        no_media == LIB_NULL || !dll_nxvm_test_hdc_program_chs(no_media) ||
-        !dll_nxvm_test_hdc_write(ibmpc_machine_test_runtime_support_session_observe(no_media).core, DLL_NXVM_TEST_HDC_STATUS_COMMAND_PORT, 0x20u) ||
-        !dll_nxvm_test_hdc_complete_command(ibmpc_machine_test_runtime_support_session_observe(no_media).board) ||
-        !dll_nxvm_test_hdc_read(ibmpc_machine_test_runtime_support_session_observe(no_media).core, DLL_NXVM_TEST_HDC_STATUS_COMMAND_PORT, &value) ||
+        no_media == LIB_NULL || !dll_nxvm_test_hdc_program_chs(no_media)) goto fail;
+    const ibmpc_machine_test_runtime_support_session_view empty = ibmpc_machine_test_runtime_support_session_observe(no_media);
+    if (!dll_nxvm_test_hdc_write(empty.core, DLL_NXVM_TEST_HDC_STATUS_COMMAND_PORT, 0x20u) ||
+        !dll_nxvm_test_hdc_complete_command(empty.board) ||
+        !dll_nxvm_test_hdc_read(empty.core, DLL_NXVM_TEST_HDC_STATUS_COMMAND_PORT, &value) ||
         value != (IBMPC_HARDWARE_CHIPS_HDC_STATUS_DRDY | IBMPC_HARDWARE_CHIPS_HDC_STATUS_ERR) ||
-        !dll_nxvm_test_hdc_read(ibmpc_machine_test_runtime_support_session_observe(no_media).core, DLL_NXVM_TEST_HDC_ERROR_PORT, &value) ||
+        !dll_nxvm_test_hdc_read(empty.core, DLL_NXVM_TEST_HDC_ERROR_PORT, &value) ||
         value != IBMPC_HARDWARE_CHIPS_HDC_ERROR_ABORT) {
         failed = 1;
     }

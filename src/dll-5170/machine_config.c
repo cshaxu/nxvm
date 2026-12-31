@@ -126,11 +126,11 @@ lib_status dll_5170_plan_create_memory(lib_size memory_bytes,
     status = ibmpc_hardware_board_base_pc_at_values_create(&descriptor, descriptor.cpu_profile,
         descriptor.fpu_profile, &values);
     if (status != LIB_STATUS_OK) return status;
-    if (memory_bytes != 0u) values.allowed_session_options = DLL_5170_SESSION_OPTION_MEMORY;
+    values.allowed_session_options = memory_bytes ? DLL_5170_SESSION_OPTION_MEMORY : 0u;
     values.firmware_policy = IBMPC_HARDWARE_BOARD_BASE_CONTRACT_FIRMWARE_POLICY_BUILTIN;
     values.media_policy = IBMPC_HARDWARE_BOARD_BASE_CONTRACT_MEDIA_POLICY_SESSION;
     status = ibmpc_hardware_board_base_contract_validate(&values, &catalog,
-        memory_bytes != 0u ? DLL_5170_SESSION_OPTION_MEMORY : 0u);
+        values.allowed_session_options);
     if (status != LIB_STATUS_OK) return status;
     lib_memory_set(out_profile, 0, sizeof(*out_profile));
     out_profile->values = values;

@@ -64,7 +64,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     stage = "trace-one";
     if (!dll_nxvm_test_integration_dos_debug_trace_one(&ini_session)) goto fail;
     stage = "resume";
-    status = ibmpc_machine_test_backend_setup_ini_session_resume(&ini_session, 2000u);
+    status = ibmpc_machine_test_backend_setup_ini_session_resume(&ini_session);
     if (status != LIB_STATUS_OK) goto fail;
     stage = "wait-running";
     if (!ibmpc_machine_test_backend_setup_ini_session_wait_for_state(&ini_session,

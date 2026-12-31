@@ -168,16 +168,31 @@ static const lib_u8 *dll_ob300_card_high_span(const dll_ob300_card *card,
     return card->common.data + offset;
 }
 
-static lib_status dll_ob300_card_transfer(const dll_ob300_card *card, lib_u32 physical,
-    lib_uptr bytes, lib_u8 *destination)
+static lib_status dll_ob300_card_query(void *owner, lib_u32 physical, lib_uptr bytes,
+    x86_core_base_machine_memory_access access)
 {
+    const dll_ob300_card *card = *(dll_ob300_card *const *)owner;
+
+    (void)access;
+    /* A legacy route covers exactly the pages claimed by the card. */
+    if (owner != &card->high_route) return LIB_STATUS_OK;
+    return dll_ob300_card_high_span(card, physical, bytes) != LIB_NULL ?
+        LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+}
+
+static lib_status dll_ob300_card_read(void *owner, lib_u32 physical, lib_uptr out_address,
+    lib_uptr bytes, lib_bool observe_only)
+{
+    const dll_ob300_card *card = *(dll_ob300_card *const *)owner;
+    lib_u8 *destination = (lib_u8 *)out_address;
     const lib_u8 *source;
 
+    (void)observe_only;
     /* The high common window starts at card offset zero. */
-    if (physical >= DLL_OB300_CARD_HIGH_BASE && physical < DLL_OB300_CARD_HIGH_END) {
+    if (owner == &card->high_route) {
         source = dll_ob300_card_high_span(card, physical, bytes);
         if (source == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
-        if (destination != LIB_NULL) lib_memory_copy(destination, source, bytes);
+        lib_memory_copy(destination, source, bytes);
         return LIB_STATUS_OK;
     }
     if (physical < DLL_OB300_CARD_LEGACY_START || physical >= DLL_OB300_CARD_LEGACY_END ||
@@ -188,34 +203,14 @@ static lib_status dll_ob300_card_transfer(const dll_ob300_card *card, lib_u32 ph
 
         if (!dll_ob300_card_resolve(card, physical + (lib_u32)i, &span, &source))
             return LIB_STATUS_UNSUPPORTED;
-        if (destination != LIB_NULL) {
-            if (source == LIB_NULL) lib_memory_set(destination + i, 0xffu, span);
-            else {
-                for (lib_uptr j = 0u; j < span; ++j)
-                    destination[i + j] = source[j];
-            }
+        if (source == LIB_NULL) lib_memory_set(destination + i, 0xffu, span);
+        else {
+            for (lib_uptr j = 0u; j < span; ++j)
+                destination[i + j] = source[j];
         }
         i += span;
     }
     return LIB_STATUS_OK;
-}
-
-static lib_status dll_ob300_card_query(void *owner, lib_u32 physical, lib_uptr bytes,
-    x86_core_base_machine_memory_access access)
-{
-    const dll_ob300_card *card = *(dll_ob300_card *const *)owner;
-
-    (void)access;
-    /* A legacy route covers exactly the pages claimed by the card. */
-    if (owner != &card->high_route) return LIB_STATUS_OK;
-    return dll_ob300_card_transfer(card, physical, bytes, LIB_NULL);
-}
-
-static lib_status dll_ob300_card_read(void *owner, lib_u32 physical, lib_uptr destination,
-    lib_uptr bytes, lib_bool observe_only)
-{
-    (void)observe_only;
-    return dll_ob300_card_transfer(*(dll_ob300_card *const *)owner, physical, bytes, (lib_u8 *)destination);
 }
 
 static const lib_u8 *dll_ob300_card_read_span(void *owner, lib_u32 physical, lib_size bytes)

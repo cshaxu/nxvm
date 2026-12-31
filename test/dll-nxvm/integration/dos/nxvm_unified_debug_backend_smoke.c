@@ -44,7 +44,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         ibmpc_machine_test_backend_setup_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK ||
         ibmpc_machine_test_backend_setup_ini_session_reset(&ini_session, 2000u) != LIB_STATUS_OK ||
         !dll_nxvm_test_integration_dos_debug_trace_one(&ini_session) ||
-        ibmpc_machine_test_backend_setup_ini_session_resume(&ini_session, 2000u) != LIB_STATUS_OK ||
+        ibmpc_machine_test_backend_setup_ini_session_resume(&ini_session) != LIB_STATUS_OK ||
         ibmpc_machine_test_backend_setup_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_RUNNING, 2000u) == 0 ||
         ibmpc_machine_test_backend_setup_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK) goto fail;
