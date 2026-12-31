@@ -2,10 +2,9 @@
 # registered with CTest, are not configure inputs unless CMake consumed them.
 include("${CMAKE_CURRENT_LIST_DIR}/SharedWorkspace.cmake")
 file(SHA256 "${CMAKE_CURRENT_LIST_DIR}/SharedWorkspace.cmake" routing)
-file(SHA256 "${CMAKE_COMMAND}" cmake_id)
 file(SHA256 "${ninja}" ninja_id)
 file(SHA256 "${ccache}" ccache_id)
-set(identity "${routing}|${NXVM_TEMP}|${CMAKE_VERSION}|${CMAKE_COMMAND}:${cmake_id}|${ninja}:${ninja_id}|${ccache}:${ccache_id}")
+set(identity "${routing}|${NXVM_TEMP}|${CMAKE_VERSION}|${CMAKE_COMMAND}|${ninja}:${ninja_id}|${ccache}:${ccache_id}")
 foreach(name IN ITEMS PATH CFLAGS LDFLAGS RC RCFLAGS CMAKE_TOOLCHAIN_FILE CMAKE_PREFIX_PATH)
     string(APPEND identity "|${name}=$ENV{${name}}")
 endforeach()

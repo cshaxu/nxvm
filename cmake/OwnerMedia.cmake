@@ -4,7 +4,7 @@ function(owner_media app mode target probe helper deadline)
     set(name "${app}.integration/${mode}")
     string(REPLACE "/" "-" work "${name}")
     string(REGEX REPLACE "-whp$" "" receiver "${app}")
-    owner_test(${receiver} "${name}" "${REPOSITORY_TEST_NODE}"
+    owner_test(${receiver} "${name}" node
         "${CMAKE_SOURCE_DIR}/test/tools/owner_media.js" "${app}" "${mode}"
         "${REPOSITORY_QUALIFICATION_DIR}/${PROJECT_ARTIFACT_ARCHITECTURE}-${work}"
         "$<TARGET_FILE:${target}>" "$<TARGET_FILE:${probe}>" "$<TARGET_FILE:${helper}>"

@@ -43,7 +43,7 @@ int wmain(int argc, wchar_t **argv)
     startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
     startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
     startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
-    if (CreateProcessW(argv[1], command, NULL, NULL, TRUE, CREATE_NO_WINDOW,
+    if (CreateProcessW(NULL, command, NULL, NULL, TRUE, CREATE_NO_WINDOW,
             NULL, NULL, &startup, &child)) {
         CloseHandle(child.hThread);
         if (WaitForSingleObject(child.hProcess, INFINITE) != WAIT_OBJECT_0 ||

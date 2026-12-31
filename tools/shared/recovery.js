@@ -90,7 +90,7 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
     // The launcher changes its invocation ID for every command. Do not
     // expose it to workers or let it invalidate independent invocations.
     delete process.env.CODEX_TOOL_CALL_ID;
-    const system = digest([os.hostname(), os.release(), os.arch(), process.version, jobs,
+    const system = digest([os.hostname(), os.release(), os.arch(), process.execPath, jobs,
         Object.entries(process.env).sort(), tools.map(file => [file, hash(file)])]);
     const ledger = { publication, system, tasks: {} };
     const prior = source && JSON.parse(fs.readFileSync(path.join(source, 'progress.json')));
@@ -106,7 +106,8 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
         const binaries = new Set();
         for (const test of tests) {
             for (const f of test.command)
-                if (path.isAbsolute(f) && /\.(exe|dll|sys|rom|ini|cmos|img|bin)$/i.test(f) && fs.existsSync(f))
+                if (path.isAbsolute(f) && !/^(node|cmake|ctest)\.exe$/i.test(path.basename(f)) &&
+                    /\.(exe|dll|sys|rom|ini|cmos|img|bin)$/i.test(f) && fs.existsSync(f))
                     binaries.add(f);
         }
         const extra = row.group === 'integration' ? once(row.owner, () => media(row.owner, once)) : '';

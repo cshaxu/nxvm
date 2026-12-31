@@ -1,5 +1,4 @@
 cmake_minimum_required(VERSION 4.4.1)
-include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Temp.cmake")
 
 # Ninja supplies a Windows command line. Parse it using CMake's Windows

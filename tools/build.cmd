@@ -23,8 +23,8 @@ if /i "%product%"=="--from" (
     node tools\shared\layers.js "%component%"
     goto finish
 )
-call "%~dp0shared\cmake.cmd" || exit /b 1
-node "%~dp0shared\desktop.js" "%NXVM_CMAKE_BIN%\cmake.exe" "-DPRODUCT=%product%" "-DCOMPONENT=%component%" -P "%~dp0..\cmake\BuildProducts.cmake"
+if defined NXVM_CMAKE_BIN set "PATH=%NXVM_CMAKE_BIN%;%PATH%"
+node "%~dp0shared\desktop.js" cmake.exe "-DPRODUCT=%product%" "-DCOMPONENT=%component%" -P "%~dp0..\cmake\BuildProducts.cmake"
 :finish
 set "result=%errorlevel%"
 if /i "%product%"=="--from" popd

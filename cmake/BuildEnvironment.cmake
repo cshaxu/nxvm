@@ -3,7 +3,6 @@ include("${CMAKE_CURRENT_LIST_DIR}/Temp.cmake")
 get_filename_component(graph_name "${CMAKE_BINARY_DIR}" NAME)
 set(REPOSITORY_TEST_WORK "${NXVM_TEMP}/current/graphs/${graph_name}")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-include("${CMAKE_CURRENT_LIST_DIR}/WindowsToolchainVersion.cmake")
 
 # Repository policy is injected by its root or its standalone build tool,
 # never by an independently reusable source/test corpus.

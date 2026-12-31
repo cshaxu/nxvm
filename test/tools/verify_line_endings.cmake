@@ -1,4 +1,3 @@
-include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
 if(NOT DEFINED REPOSITORY_ROOT)
     message(FATAL_ERROR "REPOSITORY_ROOT is required")
 endif()

@@ -4,14 +4,13 @@ const path = require('path');
 const cp = require('child_process');
 const assert = require('assert');
 const self = __filename;
-const launcher = process.env.NXVM_DESKTOP_LAUNCHER || require('../../tools/shared/desktop.js').desktop();
-const name = () => cp.execFileSync(launcher, ['--desktop-name'], {encoding:'utf8', windowsHide:true}).trim();
+const name = launcher => cp.execFileSync(launcher, ['--desktop-name'], {encoding:'utf8', windowsHide:true}).trim();
 const mode = process.argv[2];
 if (mode === 'args') {
   let input = '';
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', chunk => input += chunk);
-  process.stdin.on('end', () => { process.stdout.write(JSON.stringify({desktop:name(), cwd: process.cwd(), args: process.argv.slice(3), input})); process.stderr.write('stderr-marker'); process.exit(77); });
+  process.stdin.on('end', () => { process.stdout.write(JSON.stringify({desktop:name(process.argv[3]), cwd: process.cwd(), args: process.argv.slice(4), input})); process.stderr.write('stderr-marker'); process.exit(77); });
 } else if (mode === 'grandchild') {
   // Both observers use existence as readiness. Publish only after close.
   const marker = process.argv[3];
@@ -30,6 +29,7 @@ if (mode === 'args') {
   }, 25);
   setTimeout(() => process.exit(4), 10000).unref();
 } else {
+  const launcher = process.env.NXVM_DESKTOP_LAUNCHER || require('../../tools/shared/desktop.js').desktop();
   const supervisor = path.resolve(process.argv[2]);
   const work = require('../../tools/shared/workspace.js').fixture('headless-run');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -49,10 +49,10 @@ if (mode === 'args') {
   const collect = p => new Promise((resolve,reject)=>{let out='',err='';p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>err+=x);p.on('error',reject);p.on('close',(code,signal)=>resolve({code,signal,out,err}));});
   (async()=>{
     const expected=['', 'a b', 'quote"inside', 'trail\\', '混合'];
-    const p=cp.spawn(supervisor,['--tray=false','--cwd',work,'--timeout','10s','--',launcher,process.execPath,self,'args',...expected],{stdio:['pipe','pipe','pipe']});
+    const p=cp.spawn(supervisor,['--tray=false','--cwd',work,'--timeout','10s','--',launcher,process.execPath,self,'args',launcher,...expected],{stdio:['pipe','pipe','pipe']});
     p.stdin.end('stdin-marker');
     const result=await collect(p); assert.equal(result.code,77); assert.equal(result.err,'stderr-marker'); const record=JSON.parse(result.out); assert.equal(path.resolve(record.cwd),work); assert.deepEqual(record.args,expected); assert.equal(record.input,'stdin-marker'); console.log('argument/cwd/streams/exit: OK');
-    const parent = name();
+    const parent = name(launcher);
     if (process.env.NXVM_DESKTOP_LAUNCHER) assert.match(parent, /^nxvm-probe-/);
     assert.match(record.desktop, /^nxvm-probe-/);
     assert.notEqual(parent, record.desktop);

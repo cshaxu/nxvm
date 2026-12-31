@@ -1,5 +1,4 @@
 cmake_minimum_required(VERSION 4.4.1)
-include("${CMAKE_CURRENT_LIST_DIR}/WindowsToolchainVersion.cmake")
 get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 include("${CMAKE_CURRENT_LIST_DIR}/PublishProducts.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/Current.cmake")
@@ -255,11 +254,10 @@ function(build_width arch)
     list(REMOVE_DUPLICATES width_targets)
     set(passes final)
     if(DELIVERY AND products)
-        find_program(node NAMES node REQUIRED)
         set(mechanism "${RECEIPT}/${arch}-stamp.txt")
-        string(CONCAT tools "${CMAKE_COMMAND}:${cmake_id}|${ninja_id}|"
+        string(CONCAT tools "${CMAKE_COMMAND}|${ninja_id}|"
             "${ccache}:${ccache_id}|${compiler_${arch}}:${compiler_id_${arch}}")
-        execute_process(COMMAND "${node}" tools/shared/candidates.js
+        execute_process(COMMAND node tools/shared/candidates.js
             "${mechanism}" "${tree}" "${ninja}" "${tools}" ${products}
             WORKING_DIRECTORY "${root}" OUTPUT_VARIABLE cold OUTPUT_STRIP_TRAILING_WHITESPACE
             COMMAND_ERROR_IS_FATAL ANY)

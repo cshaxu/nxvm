@@ -83,8 +83,8 @@ Preserve unrelated receivers byte for byte. An owner-level dependency
 can select several profiles even when only one actually changes behavior.
 Independent test and ordinary build defaults remain repository-wide.
 
-Set NXVM_CMAKE_BIN to the directory containing Kitware CMake and CTest 4.4.1
-if discovery fails. For raw CMD commands first call `tools\shared\cmake.cmd`.
+Provide Node and Kitware CMake/CTest 4.4.1 on PATH. NXVM_CMAKE_BIN can select
+a tool directory. Invoke directly without checking tool versions or hashes.
 Use Ninja, ccache, x64 GCC and i686-w64-mingw32-gcc or set NXVM_I686_GCC.
 Retain the approved profile archive and local assets. The standalone hook
 is `-DCMAKE_PROJECT_INCLUDE_BEFORE=%CD%/cmake/BuildEnvironment.cmake`.

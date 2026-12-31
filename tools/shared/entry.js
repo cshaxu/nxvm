@@ -226,7 +226,7 @@ async function main() {
     if (!/^[1-4]$/.test(jobs)) throw Error('NXVM_JOBS must be between 1 and 4');
     process.env.NXVM_JOBS = jobs;
     receipt.jobs = Number(jobs);
-    receipt.tools = { cmake, ctest, version: '4.4.1', node: process.version };
+    receipt.tools = { cmake, ctest, node: process.execPath };
     const [id, ...args] = rest;
     const whole = rest.length === 1 && id === 'all';
     if (delivery && action === 'recover' && !args.length) return recover(id);

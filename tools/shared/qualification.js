@@ -100,13 +100,13 @@ if (!isMainThread && require.main === module) {
 
 // CTest includes child registrations. Bind discovery to every generated
 // test file, the graph identity and the actual CTest executable.
-function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files, ctestHash }) {
+function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files }) {
     const name = id + '-list';
     const start = performance.now();
     const registration = [...new Set([tree, ...(files || [])].map(f => path.resolve(f)))].flatMap(root =>
         fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('CTestTestfile.cmake')).sort()
             .map(f => [path.join(root, f), hash(path.join(root, f))]));
-    const key = JSON.stringify([pcUnitsOnly, ctestHash, tree, registration]);
+    const key = JSON.stringify([pcUnitsOnly, ctest, tree, registration]);
     const output = path.join(dir, name + '.log');
     const cache = path.join(tree, '.test-list');
     const manifest = cache + '.json';
@@ -189,8 +189,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         const targets = receivers(id, app, component, layers, rows);
         for (const [key, tree] of ownerTrees(id, graph, targets, layers)) trees.set(key, tree);
     }
-    const ctestHash = hash(ctest);
-    const queue = [...trees].map(([id, { tree, files, scratch }]) => ({ dir, id, scratch, tree, files, ctest, pcUnitsOnly, ctestHash }));
+    const queue = [...trees].map(([id, { tree, files, scratch }]) => ({ dir, id, scratch, tree, files, ctest, pcUnitsOnly }));
     await pool(queue, Math.min(4, Number(process.env.NXVM_JOBS || 4)), discoverTree);
     const groups = new Map();
     const scratch = path.join(require('./temp.js').current, 'graphs');
@@ -378,7 +377,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
             }));
         });
         session = recovery && require('./recovery.js').session(dir, recovery.source,
-            recovery.publication, requests, registrations, jobs, [supervisor, desktop(), ctest, cmake, process.execPath], recovery.leaves);
+            recovery.publication, requests, registrations, jobs, [supervisor, desktop()], recovery.leaves);
         const proofs = recovery?.probes && verifierProofs(dir, requests, session, recovery);
         const work = session ? requests.filter(r => session.needs(r)) : requests;
         await schedule(work, jobs, request => measure(request.task, async () => {
