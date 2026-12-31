@@ -167,3 +167,14 @@ The project is informed by Intel 80386 architecture documentation, IBM PC/AT
 technical references, and other documented research sources. See the
 [documentation guide](docs/README.md) for the current source and research
 boundaries.
+
+## Machine state
+
+Keep machine files beside the hosts in `assets`. PC110 stores firmware settings in
+`pc110.cmos` for software and `pc110whp.cmos` for WHP. Complete firmware Setup
+on first use. Both [OB300 variants](tools/nxvm/README.md#myob300-external-inputs)
+use `ob300.cmos`. Exit normally to save. CMOS files stay local.
+
+For NES, run from `assets` and use `load nes.snapshot` while stopped.
+From another working directory pass the path to the snapshot. Use
+`save <file>` with a new filename to preserve the supplied snapshot.

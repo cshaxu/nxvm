@@ -12,7 +12,6 @@ const work = require('../../tools/shared/workspace.js').fixture(path.basename(pr
 const media = path.resolve('../nxvm-assets');
 const owner = app.replace(/-whp$/, '');
 const fixture = 'test/' + require('../../tools/shared/layers.js').component(owner) + '/integration/nxvm.ini';
-const base = 'assets/' + owner + '/' + owner;
 const run = (program, ...args) => execFileSync(program, args, {
     cwd: work, windowsHide: true, encoding: 'utf8', timeout: 300000
 });
@@ -66,7 +65,7 @@ function nes() {
 
 function desktop() {
     const pc = app === 'mypc110';
-    let seed = base + (pc ? '-dstn.cmos' : '.cmos');
+    let seed = pc ? 'assets/pc110.cmos' : 'assets/ob300.cmos';
     for (const stage of pc ? ['fresh', 'cycle'] : ['cycle']) {
         const dir = path.join(work, stage);
         const card = pc ? 'pc110/pc110-personaware-slave.img' : 'ob300/system10-aba-common.bin';
@@ -88,7 +87,7 @@ function desktop() {
         if (pc) {
             assert(result.isolated && result.enterFrames.length === (stage === 'fresh' ? 2 : 0));
             assert(result.samples.some(x => ['67ceedb2', 'f6f9c88f'].includes(x.crc)));
-            seed = path.join(dir, 'product/assets/mypc110/mypc110-host-dstn.cmos');
+            seed = path.join(dir, 'product/assets/pc110whp.cmos');
         }
     }
 }

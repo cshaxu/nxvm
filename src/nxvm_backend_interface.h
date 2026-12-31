@@ -5,7 +5,7 @@
 
 /* Native C ABI. Change the revision with any incompatible A or launch layout.
  * The host owns every borrowed string until synchronous launch returns. */
-#define NXVM_BACKEND_ABI "0.5.620.6"
+#define NXVM_BACKEND_ABI "0.5.620.7"
 
 typedef struct nxvm_backend_pair {
     const char *section;

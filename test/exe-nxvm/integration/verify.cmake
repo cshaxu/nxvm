@@ -32,7 +32,7 @@ function(exe_nxvm_test_check expected marker)
         else()
             message(FATAL_ERROR "Unexpected host name: ${name}")
         endif()
-        string(CONCAT banner "^Neko's x86 Virtual Machine [[]0[.]5[.]620[.]6[]]\n"
+        string(CONCAT banner "^Neko's x86 Virtual Machine [[]0[.]5[.]620[.]7[]]\n"
             "Copyright [(]c[)] 2012-2026 Xu Ha[.]\n\n"
             "Built on [A-Z][a-z][a-z] [ 0-9][0-9] [0-9]+ [0-9]+:[0-9]+:[0-9]+\n\n"
             "Current Machine: fixture [(]${width}[)]\n\n"
@@ -64,7 +64,7 @@ exe_nxvm_test_check(3 "cannot load")
 file(COPY_FILE "${NO_QUERY}" "${dll}")
 exe_nxvm_test_check(4 "incompatible backend")
 file(COPY_FILE "${OLD_LAYOUT}" "${dll}")
-exe_nxvm_test_check(4 "expected ABI 0[.]5[.]620[.]6")
+exe_nxvm_test_check(4 "expected ABI 0[.]5[.]620[.]7")
 file(COPY_FILE "${BAD_ABI}" "${dll}")
 exe_nxvm_test_check(4 "incompatible backend")
 if(DEFINED OTHER_BACKEND)
