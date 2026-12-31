@@ -159,3 +159,66 @@ binary rerun per package. Isolated graphs and real consumers verified.
 8. Consistency. Reviewed cumulative T diff, naming, queue, manifests,
    four documentation gates and remote identities. No product ABI change.
    S2 and T623 close with P5.
+
+### M5 T623 S3 Warm AB unit execution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T623 S2. |
+| Admission And Approval | Owner requested further P commits for AB test efficiency. |
+| Objective | Target a three-run warm AB median below ten seconds on eight slots. |
+| Non-goals | No Linux, sibling edits, production change or reduced coverage. |
+| Reference Baseline | c1034e0ef0. Preserve local INI. |
+| Candidate Proposal | [AB probes](M5-T623-ab-probes-proposal.md). |
+| Files And ABI Surface | NXVM documentation and Shared unit CMake or scheduler. ABI unchanged. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture, documentation and source policy. |
+| Verification | Windows dual-width probes, isolated and joint execution, full all. Use managed current slots, temp.ini quota, normal timeouts and cleanup. |
+| Expected Markers | Retained diagnostics, link maps, runtime assertions and unit inventories. |
+| Asset Needs | Existing Windows fixtures only. |
+| Reporting Requirements | Cost comparison, eight gates, residual risks and remote identity. |
+| Stop Conditions | Lost checks or undeclared inputs. |
+| Exit Criteria | Measure before and after, review all affected cases and deliver. |
+| Original Owner Request | Improve AB public component unit efficiency in NXVM. |
+| Similar-Issue Sweep | Check Lib, KVM, Emulator, Debug and PC Product standalone probes. |
+
+## S3 evidence and eight checks
+
+Admission 7706583110, Shared 9f8e1a0da3, NXVM pins 695fd21cdb,
+Windows assets d86753a3ff. P5 closes S3. No production or ABI change.
+
+1. Performance. Eight slots, joint x86 and x64 AB only. Time the
+   qualification prove call after inventory discovery and before teardown.
+   S2 18.647, 15.821, 15.387 s. S3 9.551, 9.592, 9.528 s in order
+   (822fde87, c7044b1b, fc02982c). Median 9.551 s, down 39.6 percent.
+   Warmup 511d1a5f took 21.305 s with partial graph invalidation.
+   No ten-second bound for cold caches, discovery or competing jobs.
+2. Complexity. One shared decision for configure reuse. Ninja owns
+   regeneration and header dependencies. No new test-result cache.
+3. Boundaries. Package tests own isolated consumer imports. Repository
+   scheduling and equivalence remain outside the portable trees.
+4. Simplicity. Preserve identical generated input times and remove repeated
+   configure work. Keep fresh imports. Eight PC header translation units
+   have individual dependency outputs checked on every run. Test and
+   tooling diff adds 119 lines and removes 62 including manifests.
+5. Dependencies. Changed bytes with an older timestamp and a missing
+   build graph each forced reconfiguration in a synthetic probe.
+   Changed KVM input paths prevent folding. Keep both ABI consumer
+   executions, link evidence and runtime checks. System toolchain changes
+   outside recorded inputs still rely on Ninja and toolchain behavior.
+6. Correspondence. Each timed run covered 292 units, 251 executions and
+   41 equivalent registrations within that run. Compared id, name and
+   group against S2. Standalone x64 registration and each of the four
+   consumer probes also passed separately. No second standalone suite
+   per component. Five test pins changed, five source pins unchanged.
+   Import matching test trees together. SoftPC untouched and untested.
+7. Execution. Windows full all run-efdcc66f-44f7-478c-90a4-d7f2ce4371cb
+   passed 1617/1617 in 218.099 s, tests 176.682 s. Common 1187,
+   L1 226, L2 163, Checks 41. Selection identical to S2 full 4a581206.
+   End-to-end time increased from 210.198 s. No full-suite speedup
+   claimed. Verified 16 deployed hashes and explicit P4 MyNES scope
+   (nes32.dll and nes64.dll). No Linux build.
+8. Consistency. Maintained package manifests and independent generators.
+   Lib uses Ninja when present and falls back to the default generator.
+   Archived 22 receipts and cleared current scratch. Unrelated rc232-m0
+   remains flagged. Local NES INI preserved outside commits, preventing
+   automatic scope baseline advancement. Remote checked after each push.
