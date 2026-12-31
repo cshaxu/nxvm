@@ -61,14 +61,20 @@ assert.deepEqual(receivers('x64-common', undefined, 'lib'), ['lib']);
 assert.deepEqual(receivers('x64-xt', undefined, undefined, [], []), ['my5160']);
 const narrow = receivers('x86-default', undefined, undefined, [], []);
 assert(!narrow.includes('x86-core-whp'));
+assert(narrow.includes('platform'));
+for (const width of ['x64', 'x86']) {
+    const common = receivers(width + '-common', undefined, undefined, [], []);
+    assert.equal(common.length, width === 'x64' ? 10 : 9);
+    assert(!common.includes('platform') && !common.includes('repository'));
+}
 for (const dual of ['host', 'nxvm', 'mynes', 'myraidenii', 'my5160', 'my5170']) assert(narrow.includes(dual));
 const canonical = ['default', 'xt', 'at', 'runos'].flatMap(key =>
     receivers('x64-' + key, undefined, undefined, [], []));
-assert.deepEqual(new Set(canonical), new Set([...apps, 'host', 'repository', 'lib', 'kvm', 'emulator',
+assert.deepEqual(new Set(canonical), new Set([...apps, 'host', 'repository', 'platform', 'lib', 'kvm', 'emulator',
     'x86-debug', 'ibmpc-product', 'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'ibmpc-hardware', 'ibmpc-machine']));
 assert.equal(new Set(canonical).size, canonical.length);
 const native = receivers(row.id, undefined, undefined, whp, [{ ...row, app: 'nxvm', whp: true }]);
-assert(native.includes('ibmpc-machine') && native.includes('x86-core-whp'));
+assert(!native.includes('ibmpc-machine') && native.includes('platform') && native.includes('x86-core-whp'));
 assert(!native.includes('myraidenii') && !native.includes('lib'));
 
 const fs = require('node:fs');

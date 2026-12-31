@@ -156,11 +156,12 @@ tools\test.cmd app runos
 
 These are independent commands. The build command compiles public
 libraries without a product, test execution or publication. Common runs the ten
-shared packages' units and integrations. L1 selects product units and L2
-selects product integrations. Checks selects gate registrations, repository
-units and specialized audits. Discovery and prerequisite builds may span
-additional graphs. Use `tools\test.cmd common full` for the legacy combined
-public graph including its repository checks.
+shared packages' units only. Component NAME full and component NAME unit
+both run that package's complete unit suite. L1 selects product units.
+L2 all includes product scenarios and repository platform integrations
+(native audio, desktop, WHP and machine binding). Explicit product lists
+select their own integrations. Checks selects gate registrations, repository
+units and specialized audits. Discovery and builds can span additional graphs.
 
 Read layers.json and each selected layer's JSON beside selection.json.
 Batches refer to owners.json. activeSeconds counts overlapping test
@@ -239,7 +240,7 @@ delivery or prove that unrelated changes are safe to omit.
 | --- | --- |
 | Compile one public component | `tools\build.cmd component x86-core-base --no-pause` |
 | Check that component's canonical units | `tools\test.cmd component x86-core-base unit` |
-| Include its integrations | `tools\test.cmd component lib full` |
+| Run its complete unit suite | `tools\test.cmd component lib full` |
 | Compile a component and outward consumers | `tools\build.cmd --from ibmpc-hardware --no-pause` |
 | Run outward tests | `tools\test.cmd --from x86-core-soft full` |
 | Build one App | `tools\build.cmd --from runos --no-pause` |

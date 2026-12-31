@@ -1,6 +1,6 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
-#include "../setup/ini_fixture_interface.h"
+#include "test/ibmpc-machine/backend/setup/ini_fixture_interface.h"
 #include "lib/types/win32/scalar_interface.h"
 
 #include "test/setup/console_process_interface.h"

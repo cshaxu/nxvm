@@ -6,7 +6,7 @@
 #include "lib/types/win32/memory_interface.h"
 #include "x86-core-base/executor_interface.h"
 #include "x86-core-base/machine/port_map_interface.h"
-#include "x86-core-whp/observation.h"
+#include "x86-core-whp/observation_interface.h"
 
 typedef struct x86_core_whp_test_integration_fixture {
     x86_core_base_executor *executor;

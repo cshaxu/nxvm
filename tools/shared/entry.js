@@ -115,7 +115,7 @@ function graphFiles(root, rows) {
 
 function assemble(cmake, supervisor, product, output = dir, component, layers = [], pcUnitsOnly = false, variants = {}) {
     const { whpOnly = [], softOnly = [] } = variants;
-    const parallel = !whpOnly.length && product !== 'runos' && (delivery || product === 'all') && Number(process.env.NXVM_JOBS || 8) > 1;
+    const parallel = !whpOnly.length && product !== 'runos' && (delivery || product === 'all' || product === 'common') && Number(process.env.NXVM_JOBS || 8) > 1;
     const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', ...driver,
@@ -247,11 +247,15 @@ async function main() {
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
         '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();
     if (!delivery && action === 'component') {
-        if (!id || !/^[a-z0-9-]+$/.test(id)) throw Error('Expected component NAME [unit|integration|full]');
-        return common(dir, cmake, supervisor, scopeOf(args), id);
+        if (!id || args.length > 1 || !['unit', 'full', undefined].includes(args[0]))
+            throw Error('Expected component NAME [unit|full]');
+        return common(dir, cmake, supervisor, { name: 'common' }, id);
     }
-    if (!delivery && action === 'common')
-        return common(dir, cmake, supervisor, rest.length && !whole ? scopeOf(rest) : { name: 'common' });
+    if (!delivery && action === 'common') {
+        if (rest.length > 1 || !['unit', 'full', 'all', undefined].includes(id))
+            throw Error('Expected Common [all]');
+        return common(dir, cmake, supervisor, { name: 'common' });
+    }
     const app = action === 'app' || (!delivery && action === 'stack') ? id : undefined;
     if (['app', 'stack'].includes(action) && (!app || args.length > (delivery ? 0 : 1)))
         throw Error('Expected an eligible App name and supported scope');
@@ -290,7 +294,7 @@ async function main() {
     let options = rest;
     if (app) targets = products([app]);
     else if (action === 'l1' || action === 'l2') {
-        targets = products(whole ? [] : rest);
+        targets = action === 'l2' && (whole || !rest.length) ? 'all' : products(whole ? [] : rest);
         options = [];
     } else if (action === 'small' || action === 'full') {
         if (rest.length) targets = whole ? 'all' : products(rest);

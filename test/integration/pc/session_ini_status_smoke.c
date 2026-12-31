@@ -1,7 +1,7 @@
 #include "lib/types/scalar_interface.h"
 #include "lib/types/file_interface.h"
 
-#include "../setup/session_ini_interface.h"
+#include "test/ibmpc-machine/backend/setup/session_ini_interface.h"
 
 static lib_status ibmpc_machine_test_backend_integration_session_ini_reject_transform(ibmpc_machine_test_backend_setup_ini_session *session,
     void *opaque)

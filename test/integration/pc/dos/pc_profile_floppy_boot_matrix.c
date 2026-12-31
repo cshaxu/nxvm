@@ -1,5 +1,5 @@
 #include "ibmpc-machine/runtime/machine_interface.h"
-#include "../../../runtime/support/session_checks_interface.h"
+#include "test/ibmpc-machine/runtime/support/session_checks_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"

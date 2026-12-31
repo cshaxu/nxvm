@@ -73,7 +73,7 @@ add_executable(dll-5170-test-machine-composition
     test/dll-5170/machine_composition_smoke.c)
 target_link_libraries(dll-5170-test-machine-composition PRIVATE nxvm-test-session dll-5170-machine)
 add_executable(ibmpc-machine-test-backend-integration-product-ini-identity
-    test/ibmpc-machine/backend/integration/product_ini_identity_smoke.c
+    test/integration/pc/product_ini_identity_smoke.c
     $<TARGET_OBJECTS:pc-fixture-console>)
 target_include_directories(ibmpc-machine-test-backend-integration-product-ini-identity PRIVATE
     "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src")
@@ -443,8 +443,8 @@ add_executable(dll-nxvm-test-nxvm-kbc-aux-guest
     test/dll-nxvm/nxvm_kbc_aux_guest_smoke.c
 )
 target_link_libraries(dll-nxvm-test-nxvm-kbc-aux-guest PRIVATE nxvm-test-session dll-nxvm-machine)
-test_fixture_object(ibmpc-machine-test-backend-integration-session-ini-status test/ibmpc-machine/backend/integration/session_ini_status_smoke.c nxvm-test-session)
-test_fixture_object(pc-floppy-matrix test/ibmpc-machine/backend/integration/dos/pc_profile_floppy_boot_matrix.c nxvm-test-session)
+test_fixture_object(ibmpc-machine-test-backend-integration-session-ini-status test/integration/pc/session_ini_status_smoke.c nxvm-test-session)
+test_fixture_object(pc-floppy-matrix test/integration/pc/dos/pc_profile_floppy_boot_matrix.c nxvm-test-session)
 target_include_directories(ibmpc-machine-test-backend-integration-session-ini-status PRIVATE "${CMAKE_SOURCE_DIR}")
 target_include_directories(pc-floppy-matrix PRIVATE "${CMAKE_SOURCE_DIR}")
 add_library(pc-session-ini STATIC test/ibmpc-machine/backend/setup/session_ini.c)
@@ -1282,7 +1282,7 @@ function(project_test_app_label target out_label)
             list(APPEND project_test_labels dll-5160)
         elseif(project_test_relative_path MATCHES "^test/dll-5170/")
             list(APPEND project_test_labels dll-5170)
-        elseif(project_test_relative_path MATCHES "^test/ibmpc-machine/backend/(integration|diagnostic)/")
+        elseif(project_test_relative_path MATCHES "^test/(integration/pc|ibmpc-machine/backend/diagnostic)/")
             list(APPEND project_test_labels ibmpc-machine)
         elseif(project_test_relative_path MATCHES "^test/ibmpc-hardware/board-base/composition/[^/]+_smoke[.]c$")
             list(APPEND project_test_labels ibmpc-hardware)

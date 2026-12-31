@@ -159,8 +159,12 @@ function inventory(json, applies = () => true, unitsOnly = false) {
 function layer(id, group) {
     const { profiles, packages } = require('./owners.js');
     const target = profiles[id.slice(4)] || id.split('.')[1];
+    if (packages.includes(target)) {
+        check(group === 'unit', 'Public package requires unit tests: ' + id);
+        return 'Common';
+    }
+    if (target === 'platform') check(group === 'integration', 'Expected platform integration');
     if (target === 'repository' || group === 'checks') return 'Checks';
-    if (packages.includes(target)) return 'Common';
     return group === 'unit' ? 'L1' : 'L2';
 }
 
@@ -169,8 +173,9 @@ function select(graphs, scope) {
     const selected = [];
     for (const [id, plan] of graphs) {
         for (const [name, group] of plan) {
+            const kind = layer(id, group).toLowerCase();
             const include = scope === 'full' || (scope === 'small' && group !== 'integration') ||
-                (scope === 'integration' && group !== 'unit') || layer(id, group).toLowerCase() === scope;
+                (scope === 'integration' && group !== 'unit') || kind === scope;
             if (include) selected.push({ id, name, group });
         }
     }

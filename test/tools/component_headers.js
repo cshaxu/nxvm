@@ -177,10 +177,13 @@ function check(files, file, source) {
 }
 
 const ownership = require('./ownership.js').audit();
+const { packages } = require('../../tools/shared/owners.js');
 const files = new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
     { encoding: 'utf8', maxBuffer: 16000000 }).split('\0').filter(file => /\.(c|h|c\.in)$/.test(file) && fs.existsSync(file)));
 assert(files.has('src/x86-core-base/machine/runtime_interface.h'));
 for (const file of files) {
+    if (file.startsWith('test/') && file.includes('/integration/') && packages.includes(file.split('/')[1]))
+        throw Error('Integration source in public package: ' + file);
     if (file === 'test/lib/fixtures/forbidden_relative_include.c.in' ||
         file === 'test/kvm/fixtures/old_identifier.c.in') {
         assert.throws(() => check(files, file, fs.readFileSync(file, 'utf8')), /unknown include/);

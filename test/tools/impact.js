@@ -30,7 +30,7 @@ assert.deepEqual(selected(['assets/nxvm.ini', 'assets/runos/data', 'src/dll-nes/
 assert.deepEqual(selected(['src/dll-5160/CMakeLists.txt']), selected(['src/dll-5160/main.c']));
 assert.deepEqual(selected(['test/dll-ob300/integration/desktop_probe.js']),
     selected(['test/dll-ob300/integration/desktop_native.c']));
-const whp = ['src/x86-core-whp/executor.c', 'test/x86-core-whp/integration/machine_smoke.c'];
+const whp = ['src/x86-core-whp/executor.c', 'test/x86-core-whp/store_smoke.c'];
 assert.deepEqual(selected(['src/exe-nxvm/main.c']), roster);
 assert.deepEqual(selected(['src/dll-nes/product/main.c']), ['assets/nes64.dll', 'assets/nes32.dll']);
 assert.deepEqual(selected(whp), native);

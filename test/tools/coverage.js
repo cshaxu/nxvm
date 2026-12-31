@@ -38,10 +38,11 @@ assert.deepEqual(products(['exe-nxvm', 'dll-nes']), ['host', 'mynes']);
 assert.equal(products([]).length, 9);
 for (const ids of [['unknown'], ['mynes', 'dll-nes'], ['all', 'exe-nxvm']])
     assert.throws(() => products(ids));
-const layers = new Map([['x64-default.lib', plan], ['x64-default.host', plan],
+assert.throws(() => select(new Map([['x64-default.lib', plan]]), 'full'), /requires unit/);
+const layers = new Map([['x64-default.lib', parse(unit)], ['x64-default.platform', parse(real)], ['x64-default.host', plan],
     ['x64-default.repository', new Map([[unit.name, 'unit']])]]);
 const separate = ['common', 'l1', 'l2', 'checks'].map(scope => select(layers, scope));
-assert.deepEqual(separate.map(rows => rows.length), [2, 1, 1, 3]);
+assert.deepEqual(separate.map(rows => rows.length), [1, 1, 2, 2]);
 assert.deepEqual(separate.flat().map(row => JSON.stringify(row)).sort(),
     select(layers, 'full').map(row => JSON.stringify(row)).sort());
 const { times } = require('../../tools/shared/report.js');

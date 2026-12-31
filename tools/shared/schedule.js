@@ -122,7 +122,8 @@ async function schedule(requests, slots, execute) {
     // producers in a single lease, including CPU timing reports.
     const units = new Set(queue.filter(r => r.group === 'unit'));
     const ready = r => r.group !== 'integration' ||
-        ![...units].some(u => u.owner === 'repository' || u.owner === r.owner);
+        ![...units].some(u => u.owner === 'repository' || u.owner === r.owner ||
+            (r.owner === 'platform' && r.expected.some(name => name.startsWith(u.owner + '.'))));
     const running = new Map();
     const locks = new Set();
     // The slot isolation regression deliberately launches two children.

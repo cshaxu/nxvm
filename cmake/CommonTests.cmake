@@ -24,27 +24,21 @@ target_link_libraries(ibmpc-hardware-test-board-base-composition-cpu-fault-diagn
 
 add_custom_target(build-common-units DEPENDS ${PROJECT_SHARED_CORPUS_TEST_TARGETS}
     ibmpc-hardware-test-board-base-composition-cpu-fault-diagnostic-observable)
-add_custom_target(build-common-integrations)
+add_custom_target(build-platform-integrations)
 get_property(base_tests DIRECTORY test/x86-core-base PROPERTY BUILDSYSTEM_TARGETS)
 add_dependencies(build-common-units ${base_tests} ${NXVM_X86_TEST_TARGETS})
 if(REPOSITORY_BUILD_WHP)
     add_dependencies(build-common-units x86-core-whp-machine-contract)
     get_directory_property(whp_smoke_targets DIRECTORY test/x86-core-whp
         DEFINITION SHARED_X86_CORE_WHP_TEST_TARGETS)
-    foreach(whp_test IN LISTS whp_smoke_targets)
-        if(whp_test MATCHES "^x86-core-whp-test-integration-")
-            add_dependencies(build-common-integrations ${whp_test})
-        else()
-            add_dependencies(build-common-units ${whp_test})
-        endif()
-    endforeach()
+    add_dependencies(build-common-units ${whp_smoke_targets})
     add_executable(ibmpc-machine-test-runtime-backend-contract-whp $<TARGET_OBJECTS:ibmpc-machine-test-runtime-backend-contract>)
     x86_core_select_machine(ibmpc-machine-test-runtime-backend-contract-whp x86-core-whp)
     target_link_libraries(ibmpc-machine-test-runtime-backend-contract-whp PRIVATE ibmpc-machine)
-    owner_test(ibmpc-machine ibmpc-machine.integration/backend_contract_whp ibmpc-machine-test-runtime-backend-contract-whp)
+    owner_test(platform ibmpc-machine.integration/backend_contract_whp ibmpc-machine-test-runtime-backend-contract-whp)
     owner_properties(ibmpc-machine.integration/backend_contract_whp PROPERTIES
-        LABELS "integration;ibmpc-machine" TIMEOUT 30)
-    add_dependencies(build-common-integrations ibmpc-machine-test-runtime-backend-contract-whp)
+        LABELS "integration;platform;ibmpc-machine" TIMEOUT 30)
+    add_dependencies(build-platform-integrations ibmpc-machine-test-runtime-backend-contract-whp)
     add_dependencies(build-common-units ibmpc-machine-test-runtime-backend-contract-soft ibmpc-machine-test-runtime-backend-contract-whp)
     shared_register_machine_link_check(x86-core-soft ibmpc-machine-test-runtime-backend-contract-soft)
     shared_register_machine_link_check(x86-core-whp ibmpc-machine-test-runtime-backend-contract-whp)
@@ -67,6 +61,7 @@ add_custom_target(check-package-ibmpc-machine DEPENDS shared-ibmpc-machine-tests
 add_custom_target(check-package-ibmpc-hardware DEPENDS shared-ibmpc-hardware-tests
     ibmpc-hardware-timing-tests ibmpc-hardware-test-board-base-composition-cpu-fault-diagnostic-observable)
 if(REPOSITORY_BUILD_WHP)
+    include("${CMAKE_CURRENT_LIST_DIR}/WhpIntegration.cmake")
     add_dependencies(check-package-ibmpc-machine ibmpc-machine-test-runtime-backend-contract-whp)
     add_dependencies(check-package-x86-core-soft ibmpc-machine-test-runtime-backend-contract-soft)
     add_custom_target(check-package-x86-core-whp DEPENDS x86-core-whp-machine-contract

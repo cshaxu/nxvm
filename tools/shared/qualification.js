@@ -135,13 +135,13 @@ function receivers(id, app, component, layers, rows) {
     if (component) return [component];
     if (profiles[profile]) return [profiles[profile]];
     const available = packages.filter(p => arch === 'x64' || p !== 'x86-core-whp');
-    if (profile === 'common') return [...available, 'repository'];
+    if (profile === 'common') return available;
     if (!layers.length) {
         const products = new Set(require('./impact.js').receiverFiles()
             .filter(file => file.endsWith(arch === 'x64' ? '64.dll' : '32.dll'))
             .map(require('./impact.js').receiverOwner));
         const units = arch === 'x86' ? [profiles.xt, profiles.at] : [];
-        return [...available, 'repository', 'host', ...units,
+        return [...available, 'repository', 'platform', 'host', ...units,
             ...[...products].filter(a => !Object.values(profiles).includes(a))];
     }
     const variants = rows.filter(row => row.id === id);
@@ -150,9 +150,11 @@ function receivers(id, app, component, layers, rows) {
     if (arch === 'x86')
         for (const machine of ['my5160', 'my5170'])
             if (layers.includes(machine)) selected.push(machine);
+    if (layers.some(k => k === 'lib' || k === 'kvm' ||
+        (arch === 'x64' && (k === 'x86-core-whp' || k === 'ibmpc-machine')))) selected.push('platform');
     if (variants.some(v => v.app === 'host')) selected.push('host');
     if (arch === 'x64' && layers.includes('x86-core-whp'))
-        selected.push('ibmpc-machine', 'x86-core-soft');
+        selected.push('x86-core-soft');
     return [...new Set(selected)];
 }
 
@@ -161,10 +163,9 @@ function ownerTrees(id, graph, targets, layers = []) {
         .trim().split(/\r?\n/).map(line => line.split('|'));
     const result = [];
     for (const receiver of targets) {
-        // WHP reaches the Board contract and its peer link check, not
-        // the software CPU corpus or the whole Board package.
+        // Only the peer link check needs the software CPU owner in a WHP-only plan.
         const contract = layers.includes('x86-core-whp') && !layers.includes(receiver) &&
-            (receiver === 'x86-core-soft' || receiver === 'ibmpc-machine');
+            receiver === 'x86-core-soft';
         const leaves = entries.filter(([key, leaf]) => key === receiver &&
             (!contract || leaf === 'owners/' + receiver));
         if (!leaves.length) throw Error('Missing registration directory: ' + id + '/' + receiver);
@@ -245,10 +246,11 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
                 ['host', ['loader']],
                 ['lib', ['native_midi_output', 'console_broker_display']],
                 ['kvm', ['console_broker_display', 'kvm_frontend', 'kvm_window_modal', 'kvm_window_retirement']],
+                ['ibmpc-machine', width === 'x64' ? ['backend_contract_whp'] : []],
                 ['x86-core-whp', width === 'x64' ?
                     ['layers', 'executor', 'machine', 'management', 'deadline', 'mapping', 'poll', 'cleanup'] : []]
             ]) {
-                const key = width + '-default.' + owner;
+                const key = width + '-default.' + (owner === 'host' ? owner : 'platform');
                 for (const probe of cases)
                     if (plans.get(key)?.get(owner + '.integration/' + probe) !== 'integration')
                         throw Error('Missing integration: ' + key + '/' + probe);
@@ -354,7 +356,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     fs.writeFileSync(path.join(dir, 'selection.json'), JSON.stringify(chosen));
     fs.writeFileSync(path.join(dir, 'owners.json'), JSON.stringify(requests));
     const widths = ['x64', 'x86'].filter(width =>
-        !app && !layers.length && trees.has(width + '-default.repository'));
+        !app && !layers.length && chosen.some(row => row.id === width + '-default.repository'));
     const { measure, save } = require('./report.js').report(dir, requests, widths);
     let session;
     try {

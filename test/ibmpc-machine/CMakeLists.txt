@@ -83,16 +83,14 @@ endforeach()
 add_custom_target(shared-ibmpc-machine-tests DEPENDS ${IBMPC_MACHINE_CASES} ${SHARED_IBMPC_MACHINE_TEST_TARGETS})
 
 # Host harnesses launch Windows products or select the binding.
-set(host_sources backend/setup/session_ini.c backend/integration/product_ini_identity_smoke.c
-    backend/integration/dos/pc_profile_floppy_boot_matrix.c)
-string(REPLACE ";" "\\;" host_sources_argument "${host_sources}")
+set(host_sources backend/setup/session_ini.c)
 add_test(NAME ibmpc-machine.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_LIST_DIR}"
-    "-DTEST_HOST_SOURCES=${host_sources_argument}"
+    "-DTEST_HOST_SOURCES=${host_sources}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_types_boundary.cmake")
 add_test(NAME ibmpc-machine.test-ownership COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" "-DTEST_LAYER=ibmpc-machine"
-    "-DTEST_HOST_SOURCES=${host_sources_argument}"
+    "-DTEST_HOST_SOURCES=${host_sources}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
 add_test(NAME ibmpc-machine.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${NXVM_ROOT}" -P "${NXVM_ROOT}/verify_manifest.cmake")

@@ -49,11 +49,17 @@ function declaration(head, emit) {
         emit(type ? 'type' : fn ? 'function' : 'object', name);
 }
 
+// Repository probes retain their original namespace and exact linker bindings.
+function packagePath(file) {
+    return file.replace('test/integration/whp/', 'test/x86-core-whp/integration/')
+        .replace('test/integration/pc/', 'test/ibmpc-machine/backend/integration/');
+}
+
 function violations(file, source, bindings) {
-    const [root, owner] = file.split('/');
+    const [root, owner] = packagePath(file).split('/');
     const migrated = ['ibmpc-machine', 'ibmpc-hardware', 'x86-core-base', 'x86-core-soft', 'x86-core-whp'].includes(owner) ||
         ['dll-nxvm', 'dll-5160', 'dll-5170', 'dll-pc110', 'dll-ob300', 'dll-nes', 'dll-raidenii', 'dll-runos'].includes(owner);
-    const path = migrated ? file.split('/').slice(2, -1) : [];
+    const path = migrated ? packagePath(file).split('/').slice(2, -1) : [];
     const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...path]
         .join('_').replaceAll('-', '_') + '_';
     const rows = [];
@@ -91,8 +97,8 @@ function audit() {
     const debt = new Map();
     return {
         check(file, source) {
-            const [root, owner] = file.split('/');
-            if (!/^(src|test)\/(?:dll-|exe-|ibmpc-machine|ibmpc-hardware|x86-core-)[^/]*\/.*\.[ch]$/.test(file)) return;
+            const [root, owner] = packagePath(file).split('/');
+            if (!/^(src|test)\/(?:dll-|exe-|ibmpc-machine|ibmpc-hardware|x86-core-)[^/]*\/.*\.[ch]$/.test(packagePath(file))) return;
             const key = root + '/' + owner;
             if (!debt.has(key)) debt.set(key, []);
             debt.get(key).push(...violations(file, source, bindings));
@@ -156,7 +162,7 @@ function verifyGraph(graph) {
     const path = require('node:path');
     const commands = JSON.parse(require('node:fs').readFileSync(path.join(graph, 'compile_commands.json'), 'utf8'));
     for (const { file, output } of commands) {
-        const source = path.relative(process.cwd(), file).replaceAll('\\', '/');
+        const source = packagePath(path.relative(process.cwd(), file).replaceAll('\\', '/'));
         if (!/^test\/(?:dll-|exe-|ibmpc-machine|ibmpc-hardware|x86-core-)/.test(source)) continue;
         const target = output.replaceAll('\\', '/').match(/\/CMakeFiles\/([^/]+)\.dir\//);
         if (!target) throw Error('Missing object target for ' + source);

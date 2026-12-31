@@ -1,5 +1,5 @@
 #include "lib/types/test_interface.h"
-#include "x86-core-whp/observation.h"
+#include "x86-core-whp/observation_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
 /* Use real VP exits and actual port dispatch. Replay a measured delay

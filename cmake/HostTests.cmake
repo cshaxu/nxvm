@@ -13,10 +13,9 @@ function(repository_host_test owner probe name resource lock)
     add_executable(${target} test/integration/shared/${name}_smoke.c)
     target_link_libraries(${target} PRIVATE ${ARGN})
     repository_host_test_options(${target})
-    add_dependencies(build-common-integrations ${target})
-    add_dependencies(check-package-${owner} ${target})
-    owner_test(${owner} ${case} ${target})
-    owner_properties(${case} PROPERTIES LABELS "integration;${owner};${resource}"
+    add_dependencies(build-platform-integrations ${target})
+    owner_test(platform ${case} ${target})
+    owner_properties(${case} PROPERTIES LABELS "integration;platform;${owner};${resource}"
         RESOURCE_LOCK "${lock};interactive" TIMEOUT 30 WORKING_DIRECTORY "${REPOSITORY_TEST_WORK}/host/${target}")
 endfunction()
 
