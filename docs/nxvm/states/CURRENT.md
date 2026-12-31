@@ -108,7 +108,14 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T623 S10 AB consumer import
+### M5 Td S218 RunOS volume policy
+
+Governance after S217. Owner permanently withdrew the O volume minimum.
+Pause S10 after e9c455d8f7. Review RunOS media policy, current packet,
+all product documentation gates, diff and remote. No change to media
+ownership, temp.ini, Z volume checks, test coverage or executable behavior.
+
+### Suspended M5 T623 S10 AB consumer import
 
 | Field | Required record |
 | --- | --- |
