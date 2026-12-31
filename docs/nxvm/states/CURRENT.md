@@ -108,35 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T623 S23 Defensive code cleanup
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S22. One active integration packet, serial checkpoints S23 through S30 with one final qualification. |
-| Admission And Approval | Owner approved all S22 recommendations and parallel helpers at c67c206d15. |
-| Objective | Remove redundant defensive work without losing functional checks. |
-| Non-goals | No AB changes, ABI changes, Linux builds, user INI or media changes. |
-| Reference Baseline | c67c206d15 and S21 full selection. |
-| Candidate Proposal | [S22 audit](../history/M5-T623-S22-defensive-review.md). |
-| Files And ABI Surface | Shared C/D, NXVM host and traditional PC DLLs, MyNES, MyRaidenII and runos production and tests. Internal contracts only. |
-| Applicable Rules | Four product guides, execution, architecture, coding and documentation. |
-| Verification | Inspect all changed callers and negative paths. One combined Windows delivery full all at code complete, eight private slots, three warm rounds, manifests, documentation and remote checks. |
-| Expected Markers | Common, L1, L2 and Checks pass with all profiles and installed digests. |
-| Asset Needs | Existing authorized Windows fixtures. Preserve local configuration. |
-| Reporting Requirements | Per-stage disposition, independent review, eight gates, times and limits. |
-| Stop Conditions | Unproved contract, scope collision or regression blocks that change. |
-| Exit Criteria | Integrated verification, scoped pushes and coordinator review. T623 remains open. |
-| Original Owner Request | Implement all S22 remediation with parallel agents. |
-| Similar-Issue Sweep | Private callbacks, dominated checks, repeated observations and transition guards. |
-
-S23 tests, S24 games, S25 hardware, S26 machine, S27 CPU,
-S28 traditional PCs, S29 RunOS and frontend, S30 combined review.
-CPU helper owns only x86-core-* src/test, hardware helper only
-ibmpc-hardware and ibmpc-machine src/test, guest helper only dll-nes,
-dll-raidenii and dll-runos src/test. Each reads S22 and immediate
-callers, updates matching manifests, no generated output, builds or Git
-writes. Coordinator owns remaining files and sole eight-slot build.
-Join at code complete before independent cross-review and verification.
+No active NXVM product task.
 
 ### M5 Td S221 Local budget authority
 
@@ -244,7 +216,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 S22 | [Defensive review](../history/M5-T623-S22-defensive-review.md) closed. [Lib slot](../history/M5-T623-public-units.md#s21-closure) closed. [Window retirement](../history/M5-T623-public-units.md#s20-closure) closed. S12 through S19 [Eight-slot qualification](../history/M5-T623-public-units.md#s12-through-s19-closure) closed. S11 [Eight slots](../history/M5-T623-public-units.md#s11-closure) closed. S10 [AB import](../history/M5-T623-public-units.md#s10-closure) closed. S9 [CD units](../history/M5-T623-public-units.md#s9-closure) closed. S8 [CD quality](../history/M5-T623-public-units.md#s8-closure) closed. [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 S30 | [S23 through S30 cleanup](../history/M5-T623-S23-S30-cleanup.md) closed. [Defensive review](../history/M5-T623-S22-defensive-review.md) closed. [Lib slot](../history/M5-T623-public-units.md#s21-closure) closed. [Window retirement](../history/M5-T623-public-units.md#s20-closure) closed. S12 through S19 [Eight-slot qualification](../history/M5-T623-public-units.md#s12-through-s19-closure) closed. S11 [Eight slots](../history/M5-T623-public-units.md#s11-closure) closed. S10 [AB import](../history/M5-T623-public-units.md#s10-closure) closed. S9 [CD units](../history/M5-T623-public-units.md#s9-closure) closed. S8 [CD quality](../history/M5-T623-public-units.md#s8-closure) closed. [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
