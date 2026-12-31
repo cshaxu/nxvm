@@ -1,5 +1,5 @@
 include("${CMAKE_SOURCE_DIR}/src/ibmpc-machine/backend/build.cmake")
-set(pc_product_version_header "${CMAKE_SOURCE_DIR}/src/nxvm_backend_interface.h")
+set(pc_product_version_header "${CMAKE_SOURCE_DIR}/src/exe-nxvm/nxvm_backend_interface.h")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${pc_product_version_header}")
 file(STRINGS "${pc_product_version_header}" pc_product_version_declaration
     REGEX "^#define NXVM_BACKEND_ABI ")

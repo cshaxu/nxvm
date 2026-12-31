@@ -1,4 +1,4 @@
-#include "nxvm_storage_interface.h"
+#include "exe-nxvm/nxvm_storage_interface.h"
 #include "lib/types/memory_interface.h"
 #include "dll-pc110/pc110_cmos_interface.h"
 #include "lib/storage/file_interface.h"

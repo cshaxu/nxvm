@@ -8,7 +8,7 @@ include("${PROJECT_SOURCE_DIR}/cmake/PublishProducts.cmake")
 function(product_version header output)
     file(READ "${PROJECT_SOURCE_DIR}/${header}" text)
     set(marker "_PRODUCT_VERSION")
-    if(header STREQUAL "src/nxvm_backend_interface.h")
+    if(header STREQUAL "src/exe-nxvm/nxvm_backend_interface.h")
         set(marker "#define NXVM_BACKEND_ABI")
     endif()
     if(NOT text MATCHES "${marker} \"([0-9]+)\\.([0-9]+)\\.([0-9]+)[.]([0-9]+)\"")
@@ -19,7 +19,7 @@ endfunction()
 
 # Keep the installed matrix independent of candidate generation. A release
 # must supply both hosts, every applicable backend and a single user INI.
-product_version(src/nxvm_backend_interface.h pc_version)
+product_version(src/exe-nxvm/nxvm_backend_interface.h pc_version)
 set(root "${PROJECT_SOURCE_DIR}/assets")
 set(expected nxvm.ini nxvm32.exe nxvm64.exe runoswhp.dll)
 set(apps nxvm my5160 my5170 myob300 mypc110 mynes myraidenii)

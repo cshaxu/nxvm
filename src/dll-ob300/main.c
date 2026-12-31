@@ -1,4 +1,4 @@
-#include "nxvm_storage_interface.h"
+#include "exe-nxvm/nxvm_storage_interface.h"
 #include "lib/types/memory_interface.h"
 #include "dll-ob300/ob300_board_interface.h"
 #include "dll-ob300/ob300_card_identity.h"
