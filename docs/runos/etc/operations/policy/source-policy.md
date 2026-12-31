@@ -48,9 +48,8 @@ copies. Select the disk under this root by absolute path or via the junction. Ne
 guest disk on the host. Verify the installed digest pinned in test/app-runos/integration/product/windows.cjs
 before and after the SP2 startup and desktop check.
 
-Check inventory and peak space before and after every round. Maintain
-at least 275 GiB free on O: throughout, including builds and long runs.
-Stop allocations before projected use breaches the floor. Tests needing
+Check media inventory before and after every round. There is no minimum
+free-space requirement on O: for builds, tests or long runs. Tests needing
 modified DOS payloads, destructive writes or synthetic disk layouts use
 only private, short-lived .test-* directories inside assets/runos/media.
 After process exit, including failure, timeout or cancellation, remove
