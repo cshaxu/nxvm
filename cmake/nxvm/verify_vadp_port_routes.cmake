@@ -30,7 +30,7 @@ endforeach()
 
 if(NOT targets MATCHES "board-base/fdc\\.c board-base/hdc\\.c board-base/vadp\\.c" OR
     NOT targets MATCHES "add_library\\(ibmpc-hardware-board-base STATIC" OR
-    app_targets MATCHES "src/dll-[^/]+/.*/vadp\\.c")
+    app_targets MATCHES "src/app-[^/]+/.*/vadp\\.c")
     message(FATAL_ERROR "VADP must be built once by the Shared board source list, not App")
 endif()
 

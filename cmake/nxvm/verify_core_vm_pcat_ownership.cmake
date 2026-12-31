@@ -15,7 +15,7 @@ file(GLOB_RECURSE core_sources
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.h")
 foreach(source IN LISTS core_sources)
     file(READ "${source}" source_text)
-    string(REGEX MATCH "#include[ \t]*[\"<](vm/|dll-nxvm/)" core_depends_on_vm
+    string(REGEX MATCH "#include[ \t]*[\"<](vm/|app-default/)" core_depends_on_vm
         "${source_text}")
     if(core_depends_on_vm)
         message(FATAL_ERROR "Core source depends on VM: ${source}")
@@ -33,12 +33,12 @@ foreach(forbidden "ibmpc_hardware_chips_rtc146818_create" "ibmpc_hardware_chips_
 endforeach()
 
 file(GLOB_RECURSE vm_sources
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h")
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.h")
 foreach(source IN LISTS vm_sources)
     file(READ "${source}" source_text)
     string(FIND "${source_text}" "x86_core_base_machine_run(" run_position)

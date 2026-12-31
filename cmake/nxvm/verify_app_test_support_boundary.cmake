@@ -8,10 +8,10 @@ file(GLOB_RECURSE project_app_test_sources
     "${CMAKE_SOURCE_DIR}/test/${PROJECT_APP_TEST_OWNER}/*.cmake")
 foreach(project_app_test_source IN LISTS project_app_test_sources)
     file(STRINGS "${project_app_test_source}" project_app_test_includes
-        REGEX "^[ \t]*#[ \t]*include.*dll-(nxvm|5160|5170|pc110)/support")
+        REGEX "^[ \t]*#[ \t]*include.*app-(default|5160|5170|pc110)/support")
     foreach(project_app_test_include IN LISTS project_app_test_includes)
-        if(project_app_test_include MATCHES "dll-([a-z0-9]+)/support" AND
-                NOT "dll-${CMAKE_MATCH_1}" STREQUAL "${PROJECT_APP_TEST_OWNER}")
+        if(project_app_test_include MATCHES "app-([a-z0-9]+)/support" AND
+                NOT "app-${CMAKE_MATCH_1}" STREQUAL "${PROJECT_APP_TEST_OWNER}")
             message(FATAL_ERROR
                 "${PROJECT_APP_TEST_OWNER} test depends on peer App support: "
                 "${project_app_test_source}: ${project_app_test_include}")

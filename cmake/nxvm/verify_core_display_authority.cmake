@@ -26,7 +26,7 @@ foreach(operation IN ITEMS capture_display_snapshot observe_display_snapshot con
         endif()
     endforeach()
 endforeach()
-if(core_display_source MATCHES "dll-nxvm/devices/machine\\.h|->board|x86_core_base_machine_context \\*machine" OR
+if(core_display_source MATCHES "app-default/devices/machine\\.h|->board|x86_core_base_machine_context \\*machine" OR
     NOT core_display_source MATCHES "x86_core_base_machine_configuration_is_open\\(board->core\\)" OR
     NOT core_display_source MATCHES "x86_core_base_machine_get_lifecycle\\(board->core," OR
     NOT neutral_header MATCHES "x86_core_base_machine_configuration_is_open\\(const x86_core_base_machine_context \\*machine\\)" OR
@@ -39,11 +39,11 @@ if(NOT core_plan_source MATCHES "ibmpc_hardware_board_base_configure_display\\(b
     message(FATAL_ERROR "Topology must consume the constructed board rather than recover private state")
 endif()
 file(GLOB_RECURSE display_callers
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c" "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c" "${PROJECT_SOURCE_DIR}/test/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5160/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c" "${PROJECT_SOURCE_DIR}/test/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/test/x86-core-base/machine/*.c"

@@ -126,12 +126,12 @@ list(LENGTH refresh_bindings refresh_binding_count)
 if(NOT refresh_binding_count EQUAL 2)
     message(FATAL_ERROR "Construction and cold reset must both bind board refresh")
 endif()
-file(GLOB_RECURSE controller_callers "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.c"
+file(GLOB_RECURSE controller_callers "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5160/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c" "${PROJECT_SOURCE_DIR}/test/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/test/x86-core-base/machine/*.c"

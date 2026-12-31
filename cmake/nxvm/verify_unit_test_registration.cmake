@@ -31,7 +31,7 @@ if(canonical AND width AND qualification)
     list(APPEND auxiliary
         my5160/vm-profile-floppy-boot-matrix.ibm-5160-model-268-360k.ini
         my5170/vm-profile-floppy-boot-matrix.ibm-5170-model-339-1200k.ini
-        my5170/dll-5170-test-integration-my5170-console-lifecycle my5170/dll-5170-test-integration-ini-cmos-seed)
+        my5170/app-5170-test-integration-my5170-console-lifecycle my5170/app-5170-test-integration-ini-cmos-seed)
 endif()
 foreach(line IN LISTS ctest_lines)
     if(line MATCHES "^owner:")

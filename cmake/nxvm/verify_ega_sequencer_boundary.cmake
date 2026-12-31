@@ -6,7 +6,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/chips/video/video.c" vadp_so
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory.c" memory_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/pc_at_profile.c"
     profile_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/dll-nxvm/machine_config.c"
+file(READ "${PROJECT_SOURCE_DIR}/src/app-default/machine_config.c"
     profile_definition)
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-at/wiring.c" at_wiring)
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/machine_plan.c" machine_plan_source)

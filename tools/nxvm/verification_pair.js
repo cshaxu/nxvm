@@ -17,7 +17,7 @@ const graphs = ['x64', 'x86'].map(width => 'build/.ninja/gcc-' + width + '-relea
 function plan(snapshot) {
     const rows = snapshot.rows.filter(r => r.group === 'literal-review');
     const signature = rows.map(r => [r.target, r.file, r.scriptSha256]);
-    if (sha(JSON.stringify(signature)) !== '72e103e042c3b3bc94f70b7f6957c2f9dbcd76866a9f505386dda6df12250dcd')
+    if (sha(JSON.stringify(signature)) !== '4fa07cd33db6617df9af08f76637fb7c62192df176bd678160edd2d9f89fbf1a')
         throw new Error('Static cohort changed. Review scripts and run individual gates.');
     const argumentsOf = row => row.command.replace(/^(?:"[^"]+"|\S+)/, '');
     const base = root.replaceAll('\\', '/');

@@ -11,7 +11,7 @@ string(APPEND scheduler_source "\n${shared_scheduler}")
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/runtime/machine.c" input_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/runtime/lifecycle.c" driver_source)
 file(READ "${PROJECT_SOURCE_DIR}/test/ibmpc-machine/runtime/support/guest_input.c" fixture_source)
-file(READ "${PROJECT_SOURCE_DIR}/test/dll-nxvm/nxvm_keyboard_host_ingress_smoke.c"
+file(READ "${PROJECT_SOURCE_DIR}/test/app-default/nxvm_keyboard_host_ingress_smoke.c"
     input_smoke_source)
 
 foreach(instance IN ITEMS "ibmpc_hardware_board_at_kbc[ \t]+\\*[ \t]*shared_kbc;"

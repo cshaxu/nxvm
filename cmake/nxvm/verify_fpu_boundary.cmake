@@ -17,18 +17,18 @@ if(implicit_fpu_state)
 endif()
 
 file(GLOB_RECURSE consumers
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-5160/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.h"
@@ -52,7 +52,7 @@ file(GLOB_RECURSE consumers
 foreach(path IN LISTS consumers)
     file(READ "${path}" consumer)
     if(consumer MATCHES "x86-core-soft/fpu/fpu\\.h" OR
-       consumer MATCHES "dll-nxvm/devices/fpu" OR
+       consumer MATCHES "app-default/devices/fpu" OR
        consumer MATCHES "fpu[ \t]*->[ \t]*(busy|profile|registers|completion_remaining_ticks)" OR
        consumer MATCHES "fpu[ \t]*\\.")
         message(FATAL_ERROR "Private or retired FPU boundary in ${path}")

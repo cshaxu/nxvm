@@ -15,9 +15,9 @@ nxvm_require_manifest(ibm-mda)
 nxvm_require_profile_asset("ibm-mda/firmware/ibm-mda-cp437-character-generator.rom" 8192
     "37527f661580e5a09710051cec67422abfadf31c61b841537a91e7f27be19304")
 
-include("${CMAKE_SOURCE_DIR}/src/dll-nxvm/CMakeLists.txt")
-include("${CMAKE_SOURCE_DIR}/src/dll-5160/CMakeLists.txt")
-include("${CMAKE_SOURCE_DIR}/src/dll-5170/CMakeLists.txt")
+include("${CMAKE_SOURCE_DIR}/src/app-default/CMakeLists.txt")
+include("${CMAKE_SOURCE_DIR}/src/app-5160/CMakeLists.txt")
+include("${CMAKE_SOURCE_DIR}/src/app-5170/CMakeLists.txt")
 
 if(NOT NXVM_PRODUCT_MACHINE_KEY)
     message(FATAL_ERROR "Unsupported NXVM_PRODUCT_PROFILE: ${NXVM_PRODUCT_PROFILE}")
@@ -40,7 +40,7 @@ function(pc_product_firmware)
     get_filename_component(nxvm_generated_product "${nxvm_app_directory}" NAME)
 
     # Only products and external integration link this target; unit fixtures do not.
-    ibmpc_machine_backend_embed_firmware(dll-${NXVM_DLL_NAME}-firmware
+    ibmpc_machine_backend_embed_firmware(app-${NXVM_APP_NAME}-firmware
         "${CMAKE_BINARY_DIR}/generated/${nxvm_generated_product}/product/firmware.c"
         "${NXVM_PROFILE_BIOS_0}" "${NXVM_PROFILE_BIOS_1}" "${NXVM_PROFILE_VIDEO}"
         "${NXVM_PROFILE_CMOS}" "${NXVM_PROFILE_FONT}")

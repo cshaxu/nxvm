@@ -4,5 +4,5 @@ src/lib/base/linux/sync.c	process-wide-wait-hub	T531	lib/base
 src/lib/console-broker/console.c	process-exclusive-console-lease	T531	lib/console-broker
 src/kvm/base/component.c	process-wide-source-identity	T531	kvm/base
 src/lib/window/win32/mouse.c	process-wide-native-mouse-registration-lock	T32	lib/window
-src/dll-runos/firmware/acpi.c	process-single-machine-fwcfg-tables	T602	dll-runos/firmware
-src/dll-runos/product/main.c	process-single-machine-disk-ports-power	T27	dll-runos/product
+src/app-runos/firmware/acpi.c	process-single-machine-fwcfg-tables	T602	app-runos/firmware
+src/app-runos/product/main.c	process-single-machine-disk-ports-power	T27	app-runos/product

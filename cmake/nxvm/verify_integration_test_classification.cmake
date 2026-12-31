@@ -26,8 +26,8 @@ foreach(required
 endforeach()
 
 foreach(forbidden
-    "foreach(target IN ITEMS dll-nxvm-test-integration-dos-nxvm-dos-prompt"
-    "project_add_test(dll-nxvm-test-nxvm-machine")
+    "foreach(target IN ITEMS app-default-test-integration-dos-nxvm-dos-prompt"
+    "project_add_test(app-default-test-nxvm-machine")
     string(FIND "${cmake_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)
         message(FATAL_ERROR "Current media smoke registration is duplicated: ${forbidden}")

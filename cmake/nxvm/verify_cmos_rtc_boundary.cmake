@@ -62,11 +62,11 @@ foreach(forbidden IN ITEMS "executor_port" "port_checkpoint"
         message(FATAL_ERROR "CMOS RTC retains a raw port-registration path: ${forbidden}")
     endif()
 endforeach()
-if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/rtc.c" OR
-   EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/rtc.h")
+if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-default/devices/rtc.c" OR
+   EXISTS "${PROJECT_SOURCE_DIR}/src/app-default/devices/rtc.h")
     message(FATAL_ERROR "Legacy RTC mechanism must not coexist with Shared RTC")
 endif()
-foreach(forbidden IN ITEMS "dll-nxvm/" "core_machine_pic" "selected_register"
+foreach(forbidden IN ITEMS "app-default/" "core_machine_pic" "selected_register"
     "timing_provenance")
     string(FIND "${rtc_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)

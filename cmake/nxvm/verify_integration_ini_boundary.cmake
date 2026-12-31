@@ -1,14 +1,14 @@
-if(NOT DEFINED PROJECT_SOURCE_DIR OR NOT EXISTS "${PROJECT_SOURCE_DIR}/test/dll-nxvm/integration")
+if(NOT DEFINED PROJECT_SOURCE_DIR OR NOT EXISTS "${PROJECT_SOURCE_DIR}/test/app-default/integration")
     message(FATAL_ERROR "integration source root is required.")
 endif()
 
 file(GLOB_RECURSE integration_sources
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/integration/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/integration/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/integration/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/integration/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/integration/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/integration/*.h")
+    "${PROJECT_SOURCE_DIR}/test/app-default/integration/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-default/integration/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-5160/integration/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5160/integration/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/integration/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/integration/*.h")
 foreach(source IN LISTS integration_sources)
     file(READ "${source}" text)
     if(text MATCHES "CopyFileA|session-floppy-[^\"]*\\.img|session-fixed-disk-[^\"]*\\.img|open_with_media_transform")
@@ -27,23 +27,23 @@ foreach(source IN LISTS integration_sources)
         message(FATAL_ERROR "integration lacks an INI session consumer: ${source}")
     endif()
 endforeach()
-file(READ "${PROJECT_SOURCE_DIR}/test/dll-nxvm/diagnostic/product/nxvm_deployed_boot_probe.c" probe)
+file(READ "${PROJECT_SOURCE_DIR}/test/app-default/diagnostic/product/nxvm_deployed_boot_probe.c" probe)
 if(NOT probe MATCHES "test_console_open\\(&child, argv\\[1\\], argv\\[2\\]\\)" OR
    probe MATCHES "nxvm_(hardware_board_base|machine_runtime)_create[ \t\r\n]*\\(|ibmpc_machine_test_backend_setup_ini_session_")
     message(FATAL_ERROR "Deployed probe must launch the real product beside its INI.")
 endif()
 file(GLOB_RECURSE unit_sources
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-default/*.h"
     "${PROJECT_SOURCE_DIR}/test/ibmpc-machine/runtime/*.c"
     "${PROJECT_SOURCE_DIR}/test/ibmpc-machine/runtime/*.h"
     "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-base/*.c"
     "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-base/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.h")
-list(FILTER unit_sources EXCLUDE REGEX "/test/dll-[^/]+/(integration|support|diagnostic)/")
+    "${PROJECT_SOURCE_DIR}/test/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5160/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/*.h")
+list(FILTER unit_sources EXCLUDE REGEX "/test/app-[^/]+/(integration|support|diagnostic)/")
 foreach(source IN LISTS unit_sources)
     file(READ "${source}" text)
     if(text MATCHES "GetFileAttributesA|CopyFileA|CreateFile")
@@ -68,10 +68,13 @@ set(label_my5170 "IBM PC AT 5170")
 set(label_nxvm "Default")
 foreach(app IN ITEMS my5160 my5170 nxvm)
     string(REGEX REPLACE "^my" "" stem "${app}")
-    file(READ "${PROJECT_SOURCE_DIR}/src/dll-${stem}/CMakeLists.txt" app_build)
-    file(READ "${PROJECT_SOURCE_DIR}/src/dll-${stem}/main.c" app_entry)
+    if(stem STREQUAL "nxvm")
+        set(stem default)
+    endif()
+    file(READ "${PROJECT_SOURCE_DIR}/src/app-${stem}/CMakeLists.txt" app_build)
+    file(READ "${PROJECT_SOURCE_DIR}/src/app-${stem}/main.c" app_entry)
     if(NOT app_build MATCHES "set[(]NXVM_PRODUCT_ARTIFACT_NAME ${app}[)]" OR
-       NOT app_build MATCHES "test/dll-${stem}/integration" OR
+       NOT app_build MATCHES "test/app-${stem}/integration" OR
        NOT app_entry MATCHES "NXVM_BACKEND_DEFINE[(]\"${label_${app}}\"" OR
        NOT app_entry MATCHES "ibmpc_machine_backend_pc_run[(]" OR app_entry MATCHES "[.]ini\"")
         message(FATAL_ERROR "Missing VM identity or unexpected local INI selection: ${app}")
@@ -81,15 +84,11 @@ foreach(app IN ITEMS my5160 my5170 nxvm)
     if(retired)
         message(FATAL_ERROR "Retired product configuration remains: ${retired}")
     endif()
-    set(session_document "${PROJECT_SOURCE_DIR}/test/dll-${stem}/integration/nxvm.ini")
-    set(section "${stem}")
-    if(stem STREQUAL "nxvm")
-        set(section default)
-    endif()
+    set(session_document "${PROJECT_SOURCE_DIR}/test/app-${stem}/integration/nxvm.ini")
     file(READ "${session_document}" text)
     if(text MATCHES "(bios|video|cmos|font|profile|cpu|firmware)[ \t]*=" OR
-       NOT text MATCHES "\\[common\\]" OR NOT text MATCHES "backend=${section}64[.]dll" OR
-       NOT text MATCHES "\\[${section}\\]" OR NOT text MATCHES "floppy_disk0=" OR
+       NOT text MATCHES "\\[common\\]" OR NOT text MATCHES "backend=${stem}64[.]dll" OR
+       NOT text MATCHES "\\[${stem}\\]" OR NOT text MATCHES "floppy_disk0=" OR
        text MATCHES "\\[(media|presentation)\\]")
         message(FATAL_ERROR "Expected host and machine fields in ${session_document}")
     endif()

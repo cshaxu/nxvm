@@ -2,7 +2,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(GLOB_RECURSE consumers "${PROJECT_SOURCE_DIR}/src/dll-*/*.[ch]"
+file(GLOB_RECURSE consumers "${PROJECT_SOURCE_DIR}/src/app-*/*.[ch]"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/*.[ch]" "${PROJECT_SOURCE_DIR}/src/ibmpc-product/*.[ch]")
 foreach(source IN LISTS consumers)
     file(READ "${source}" consumer)
@@ -12,12 +12,12 @@ foreach(source IN LISTS consumers)
 endforeach()
 
 # The entire former App device root is retired, not just selected providers.
-file(GLOB_RECURSE retired_devices "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/*")
+file(GLOB_RECURSE retired_devices "${PROJECT_SOURCE_DIR}/src/app-default/devices/*")
 if(retired_devices)
     message(FATAL_ERROR "Shared IBM-PC provider has a duplicate App path: ${retired_devices}")
 endif()
 file(READ "${PROJECT_SOURCE_DIR}/cmake/nxvm/NxvmProduct.cmake" product_build)
-if(product_build MATCHES "src/dll-nxvm/devices/")
+if(product_build MATCHES "src/app-default/devices/")
     message(FATAL_ERROR "App build restores a Shared provider implementation")
 endif()
 
@@ -146,9 +146,9 @@ foreach(source IN ITEMS "${machine_source}" "${machine_plan_source}")
         message(FATAL_ERROR "Board construction/reset must not borrow Core memory or port state: ${source}")
     endif()
 endforeach()
-file(GLOB_RECURSE nxvm_signal_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
+file(GLOB_RECURSE nxvm_signal_sources "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/*.c"
@@ -156,7 +156,7 @@ file(GLOB_RECURSE nxvm_signal_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.c")
 foreach(source IN LISTS nxvm_signal_sources)
     file(READ "${source}" source_text)
-    if(source MATCHES "/src/(dll-(nxvm|5160|5170)|ibmpc-hardware/board-(base|at|xt))/" AND
+    if(source MATCHES "/src/(app-(default|5160|5170)|ibmpc-hardware/board-(base|at|xt))/" AND
        source_text MATCHES "#[ \t]*include[ \t]*[<\"]x86-core-soft/machine/(machine|memory|port|transaction|timeline)\\.h[>\"]")
         message(FATAL_ERROR "Board source imports private Core layout: ${source}")
     endif()
@@ -356,7 +356,7 @@ if(neutral_contract MATCHES "test_allocation|create_with_test_|machine_board_sta
     message(FATAL_ERROR "Neutral production contract exposes test or board layout")
 endif()
 foreach(board_source IN ITEMS "${machine_board_text}" "${board_state}")
-    if(board_source MATCHES "#include[ \t]+\"(dll-nxvm/devices|ibmpc-hardware/x86|x86-core-soft/machine)/(machine|memory|port)\\.h\"" OR
+    if(board_source MATCHES "#include[ \t]+\"(app-default/devices|ibmpc-hardware/x86|x86-core-soft/machine)/(machine|memory|port)\\.h\"" OR
        board_source MATCHES "core_machine_(neutral_create_with_test_allocation|create_internal|create_with_test_[a-z_]+)\\(")
         message(FATAL_ERROR "Production board construction borrows private Core/test layout")
     endif()

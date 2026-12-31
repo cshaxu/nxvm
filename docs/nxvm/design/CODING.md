@@ -31,16 +31,16 @@ src/
   x86-core-base/        portable processor and executor contracts and plan validation
   x86-core-base/machine/ Machine contracts and clock arithmetic
   x86-core-whp/         optional Windows x64 execution backend
-  dll-5160/           fixed IBM 5160 App: main, product binding,
+  app-5160/           fixed IBM 5160 App: main, product binding,
                          machine plan/configuration/construction and firmware map
-  dll-5170/           fixed IBM 5170 App: main, product binding,
+  app-5170/           fixed IBM 5170 App: main, product binding,
                          machine plan/configuration/construction and firmware map
-  dll-nxvm/             fixed default AT App: main, product binding,
+  app-default/             fixed default AT App: main, product binding,
                          machine plan/configuration/construction and firmware map
     firmware/           project-owned BIOS source and offline ROM construction
-  dll-pc110/          DSTN PC110 board construction, firmware binding,
+  app-pc110/          DSTN PC110 board construction, firmware binding,
                          CMOS persistence and card commands
-  dll-ob300/         OmniBook 300 board, System Card mapping and validation,
+  app-ob300/         OmniBook 300 board, System Card mapping and validation,
                          Machine construction and fixed backend entry
 ```
 
@@ -63,7 +63,7 @@ contains the PC field schema, Machine adapter and extensions used by the five
 NXVM Apps; it is not an IBM PC Product dependency. Shared process entry consumes
 App-provided identity/banner and already composed machine/UI values; NXVM Product owns
 the INI loader and factory. Lib INI owns INI syntax. The
-former `dll-nxvm/devices` implementation is removed. Shared board mechanisms
+former `app-default/devices` implementation is removed. Shared board mechanisms
 live in the flat `ibmpc-hardware/board-*` receivers. Current records delivery
 acceptance, not this layout.
 The
@@ -94,7 +94,7 @@ contains only a copied address window/reset-clear-mask; neutral memory's raw
 overlay and cache/inspection paths do not import a Board policy enum.
 
 ROM mapping declarations and asset roles remain with each fixed App profile.
-Project-owned BIOS source/build lives in `src/dll-nxvm/firmware`, not in the
+Project-owned BIOS source/build lives in `src/app-default/firmware`, not in the
 runtime driver or devices. Its build produces a candidate ROM under `build/`
 and embeds its bytes into the selected EXE. Other machines embed their BYOB
 ROMs through the same build step. Protected originals remain in the user-supplied,
@@ -138,19 +138,19 @@ preparation; it has no second runtime-media projection or factory body.
 
 Repository-only shared tests follow `test/{lib,kvm,emulator,x86-debug,ibmpc-product,ibmpc-hardware,ibmpc-machine,x86-core-base,x86-core-soft,x86-core-whp}`. The
 five-App NXVM-family Product component owns `test/ibmpc-machine/backend`; individual
-App-only tests live below their matching `test/dll-*/` root.
+App-only tests live below their matching `test/app-*/` root.
 Shared board and family tests live in `test/ibmpc-hardware/board-base`,
 `test/ibmpc-hardware/board-at` and `test/ibmpc-hardware/board-xt`, with their actual source owners.
 Profile tests follow their real source owner. The independent
 My5160 and My5170 test roots preserve their original assertions;
-default remains in `test/dll-nxvm`. PC-family composition tests and their
+default remains in `test/app-default`. PC-family composition tests and their
 single mixed-family fixture live in `test/ibmpc-machine/runtime/composition` and
 `test/ibmpc-machine/runtime/support`; board-wiring tests live in
 `test/ibmpc-hardware/board-base/composition`.
 The former helper-only `device` and `byob` roots are retired. Do not create
 empty future-profile directories. Retained
-NXVM composition/configuration tests live directly in `test/dll-nxvm/`.
-Firmware tests mirror `test/dll-nxvm/firmware/`. CPU, chip, execution-Core and board-timing tests
+NXVM composition/configuration tests live directly in `test/app-default/`.
+Firmware tests mirror `test/app-default/firmware/`. CPU, chip, execution-Core and board-timing tests
 live under their owners: peripheral chip tests in `test/ibmpc-hardware/chips`, CPU/FPU
 and neutral execution tests in `test/x86-core-soft`, and remaining board tests in
 `test/ibmpc-hardware`, preserving all CPU models. `test/x86-debug` covers
@@ -158,7 +158,7 @@ portable Debug/Xasm32; `test/ibmpc-product` owns PC interaction tests and
 `test/ibmpc-hardware` owns peripheral, board, Machine adapter and family Product
 contracts, including information/speed. Neutral X86 Core tests build independently of
 NXVM board composition.
-`test/dll-nxvm/integration/` stays separate;
+`test/app-default/integration/` stays separate;
 at cutover it uses the real INI path and external assets. Unit tests use code-
 owned values without external ROM/INI/YAML/media dependencies.
 
@@ -172,7 +172,7 @@ The four fixed Apps consume the sole X86 NXVM Machine/Product implementation;
 they do not supply libraries to one another. Portable Debug/Xasm32 tooling
 remains in x86-debug; NXVM PC mechanisms live in ibmpc-hardware, and immutable model choices
 and D4 remain in each App.
-`dll-pc110` owns fixed 486SX construction, the derived DSTN firmware
+`app-pc110` owns fixed 486SX construction, the derived DSTN firmware
 binding, Product entry and PC110 decode choices. Soft and host service
 link the same display and firmware code with independent CMOS filenames.
 Current records guest, display and release qualification.
@@ -183,7 +183,7 @@ unified. The external integration suite retains one family observer and INI
 fixture under test/ibmpc-hardware/setup. Compile the common INI fixture once per ABI and
 resolve the selected App binding at link time. Both harnesses stay outside
 production dependencies and repository-only unit inputs. Concrete XT/AT cases are registered in
-their own test/dll-*/integration trees; default scenarios stay in NXVM's.
+their own test/app-*/integration trees; default scenarios stay in NXVM's.
 This preserves the original predicates without copying a boot observer or
 moving external-asset scenarios into a shared unit corpus.
 

@@ -2,7 +2,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(GLOB core_debug_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/debug/*")
+file(GLOB core_debug_sources "${PROJECT_SOURCE_DIR}/src/app-default/debug/*")
 if(core_debug_sources)
     message(FATAL_ERROR "Debug implementation remains below ibmpc-hardware/debug")
 endif()

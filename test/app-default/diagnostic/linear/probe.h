@@ -1,0 +1,13 @@
+#ifndef APP_DEFAULT_TEST_DIAGNOSTIC_LINEAR_LINEAR_PROBE_H
+#define APP_DEFAULT_TEST_DIAGNOSTIC_LINEAR_LINEAR_PROBE_H
+
+#include "surface.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/file_interface.h"
+
+x86_core_base_machine_executor_config app_default_test_diagnostic_linear_probe_config(void);
+void app_default_test_diagnostic_linear_probe_collect(app_default_test_diagnostic_linear_linear_surface *surface, lib_bool mapped);
+void app_default_test_diagnostic_linear_probe_window(app_default_test_diagnostic_linear_linear_surface *surface);
+void app_default_test_diagnostic_linear_probe_matrix(app_default_test_diagnostic_linear_linear_surface *surface);
+
+#endif

@@ -6,14 +6,14 @@ file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/chips/hdc/hdc.c" hdc_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/hdc.c" hdc_adapter)
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/pc_at_profile_interface.h"
     profile_header)
-file(READ "${PROJECT_SOURCE_DIR}/src/dll-nxvm/machine_config.c"
+file(READ "${PROJECT_SOURCE_DIR}/src/app-default/machine_config.c"
     profile_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/runtime/pc_at_preparation.c"
     plan_source)
 file(READ "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware/board-base/board_hdc_smoke.c"
     core_fixture)
 
-if(hdc_source MATCHES "#include[ \t]+\"(vm|dll-nxvm)/")
+if(hdc_source MATCHES "#include[ \t]+\"(vm|app-default)/")
     message(FATAL_ERROR "Shared HDC controller retains a product include")
 endif()
 

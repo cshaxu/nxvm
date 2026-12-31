@@ -4,12 +4,12 @@ endif()
 
 include("${PROJECT_SOURCE_DIR}/src/lib/verify_diagnostic.cmake")
 
-file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h"
+file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.h"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/*.c"
     "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/*.h"
@@ -124,7 +124,7 @@ foreach(required IN ITEMS "IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_COMMAND" "IBMPC_HA
 endforeach()
 function(nxvm_fdc_chip)
     set(chip "${chip_source}${chip_header}${chip_interface}")
-    foreach(forbidden IN ITEMS "dll-nxvm" "x86-core-soft/machine/" "x86-core-base/machine/" "core_machine_" "t_port" "media_registry"
+    foreach(forbidden IN ITEMS "app-default" "x86-core-soft/machine/" "x86-core-base/machine/" "core_machine_" "t_port" "media_registry"
         "VFDC_DOR" "VFDC_CCR" "drive_cylinder")
         string(FIND "${chip}" "${forbidden}" position)
         if(NOT position EQUAL -1)

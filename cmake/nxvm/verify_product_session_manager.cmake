@@ -1,7 +1,7 @@
 if(NOT DEFINED PROJECT_SOURCE_DIR OR NOT IS_DIRECTORY "${PROJECT_SOURCE_DIR}/src")
     message(FATAL_ERROR "PROJECT_SOURCE_DIR must contain src")
 endif()
-file(GLOB obsolete LIST_DIRECTORIES FALSE "${PROJECT_SOURCE_DIR}/src/dll-nxvm/product/session/*")
+file(GLOB obsolete LIST_DIRECTORIES FALSE "${PROJECT_SOURCE_DIR}/src/app-default/product/session/*")
 if(obsolete)
     message(FATAL_ERROR "obsolete core product-session manager files remain")
 endif()

@@ -1,20 +1,20 @@
-if(EXISTS "${CMAKE_SOURCE_DIR}/src/dll-nxvm/profiles/xt")
+if(EXISTS "${CMAKE_SOURCE_DIR}/src/app-default/profiles/xt")
     message(FATAL_ERROR "My5160 retains an obsolete peer App source owner")
 endif()
-file(GLOB_RECURSE my5160_sources "${CMAKE_SOURCE_DIR}/src/dll-5160/*.c"
-    "${CMAKE_SOURCE_DIR}/src/dll-5160/*.h")
+file(GLOB_RECURSE my5160_sources "${CMAKE_SOURCE_DIR}/src/app-5160/*.c"
+    "${CMAKE_SOURCE_DIR}/src/app-5160/*.h")
 foreach(source IN LISTS my5160_sources)
     file(READ "${source}" text)
-    if(text MATCHES "#[ \t]*include[^\n]*dll-(nxvm|5170)/")
+    if(text MATCHES "#[ \t]*include[^\n]*app-(default|5170)/")
         message(FATAL_ERROR "My5160 includes a peer App: ${source}")
     endif()
 endforeach()
-set(PROJECT_APP_TEST_OWNER "dll-5160")
+set(PROJECT_APP_TEST_OWNER "app-5160")
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_app_test_support_boundary.cmake")
 unset(PROJECT_APP_TEST_OWNER)
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "xt" AND
         (NOT NXVM_PRODUCT_ARTIFACT_NAME STREQUAL "my5160" OR
-         NOT NXVM_PRODUCT_FIXTURE STREQUAL "${CMAKE_SOURCE_DIR}/test/dll-5160/integration"))
+         NOT NXVM_PRODUCT_FIXTURE STREQUAL "${CMAKE_SOURCE_DIR}/test/app-5160/integration"))
     message(FATAL_ERROR "Wrong my5160 artifact or fixture owner")
 endif()
 message(STATUS "My5160 independent App boundary: OK")

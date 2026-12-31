@@ -2,12 +2,18 @@
 
 Each top-level component owns the build target with its directory name.
 The exe-nxvm frontend owns the product name, version, build timestamp,
-machine display format, configuration and DLL loading. Only the EXE reads and applies [common].
+machine display format, configuration and module loading. Only the host reads and applies [common].
+The backend value is the platform filename, such as nes64.dll or nes.so.
+Never derive the suffix, width or App identity in the host. The same App
+sources supply Windows DLL and Linux ELF modules where supported. WHP
+and RunOS require Windows. Module loading does not imply terminal or
+window support. Preserve the query ABI, host services and allocator
+ownership. Keep the module resident through process exit.
 The backend receives a resource directory and parsed non-host sections.
 It submits its machine, control bindings and policy to a synchronous host
 operation. The host alone assembles the interactive Emulator Product,
 Monitor startup, window titles, console status and KVM presentation.
-Each dll-* backend owns its label, guest properties and policy. Build IDs
+Each app-* backend owns its label, guest properties and policy. Build IDs
 remain independent of the user-visible product version.
 
 A comprises lib, kvm and emulator. B comprises x86-debug and ibmpc-product.
@@ -187,7 +193,7 @@ verification and acceptance; the task history retains the cutover sequence.
   `ibmpc-hardware/board-at` owns KBC and planar parity; `ibmpc-hardware/board-xt` owns PPI keyboard
   wiring. Emulator Product composition integrates their public contracts; neither
   family reads the common board layout.
-  The former `dll-nxvm/devices` implementation is removed. PC chip state stays
+  The former `app-default/devices` implementation is removed. PC chip state stays
   in `ibmpc-hardware/chips`, CPU/FPU state and guest time in X86 Core, and profile/firmware/media choices in
   App composition. Current records T540 acceptance and the next App cutover.
 - `emulator/machine` owns the shared execution/control protocol and paused-debug
@@ -206,7 +212,7 @@ verification and acceptance; the task history retains the cutover sequence.
 - `lib` owns platform/C-runtime services. Lib, Emulator and the split x86 tools retain their existing
   neutral boundaries. X86 NXVM contains NXVM-family PC integration, never App-private
   definitions from another product.
-- `dll-nxvm/firmware` owns project-authored guest BIOS source and offline ROM
+- `app-default/firmware` owns project-authored guest BIOS source and offline ROM
   construction. Its build tool may consume x86 assembly and Lib file services,
   but the construction tool is not linked into the machine executable. Its
   generated guest ROM and BYOB vendor ROMs use one build-time embedding and
@@ -671,10 +677,10 @@ The accepted prerequisites are [T539 chips](../history/M5-T539-independent-share
 [T541 Product](../history/m5-shared-pc-product.md) and
 [T542 Machine/composition](../history/M5-T542-shared-pc-machine-adapter.md).
 [T543](../history/M5-T543-four-pc-apps.md) records the four fixed App cutover:
-dll-5160, dll-5170 and dll-nxvm. Current owns acceptance.
+app-5160, app-5170 and app-default. Current owns acceptance.
 Their source/test/assets owners are parallel; the PC-family documentation,
 tools, version and task sequence remain unified. The separately admitted
-`dll-pc110` reuses the same Product/Machine route for the derived
+`app-pc110` reuses the same Product/Machine route for the derived
 DSTN firmware. Current owns the remaining qualification and
 acceptance status; a build or background guest frame alone does not prove
 desktop or physical-panel behavior.

@@ -113,21 +113,21 @@ foreach(cpu_file IN LISTS cpu_files)
 endforeach()
 
 foreach(old_file pic.c pic.h pic_interface.h)
-    if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/${old_file}")
+    if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-default/devices/${old_file}")
         message(FATAL_ERROR "Duplicate pre-extraction PIC path: ${old_file}")
     endif()
 endforeach()
 foreach(old_file IN LISTS cpu_files)
-    if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/devices/${old_file}")
+    if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-default/devices/${old_file}")
         message(FATAL_ERROR "Duplicate pre-extraction CPU path: ${old_file}")
     endif()
 endforeach()
-file(GLOB_RECURSE board_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h"
+file(GLOB_RECURSE board_sources "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.h"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/*.c"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/*.h"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-at/*.c"
@@ -135,12 +135,12 @@ file(GLOB_RECURSE board_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.c"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-xt/*.h")
 file(GLOB_RECURSE board_fixtures
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/test/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5170/*.h"
-    "${PROJECT_SOURCE_DIR}/test/dll-5160/*.h")
+    "${PROJECT_SOURCE_DIR}/test/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-5160/*.h")
 set(contents "${bus_source}")
 nxvm_check_board_source("${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/cpu_bus.c")
 foreach(consumer IN LISTS board_sources board_fixtures)
@@ -160,7 +160,7 @@ foreach(consumer IN LISTS board_sources board_fixtures)
        contents MATCHES "(shared_pic_(master|slave)|pic_(master|slave))[ \\t]*(\\.|->)device" OR
        contents MATCHES "irq[0-9]*_source[ \\t]*(\\.|->)(master|slave|irq|asserted)" OR
        contents MATCHES "(shared_pic_(master|slave)|pic_(master|slave))[ \\t]*(\\.|->)data" OR
-       contents MATCHES "dll-nxvm/devices/pic(_interface)?\\.h")
+       contents MATCHES "app-default/devices/pic(_interface)?\\.h")
         message(FATAL_ERROR "Private/old PIC dependency: ${consumer}")
     endif()
 endforeach()

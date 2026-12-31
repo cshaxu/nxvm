@@ -62,7 +62,7 @@ copied into this repository.
   integration investigation.  Do not version generated media or logs.
 - `prepare_ob300_disk.js` restores an owner-supplied OmniBook C backup to
   a new external disk image. See the [MyOB300 asset guide](#myob300-external-inputs).
-- [`desktop_probe.js`](../../test/dll-ob300/integration/desktop_probe.js)
+- [`desktop_probe.js`](../../test/app-ob300/integration/desktop_probe.js)
   observes the real MyOB300 Window on a private, unswitched desktop. Supply
   `--exe`, `--ini`, `--card`, `--disk`, `--cmos`, `--native-probe`, and a new `--work` directory
   inside the admitted task's scratch area. It copies inputs, uses overlay disk
@@ -73,7 +73,7 @@ copied into this repository.
   This private diagnostic fixture retains Win32 desktop, Console, GDI and
   thread-context observation; JS owns file preparation, PNG and evidence.
   The fixture only operates on the child it launches and never switches desktops.
-  Invoke the JS entry with `node test/dll-ob300/integration/desktop_probe.js`.
+  Invoke the JS entry with `node test/app-ob300/integration/desktop_probe.js`.
   Optional `--complete-crc` selects a previously visually verified icon-region
   endpoint. `--sample-rip` samples the x64 CPU-active native thread and changes
   timing and requires an x64 native fixture and product; report that run separately from unprofiled receiving. Neither pixel
@@ -134,7 +134,7 @@ absent overrides. It does not reinterpret that status as runtime conformance.
 
 Select `ob30064.dll` or `ob300whp.dll` in [common] of `assets/nxvm.ini`.
 Use the matching width of the [frontend](../../README.md#quick-start).
-Adapt the [sample](../../test/dll-ob300/integration/nxvm.ini) to the installed INI directory.
+Adapt the [sample](../../test/app-ob300/integration/nxvm.ini) to the installed INI directory.
 
 Build candidates with `tools/build.cmd myob300`. Use `tools/delivery.cmd` for publication.
 The x64 WHP engineering preview uses the

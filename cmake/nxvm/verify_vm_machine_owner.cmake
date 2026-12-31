@@ -3,7 +3,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/CMakeLists.txt" cmake_text)
-file(GLOB old_machine_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/machine/*.[ch]")
+file(GLOB old_machine_sources "${PROJECT_SOURCE_DIR}/src/app-default/machine/*.[ch]")
 if(old_machine_sources)
     message(FATAL_ERROR "obsolete App Machine implementation remains")
 endif()
@@ -12,12 +12,12 @@ file(GLOB_RECURSE shared_machine_sources
     "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/runtime/*.h")
 foreach(source IN LISTS shared_machine_sources)
     file(READ "${source}" shared_source)
-    if(shared_source MATCHES "#[ \t]*include[ \t]*[\"](dll-|exe-)")
+    if(shared_source MATCHES "#[ \t]*include[ \t]*[\"](app-|exe-)")
         message(FATAL_ERROR "Shared Machine includes App source: ${source}")
     endif()
 endforeach()
 if(cmake_text MATCHES "vm-composition" OR
-        cmake_text MATCHES "src/(vm|dll-nxvm/machine)/composition/session")
+        cmake_text MATCHES "src/(vm|app-default/machine)/composition/session")
     message(FATAL_ERROR "obsolete VM composition executor route remains in CMake")
 endif()
 if(EXISTS "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/runtime/composition/session")
@@ -83,14 +83,14 @@ foreach(forbidden IN ITEMS "set_lifecycle_reporter" "set_display_reporter")
 endforeach()
 
 file(GLOB_RECURSE app_sources
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h")
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.h")
 foreach(source IN LISTS app_sources)
-    file(RELATIVE_PATH relative "${PROJECT_SOURCE_DIR}/src/dll-nxvm" "${source}")
+    file(RELATIVE_PATH relative "${PROJECT_SOURCE_DIR}/src/app-default" "${source}")
     file(READ "${source}" source_text)
     if(source_text MATCHES "core_machine_(create|destroy|reset|run|request_stop|capture_display_snapshot)")
         message(FATAL_ERROR "direct Core runtime access outside ibmpc-machine/runtime: ${relative}")
@@ -100,49 +100,49 @@ endforeach()
 # A fixed product has one constructor supplied by its build. Cross-profile
 # fixture selection must not recreate a production plan registry or union.
 file(GLOB_RECURSE profile_plans
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/machine_plan.[ch]"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/machine_plan.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/machine_plan.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/machine_plan.c")
+    "${PROJECT_SOURCE_DIR}/src/app-default/machine_plan.[ch]"
+    "${PROJECT_SOURCE_DIR}/src/app-default/machine_plan.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/machine_plan.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/machine_plan.c")
 foreach(source IN LISTS profile_plans)
     file(READ "${source}" plan_text)
     if(plan_text MATCHES "union[ \t\r\n]*\\{|VM_PROFILE_MACHINE_PLAN_(DEFAULT|IBM|XT)|config->profile_kind")
         message(FATAL_ERROR "Fixed composition retains model dispatch/storage: ${source}")
     endif()
 endforeach()
-file(READ "${PROJECT_SOURCE_DIR}/src/dll-nxvm/product_binding.c" factory_text)
-set(binding_apps dll-nxvm dll-5160 dll-5170)
-set(binding_constructors dll_nxvm_machine_plan_create_default
-    dll_5160_machine_plan_create_xt dll_5170_machine_plan_create_5170)
+file(READ "${PROJECT_SOURCE_DIR}/src/app-default/product_binding.c" factory_text)
+set(binding_apps app-default app-5160 app-5170)
+set(binding_constructors app_default_machine_plan_create_default
+    app_5160_machine_plan_create_xt app_5170_machine_plan_create_5170)
 foreach(app constructor IN ZIP_LISTS binding_apps binding_constructors)
     file(READ "${PROJECT_SOURCE_DIR}/src/${app}/product_binding.c" binding)
     if(NOT binding MATCHES "\\.prepare = ${constructor}([ \t\r\n]|$)" OR
             binding MATCHES "config->profile_kind|vm_profile_machine_plan_create\\(")
         message(FATAL_ERROR "${app} does not bind its fixed ${constructor} constructor")
     endif()
-    if(app STREQUAL "dll-5160" AND
+    if(app STREQUAL "app-5160" AND
             NOT binding MATCHES "\\.name = \"ibm-5160-model-268\"")
         message(FATAL_ERROR "XT fixed Product identity is not preserved")
     endif()
 endforeach()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/runtime/input_interface.h" input_contract)
-if(input_contract MATCHES "profile_kind|VM_MACHINE_PROFILE_(DEFAULT|IBM)|dll-nxvm/")
+if(input_contract MATCHES "profile_kind|VM_MACHINE_PROFILE_(DEFAULT|IBM)|app-default/")
     message(FATAL_ERROR "Machine value contract retains identity or model-specific observations")
 endif()
 
 foreach(retired IN ITEMS machine_plan.h machine_plan_interface.h selection_interface.h)
-    if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/profiles/${retired}")
+    if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-default/profiles/${retired}")
         message(FATAL_ERROR "Generic App construction mechanism remains: ${retired}")
     endif()
 endforeach()
 file(GLOB_RECURSE app_profile_sources
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h")
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.h")
 foreach(source IN LISTS app_profile_sources)
     file(READ "${source}" source_text)
     if(source_text MATCHES "image\\[index \\* 2u\\]|even_bytes\\[logical >> 1u\\]")
@@ -152,9 +152,9 @@ foreach(source IN LISTS app_profile_sources)
         message(FATAL_ERROR "Retired shared App plan path remains: ${source}")
     endif()
 endforeach()
-if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/config.c" OR
-        EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/profiles/machine_factory.c" OR
-        EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/profiles/machine_factory_interface.h" OR
+if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-default/config.c" OR
+        EXISTS "${PROJECT_SOURCE_DIR}/src/app-default/profiles/machine_factory.c" OR
+        EXISTS "${PROJECT_SOURCE_DIR}/src/app-default/profiles/machine_factory_interface.h" OR
         factory_text MATCHES "ibmpc_machine_runtime_create|vm_machine_runtime_config|vm_app_read_(information|speed)")
     message(FATAL_ERROR "App retains shared factory/Product adaptation")
 endif()

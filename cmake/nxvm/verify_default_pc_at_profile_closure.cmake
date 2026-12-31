@@ -2,7 +2,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
     message(FATAL_ERROR "PROJECT_SOURCE_DIR is required")
 endif()
 
-file(READ "${PROJECT_SOURCE_DIR}/src/dll-nxvm/machine_config.c"
+file(READ "${PROJECT_SOURCE_DIR}/src/app-default/machine_config.c"
     profile_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/pc_at_rom.c"
     firmware_source)

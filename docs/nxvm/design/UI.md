@@ -5,13 +5,13 @@ interaction model. At T618 cutover all use the same adjacent nxvm.ini and host p
 
 ## NXVM
 
-Only exe-nxvm reads [common]. DLLs receive neither the INI filename nor
-its host options. The EXE selects a literal backend DLL and applies console_control
+Only exe-nxvm reads [common]. Apps receive neither the INI filename nor
+its host options. The EXE selects a literal platform module filename and applies console_control
 and initial_full_screen. These are the only three keys. Console is the default.
 Graphics use Window. Set initial_full_screen=1 to start in full-screen Window.
 Leave one blank line after Current Machine, then print
 `Type 'help' to view available commands and hotkeys.`
-Show the full list on request. Each PC DLL reads only its own section ([default], [5160], [5170], [pc110] or [ob300]) and supplies startup memory, floppy/hard-disk paths and their independent
+Show the full list on request. Each PC App reads only its own section ([default], [5160], [5170], [pc110] or [ob300]) and supplies startup memory, floppy/hard-disk paths and their independent
 readonly/direct/overlay modes, using separate path and mode keys. Firmware,
 CMOS seed, video ROM and font derive only from the build-fixed Profile and its
 build-provided BYOB asset root. Lib INI reads section names and key/value pairs. Start comments
@@ -35,7 +35,7 @@ variant x87 instructions can detect one even though the firmware
 equipment word is unchanged. Exact instruction stepping and execution
 breakpoints are unavailable. A failed start never selects software.
 
-PC DLLs share memory_kib, floppy_disk0 and fixed_disk0 keys. Omitted memory uses the
+PC Apps share memory_kib, floppy_disk0 and fixed_disk0 keys. Omitted memory uses the
 selected board default; explicit unsupported memory/media produces a clear
 error. The parser must support XT sub-MiB memory without rounding it to MiB;
 freeze the single memory-unit syntax during implementation planning. Firmware

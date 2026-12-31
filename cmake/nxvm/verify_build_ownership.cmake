@@ -14,13 +14,13 @@ foreach(forbidden "VM_RUNTIME_SOURCES")
 endforeach()
 
 string(REGEX MATCH
-    "target_link_libraries\\(vm-machine PUBLIC[^\\)]*(user32|gdi32|vm-platform)"
+    "target_link_libraries\\(vm-machine PUBLIC[^\\)]*(user32|gdi32|imm32|vm-platform)"
     composition_native "${project_cmake}")
 if(composition_native)
     message(FATAL_ERROR "vm-machine must not propagate a host-native dependency")
 endif()
 
-string(FIND "${library_cmake}" "target_link_libraries(lib-window PRIVATE user32 gdi32)"
+string(FIND "${library_cmake}" "target_link_libraries(lib-window PRIVATE user32 gdi32 imm32)"
     native_owner)
 if(native_owner EQUAL -1)
     message(FATAL_ERROR "requires Lib Window to own Win32 GUI libraries")
@@ -34,9 +34,9 @@ endif()
 
 # Both links must consume one object built only from the selected App entry.
 foreach(required IN ITEMS
-        [=[add_library(dll-${NXVM_DLL_NAME}-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")]=]
-        [=[ibmpc_machine_backend_add_product(${target} "$<TARGET_OBJECTS:dll-${NXVM_DLL_NAME}-entry>"]=]
-        [=[ibmpc_machine_backend_add_product(${target}-whp "$<TARGET_OBJECTS:dll-${NXVM_DLL_NAME}-entry>"]=])
+        [=[add_library(app-${NXVM_APP_NAME}-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")]=]
+        [=[ibmpc_machine_backend_add_product(${target} "$<TARGET_OBJECTS:app-${NXVM_APP_NAME}-entry>"]=]
+        [=[ibmpc_machine_backend_add_product(${target}-whp "$<TARGET_OBJECTS:app-${NXVM_APP_NAME}-entry>"]=])
     string(FIND "${project_cmake}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Product entry ownership is missing: ${required}")

@@ -6,14 +6,14 @@ endif()
 
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/src/ibmpc-hardware/chips/probe"
-    "${WORK}/src/dll-probe/product")
+    "${WORK}/src/app-probe/product")
 file(WRITE "${WORK}/src/ibmpc-hardware/chips/probe/outer.c"
-    "#include \"dll-probe/product/binding_interface.h\"\n")
+    "#include \"app-probe/product/binding_interface.h\"\n")
 file(WRITE "${WORK}/src/ibmpc-hardware/chips/probe/reverse.c"
     "#include \"ibmpc-machine/runtime/machine_interface.h\"\n")
-file(WRITE "${WORK}/src/dll-probe/product/binding_interface.h" "\n")
+file(WRITE "${WORK}/src/app-probe/product/binding_interface.h" "\n")
 
-set(cpu_probes dll-probe/product x86-core-soft/fpu x86-core-base/machine
+set(cpu_probes app-probe/product x86-core-soft/fpu x86-core-base/machine
     x86-core-base/cpu x86-core-whp)
 foreach(owner IN LISTS cpu_probes)
     file(MAKE_DIRECTORY "${WORK}/src/${owner}")

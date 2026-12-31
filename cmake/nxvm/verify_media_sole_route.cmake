@@ -7,16 +7,16 @@ file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/media/hdd_interface.h" hdd_he
 file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-machine/media/fdd.c" fdd_source)
 
 foreach(retired IN ITEMS fdd.c fdd.h fdd_private.h hdd.c hdd.h hdd_private.h media.h)
-    if(EXISTS "${PROJECT_SOURCE_DIR}/src/dll-nxvm/machine/media/${retired}")
+    if(EXISTS "${PROJECT_SOURCE_DIR}/src/app-default/machine/media/${retired}")
         message(FATAL_ERROR "Retired App media implementation remains: ${retired}")
     endif()
 endforeach()
-file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h")
+file(GLOB_RECURSE app_sources "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.h")
 foreach(app_source IN LISTS app_sources)
     file(READ "${app_source}" source)
     if(source MATCHES "ibmpc-machine/media/(fdd|hdd)\\.h")

@@ -31,8 +31,8 @@ closed T540 neutral `x86/core` and flat `ibmpc/board-*` board extraction, then
 the implemented T541 shared `ibmpc/product` extraction, then
 [T542 shared Machine/helper extraction](../history/M5-T542-shared-pc-machine-adapter.md)
 and its [composition completion](../history/M5-T542-pc-composition-completion-proposal.md), then the completed
-`dll-5160`, `dll-5170` and original default-386
-`dll-nxvm` split, closed as T543 after one App per sequential S. Source,
+`app-5160`, `app-5170` and original default-386
+`app-default` split, closed as T543 after one App per sequential S. Source,
 tests and assets are parallel; PC-family docs, tools, version and MTSP remain
 unified. [Current](../states/CURRENT.md) records the accepted baseline;
 the T543 ledger retains the four deliveries and full verification.
@@ -76,7 +76,7 @@ infer complete PC110 support from AT registers or emulator placeholders.
 
 ### M5: PC110 Product Closure
 
-Deliver `dll-pc110` through the same App/Emulator runtime,
+Deliver `app-pc110` through the same App/Emulator runtime,
 asset route and dual host-architecture builds. Prove firmware, storage, display/input,
 lifecycle and selected guest checkpoints; state excluded capabilities explicitly.
 

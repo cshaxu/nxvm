@@ -36,12 +36,12 @@ endforeach()
 
 # Flat runtime profiles map supplied bytes; firmware/ contains build-time tools.
 file(GLOB profile_sources
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-nxvm/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5160/*.h"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.c"
-    "${PROJECT_SOURCE_DIR}/src/dll-5170/*.h")
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-default/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5160/*.h"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.c"
+    "${PROJECT_SOURCE_DIR}/src/app-5170/*.h")
 list(APPEND profile_sources "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/rom_mapping.c"
     "${PROJECT_SOURCE_DIR}/src/ibmpc-hardware/board-base/pc_at_rom.c")
 foreach(path IN LISTS profile_sources)

@@ -470,7 +470,7 @@ endforeach()
 
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_core_owner_sources)
     fixture_read("${project_fixture_shapes_source}" project_fixture_shapes_content)
-    if(project_fixture_shapes_content MATCHES "dll-nxvm|support/board_board_fixture" OR
+    if(project_fixture_shapes_content MATCHES "app-default|support/board_board_fixture" OR
         NOT project_fixture_shapes_content MATCHES "x86_core_base_machine_freeze_execution_providers" OR
         NOT project_fixture_shapes_content MATCHES "x86_core_base_machine_reset")
         message(FATAL_ERROR "Fixture-shape Core mechanism receiver borrows an App fixture or omits lifecycle: ${project_fixture_shapes_source}")
