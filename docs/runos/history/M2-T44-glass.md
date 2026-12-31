@@ -3128,3 +3128,53 @@ A stable remedy has to address guest scheduling as well as
 submission. Do not retime the workload, smooth by replay,
 adjust refresh or count duplicate positions. No new run,
 build, driver, disk, source or test change. S28 remains open.
+
+### S28 resumed after the DLL migration
+
+The private Windows probe now stages nxvm64 with runoswhp and selects
+Overlay explicitly. Machine events come from the DLL and KVM paint from
+the executable. The Win7 overlapping 1080p motion window nx28w recorded
+3444 Flips and 3434 distinct observed updates in 60 seconds. Visible
+interval p95/p99/max were 25.829/40.949/58.844 ms. Board submission
+to Flip p50/p95 was 8.270/9.191 ms. VP samples cover the central window
+but truncate later. This is diagnostic evidence only.
+
+The scheduled VP sometimes entered with the current budget yield already
+pending under the timer lock. In 910 GPU wake sequences with no active VP
+and a pending request on entry, wake to settlement p95 was 1.239 ms.
+Review the Shared entry boundary separately. Retain active cancellation,
+direct executor use, device clocks and the next budget. A shorter wake
+path alone cannot establish the cause of sustained half cadence.
+
+### S28 scheduled entry and deadline order
+
+Private x64 diagnostics, 60 s central motion windows, native 1920 by
+1080, overlapping windows and composition enabled. The 120 Hz host
+region sampler measures changes, not physical presentation timestamps.
+Intervals are in ms. No old build was run.
+
+| Candidate | Guest | Flip | Visible/s | p95 | p99 | Max | Over 50 | Issue to Flip p50/p95 | CPU s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| yield28w | Win7 SP1 | 3406 | 56.62 | 26.404 | 40.922 | 84.446 | 6 | 7.983/8.978 | 50.547 |
+| yield28v | Vista SP2 | 3333 | 55.47 | 32.329 | 49.492 | 85.135 | 25 | 7.786/9.238 | 56.953 |
+| settle28w | Win7 SP1 | 3428 | 57.03 | 26.146 | 34.181 | 67.190 | 4 | 7.723/8.570 | 50.203 |
+| settle28v | Vista SP2 | 3344 | 55.52 | 32.311 | 50.441 | 100.543 | 38 | 8.227/9.878 | 58.938 |
+
+The private WHP budget check avoided 940/1927 native entries. For
+845/1478 GPU wakes followed by an observed inactive VP and a skipped
+entry, settlement p95 was 0.047/0.092 ms. Machine and polling smoke
+passed, including yield before entry and resumption. No new interrupt
+or timer, public API, clock scaling or synthetic VP event. Keep this
+race fix. DWM frame/refresh deltas were 3599/3599 and 3596/3596.
+QPC rate errors were +0.1761% and +0.00025%. Of 3599 complete scan
+intervals, 193/262 had neither a new first issue nor a Flip. Port
+70h alone cannot identify which RTC register the guest selected.
+
+Moving GPU service before settlement reduced pending periodic overlaps
+from 315 to 246 on Win7 but raised them from 267 to 324 on Vista.
+The Vista tail and CPU also worsened. Reject that order. Of the 324
+overlaps, 110 included a skipped entry between host settlements without
+a logged port 70h access. This does not prove zero guest progress.
+Both samples retained a 1:1 DWM counter ratio, which does not count
+distinct frames. Neither proves sustained recovery or meets the gate.
+S28 stays open. S29 joint qualification and publication have not run.
