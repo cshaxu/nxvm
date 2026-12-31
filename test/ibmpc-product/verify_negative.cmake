@@ -4,9 +4,9 @@ endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
 include("${CORPUS_ROOT}/verify_corpus.cmake")
 lib_test_forbidden_links(ibmpc_product_check_corpus "${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden ibmpc-product edge"
+    "target_link_libraries(ibmpc-product-entry PUBLIC emulator-product)"
     "target_link_libraries(ibmpc-product-floppy PRIVATE x86-debug-product)"
     "target_link_libraries(ibmpc-product-entry PUBLIC ibmpc-product-floppy)"
-    "target_link_libraries(ibmpc-product-entry PUBLIC emulator-product)"
     "target_link_libraries(ibmpc-product INTERFACE kvm-session)"
     "target_link_libraries(ibmpc-product INTERFACE lib-base)"
     "target_link_libraries(ibmpc-product-command PRIVATE ibmpc-product-hotkey)"
