@@ -25,12 +25,13 @@ function run(args, expected) {
 }
 
 try {
-    const config = '[temp]\r\nPath=Z:\\nxvm\r\nMaxMB=10240\r\n';
-    assert.equal(temp.parse(config).limit, 10 * 1024 ** 3);
+    const config = size => '[temp]\r\nPath=Z:\\nxvm\r\nMaxMB=' + size + '\r\n';
+    for (const size of [1n, 65537n])
+        assert.equal(temp.parse(config(size)).limit, size * 1024n ** 2n);
     for (const other of ['Z:\\runos', '..', 'Z:\\nxvm\\..', 'Z:\\nxvm-old'])
-        assert.throws(() => temp.parse(config.replace('Z:\\nxvm', other)), /temp.ini/);
-    for (const other of ['0', '-1', '10241', '1.5'])
-        assert.throws(() => temp.parse(config.replace('10240', other)), /temp.ini/);
+        assert.throws(() => temp.parse(config(1).replace('Z:\\nxvm', other)), /temp.ini/);
+    for (const other of ['0', '-1', '', '1.5'])
+        assert.throws(() => temp.parse(config(other)), /temp.ini/);
     temp.checkCache(scratch);
     fs.writeFileSync(ordinary, 'pollution');
     assert.throws(() => temp.checkCache(scratch), /Non-cache/);

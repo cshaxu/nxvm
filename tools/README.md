@@ -8,12 +8,12 @@ Use an idle desktop and one writer. The commands report a run-* ID.
 
 Create an ignored temp.ini at the repository root before running tools.
 Use the assigned dedicated NXVM volume, separate from the RunOS VHDs.
-The file uses three lines in this order, replacing DRIVE with the assigned letter.
+The file uses three lines in this order, with the assigned drive and a positive integer budget in MiB. Only temp.ini sets the budget.
 
 ```ini
 [temp]
 Path=DRIVE:\nxvm
-MaxMB=10240
+MaxMB=<MiB>
 ```
 
 Run `node tools/shared/temp.js` to prepare the root and check its budget.

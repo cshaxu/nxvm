@@ -8,8 +8,8 @@ const ini = path.join(repo, 'temp.ini');
 
 function parse(text) {
     const match = /^\[temp\]\r?\nPath=(Z:[\\/]nxvm)\r?\nMaxMB=([1-9]\d*)\r?\n?$/i.exec(text);
-    if (!match || Number(match[2]) > 10240) throw Error('Expected temp.ini [temp], Path=Z:\\nxvm and MaxMB=1..10240');
-    return { root: path.normalize(match[1]), limit: Number(match[2]) * 1024 * 1024 };
+    if (!match) throw Error('Expected temp.ini [temp], Path=Z:\\nxvm and positive MaxMB');
+    return { root: path.normalize(match[1]), limit: BigInt(match[2]) * 1048576n };
 }
 
 function directory(dir) {
