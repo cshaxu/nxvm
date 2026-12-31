@@ -138,7 +138,7 @@ async function check() {
     await schedule(pair, 4, row => assert.equal(row.jobs, 2));
     const gate = { ...work[0], group: 'unit', task: 'app-unit' };
     const component = { ...gate, owner: 'x86-core-soft', task: 'component' };
-    for (const owner of ['my5160', 'my5170', 'runos']) {
+    for (const owner of ['my5160', 'my5170', 'runos', 'nxvm', 'mynes']) {
         const order = [];
         const unit = { ...gate, owner };
         const guest = { ...work[0], owner };
@@ -152,6 +152,16 @@ async function check() {
         events.push(row.task);
     });
     assert.deepEqual(events, [gate.task, work[0].task, component.task]);
+    const desktop = { ...work[0], owner: 'platform', task: 'display', expected: ['kvm.integration/kvm_frontend'] };
+    const suppliers = ['kvm', 'kvm', 'repository'].map((owner, i) => ({ ...gate, owner, task: 'gate-' + i }));
+    let remaining = suppliers.length;
+    await schedule([desktop, ...suppliers], 8, async row => {
+        if (row.task === desktop.task) assert.equal(remaining, 0);
+        else {
+            await new Promise(resolve => setImmediate(resolve));
+            --remaining;
+        }
+    });
     for (const owner of ['x86-core-soft', 'ibmpc-hardware']) {
         const scan = owner + '.test-types-boundary';
         const vectors = Array.from({ length: 97 }, (_, i) => owner + '.vector-' + i);
@@ -172,6 +182,16 @@ async function check() {
     assert.deepEqual(slices().map(t => t.expected), [probes]);
     cases.get(probes[1]).properties.push({ name: 'RESOURCE_LOCK', value: ['native_desktop'] });
     assert.equal(slices().length, 2);
+    const resource = (owner, name, properties = []) => {
+        cases.set(name, { name, properties });
+        return split([{ ...rows[0], owner, expected: [name] }], new Map([[id, cases]]))[0].locks;
+    };
+    const fixture = 'kvm.window/geometry';
+    assert.deepEqual(resource('kvm', fixture), []);
+    assert.deepEqual(resource('kvm', fixture, cases.get(probes[1]).properties), ['desktop']);
+    const ini = 'integration.session-ini-status-smoke';
+    assert.deepEqual(resource('my5170', ini), ['my5170:profile']);
+    assert.deepEqual(resource('nxvm', ini), [id + ':ini']);
     const mutations = ['lib.types-layout-selftest', 'emulator.verifier-negative'];
     const probesByOwner = mutations.map(n => ({ ...rows[0], expected: [n], group: 'unit', owner: n.split('.')[0], task: n }));
     for (const name of mutations) cases.set(name, { name, properties: [] });
@@ -205,6 +225,20 @@ async function check() {
     });
     const sameTree = split(requests, registrations);
     const gated = { ...sameTree[0], group: 'checks', task: 'governance' };
+    const audit = { ...gated, task: 'x64-checks', budget: 2, expected: [] };
+    const guestRows = [...work, ...work.map(row => ({ ...row, task: row.task + '-peer' }))];
+    await schedule([...guestRows, audit], 8, async row => {
+        if (row.task === audit.task) {
+            assert.equal(active, 0);
+            assert.equal(row.jobs, 2);
+        }
+        active += row.jobs;
+        peak = Math.max(peak, active);
+        await new Promise(resolve => setImmediate(resolve));
+        active -= row.jobs;
+    });
+    assert.equal(peak, 8);
+    peak = 0;
     await schedule([gated, ...sameTree], 4, async row => {
         peak = Math.max(peak, ++active);
         await new Promise(resolve => setImmediate(resolve));

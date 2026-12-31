@@ -17,20 +17,20 @@ function resources(row, test) {
     // use distinct CreateDesktop names. Only shared native UI needs a lease.
     if (/native-(window|console)-smoke|dll-nxvm-test-nxvm-runner-display-cadence/.test(name) ||
         name === 'myraidenii.integration/window') locks.add('desktop');
-    if ((row.owner === 'lib' && /console/.test(name)) ||
-        (row.owner === 'kvm' && /window|console/.test(name))) locks.add('desktop');
+    // KVM units use fixtures. Their real native drivers declare RESOURCE_LOCK.
+    if (row.owner === 'lib' && /console/.test(name)) locks.add('desktop');
     if (row.owner === 'lib' && /audio|midi/.test(name)) locks.add('native_midi');
     if (name.includes('/real-firmware-')) locks.add('pc110-firmware');
     if (name.includes('dstn-cmos') || name.endsWith('/service-resume')) locks.add('pc110-cmos');
     if (name.startsWith('mynes.integration.')) locks.add(row.id + ':nes-work');
-    if (name.includes('dll-5170-test-integration-ini-cmos-seed') || /session-ini-status|ibmpc-machine-test-backend-integration-product-ini-identity/.test(name))
-        locks.add(row.id + ':ini');
     // Private owner sessions use their own desktop and overlay. Only
     // registrations sharing a writable profile need a profile lease.
     if (name.includes('dll-nxvm-test-diagnostic-linear-')) locks.add('linear-display');
     // RunOS pipe probes and service machines have private process state.
     if (row.owner === 'runos' || name.endsWith('/desktop') || name.endsWith('/window')) return [...locks].sort();
     if (row.owner === 'my5160' || row.owner === 'my5170') locks.add(row.owner + ':profile');
+    else if (/session-ini-status|ibmpc-machine-test-backend-integration-product-ini-identity/.test(name))
+        locks.add(row.id + ':ini');
     if (test.properties.some(p => p.name === 'RUN_SERIAL' && p.value) && !locks.size)
         locks.add(row.id + ':' + row.owner + ':serial');
     return [...locks].sort();
@@ -102,16 +102,15 @@ function split(requests, registrations, isolated = false) {
 
 // Prioritize long native probes as soon as their supplying units finish.
 // A slot returns after each case or bounded suite, including on failure.
-function priority(row) {
+function priority(row, suppliers) {
+    if (row.budget) return 8;
     if (row.locks.includes('cmake-mutations')) return 6;
-    if (row.owner === 'repository' && row.group === 'unit') return 5;
     if (row.group === 'checks') return 4;
-    // Release both widths before the long profile and guest chains queue up.
-    if (row.group === 'unit' && ['mypc110', 'myob300', 'my5160', 'my5170', 'runos'].includes(row.owner)) return 5;
-    if (row.group === 'unit' && (row.expected.includes('lib.test-registration') || row.expected.includes('kvm.corpus-selftest'))) return 4;
-    if (row.group === 'unit' && (row.locks.includes('desktop') ||
-        row.expected.includes('emulator.corpus') || row.expected.includes('x86-debug.corpus'))) return 3;
-    if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'ibmpc-hardware' ? 2 : 1;
+    if (row.group === 'unit') {
+        if (['repository', 'mypc110', 'myob300', 'my5160', 'my5170', 'runos'].includes(row.owner)) return 6;
+        if (suppliers.has(row.owner)) return 5;
+        return row.owner === 'x86-core-soft' || row.owner === 'ibmpc-hardware' ? 2 : 1;
+    }
     const name = row.expected[0];
     if (name.endsWith('/desktop') || row.locks.includes('pc110-firmware')) return 7;
     if (/\/setup|boot-matrix|guest-sp2|mynes\.integration\//.test(name)) return 6;
@@ -119,37 +118,47 @@ function priority(row) {
 }
 
 async function schedule(requests, slots, execute) {
-    const queue = [...requests].sort((a, b) => priority(b) - priority(a));
-    // Build propagation does not imply test data flow. Keep the owner's
-    // own unit gate and repository prerequisites. CTest handles linked
-    // producers in a single lease, including CPU timing reports.
-    const units = new Set(queue.filter(r => r.group === 'unit'));
-    const ready = r => r.group !== 'integration' ||
-        ![...units].some(u => u.owner === 'repository' || u.owner === r.owner ||
-            (r.owner === 'platform' && r.expected.some(name => name.startsWith(u.owner + '.'))));
+    // Gate integrations on all selected widths of their actual suppliers.
+    const pending = new Map();
+    const suppliers = new Set();
+    const queue = requests.map(row => {
+        const needs = [];
+        if (row.group === 'unit') pending.set(row.owner, (pending.get(row.owner) || 0) + 1);
+        if (row.group === 'integration') {
+            needs.push('repository', row.owner);
+            if (row.owner === 'platform')
+                for (const name of row.expected) needs.push(name.split('.')[0]);
+            for (const owner of needs) suppliers.add(owner);
+        }
+        // The slot isolation regression deliberately launches two children.
+        const weight = row.budget || (row.expected.includes('repository.coverage') ? 2 : 1);
+        return { row, needs, weight: Math.min(slots, weight) };
+    });
+    for (const item of queue) item.rank = priority(item.row, suppliers);
+    queue.sort((a, b) => b.rank - a.rank);
     const running = new Map();
     const locks = new Set();
-    // The slot isolation regression deliberately launches two children.
-    const weight = r => r.expected.includes('repository.coverage') ? Math.min(2, slots) : 1;
+    const ready = item => item.needs.every(owner => !pending.get(owner)) &&
+        item.row.locks.every(key => !locks.has(key));
     const free = Array.from({ length: slots }, (_, slot) => slot);
     let failure;
     while (queue.length || running.size) {
-        const index = queue.findIndex(r => weight(r) <= free.length && r.locks.every(k => !locks.has(k)) && ready(r));
-        if (!failure && running.size < slots && index >= 0) {
-            const [row] = queue.splice(index, 1);
+        const index = failure || !free.length ? -1 : queue.findIndex(item => item.weight <= free.length && ready(item));
+        if (index >= 0) {
+            const [{ row, weight }] = queue.splice(index, 1);
             for (const key of row.locks) locks.add(key);
             // Share spare slots across runnable queues. The supervisor
             // retains the complete lease until CTest exits.
-            const peers = row.capacity ? queue.filter(r => ready(r) && r.locks.every(k => !locks.has(k))).length : 0;
-            const jobs = Math.min(row.capacity || 1, Math.ceil(free.length / (1 + peers)));
-            const reserved = free.splice(0, Math.max(jobs, weight(row)));
+            const peers = row.capacity ? queue.filter(ready).length : 0;
+            const jobs = row.budget ? weight : Math.min(row.capacity || 1, Math.ceil(free.length / (1 + peers)));
+            const reserved = free.splice(0, Math.max(jobs, weight));
             const slot = reserved[0];
             const done = Promise.resolve().then(() => execute({ ...row, jobs, slot })).catch(error => {
                 failure ??= error;
             }).then(() => {
                 free.push(...reserved);
                 free.sort((a, b) => a - b);
-                units.delete(row);
+                if (row.group === 'unit') pending.set(row.owner, pending.get(row.owner) - 1);
                 for (const key of row.locks) locks.delete(key);
                 running.delete(row.task);
             });

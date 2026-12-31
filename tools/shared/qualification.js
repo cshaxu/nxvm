@@ -3,9 +3,8 @@
 // Enumerate only selected owner directories. An exact names file avoids CTest regex expansion.
 const fs = require('node:fs');
 const path = require('node:path');
-const { Worker, workerData, isMainThread } = require('node:worker_threads');
 const { desktop } = require('./desktop.js');
-const { execute, executeBatch, inventory, select } = require('./coverage.js');
+const { captureInventory, executeBatch, inventory, select, sha } = require('./coverage.js');
 const { schedule, split } = require('./schedule.js');
 const { partition, owner, packages, profiles } = require('./owners.js');
 const { hash } = require('./publication.js');
@@ -81,26 +80,9 @@ async function pool(queue, slots, executeItem) {
     for (const result of results) if (result.status === 'rejected') throw result.reason;
 }
 
-function enumerate(data) {
-    return new Promise((resolve, reject) => {
-        const child = new Worker(__filename, { workerData: data });
-        child.once('error', reject);
-        child.once('exit', code => code ? reject(new Error('Failed graph: ' + data.name)) : resolve());
-    });
-}
-
-if (!isMainThread && require.main === module) {
-    const { dir, name, tree, ctest, key, output, cache, manifest } = workerData;
-    execute(dir, name, [workerData.launcher, ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
-    if (!JSON.parse(fs.readFileSync(output)).tests.some(test => !test.command)) {
-        fs.copyFileSync(output, cache);
-        fs.writeFileSync(manifest, JSON.stringify({ key, sha256: hash(output) }));
-    }
-}
-
 // CTest includes child registrations. Bind discovery to every generated
 // test file, the graph identity and the actual CTest executable.
-function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files }) {
+async function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files }) {
     const name = id + '-list';
     const start = performance.now();
     const registration = [...new Set([tree, ...(files || [])].map(f => path.resolve(f)))].flatMap(root =>
@@ -112,17 +94,27 @@ function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files }) {
     const manifest = cache + '.json';
     if (fs.existsSync(cache) && fs.existsSync(manifest)) {
         const saved = JSON.parse(fs.readFileSync(manifest));
-        if (saved.key === key && saved.sha256 === hash(cache)) {
-            fs.copyFileSync(cache, output, fs.constants.COPYFILE_EXCL);
+        const bytes = saved.key === key && fs.readFileSync(cache);
+        if (bytes && saved.sha256 === sha(bytes)) {
+            fs.writeFileSync(output, bytes, { flag: 'wx' });
             const elapsed = (performance.now() - start) / 1000;
             fs.writeFileSync(path.join(dir, name + '.json'),
                 JSON.stringify({ name, elapsed, sha256: saved.sha256, reused: true, rc: 0 }));
             console.log(name, elapsed, 's reused inventory');
-            return;
+            return JSON.parse(bytes);
         }
     }
-    return require('./workspace.js').batch(dir, { owner: 'discovery', id: scratch, slot: 0, task: name }, work =>
-        enumerate({ launcher: desktop(), dir, name, tree: privateRoot(work, 0, tree), ctest, key, output, cache, manifest }));
+    let source;
+    await require('./workspace.js').batch(dir, { owner: 'discovery', id: scratch, slot: 0, task: name }, async work => {
+        const captured = await captureInventory(dir, name,
+            [desktop(), ctest, '--test-dir', privateRoot(work, 0, tree), '--show-only=json-v1']);
+        source = captured.source;
+        if (source.tests.every(test => test.command)) {
+            fs.writeFileSync(cache, captured.bytes);
+            fs.writeFileSync(manifest, JSON.stringify({ key, sha256: captured.sha256 }));
+        }
+    });
+    return source;
 }
 
 // Choose native CTest directories before launching CTest. The graph ID
@@ -190,7 +182,10 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         for (const [key, tree] of ownerTrees(id, graph, targets, layers)) trees.set(key, tree);
     }
     const queue = [...trees].map(([id, { tree, files, scratch }]) => ({ dir, id, scratch, tree, files, ctest, pcUnitsOnly }));
-    await pool(queue, Number(process.env.NXVM_JOBS || 8), discoverTree);
+    const inventories = new Map();
+    await pool(queue, Number(process.env.NXVM_JOBS || 8), async request => {
+        inventories.set(request.id, await discoverTree(request));
+    });
     const groups = new Map();
     const scratch = path.join(require('./temp.js').current, 'graphs');
     const directories = new Set();
@@ -199,7 +194,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         const base = path.join(scratch, path.basename(tree));
         directories.add(path.join(base, 'results'));
         directories.add(path.join(base, 'x86-core-soft', 'results'));
-        const source = JSON.parse(fs.readFileSync(path.join(dir, key + '-list.log')));
+        const source = inventories.get(key);
         const { tests } = source;
         if (count !== undefined && tests.length !== count) throw Error('Registration count changed: ' + key);
         const selected = new Map();
@@ -338,15 +333,14 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
         const checks = widths.length === 2 ?
             require('../nxvm/verification_pair.js').joint(trees, requests, registrations) : null;
         if (checks) fs.writeFileSync(path.join(dir, 'specialized.json'), JSON.stringify(checks));
-        const lanes = Math.min(jobs, widths.length);
-        await pool(widths.map((width, i) => ({ width, i })), lanes, async ({ width, i }) => {
+        async function specialized(request) {
+            const { width, i } = request;
             const { root: tree } = trees.get(width + '-default.repository');
             const targets = !checks ? ['verify-current-specialized-gates'] :
                 i ? checks.separate : [...checks.separate, ...checks.common];
-            const budget = String(Math.floor((jobs + lanes - 1 - i) / lanes));
-            const request = { owner: 'repository', id: width + '-specialized', slot: 0, task: width + '-checks' };
-            await measure(request.task, () => require('./workspace.js').batch(dir, request, async work => {
-                const log = await executeBatch(dir, width + '-checks',
+            const budget = String(request.jobs);
+            return require('./workspace.js').batch(dir, request, async work => {
+                const log = await executeBatch(dir, request.task,
                     [supervisor, '--tray=false', '--timeout', '7200s', '--', desktop(), cmake, '--build', tree,
                         '--parallel', budget, '--target', ...targets],
                     undefined, { ...process.env, NXVM_JOBS: budget, NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work });
@@ -355,12 +349,18 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
                 if (!i) markers.push(/Verified [1-9]\d* code and script files, 29 scalar probes/);
                 for (const marker of markers)
                     if (!marker.test(log)) throw new Error('Missing audit marker: ' + marker);
-            }));
-        });
+            });
+        }
         session = recovery && require('./recovery.js').session(dir, recovery.source,
             recovery.publication, requests, registrations, jobs, [supervisor, desktop()], recovery.leaves);
-        const work = session ? requests.filter(r => session.needs(r)) : requests;
+        const work = widths.map((width, i) => ({
+            owner: 'repository', id: width + '-specialized', task: width + '-checks',
+            group: 'checks', expected: [], locks: [], width, i,
+            budget: Math.min(jobs, i && checks ? 1 : 2)
+        }));
+        for (const row of requests) if (!session || session.needs(row)) work.push(row);
         await schedule(work, jobs, request => measure(request.task, async () => {
+            if (request.width) return specialized(request);
             const { tree, scratch } = trees.get(request.id);
             const row = session ? session.retry(request) : request;
             try {
@@ -379,4 +379,4 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     }
 }
 
-module.exports = { prove, validate, privateRoot, discoverTree, receivers, ownerTrees };
+module.exports = { pool, prove, validate, privateRoot, discoverTree, receivers, ownerTrees };

@@ -3,7 +3,7 @@
 // Use CTest metadata and the same JUnit proof for every Windows graph.
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawn, spawnSync } = require('node:child_process');
+const { execFile, spawn, spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const seconds = start => Math.round(performance.now() - start) / 1000;
@@ -80,22 +80,32 @@ function reconcile(names, xml, log, failed) {
 function execute(dir, name, args, testNames, timeout) {
     const file = path.join(dir, name);
     const start = performance.now();
-    const discovery = timeout !== undefined;
     const fd = fs.openSync(file + '.log', 'wx');
     let child;
     try {
-        // CTest flushes thousands of small writes during verbose discovery.
-        // Bound the captured plan. Long builds and tests stream their progress.
         child = spawnSync(args[0], args.slice(1), { windowsHide: true, timeout,
-            maxBuffer: 16 * 1024 * 1024, stdio: discovery ? 'pipe' : ['ignore', fd, fd] });
-        if (discovery) {
-            if (child.stdout) fs.writeFileSync(fd, child.stdout);
-            if (child.stderr) fs.writeFileSync(fd, child.stderr);
-        }
+            stdio: ['ignore', fd, fd] });
     } finally {
         fs.closeSync(fd);
     }
-    return record(file, name, args, start, child, testNames);
+    return record(file, name, args, start, child, testNames).log;
+}
+
+// Capture CTest's small writes in memory and archive the exact bytes used
+// for discovery. The callback runs after process and pipe closure.
+async function captureInventory(dir, name, args) {
+    const file = path.join(dir, name);
+    const start = performance.now();
+    const child = await new Promise(resolve => {
+        execFile(args[0], args.slice(1), {
+            windowsHide: true, timeout: 600000, maxBuffer: 16 * 1024 * 1024, encoding: 'buffer'
+        }, (error, stdout, stderr) => resolve({
+            error, status: error ? error.code : 0, bytes: stderr.length ? Buffer.concat([stdout, stderr]) : stdout
+        }));
+    });
+    fs.writeFileSync(file + '.log', child.bytes, { flag: 'wx' });
+    const { sha256, log } = record(file, name, args, start, child);
+    return { source: JSON.parse(log), bytes: child.bytes, sha256 };
 }
 
 // Each native supervisor already owns a deadline and its descendant tree.
@@ -117,11 +127,11 @@ async function executeBatch(dir, name, args, testNames, env) {
     } finally {
         fs.closeSync(fd);
     }
-    return record(file, name, args, start, result, testNames);
+    return record(file, name, args, start, result, testNames).log;
 }
 
 function record(file, name, args, start, child, testNames) {
-    const bytes = fs.readFileSync(file + '.log');
+    const bytes = child.bytes ?? fs.readFileSync(file + '.log');
     const log = bytes.toString('utf8');
     const row = { name, args, elapsed: seconds(start), rc: child.status,
         sha256: sha(bytes) };
@@ -139,7 +149,7 @@ function record(file, name, args, start, child, testNames) {
             row.bad = [];
             row.slowest = reconcile(testNames, xml, log);
         }
-        return log;
+        return { log, sha256: row.sha256 };
     } catch (error) {
         row.error = error.message;
         throw error;
@@ -197,4 +207,4 @@ function select(graphs, scope) {
     return selected;
 }
 
-module.exports = { layer, inventory, select, execute, executeBatch, readCases, reconcile };
+module.exports = { layer, inventory, select, execute, executeBatch, readCases, reconcile, captureInventory, sha };
