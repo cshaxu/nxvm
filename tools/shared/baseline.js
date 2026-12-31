@@ -1,6 +1,6 @@
 'use strict';
 
-// Commit ancestry proves reachability only. A completed staged Large test
+// Commit ancestry proves reachability only. A completed staged full test
 // and a verified push are both required before advancing the local record.
 const fs = require('node:fs');
 const path = require('node:path');

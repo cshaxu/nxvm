@@ -23,6 +23,16 @@ const imageStem = app => app === 'nxvm' ? 'default' : stem(app);
 const component = app => app === 'host' ? 'exe-nxvm' : 'dll-' + stem(app);
 const byStem = new Map([...apps].map(app => [stem(app), app]));
 const backend = name => byStem.get(name);
+// CLI names describe components, independent of the installed DLL filename.
+function products(names) {
+    const all = ['host', ...apps];
+    if (!names.length) return all;
+    const ids = names.map(name => all.find(id => name === component(id) || name === id));
+    if (ids.includes(undefined) || new Set(ids).size !== ids.length)
+        throw Error('Expected distinct exe-nxvm or dll-* targets: ' + names);
+    return ids;
+}
+
 function outward(roots) {
     const selected = new Set(roots);
     for (const owner of selected) {
@@ -89,7 +99,7 @@ function changes(files) {
 }
 
 const affected = files => changes(files).layers;
-module.exports = { changes, outward, affected, apps, roots, selection, stem, imageStem, component, backend };
+module.exports = { products, changes, outward, affected, apps, roots, selection, stem, imageStem, component, backend };
 
 if (require.main === module) {
     const { cmake } = require('./cmake.js');

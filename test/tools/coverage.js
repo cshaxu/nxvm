@@ -22,19 +22,31 @@ const mixed = new Map([
 assert.deepEqual(select(mixed, 'full', []).map(x => x.name),
     [...plan.keys(), 'runos.shadow', 'runos.first', 'runos.second', 'other.desktop']);
 assert.deepEqual(select(mixed, 'small', []).map(x => x.name), [unit.name, gate.name]);
-assert(select(mixed, 'medium', [real.name]).some(x => x.name === real.name));
+assert.throws(() => select(mixed, 'medium'), /Invalid scope/);
 
 const graphs = new Map(['x86', 'x64', 'x64-at'].map(id => [id, plan]));
 for (const [scope, groups] of Object.entries({
-    small: ['unit', 'checks'], medium: ['unit', 'integration', 'checks'],
+    small: ['unit', 'checks'],
     integration: ['integration', 'checks'], full: ['unit', 'integration', 'checks']
 })) {
-    const rows = select(graphs, scope, scope === 'medium' ? [real.name] : []);
+    const rows = select(graphs, scope);
     assert.deepEqual(rows.map(row => row.group), [...groups, ...groups, ...groups]);
     assert.equal(new Set(rows.map(row => row.id + '/' + row.name)).size, rows.length);
 }
-for (const names of [[], [real.name, real.name], ['unknown'], [unit.name], [gate.name]])
-    assert.throws(() => select(graphs, 'medium', names));
+const { products } = require('../../tools/shared/layers.js');
+assert.deepEqual(products(['exe-nxvm', 'dll-nes']), ['host', 'mynes']);
+assert.equal(products([]).length, 9);
+for (const ids of [['unknown'], ['mynes', 'dll-nes'], ['all', 'exe-nxvm']])
+    assert.throws(() => products(ids));
+const layers = new Map([['x64-default.lib', plan], ['x64-default.host', plan],
+    ['x64-default.repository', new Map([[unit.name, 'unit']])]]);
+const separate = ['common', 'l1', 'l2', 'checks'].map(scope => select(layers, scope));
+assert.deepEqual(separate.map(rows => rows.length), [2, 1, 1, 3]);
+assert.deepEqual(separate.flat().map(row => JSON.stringify(row)).sort(),
+    select(layers, 'full').map(row => JSON.stringify(row)).sort());
+const { times } = require('../../tools/shared/report.js');
+assert.deepEqual(times([{ start: 0, end: 500 }, { start: 250, end: 750 }, { start: 900, end: 1000 }, {}]),
+    { activeSeconds: 0.85, batchSeconds: 1.1, spanSeconds: 1 });
 for (const bad of [[], [real, real], [entry('a')], [entry('a', 'unit', 'integration')],
     [entry(unit.name, 'integration')], [{ ...unit, command: [] }],
     [{ ...unit, properties: [...unit.properties, { name: 'DISABLED', value: true }] }]])

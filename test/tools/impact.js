@@ -108,6 +108,9 @@ try {
     fs.unlinkSync('assets/nxvm.ini');
     write('src/dll-runos/probe.c', 'new');
     assert.throws(() => impact(undefined, true, undefined, 'nxvm'), /Cannot isolate/);
+    assert.deepEqual(impact(undefined, true, undefined, 'all').outputs, impact(undefined, false).outputs);
+    assert.deepEqual(impact(undefined, true, undefined, ['runos', 'host']).layers, ['runos', 'host']);
+    assert.throws(() => impact(undefined, true, undefined, ['host', 'mynes']), /Cannot isolate/);
     const scoped = impact(undefined, true);
     assert.deepEqual(scoped.outputs, ['assets/runoswhp.dll']);
     assert.deepEqual(scoped.changed, ['src/dll-runos/probe.c']);

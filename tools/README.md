@@ -39,25 +39,30 @@ tools\test.cmd small
 tools\test.cmd integration
 tools\test.cmd full
 tools\delivery.cmd small
-set "NXVM_SELECTION_REASON=Changes affect PC110 desktop startup"
-tools\delivery.cmd medium mypc110.integration/desktop
-tools\delivery.cmd full
-tools\delivery.cmd app mynes
+tools\delivery.cmd full all
+tools\delivery.cmd small dll-nes
+tools\delivery.cmd full exe-nxvm dll-nes dll-5160
+tools\test.cmd Common all
+tools\test.cmd L1 exe-nxvm dll-nes
+tools\test.cmd L2 dll-5160 dll-5170
+tools\test.cmd Checks all
 ```
 
-Active task headings never filter another App. Full executes all selected
-receivers including every selected RunOS guest. Medium requires explicit names.
+Use small for units and applicable checks or full to include every
+selected integration. Active task headings never filter another App.
+The sole explicit scope all means the entire repository within the chosen
+layer or suite. A list names one or more distinct product components
+(exe-nxvm and/or dll-* directory names). Never mix all with names.
+Without a scope, test defaults to the complete requested suite or layer.
+Delivery defaults to full with automatic change impact. An explicit
+target list must cover the proven impact for delivery. Use full all
+for unconditional repository qualification.
 
 Build defaults to all. Select a name from [the graph](../cmake/BuildProducts.cmake).
-Omit --no-pause for interactive use. Test defaults to full and accepts unit as
-an alias for small. Delivery defaults to full technical verification. Medium
-takes exact registered names. Select all RunOS integration names together.
-For staged PC changes with an affected layer selection, pass the same
-small or medium selection to the build stage (delivery.cmd build small,
-or delivery.cmd build medium followed by all RunOS integration names).
-This omits unrelated PC integration support. The publication cannot
-subsequently qualify full coverage. An unqualified build keeps all support.
-Get the names from the qualification selection or CTest JSON receipts.
+Omit --no-pause for interactive use. Test accepts unit as an alias for small.
+For staged PC changes use delivery.cmd build small to omit unrelated
+integration support. That publication cannot subsequently qualify full
+coverage. An unqualified build keeps all support.
 
 Delivery compares the index, working tree and new files with the accepted
 base. The default comes from a local successful full-depth delivery with a
@@ -150,10 +155,18 @@ tools\test.cmd app runos
 ```
 
 These are independent commands. The build command compiles public
-libraries without a product, test execution or publication. The common
-test command builds the public graph, runs public units and repository
-checks, and verifies changed isolated packaging contracts. It selects no
-App targets in the shared graph. Use `tools\test.cmd common full` to add public integrations.
+libraries without a product, test execution or publication. Common runs the ten
+shared packages' units and integrations. L1 selects product units and L2
+selects product integrations. Checks selects gate registrations, repository
+units and specialized audits. Discovery and prerequisite builds may span
+additional graphs. Use `tools\test.cmd common full` for the legacy combined
+public graph including its repository checks.
+
+Read layers.json and each selected layer's JSON beside selection.json.
+Batches refer to owners.json. activeSeconds counts overlapping test
+intervals once within a layer, batchSeconds sums parallel work, and
+spanSeconds includes gaps. Layers may overlap. Use the entry receipt for
+end-to-end time including preparation, builds and publication.
 The App command builds its candidate and test support and runs that App's
 whole unit and integration inventory. It does not claim a public pass.
 

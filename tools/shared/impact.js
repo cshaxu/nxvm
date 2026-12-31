@@ -61,7 +61,15 @@ function impact(base, delivery, from, requested) {
     ])].sort();
     // Installed files are never consumers. Verify changed PE files separately.
     const inputs = changed.filter(f => !f.startsWith('assets/') && !f.startsWith('docs/'));
-    let scope = receivers(inputs, all, delivery, baseProof.reliable, from);
+    let scope = receivers(inputs, all, delivery && requested !== 'all', baseProof.reliable, from);
+    if (requested && requested !== 'all') {
+        const targets = Array.isArray(requested) ? requested : [requested];
+        if (!targets.length || targets.some(id => id !== 'host' && !apps.has(id)) ||
+            (delivery && (!baseProof.reliable || (inputs.length &&
+                (!scope.layers.length || scope.layers.some(id => !targets.includes(id)))))))
+            throw Error('Cannot isolate ' + targets + '. Use delivery.cmd full. ' + baseProof.reason);
+        scope = { product: 'all', layers: targets, outputs: all.filter(f => targets.includes(receiverOwner(f))) };
+    }
     const images = changed.filter(f => all.includes(f));
     if (delivery && images.length) {
         const pending = require('./baseline.js').pendingOutputs(baseline, scope.outputs);
@@ -71,14 +79,6 @@ function impact(base, delivery, from, requested) {
                 throw Error('Unverified release change: ' + file);
         }
         if (pending.length) scope.pendingOutputs = pending;
-    }
-    if (requested) {
-        const { apps } = require('./layers.js');
-        const privateChange = scope.product === requested && scope.layers.length === 1;
-        if (!apps.has(requested) || !baseProof.reliable ||
-            (!privateChange && inputs.length))
-            throw Error('Cannot isolate ' + requested + '. Use delivery.cmd full. ' + baseProof.reason);
-        if (!privateChange) scope = receivers([], all, true, true, requested);
     }
     const { layers, outputs } = scope;
     if (delivery && layers.length) {

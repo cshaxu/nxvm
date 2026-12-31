@@ -9,7 +9,8 @@ const { hash, verify, publish, rollback } = require('./publication.js');
 const { matrix } = require('./candidates.js');
 const { impact, protect, preflight, receiverOwner, receiverFiles } = require('./impact.js');
 const { execute } = require('./coverage.js');
-const [entry, action = 'full', ...rest] = process.argv.slice(2);
+const [entry, verb = 'full', ...rest] = process.argv.slice(2);
+const action = verb.toLowerCase();
 const delivery = entry === 'delivery';
 const temp = require('./temp.js');
 const dir = path.resolve(temp.root, 'run-' + randomUUID());
@@ -27,7 +28,7 @@ function mark(key) {
     last = now;
 }
 
-// A one-command Large delivery has the same retry boundary as staged
+// A one-command full delivery has the same retry boundary as staged
 // publication. The snapshot precedes any mutable test state.
 function checkpoint(state) {
     const publication = 'run-' + randomUUID();
@@ -88,6 +89,11 @@ function checkGraph(state) {
 function graphFiles(root, rows) {
     const files = [path.join(root, 'final.txt')];
     const trees = new Set(rows.map(row => row.tree));
+    const machineUnits = path.join(root, 'machine-units.txt');
+    if (fs.existsSync(machineUnits)) {
+        files.push(machineUnits);
+        trees.add(fs.readFileSync(machineUnits, 'utf8').trim());
+    }
     if (fs.existsSync(path.join(root, 'soft-check.txt'))) {
         files.push(path.join(root, 'soft-check.txt'));
         trees.add(fs.readFileSync(files.at(-1), 'utf8').trim());
@@ -129,25 +135,14 @@ async function common(dir, cmake, supervisor, scope, component) {
     return q.prove(dir, supervisor, plan, receipt.jobs);
 }
 
-async function build(cmake, supervisor, app, from, selection) {
-    const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery, from, delivery && app);
+async function build(cmake, supervisor, targets, from, selection) {
+    const scope = impact(process.env.NXVM_ACCEPTED_BASE, delivery, from, targets);
     if (scope.assetsOnly) {
         console.log('Only asset or documentation edits. No product build, publication or tests.');
         return { ...scope, phase: 'assets' };
     }
-    if (app && !delivery) {
-        scope.product = app;
-        scope.layers = [app];
-        scope.outputs = scope.outputs.filter(f => receiverOwner(f) === app);
-    }
     const { outputs, product, layers } = scope;
-    if (!delivery && app) {
-        for (const file of receiverFiles().filter(name => !outputs.includes(name))) {
-            scope.preserved[file] = fs.existsSync(file) ? hash(file) : null;
-            scope.times[file] = fs.existsSync(file) ? fs.statSync(file).mtimeMs : null;
-        }
-    }
-    if (layers.length === 1) app = product;
+    const app = layers.length === 1 && product !== 'all' ? product : undefined;
     if (!outputs.some(file => receiverOwner(file) === 'host')) {
         for (const width of ['32', '64']) {
             if (!outputs.some(file => file.endsWith(width + '.dll') ||
@@ -166,8 +161,7 @@ async function build(cmake, supervisor, app, from, selection) {
     if (!outputs.length) throw new Error('Missing receiver inventory');
     receipt.baseline = state.head;
     state.pcUnitsOnly = product === 'all' && layers.includes('nxvm') &&
-        (selection?.name === 'small' || (selection?.name === 'medium' &&
-            selection.names.every(n => n.startsWith('runos.'))));
+        (selection?.name === 'small' || selection?.name === 'l1');
     mark('prepare');
     assemble(cmake, supervisor, product, dir, undefined, layers, state.pcUnitsOnly, scope);
     mark('build');
@@ -188,16 +182,12 @@ async function build(cmake, supervisor, app, from, selection) {
     return state;
 }
 
-function scopeOf([name = 'full', ...names]) {
+function scopeOf([name = 'full', ...extra], independent = false) {
     if (!delivery && name === 'unit') name = 'small';
-    const valid = delivery ? ['small', 'medium', 'full'] : ['small', 'integration', 'full'];
-    if (!valid.includes(name) || (name === 'medium') !== Boolean(names.length) ||
-        new Set(names).size !== names.length || names.some(n => !/^\S+$/.test(n)))
-        throw new Error('Invalid scope or integration names');
-    const reason = process.env.NXVM_SELECTION_REASON || (name === 'medium' &&
-        names.every(n => n.startsWith('runos.')) ? 'RunOS owner integration coverage' : undefined);
-    if (name === 'medium' && !reason?.trim()) throw new Error('Set NXVM_SELECTION_REASON for medium');
-    return { name, names, reason };
+    if (extra.length || (!independent && ['l1', 'l2', 'checks'].includes(name)) || !(delivery ? ['small', 'full'] :
+        ['small', 'integration', 'full', 'l1', 'l2', 'checks']).includes(name))
+        throw Error('Invalid suite or layer: ' + name);
+    return { name };
 }
 
 function recover(id) {
@@ -238,6 +228,7 @@ async function main() {
     receipt.jobs = Number(jobs);
     receipt.tools = { cmake, ctest, version: '4.4.1', node: process.version };
     const [id, ...args] = rest;
+    const whole = rest.length === 1 && id === 'all';
     if (delivery && action === 'recover' && !args.length) return recover(id);
     if (delivery && ['review', 'commit', 'commit-push', 'push'].includes(action)) {
         const state = prior(id, ['tested']);
@@ -260,7 +251,7 @@ async function main() {
         return common(dir, cmake, supervisor, scopeOf(args), id);
     }
     if (!delivery && action === 'common')
-        return common(dir, cmake, supervisor, scopeOf(rest.length ? rest : ['unit']));
+        return common(dir, cmake, supervisor, rest.length && !whole ? scopeOf(rest) : { name: 'common' });
     const app = action === 'app' || (!delivery && action === 'stack') ? id : undefined;
     if (['app', 'stack'].includes(action) && (!app || args.length > (delivery ? 0 : 1)))
         throw Error('Expected an eligible App name and supported scope');
@@ -294,14 +285,25 @@ async function main() {
                 throw Error('Expected failed tests of the same publication');
         }
     }
-    const scope = staged && action !== 'test' ? null : scopeOf(app || from || staged ? args : [action, ...rest]);
+    const { products } = require('./layers.js');
+    let targets;
+    let options = rest;
+    if (app) targets = products([app]);
+    else if (action === 'l1' || action === 'l2') {
+        targets = products(whole ? [] : rest);
+        options = [];
+    } else if (action === 'small' || action === 'full') {
+        if (rest.length) targets = whole ? 'all' : products(rest);
+        options = [];
+    } else if (action === 'checks' && whole) options = [];
+    const scope = staged && action !== 'test' ? null :
+        scopeOf(app || from || staged ? args : [action, ...options], !app && !from && !staged);
     receipt.scope = scope;
     const state = staged && action !== 'build' ? prior(id, [action === 'test' ? 'publish' : 'build']) :
-        await build(cmake, supervisor, app, from ? id : undefined,
+        await build(cmake, supervisor, targets, from ? id : undefined,
             staged && rest.length ? scopeOf(rest) : scope);
     if (action === 'build' || state.phase === 'assets') return state;
-    if (state.pcUnitsOnly && scope && (scope.name === 'full' ||
-        scope.names.some(n => !n.startsWith('runos.'))))
+    if (state.pcUnitsOnly && scope?.name === 'full')
         throw Error('Build omitted PC integrations. Build the requested support before testing.');
     if (staged) await check(state, scope?.name === 'full' ? recovery : undefined);
     const qualification = require('./qualification.js');

@@ -155,25 +155,27 @@ function inventory(json, applies = () => true, unitsOnly = false) {
     return plan;
 }
 
-function select(graphs, scope, requested) {
-    const names = new Set(requested);
-    check(['small', 'medium', 'integration', 'full'].includes(scope), 'Invalid scope');
-    check(names.size === requested.length && (scope === 'medium') === Boolean(names.size),
-        'Expected distinct integration names only for medium');
-    const missing = new Set(names);
+// Use the registered owner, including dedicated XT, AT and RunOS profiles.
+function layer(id, group) {
+    const { profiles, packages } = require('./owners.js');
+    const target = profiles[id.slice(4)] || id.split('.')[1];
+    if (target === 'repository' || group === 'checks') return 'Checks';
+    if (packages.includes(target)) return 'Common';
+    return group === 'unit' ? 'L1' : 'L2';
+}
+
+function select(graphs, scope) {
+    check(['small', 'integration', 'full', 'common', 'l1', 'l2', 'checks'].includes(scope), 'Invalid scope');
     const selected = [];
     for (const [id, plan] of graphs) {
         for (const [name, group] of plan) {
-            if (group === 'integration') {
-                if (scope === 'small' || (scope === 'medium' && !names.has(name))) continue;
-                missing.delete(name);
-            } else if (group === 'unit' && scope === 'integration') continue;
-            selected.push({ id, name, group });
+            const include = scope === 'full' || (scope === 'small' && group !== 'integration') ||
+                (scope === 'integration' && group !== 'unit') || layer(id, group).toLowerCase() === scope;
+            if (include) selected.push({ id, name, group });
         }
     }
-    check(!missing.size, 'Unknown integration: ' + [...missing].join(', '));
     check(selected.length, 'Empty selection');
     return selected;
 }
 
-module.exports = { inventory, select, execute, executeBatch, readCases, reconcile };
+module.exports = { layer, inventory, select, execute, executeBatch, readCases, reconcile };

@@ -41,6 +41,9 @@ function graphs(dir, rows, component, layers) {
         tree: fs.readFileSync(softCheck, 'utf8').trim(), required: ['unit', 'integration'],
         applies: name => name === 'runos.soft' || name === 'x86-core-soft.links/dll-runos-test-soft-check'
     });
+    const machineUnits = path.join(dir, 'machine-units.txt');
+    if (fs.existsSync(machineUnits))
+        result.set('x86-default', { tree: fs.readFileSync(machineUnits, 'utf8').trim(), required: ['unit'] });
     if (layers.length) {
         const { owns } = require('./application.js');
         for (const [id, graph] of result) {
@@ -48,7 +51,10 @@ function graphs(dir, rows, component, layers) {
             const variants = rows.filter(row => row.id === id);
             const available = new Set(variants.filter(row => !row.whp).map(row => row.app));
             const selected = layers.filter(k => !require('./layers.js').apps.has(k) || available.has(k));
-            graph.required = ['unit', 'integration'];
+            if (id === 'x86-default')
+                for (const machine of ['my5160', 'my5170'])
+                    if (layers.includes(machine)) selected.push(machine);
+            if (variants.length) graph.required = ['unit', 'integration'];
             graph.applies = (name, properties) => {
                 const labels = properties.find(p => p.name === 'LABELS').value;
                 if (labels.includes('host')) return available.has('host');
@@ -122,7 +128,6 @@ function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files, ctest
 // identifies the build, while the inventory ID also identifies the owner.
 const { apps } = require('./layers.js');
 
-
 function receivers(id, app, component, layers, rows) {
     const arch = id.slice(0, 3);
     const profile = id.slice(4);
@@ -142,6 +147,9 @@ function receivers(id, app, component, layers, rows) {
     const variants = rows.filter(row => row.id === id);
     const selected = layers.filter(layer => available.includes(layer) ||
         variants.some(v => v.app === layer));
+    if (arch === 'x86')
+        for (const machine of ['my5160', 'my5170'])
+            if (layers.includes(machine)) selected.push(machine);
     if (variants.some(v => v.app === 'host')) selected.push('host');
     if (arch === 'x64' && layers.includes('x86-core-whp'))
         selected.push('ibmpc-machine', 'x86-core-soft');
@@ -221,7 +229,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         if (!common && (!layers.length || rows.some(row => row.app === 'runos')) && runos?.get(name) !== 'integration') throw new Error('Missing guest: ' + name);
     if (app || graphsById.size === 1) return { plans, trees, registrations };
     for (const layer of component ? [component] : layers.length ? layers : packages) {
-        if (apps.has(layer)) {
+        if (apps.has(layer) || layer === 'host') {
             if (!rows.some(row => row.app === layer) && !(layer === 'runos' && plans.has('x64-runos')))
                 throw Error('Missing App: ' + layer);
             continue;
@@ -261,13 +269,15 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
 
 async function validate(dir, state, scope) {
     const { plans, trees, registrations } = await discover(dir, state.rows, state.build, state.app, state.component, state.layers, state.pcUnitsOnly);
-    const chosen = select(plans, scope.name, scope.names);
-    if (scope.name === 'medium' && scope.names.some(name => name.startsWith('runos.'))) {
-        for (const [name, group] of plans.get('x64-runos'))
-            if (group === 'integration' && !scope.names.includes(name))
-                throw new Error('RunOS medium also requires ' + name);
+    const chosen = select(plans, scope.name);
+    if (scope.name === 'l1' || scope.name === 'l2') {
+        const covered = new Set(chosen.map(row => trees.get(row.id).receiver));
+        for (const target of state.layers)
+            if (!covered.has(target)) throw Error('Missing ' + scope.name + ' for ' + target);
     }
-    return { chosen, trees, registrations, requests: split(partition(chosen, registrations), registrations, !!state.app) };
+    const isolated = !!state.app || (state.layers?.length === 1 && apps.has(state.layers[0]));
+    const requests = split(partition(chosen, registrations), registrations, isolated);
+    return { chosen, trees, registrations, requests };
 }
 
 function privateRoot(dir, slot, tree) {
@@ -343,32 +353,32 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     const { cmake, ctest } = require('./cmake.js');
     fs.writeFileSync(path.join(dir, 'selection.json'), JSON.stringify(chosen));
     fs.writeFileSync(path.join(dir, 'owners.json'), JSON.stringify(requests));
-    const run = (name, seconds, args, expected) => execute(dir, name,
-        [supervisor, '--tray=false', '--timeout', seconds + 's', '--', ...args], expected);
     const widths = ['x64', 'x86'].filter(width =>
         !app && !layers.length && trees.has(width + '-default.repository'));
-    const lanes = Math.min(jobs, widths.length);
-    await pool(widths.map((width, i) => ({ width, i })), lanes, async ({ width, i }) => {
-        const { root: tree } = trees.get(width + '-default.repository');
-        const budget = String(Math.floor((jobs + lanes - 1 - i) / lanes));
-        const request = { owner: 'repository', id: width + '-specialized', slot: 0, task: width + '-checks' };
-        await require('./workspace.js').batch(dir, request, async work => {
-            const log = await executeBatch(dir, width + '-checks',
-                [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake, '--build', tree,
-                    '--parallel', budget, '--target', 'verify-current-specialized-gates'],
-                undefined, { ...process.env, NXVM_JOBS: budget, NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work });
-            for (const marker of [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
-                /Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred/,
-                /Verified [1-9]\d* code and script files, 29 scalar probes/])
-                if (!marker.test(log)) throw new Error('Missing audit marker: ' + marker);
-        });
-    });
-    const session = recovery && require('./recovery.js').session(dir, recovery.source,
-        recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath], recovery.leaves);
-    const proofs = recovery?.probes && verifierProofs(dir, requests, session, recovery);
+    const { measure, save } = require('./report.js').report(dir, requests, widths);
+    let session;
     try {
+        const lanes = Math.min(jobs, widths.length);
+        await pool(widths.map((width, i) => ({ width, i })), lanes, async ({ width, i }) => {
+            const { root: tree } = trees.get(width + '-default.repository');
+            const budget = String(Math.floor((jobs + lanes - 1 - i) / lanes));
+            const request = { owner: 'repository', id: width + '-specialized', slot: 0, task: width + '-checks' };
+            await measure(request.task, () => require('./workspace.js').batch(dir, request, async work => {
+                const log = await executeBatch(dir, width + '-checks',
+                    [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake, '--build', tree,
+                        '--parallel', budget, '--target', 'verify-current-specialized-gates'],
+                    undefined, { ...process.env, NXVM_JOBS: budget, NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work });
+                for (const marker of [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
+                    /Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred/,
+                    /Verified [1-9]\d* code and script files, 29 scalar probes/])
+                    if (!marker.test(log)) throw new Error('Missing audit marker: ' + marker);
+            }));
+        });
+        session = recovery && require('./recovery.js').session(dir, recovery.source,
+            recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath], recovery.leaves);
+        const proofs = recovery?.probes && verifierProofs(dir, requests, session, recovery);
         const work = session ? requests.filter(r => session.needs(r)) : requests;
-        await schedule(work, jobs, async request => {
+        await schedule(work, jobs, request => measure(request.task, async () => {
             const { tree, scratch } = trees.get(request.id);
             const row = session ? session.retry(request) : request;
             try {
@@ -379,11 +389,12 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
                 throw error;
             }
             session?.done(request);
-        });
+        }));
+        return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length, verifiers: proofs?.() };
     } finally {
         session?.save();
+        save(session);
     }
-    return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length, verifiers: proofs?.() };
 }
 
 module.exports = { prove, validate, privateRoot, discoverTree, verifierProofs, receivers, ownerTrees };
