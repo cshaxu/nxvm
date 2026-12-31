@@ -110,6 +110,15 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 No active NXVM product task.
 
+### M5 Td S222 Test ownership by layer
+
+Governance after S221 at 54f34a2812. Owner requests nested L0 units,
+lean user journeys at L1 through L5 and regression at the earliest
+broken contract. P1 admission, Shared P2 architecture, NXVM P3 audit.
+Inspect S31 selections, implementations and failure evidence. Check
+four guides, links, diff and remote. No runner, test or product edits.
+Keep T623 open. Stop on conflicting authority or unverified scope.
+
 ### M5 Td S221 Local budget authority
 
 Governance after S220. Owner requires temp.ini alone to set the budget.
