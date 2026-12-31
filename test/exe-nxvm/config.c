@@ -85,6 +85,27 @@ static void exe_nxvm_test_valid(void)
     lib_release(config.document);
 }
 
+static void exe_nxvm_test_pair_limit(void)
+{
+    static char text[EXE_NXVM_PAIR_CAPACITY * 16u + 64u];
+    exe_nxvm_config config;
+    char *argv[] = {"host"};
+    exe_nxvm_test_directory = "C:\\apps";
+    exe_nxvm_test_path = "C:\\apps\\nxvm.ini";
+    exe_nxvm_test_document = text;
+    lib_size used = lib_c_snprintf(text, sizeof(text), "[common]\nbackend=x.dll\n[extension]\n");
+    for (lib_u32 i = 1; i < EXE_NXVM_PAIR_CAPACITY; ++i)
+        used += lib_c_snprintf(text + used, sizeof(text) - used, "k%u=x\n", i);
+    lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_OK);
+    lib_test_assert(config.request.count == EXE_NXVM_PAIR_CAPACITY);
+    lib_test_assert(!lib_text_compare(config.pairs[config.request.count - 1u].value, "x"));
+    lib_release(config.document);
+    lib_c_snprintf(text + used, sizeof(text) - used, "extra=x\n");
+    lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_LIMIT_EXCEEDED);
+    lib_test_assert(config.request.count == EXE_NXVM_PAIR_CAPACITY);
+    lib_release(config.document);
+}
+
 static void exe_nxvm_test_invalid(void)
 {
     static const char *const invalid[] = {
@@ -134,6 +155,7 @@ static void exe_nxvm_test_invalid(void)
 int main(void)
 {
     exe_nxvm_test_valid();
+    exe_nxvm_test_pair_limit();
     exe_nxvm_test_invalid();
     return 0;
 }

@@ -168,8 +168,6 @@
     "test/dll-runos/integration/machine/cleanup.c function __real_WHvDeletePartition",
     "test/dll-runos/integration/machine/cleanup.c function __wrap_WHvCreateVirtualProcessor",
     "test/dll-runos/integration/machine/cleanup.c function __wrap_WHvDeletePartition",
-    "test/dll-runos/integration/machine/control.c function dll_runos_test_board_check_usb_serial",
-    "test/dll-runos/integration/machine/control.c function dll_runos_test_storage_check_optical_window",
     "test/dll-runos/integration/product/monitor.c function dll_runos_firmware_install",
     "test/dll-runos/integration/product/monitor.c function dll_runos_firmware_prepare",
     "test/dll-runos/integration/product/monitor.c function dll_runos_firmware_report",
