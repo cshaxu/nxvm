@@ -148,7 +148,7 @@ reports are diagnostic only. Follow [build hygiene](../docs/rules/EXECUTION.md#b
 For a warm Windows measurement use CMD in a quiet workspace.
 
 ```cmd
-set NXVM_JOBS=4
+set NXVM_JOBS=8
 tools\build.cmd common --no-pause
 tools\test.cmd common
 tools\test.cmd app runos
@@ -203,7 +203,7 @@ link contracts and storage probes remain separate. Absolute source manifest
 checks share only identical command and property inputs. See owners.json for
 the executing case and each covered registration.
 
-`NXVM_JOBS` accepts 1 through 4. Build, test and delivery default to four slots total across widths.
+`NXVM_JOBS` accepts 1 through 8. Build, test and delivery default to eight slots total across widths.
 Each build, discovery, check and test batch runs on a fresh private Windows desktop.
 Creation failure stops the batch. The launcher never switches the interactive desktop. Use 1 for a serial timing. Discovery and independent
 component work use up to four disjoint trees. The aggregate uses the

@@ -49,7 +49,7 @@ async function inputs(outputs, binding) {
     const fixed = binding && createHash('sha256');
     if (binding) binding.leaves = {};
     // Bound simultaneous opens. Keep the original byte order across job counts.
-    const jobs = Number(process.env.NXVM_JOBS || 4);
+    const jobs = Number(process.env.NXVM_JOBS || 8);
     for (let i = 0; i < names.length; i += jobs) {
         const batch = names.slice(i, i + jobs);
         const contents = await Promise.all(batch.map(readInput));

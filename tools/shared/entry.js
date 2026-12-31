@@ -114,7 +114,7 @@ function graphFiles(root, rows) {
 
 function assemble(cmake, supervisor, product, output = dir, component, layers = [], pcUnitsOnly = false, variants = {}) {
     const { whpOnly = [], softOnly = [] } = variants;
-    const parallel = !whpOnly.length && product !== 'runos' && (delivery || product === 'all' || product === 'common') && Number(process.env.NXVM_JOBS || 4) > 1;
+    const parallel = !whpOnly.length && product !== 'runos' && (delivery || product === 'all' || product === 'common') && Number(process.env.NXVM_JOBS || 8) > 1;
     const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', receipt.tools.desktop, ...driver,
@@ -223,8 +223,8 @@ function acquire() {
 async function main() {
     if (!['test', 'delivery'].includes(entry)) throw new Error('Expected test or delivery');
     const { cmake, ctest } = require('./cmake.js');
-    const jobs = process.env.NXVM_JOBS || '4';
-    if (!/^[1-4]$/.test(jobs)) throw Error('NXVM_JOBS must be between 1 and 4');
+    const jobs = process.env.NXVM_JOBS || '8';
+    if (!/^[1-8]$/.test(jobs)) throw Error('NXVM_JOBS must be between 1 and 8');
     process.env.NXVM_JOBS = jobs;
     receipt.jobs = Number(jobs);
     receipt.tools = { cmake, ctest, node: process.execPath };

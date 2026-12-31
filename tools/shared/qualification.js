@@ -190,7 +190,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         for (const [key, tree] of ownerTrees(id, graph, targets, layers)) trees.set(key, tree);
     }
     const queue = [...trees].map(([id, { tree, files, scratch }]) => ({ dir, id, scratch, tree, files, ctest, pcUnitsOnly }));
-    await pool(queue, Math.min(4, Number(process.env.NXVM_JOBS || 4)), discoverTree);
+    await pool(queue, Number(process.env.NXVM_JOBS || 8), discoverTree);
     const groups = new Map();
     const scratch = path.join(require('./temp.js').current, 'graphs');
     const directories = new Set();
@@ -321,7 +321,7 @@ function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, s
         '--output-junit', path.join(dir, task + '.xml')], expected, env);
 }
 
-async function prove(dir, supervisor, { chosen, trees, requests, registrations }, jobs = 4, app, layers = [], recovery) {
+async function prove(dir, supervisor, { chosen, trees, requests, registrations }, jobs = 8, app, layers = [], recovery) {
     const { cmake, ctest } = require('./cmake.js');
     fs.writeFileSync(path.join(dir, 'selection.json'), JSON.stringify(chosen));
     fs.writeFileSync(path.join(dir, 'owners.json'), JSON.stringify(requests));
