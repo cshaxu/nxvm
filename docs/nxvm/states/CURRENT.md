@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T623 S8 CD preconditions and quality
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S7 P12. |
-| Admission And Approval | Owner requested CD quality work with emphasis on defensive programming. |
-| Objective | Remove redundant decisions proven unreachable by caller contracts. |
-| Non-goals | No AB, ABI, Linux or local INI changes. |
-| Reference Baseline | fe2006292a. |
-| Candidate Proposal | [CD corpus](../history/M5-T623-public-units.md). |
-| Files And ABI Surface | Three CPU packages and IBM PC Hardware and Machine, manifests and Windows receivers. |
-| Applicable Rules | Product guide, execution, documentation, coding and architecture rules. |
-| Verification | Trace callers and tests, private desktop Windows full all, verify release hashes. |
-| Expected Markers | All four layers pass with unchanged public contracts. |
-| Asset Needs | Existing Windows fixtures and authorized guest media. |
-| Reporting Requirements | Eight checks, complexity, deltas, limitations and remote. |
-| Stop Conditions | Ambiguous ownership, lost coverage or changed guest semantics. |
-| Exit Criteria | Reviewed CD changes, passing delivery and remote verification. |
-| Original Owner Request | Review and improve CD under all eight gates, especially defensive programming. |
-| Similar-Issue Sweep | Check null guards, repeated range checks and silent defaults across five packages. |
+No active NXVM product task.
 
 ### M5 Td S217 Environment tools
 
@@ -204,7 +185,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 | [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 | S8 [CD quality](../history/M5-T623-public-units.md#s8-closure) closed. [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |

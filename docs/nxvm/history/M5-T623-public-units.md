@@ -342,3 +342,88 @@ Each push was checked against the remote. P12 closes the follow-up.
    through the host callback on entry to Running. AttachConsole error 6
    and PCI reset timeout were transient with unknown cause. Final full
    passed without retries, timeout changes or verifier history.
+
+### M5 T623 S8 CD preconditions and quality
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S7 P12. |
+| Admission And Approval | Owner requested CD quality work with emphasis on defensive programming. |
+| Objective | Remove redundant decisions proven unreachable by caller contracts. |
+| Non-goals | No AB, ABI, Linux or local INI changes. |
+| Reference Baseline | fe2006292a. |
+| Candidate Proposal | [CD corpus](../history/M5-T623-public-units.md). |
+| Files And ABI Surface | Three CPU packages and IBM PC Hardware and Machine, manifests and Windows receivers. |
+| Applicable Rules | Product guide, execution, documentation, coding and architecture rules. |
+| Verification | Trace callers and tests, private desktop Windows full all, verify release hashes. |
+| Expected Markers | All four layers pass with unchanged public contracts. |
+| Asset Needs | Existing Windows fixtures and authorized guest media. |
+| Reporting Requirements | Eight checks, complexity, deltas, limitations and remote. |
+| Stop Conditions | Ambiguous ownership, lost coverage or changed guest semantics. |
+| Exit Criteria | Reviewed CD changes, passing delivery and remote verification. |
+| Original Owner Request | Review and improve CD under all eight gates, especially defensive programming. |
+| Similar-Issue Sweep | Check null guards, repeated range checks and silent defaults across five packages. |
+
+## S8 closure
+
+P1 10bda14871 admitted CD. Owner extended the sweep to repeated work,
+I/O and judgments and approved a 270 GiB O-drive floor for S8 only.
+P2 0b5d50621e changed CD. P3 0c91fdc7b7 published 16 images.
+S8 closes with T623 retained. The source-only FDD reset removal supersedes
+the initial public contract constraint. No DLL ABI or AB edits.
+
+1. Performance. Four private Windows slots, delivery full all. Initial
+   build-root log placement was rejected before execution and removed.
+   Run abc54989-456b-4fe0-8084-07e66c1312bb passed 1628 in 795.374 s
+   (421.830 build, 346.908 tests). Final cea0a1b3-110f-4dbc-a33a-d87af9f5c0cd
+   passed in 449.325 s (90.108 build, 334.314 tests). Different rebuild
+   sets preclude speedup attribution. Matched x64 arithmetic and stack
+   JUnit seconds 0.640 to 0.067 and 0.500 to 0.068, one pair only.
+2. Complexity. Same lexical C count excluding comments and strings,
+   one plus decisions including short circuits and ternaries. Changed-score
+   production functions 228 to 180 including removals, peak 24 to 23.
+   See table. No CPU throughput claim.
+3. Ownership. The scheduler's private observation and refresh consumers
+   have live machines and valid output storage. Soft validates before
+   inspecting lock state. Base rejects zero backing for writable WHP
+   windows (plan_smoke). Binding owns PIC source identity and line range.
+   Machine supplies its bound display context. Keep snapshot admission
+   before replacing good state and conversion validation for direct callers.
+4. Simplicity. Production C/H +67 -170, test C/H +28 -43, test CMake
+   net +13. One validated floppy geometry replaces four narrowing fields
+   and repeated CHS products. A 65537-byte sector previously narrowed to
+   one byte. No claim of a physical drive reproducing that synthetic case.
+   Marks live with the drive and clear on successful replacement, avoiding
+   per-insert allocation. HDD format shares the byte span with ECC invalidation.
+5. Dependencies. No new layer edge. All tracked callers of the removed
+   floppy reset migrated. Reset never changed media. Keep optional DMA,
+   device and provider failures and query changes across medium replacement.
+6. Tests. Machine device reset now checks data, mark and generation.
+   Retain rejected replacement, close failure, invalid range and second
+   query removal tests. The wide geometry case exercises the opaque drive.
+   Common 1196, L1 228, L2 163, Checks 41 passed. Verified installed hashes.
+7. Efficiency. One write-all call replaces 360 writer calls with the same
+   1440 KiB fixture (static writable test buffer replaces 4 KiB). Two
+   duplicate writer helpers retired. Fourteen CPU cases per invocation
+   run in memory without temporary source or nested CMake. Both real
+   file gates rejected malformed inputs and the CD preflight passed.
+   Device byte callbacks, live medium queries and evidence files retain
+   distinct contracts. No cache across guest-visible events.
+8. Consistency. Matched source and test manifests. No new runtime helper
+   or compatibility alias. No Linux build. Preserve local INI. Early
+   read-only inspection used PowerShell contrary to the CMD rule.
+   Edits, verification and delivery used CMD and Node.
+
+| Owner and function suffix (unchanged scores omitted) | Before to after |
+| --- | --- |
+| Base capture_time_observation_private, refresh_hold_advance | 3→1, 14→13 |
+| Soft cpu_bus_read_memory, cpu_bus_write_memory | 24→23, 17→16 |
+| WHP management_window | 5→4 |
+| Media set_result, find, get_binding, get_sector_range, query_binding, flush, get_address_mark | 2 removed, 5→3, 6→4, 13→10, 5→4, 6→5, 9→8 |
+| PIC irq_source_assert and deassert | both 11→8 |
+| FDC schedule_dma_byte, publish_due_dma_byte, schedule_ndma_byte, publish_due_ndma_byte, execution_active | 11→6, 10→9, 9→8, 8→7, 6→5 |
+| FDD allocate, replace_bytes, initialize_with_geometry, insert_for | each 6→5 |
+| FDD apply_geometry, reset, finalize, remove_for | 1 and 2 removed, 5→2, 3→2 |
+| HDD finalize | 3→2 |
+| Runtime capture_display_snapshot, publish_display, devices_reset | 2→1, 9→8, 4→3 |
+| Test direct_write and write_file, mark_lifetime, check_floppy_lifecycle | both 5 removed, renamed 25→25, 14→16 for reset observations |
