@@ -16,9 +16,10 @@ directory with actual tests. Use [the source map](../../docs/myraidenii/design/C
 ROM-free owned fixtures and the local unit registration helper;
 never borrow private App fixtures or count an unexecuted diagnostic as a pass.
 
-`integration/selected_set_startup_probe.c` is an explicitly invoked owner-ROM
-diagnostic, not a CTest case. It accepts two program lanes and seven prepared
-graphics-role files of the existing fixed sizes; the external staging wrapper
-owns archive validation and cleanup. Its output contains only stop/checkpoint
+`integration/selected_set_startup_probe.c` runs both as an owner-ROM
+diagnostic and inside the L2 `myraidenii.integration/window` case. The
+registered case checks startup with twelve ROM inputs and exercises the
+product Console. It makes no native window observation. The standalone
+wrapper owns archive validation and cleanup. Probe output contains stop/checkpoint
 metadata and neutral frame statistics, never ROM bytes, pixels, register values
 or a raw trace.

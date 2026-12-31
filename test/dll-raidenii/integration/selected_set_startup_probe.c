@@ -323,7 +323,11 @@ int main(int argument_count, char **arguments)
             &result);
         terminal_fault = status == LIB_STATUS_INTERNAL_ERROR &&
             result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT;
-        if ((!terminal_fault && status != LIB_STATUS_OK) || result.executed > remaining) break;
+        if (!terminal_fault && status != LIB_STATUS_OK) break;
+        if (result.executed > quantum) {
+            status = LIB_STATUS_INTERNAL_ERROR;
+            break;
+        }
         remaining -= result.executed;
         if (terminal_fault || result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET) break;
         if (result.executed == 0u) {
@@ -340,6 +344,13 @@ int main(int argument_count, char **arguments)
                 instruction_budget : instruction_budget * (frame_sample_count + 1u) /
                     DLL_RAIDENII_TEST_INTEGRATION_STARTUP_FRAME_SAMPLE_COUNT;
         }
+    }
+    /* A default startup run must reach its checkpoint. Optional diagnostic
+     * modes may stop early to report a control or execution boundary. */
+    if (status == LIB_STATUS_OK && argument_count == 13 && remaining != 0u) {
+        lib_c_printf("MYRAIDENII:STARTUP-PROBE:EARLY reason=%u remaining=%llu\n",
+            (lib_u32)result.reason, (unsigned long long)remaining);
+        status = LIB_STATUS_INTERNAL_ERROR;
     }
     if (status == LIB_STATUS_OK || terminal_fault) {
         if (frame_sample_count == 0u) {
