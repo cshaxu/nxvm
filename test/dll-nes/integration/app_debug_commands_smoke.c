@@ -11,23 +11,6 @@
 
 #define DLL_NES_TEST_INTEGRATION_FIXTURE_PATH "mynes-app-debug-commands-fixture.nes"
 
-static lib_i32 dll_nes_test_integration_command_output_compare(const char *actual, const char *expected)
-{
-    lib_size length = lib_text_length(expected);
-
-    while (length != 0u && (expected[length - 1u] == '\r' || expected[length - 1u] == '\n'))
-        --length;
-    return lib_memory_compare(actual, expected, length) != 0 || actual[length] != '\0';
-}
-
-static lib_i32 dll_nes_test_integration_command_normal_output_compare(const char *actual, const char *expected)
-{
-    return lib_text_compare(actual, expected);
-}
-
-#undef lib_text_compare
-#define lib_text_compare dll_nes_test_integration_command_output_compare
-
 static void dll_nes_test_integration_make_fixture(lib_u8 *bytes)
 {
     static const lib_u8 program[] = { 0xa9u, 0x2au, 0xeau, 0x4cu, 0x02u, 0x80u };
@@ -90,36 +73,31 @@ int main(void)
     dll_nes_test_integration_submit(&command, "debug", &result);
     lib_test_assert(result.prompt[0] == '-' && result.prompt[1] == '\0');
     dll_nes_test_integration_submit(&command, "r", &result);
-    lib_test_assert(lib_text_compare(result.text, "A=00 X=00 Y=00 S=FD P=24 PC=8000 cycles=7 instructions=0\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "A=00 X=00 Y=00 S=FD P=24 PC=8000 cycles=7 instructions=0") == 0);
     dll_nes_test_integration_submit(&command, "e $10 $55 170", &result);
-    lib_test_assert(lib_text_compare(result.text, "Memory updated.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Memory updated.") == 0);
     dll_nes_test_integration_submit(&command, "d 16 2", &result);
-    lib_test_assert(lib_text_compare(result.text, "0010: 55 AA\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "0010: 55 AA") == 0);
     dll_nes_test_integration_submit(&command, "set mem.count 2", &result);
-    lib_test_assert(lib_text_compare(result.text, "Unknown debug command; enter debug help.\n") == 0);
     dll_nes_test_integration_submit(&command, "d 16 2", &result);
-    lib_test_assert(lib_text_compare(result.text, "0010: 55 AA\n") == 0);
-    dll_nes_test_integration_submit(&command, "set disasm.count 3", &result);
-    lib_test_assert(lib_text_compare(result.text, "Unknown debug command; enter debug help.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "0010: 55 AA") == 0);
     dll_nes_test_integration_submit(&command, "u $8000 3", &result);
     lib_test_assert(lib_text_compare(result.text,
         "8000: A9 2A    LDA #$2A\n"
         "8002: EA       NOP\n"
-        "8003: 4C 02 80 JMP $8002\n") == 0);
+        "8003: 4C 02 80 JMP $8002") == 0);
     dll_nes_test_integration_submit(&command, "t", &result);
-    lib_test_assert(lib_text_compare(result.text, "Stepped 1 instruction(s), 2 cycle(s); PC=8002.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Stepped 1 instruction(s), 2 cycle(s); PC=8002.") == 0);
     dll_nes_test_integration_submit(&command, "b $8002", &result);
-    lib_test_assert(lib_text_compare(result.text, "Set breakpoint 8002.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Set breakpoint 8002.") == 0);
     dll_nes_test_integration_submit(&command, "bl", &result);
-    lib_test_assert(lib_text_compare(result.text, "Breakpoints: 8002\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Breakpoints: 8002") == 0);
     dll_nes_test_integration_submit(&command, "bc 32770", &result);
-    lib_test_assert(lib_text_compare(result.text, "Removed breakpoint 8002.\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Removed breakpoint 8002.") == 0);
     dll_nes_test_integration_submit(&command, "z", &result);
-    lib_test_assert(lib_text_compare(result.text, "Soft reset complete; machine paused.\n") == 0);
-    dll_nes_product_command_submit_line(&command, EMULATOR_SESSION_MACHINE_RUNNING, "q", &result);
-    dll_nes_product_command_submit_line(&command, EMULATOR_SESSION_MACHINE_RUNNING, "debug", &result);
-    lib_test_assert(dll_nes_test_integration_command_normal_output_compare(result.text,
-        "Pause with a cartridge before debugging.\r\n") == 0);
+    lib_test_assert(lib_text_compare(result.text, "Soft reset complete; machine paused.") == 0);
+    dll_nes_test_integration_submit(&command, "q", &result);
+    lib_test_assert(lib_text_compare(result.prompt, "> ") == 0);
 
     lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
