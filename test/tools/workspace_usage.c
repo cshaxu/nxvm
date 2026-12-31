@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <wchar.h>
 
-static int measure(wchar_t *path, size_t end, ULONGLONG *bytes)
+static int measure(wchar_t *path, SIZE_T end, ULONGLONG *bytes)
 {
     WIN32_FIND_DATAW entry;
     if (end + MAX_PATH + 2 >= 32768) return 1;
