@@ -78,7 +78,7 @@ int main(int argc, char **argv)
     for (lib_size i = 0u; i < sizeof(names) / sizeof(names[0]); ++i) {
         if (lib_c_snprintf(paths[i], sizeof(paths[i]), "%s/%s", directory, names[i]) >=
                 (lib_i32)sizeof(paths[i]) ||
-            !ibmpc_machine_test_backend_integration_write_ini(paths[i], "[invalid]\nkey=value\n"))
+            (i != 0u && !ibmpc_machine_test_backend_integration_write_ini(paths[i], "[invalid]\nkey=value\n")))
             goto done;
     }
     /* The file loader must resolve media against this INI, independently of CWD.
