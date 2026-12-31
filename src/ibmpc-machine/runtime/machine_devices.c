@@ -52,8 +52,6 @@ lib_status ibmpc_machine_runtime_devices_bind_media(ibmpc_machine_runtime_instan
 void ibmpc_machine_runtime_devices_reset(ibmpc_machine_runtime_instance *session)
 {
     if (session == LIB_NULL) return;
-    for (lib_size slot = 0u; slot < session->construction.floppy_slot_count; ++slot)
-        ibmpc_machine_media_fdd_reset(session->floppy[slot]);
     for (lib_size slot = 0u; slot < session->construction.fixed_disk_slot_count; ++slot)
         ibmpc_machine_media_hdd_reset(session->fixed_disk[slot]);
 }

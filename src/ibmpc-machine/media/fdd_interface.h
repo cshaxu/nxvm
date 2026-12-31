@@ -21,7 +21,6 @@ lib_bool ibmpc_machine_media_fdd_has_media(const ibmpc_machine_media_fdd *fdd);
 lib_status ibmpc_machine_media_fdd_allocate(const ibmpc_hardware_board_base_media_geometry *geometry,
     ibmpc_machine_media_fdd **out_fdd);
 void ibmpc_machine_media_fdd_destroy(ibmpc_machine_media_fdd **fdd);
-void ibmpc_machine_media_fdd_reset(ibmpc_machine_media_fdd *fdd);
 void ibmpc_machine_media_fdd_create_for(ibmpc_machine_media_fdd *fdd);
 lib_status ibmpc_machine_media_fdd_replace_bytes(ibmpc_machine_media_fdd *fdd, const void *bytes,
     lib_size byte_count);

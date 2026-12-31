@@ -17,7 +17,6 @@ static lib_status ibmpc_machine_runtime_capture_display_snapshot(void *context,
 {
     ibmpc_machine_runtime_instance *session = (ibmpc_machine_runtime_instance *)context;
 
-    if (session == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return ibmpc_hardware_board_base_capture_display_snapshot(session->board, out_snapshot);
 }
 
@@ -56,7 +55,6 @@ lib_status ibmpc_machine_runtime_publish_display(ibmpc_machine_runtime_instance 
     ibmpc_hardware_chips_video_snapshot_observation observation;
     lib_u64 now;
 
-    if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (lib_base_clock_milliseconds(&now) == LIB_STATUS_OK) {
         if (!force && now >= machine->last_display_publish_milliseconds &&
             now - machine->last_display_publish_milliseconds <

@@ -184,25 +184,17 @@ static void ibmpc_hardware_chips_fdc8272_schedule_dma_byte(ibmpc_hardware_chips_
         fdc->data.next_dma_byte_tick : fdc->data.elapsed_ticks;
 
     /* After TC, filling the media tail is internal in both transfer modes. */
-    if (fdc == LIB_NULL ||
-        (fdc->data.flagNDMA && fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_WRITE_TAIL) ||
-        (fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_READ &&
-        fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_WRITE &&
-        fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_WRITE_TAIL &&
-        fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_SCAN &&
-        fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_FORMAT)) return;
+    if ((fdc->data.flagNDMA && fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_WRITE_TAIL) ||
+        !ibmpc_hardware_chips_fdc8272_execution_active(fdc)) return;
     fdc->data.service_pending = LIB_FALSE;
     ibmpc_hardware_chips_fdc8272_deassert_dma(fdc);
     /* No selected service-time conversion retains the existing logical
      * handoff: each completed single-mode DMA service makes the next byte
      * eligible on the next Core progression point.  Reasserting inside the
      * DMA callback would be cleared by that same completed DMA service. */
-    if (ticks == 0u) {
-        fdc->data.next_dma_byte_tick = ibmpc_hardware_chips_fdc8272_deadline(fdc->data.elapsed_ticks, 1u);
-        fdc->data.dma_byte_gate_pending = LIB_TRUE;
-        return;
-    }
-    fdc->data.next_dma_byte_tick = ibmpc_hardware_chips_fdc8272_deadline(origin, ticks);
+    fdc->data.next_dma_byte_tick = ticks == 0u ?
+        ibmpc_hardware_chips_fdc8272_deadline(fdc->data.elapsed_ticks, 1u) :
+        ibmpc_hardware_chips_fdc8272_deadline(origin, ticks);
     fdc->data.dma_byte_gate_pending = LIB_TRUE;
 }
 
@@ -212,7 +204,7 @@ static lib_i32 ibmpc_hardware_chips_fdc8272_transfer_byte(ibmpc_hardware_chips_f
 
 static void ibmpc_hardware_chips_fdc8272_publish_due_dma_byte(ibmpc_hardware_chips_fdc8272_device *fdc)
 {
-    if (fdc == LIB_NULL || !fdc->data.dma_byte_gate_pending ||
+    if (!fdc->data.dma_byte_gate_pending ||
         fdc->data.elapsed_ticks < fdc->data.next_dma_byte_tick ||
         !ibmpc_hardware_chips_fdc8272_execution_active(fdc)) return;
     fdc->data.dma_byte_gate_pending = LIB_FALSE;
@@ -239,7 +231,7 @@ static void ibmpc_hardware_chips_fdc8272_schedule_ndma_byte(ibmpc_hardware_chips
 
     fdc->data.service_pending = LIB_FALSE;
 
-    if (fdc == LIB_NULL || !fdc->data.flagNDMA || ticks == 0u ||
+    if (!fdc->data.flagNDMA || ticks == 0u ||
         (fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_READ &&
         fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_WRITE &&
         fdc->data.phase != IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_SCAN &&
@@ -250,7 +242,7 @@ static void ibmpc_hardware_chips_fdc8272_schedule_ndma_byte(ibmpc_hardware_chips
 
 static void ibmpc_hardware_chips_fdc8272_publish_due_ndma_byte(ibmpc_hardware_chips_fdc8272_device *fdc)
 {
-    if (fdc == LIB_NULL || !fdc->data.ndma_byte_gate_pending ||
+    if (!fdc->data.ndma_byte_gate_pending ||
         fdc->data.elapsed_ticks < fdc->data.next_ndma_byte_tick ||
         !ibmpc_hardware_chips_fdc8272_execution_active(fdc)) return;
     fdc->data.ndma_byte_gate_pending = LIB_FALSE;
@@ -305,11 +297,11 @@ static void ibmpc_hardware_chips_fdc8272_cancel_execution(ibmpc_hardware_chips_f
 
 static lib_i32 ibmpc_hardware_chips_fdc8272_execution_active(const ibmpc_hardware_chips_fdc8272_device *fdc)
 {
-    return fdc != LIB_NULL && (fdc->data.phase == IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_READ ||
+    return fdc->data.phase == IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_READ ||
         fdc->data.phase == IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_WRITE ||
         fdc->data.phase == IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_WRITE_TAIL ||
         fdc->data.phase == IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_SCAN ||
-        fdc->data.phase == IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_FORMAT);
+        fdc->data.phase == IBMPC_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_FORMAT;
 }
 
 static void ibmpc_hardware_chips_fdc8272_command_phase(ibmpc_hardware_chips_fdc8272_device *fdc)

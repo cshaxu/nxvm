@@ -4,6 +4,7 @@
 #include "ibmpc-machine/runtime/lifecycle.h"
 #include "ibmpc-machine/media/media_interface.h"
 #include "ibmpc-machine/runtime/machine_private.h"
+#include "ibmpc-machine/runtime/machine_devices.h"
 #include "ibmpc-machine/media/hdd_interface.h"
 #include "x86-core-base/machine/port_interface.h"
 #include "lib/storage/file_interface.h"
@@ -198,8 +199,7 @@ static void ibmpc_machine_test_runtime_check_memory_replacement(ibmpc_machine_ru
 static void ibmpc_machine_test_runtime_check_floppy_lifecycle(void)
 {
     static const char path[] = "machine-owned-lifecycle.img";
-    static const lib_u8 zeroes[4096u];
-    lib_storage_file_writer *writer = LIB_NULL;
+    static lib_u8 zeroes[1440u * 1024u];
     ibmpc_machine_test_runtime_construction_probe probe = {0};
     ibmpc_machine_runtime_construction construction = ibmpc_machine_test_runtime_prepare(&probe);
     const ibmpc_machine_runtime_config runtime = {.create_fdd = 1};
@@ -208,10 +208,7 @@ static void ibmpc_machine_test_runtime_check_floppy_lifecycle(void)
     emulator_machine_driver driver;
     ibmpc_hardware_board_base_media_info before, after;
     const ibmpc_hardware_board_base_media_provider *media = ibmpc_machine_media_fdd_media_provider();
-    lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
-    for (lib_size remaining = 1440u * 1024u; remaining != 0u; remaining -= sizeof(zeroes))
-        lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_write_all(path, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
     lib_test_assert(ibmpc_machine_runtime_create(&runtime, &construction, &machine) == LIB_STATUS_OK);
     lib_test_assert(ibmpc_machine_runtime_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
     kvm_base_publisher publisher;
@@ -222,7 +219,19 @@ static void ibmpc_machine_test_runtime_check_floppy_lifecycle(void)
     lib_test_assert(ibmpc_machine_runtime_insert_fdd(machine, path) == 0);
     lib_test_assert(media->query(machine->floppy[0u], &after) == IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
         after.generation == before.generation + 1u && after.present);
-    before = after;
+    ibmpc_hardware_board_base_media_address_mark mark;
+    const lib_u8 byte = 0x5au;
+    lib_u8 value = 0u;
+    lib_test_assert(media->write_bytes(machine->floppy[0u], 0u, &byte, 1u) == IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK);
+    lib_test_assert(media->set_address_mark(machine->floppy[0u], 0u,
+        IBMPC_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DELETED_DATA) == IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK);
+    ibmpc_machine_runtime_devices_reset(machine);
+    lib_test_assert(media->get_address_mark(machine->floppy[0u], 0u, &mark) == IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
+        mark == IBMPC_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DELETED_DATA);
+    lib_test_assert(media->read_bytes(machine->floppy[0u], 0u, &value, 1u) == IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
+        value == byte);
+    lib_test_assert(media->query(machine->floppy[0u], &before) == IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
+        before.generation == after.generation);
     char oversized[1025];
     for (lib_size i = 0u; i < sizeof(oversized) - 1u; ++i) oversized[i] = 'x';
     oversized[sizeof(oversized) - 1u] = '\0';
@@ -251,6 +260,11 @@ static void ibmpc_machine_test_runtime_check_floppy_lifecycle(void)
 
 static void ibmpc_machine_test_runtime_check_partial_media_cleanup(void)
 {
+    const ibmpc_hardware_board_base_media_geometry wide = {1u, 65537u, 1u, 1u, 1u};
+    ibmpc_machine_media_fdd *drive = LIB_NULL;
+    lib_test_assert(ibmpc_machine_media_fdd_allocate(&wide, &drive) == LIB_STATUS_OK);
+    lib_test_assert(ibmpc_machine_media_fdd_image_size(drive) == wide.bytes_per_sector);
+    ibmpc_machine_media_fdd_destroy(&drive);
     ibmpc_machine_runtime_instance partial = {0};
     const ibmpc_hardware_board_base_media_geometry geometry = {2880u, 512u, 80u, 2u, 18u};
 

@@ -55,7 +55,6 @@ static inline void x86_core_base_machine_select_deadline(const x86_core_base_mac
 void x86_core_base_machine_capture_time_observation_private(const x86_core_base_machine_context *machine,
     x86_core_base_machine_time_observation *out_observation)
 {
-    if (machine == LIB_NULL || out_observation == LIB_NULL) return;
     x86_core_base_machine_attachment_deadline_observation deadline;
     x86_core_base_machine_select_deadline(machine, &deadline);
     *out_observation = x86_core_base_machine_clock_observe(machine->time_axis,
@@ -90,7 +89,6 @@ lib_bool x86_core_base_machine_refresh_hold_advance(x86_core_base_machine_contex
 {
     lib_u8 address;
 
-    if (machine == LIB_NULL) return LIB_FALSE;
     const lib_bool occupied = machine->refresh_cycle_ticks_remaining != 0u;
     const lib_bool pending = (!occupied || source_ticks != 0u) &&
         machine->attachment.refresh_request != LIB_NULL &&

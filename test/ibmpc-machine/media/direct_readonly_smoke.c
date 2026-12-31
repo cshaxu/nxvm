@@ -12,20 +12,6 @@ static const ibmpc_hardware_board_base_media_geometry ibmpc_machine_test_media_d
     2880u, 512u, 80u, 2u, 18u
 };
 
-static lib_i32 ibmpc_machine_test_media_direct_write(const char *path, const void *bytes,
-    lib_size byte_count)
-{
-    lib_storage_file_writer *writer = LIB_NULL;
-    lib_i32 failed = lib_storage_file_writer_open(path,
-        LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) != LIB_STATUS_OK ||
-        (byte_count != 0u && lib_storage_file_writer_write(writer, bytes,
-            byte_count) != LIB_STATUS_OK);
-
-    if (writer != LIB_NULL && lib_storage_file_writer_close(&writer) !=
-            LIB_STATUS_OK) failed = 1;
-    return failed;
-}
-
 static lib_i32 ibmpc_machine_test_media_direct_read_first(const char *path,
     lib_u8 expected)
 {
@@ -50,9 +36,9 @@ lib_i32 main(void)
     lib_i32 failed = 0;
 
     ibmpc_machine_test_media_direct_fdd_bytes[0u] = 0xa5u;
-    if (ibmpc_machine_test_media_direct_write(ibmpc_machine_test_media_direct_fdd_path, ibmpc_machine_test_media_direct_fdd_bytes,
-            sizeof(ibmpc_machine_test_media_direct_fdd_bytes)) ||
-        ibmpc_machine_test_media_direct_write(ibmpc_machine_test_media_direct_hdd_path, hdd_bytes, sizeof(hdd_bytes))) {
+    if (lib_storage_file_write_all(ibmpc_machine_test_media_direct_fdd_path, ibmpc_machine_test_media_direct_fdd_bytes,
+            sizeof(ibmpc_machine_test_media_direct_fdd_bytes)) != LIB_STATUS_OK ||
+        lib_storage_file_write_all(ibmpc_machine_test_media_direct_hdd_path, hdd_bytes, sizeof(hdd_bytes)) != LIB_STATUS_OK) {
         return 1;
     }
     if (ibmpc_machine_media_fdd_initialize_with_geometry(&fdd,

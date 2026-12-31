@@ -36,13 +36,12 @@ static lib_status x86_core_soft_machine_cpu_bus_read_memory(void *opaque,
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
     lib_status status;
     const lib_bool smm = (provenance & X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM) != 0u;
-    const lib_bool locked = machine != LIB_NULL &&
-        machine->transaction.owner == X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU &&
-        machine->transaction.kind == X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK;
 
     if (machine == LIB_NULL ||
         (cache_control & ~(X86_CORE_SOFT_CPU_MEMORY_CACHE_PWT | X86_CORE_SOFT_CPU_MEMORY_CACHE_PCD)))
         return LIB_STATUS_INVALID_ARGUMENT;
+    const lib_bool locked = machine->transaction.owner == X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU &&
+        machine->transaction.kind == X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK;
     if (!locked && !observe_only) {
         status = x86_core_base_machine_transaction_begin(&machine->transaction,
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU, X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_READ,
@@ -95,13 +94,12 @@ static lib_status x86_core_soft_machine_cpu_bus_write_memory(void *opaque,
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
     lib_status status;
     const lib_bool smm = (provenance & X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM) != 0u;
-    const lib_bool locked = machine != LIB_NULL &&
-        machine->transaction.owner == X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU &&
-        machine->transaction.kind == X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK;
 
     if (machine == LIB_NULL ||
         (cache_control & ~(X86_CORE_SOFT_CPU_MEMORY_CACHE_PWT | X86_CORE_SOFT_CPU_MEMORY_CACHE_PCD)))
         return LIB_STATUS_INVALID_ARGUMENT;
+    const lib_bool locked = machine->transaction.owner == X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU &&
+        machine->transaction.kind == X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK;
     if (!locked) {
         status = x86_core_base_machine_transaction_begin(&machine->transaction,
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU, X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_WRITE,

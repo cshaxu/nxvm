@@ -13,13 +13,6 @@ extern "C" {
 #include "ibmpc-machine/media/fdd_interface.h"
 
 typedef struct {
-    lib_u16 ncyl;    /* configured number of cylinders */
-    lib_u16 nhead;   /* configured number of heads */
-    lib_u16 nsector; /* configured sectors per track */
-    lib_u16 nbyte;   /* configured bytes per sector */
-} ibmpc_machine_media_fdd_data;
-
-typedef struct {
     lib_bool flagReadOnly;  /* write protect status */
     lib_bool flagDiskExist; /* medium presence */
 
@@ -30,7 +23,6 @@ typedef struct {
 
 struct ibmpc_machine_media_fdd {
     ibmpc_hardware_board_base_media_geometry geometry;
-    ibmpc_machine_media_fdd_data data;
     ibmpc_machine_media_fdd_connect connect;
 };
 

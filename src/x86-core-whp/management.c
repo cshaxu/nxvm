@@ -61,7 +61,7 @@ lib_status x86_core_whp_management_window(x86_core_whp_management *state, lib_bo
     if (status != LIB_STATUS_OK) return status;
     const x86_core_base_region region = {X86_CORE_BASE_SXLV_SAVE_BASE, bytes,
         lib_pointer_to_uptr(data), LIB_TRUE, LIB_NULL, LIB_FALSE};
-    if (data == LIB_NULL || !x86_core_base_region_valid(&region)) return LIB_STATUS_UNSUPPORTED;
+    if (!x86_core_base_region_valid(&region)) return LIB_STATUS_UNSUPPORTED;
     *changed = state->window.backing != region.backing || state->window.bytes != bytes;
     state->window = region;
     return LIB_STATUS_OK;

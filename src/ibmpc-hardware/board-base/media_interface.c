@@ -13,18 +13,11 @@ struct ibmpc_hardware_board_base_media_registry {
     lib_u8 frozen;
 };
 
-static void ibmpc_hardware_board_base_media_set_result(ibmpc_hardware_board_base_media_result *out_result,
-    ibmpc_hardware_board_base_media_result result)
-{
-    if (out_result != LIB_NULL) *out_result = result;
-}
-
 static const ibmpc_hardware_board_base_media_binding *ibmpc_hardware_board_base_media_find(
     const ibmpc_hardware_board_base_media_registry *registry, ibmpc_hardware_board_base_media_id id)
 {
     lib_u32 index;
 
-    if (registry == LIB_NULL || id == IBMPC_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID) return LIB_NULL;
     for (index = 0u; index < registry->binding_count; ++index) {
         if (registry->bindings[index].id == id) return &registry->bindings[index];
     }
@@ -38,13 +31,12 @@ static lib_status ibmpc_hardware_board_base_media_get_binding(
 {
     const ibmpc_hardware_board_base_media_binding *binding;
 
-    ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE);
-    if (out_binding == LIB_NULL || out_result == LIB_NULL || registry == LIB_NULL ||
-        !registry->frozen) return LIB_STATUS_INVALID_STATE;
+    *out_result = IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
+    if (registry == LIB_NULL || !registry->frozen) return LIB_STATUS_INVALID_STATE;
     binding = ibmpc_hardware_board_base_media_find(registry, id);
     if (binding == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_binding = binding;
-    ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK);
+    *out_result = IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
     return LIB_STATUS_OK;
 }
 
@@ -57,8 +49,7 @@ static lib_status ibmpc_hardware_board_base_media_get_sector_range(
     lib_status status;
     lib_u64 byte_count;
 
-    if (out_offset == LIB_NULL || out_byte_count == LIB_NULL || out_result == LIB_NULL ||
-        sector_count == 0u)
+    if (sector_count == 0u)
         return LIB_STATUS_INVALID_ARGUMENT;
     status = ibmpc_hardware_board_base_media_query(registry, id, &info, out_result);
     if (status != LIB_STATUS_OK || *out_result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK)
@@ -67,13 +58,13 @@ static lib_status ibmpc_hardware_board_base_media_get_sector_range(
         info.geometry.bytes_per_sector == 0u ||
         logical_sector >= info.geometry.logical_sector_count ||
         sector_count > info.geometry.logical_sector_count - logical_sector) {
-        ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE);
+        *out_result = IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
         return LIB_STATUS_OK;
     }
     byte_count = (lib_u64)sector_count * info.geometry.bytes_per_sector;
     if (byte_count > LIB_UINT32_MAX || logical_sector > LIB_UINT64_MAX /
             info.geometry.bytes_per_sector) {
-        ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE);
+        *out_result = IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
         return LIB_STATUS_OK;
     }
     *out_offset = logical_sector * info.geometry.bytes_per_sector;
@@ -138,9 +129,7 @@ static lib_status ibmpc_hardware_board_base_media_query_binding(
     lib_memory_set(out_info, 0u, sizeof(*out_info));
     status = ibmpc_hardware_board_base_media_get_binding(registry, id, &binding, out_result);
     if (status != LIB_STATUS_OK) return status;
-    if (binding->provider->query == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
-    ibmpc_hardware_board_base_media_set_result(out_result,
-        binding->provider->query(binding->context, out_info));
+    *out_result = binding->provider->query(binding->context, out_info);
     out_info->id = id;
     *out_binding = binding;
     return LIB_STATUS_OK;
@@ -167,8 +156,7 @@ lib_status ibmpc_hardware_board_base_media_read_bytes(const ibmpc_hardware_board
     status = ibmpc_hardware_board_base_media_get_binding(registry, id, &binding, out_result);
     if (status != LIB_STATUS_OK) return status;
     if (binding->provider->read_bytes == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
-    ibmpc_hardware_board_base_media_set_result(out_result,
-        binding->provider->read_bytes(binding->context, offset, buffer, byte_count));
+    *out_result = binding->provider->read_bytes(binding->context, offset, buffer, byte_count);
     return LIB_STATUS_OK;
 }
 
@@ -184,8 +172,7 @@ lib_status ibmpc_hardware_board_base_media_write_bytes(const ibmpc_hardware_boar
     status = ibmpc_hardware_board_base_media_get_binding(registry, id, &binding, out_result);
     if (status != LIB_STATUS_OK) return status;
     if (binding->provider->write_bytes == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
-    ibmpc_hardware_board_base_media_set_result(out_result,
-        binding->provider->write_bytes(binding->context, offset, buffer, byte_count));
+    *out_result = binding->provider->write_bytes(binding->context, offset, buffer, byte_count);
     return LIB_STATUS_OK;
 }
 
@@ -321,11 +308,11 @@ lib_status ibmpc_hardware_board_base_media_format_sectors(const ibmpc_hardware_b
     if (status != LIB_STATUS_OK || *out_result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK)
         return status;
     if (binding->provider->format_sectors == LIB_NULL) {
-        ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED);
+        *out_result = IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED;
         return LIB_STATUS_OK;
     }
-    ibmpc_hardware_board_base_media_set_result(out_result, binding->provider->format_sectors(
-        binding->context, logical_sector, sector_count, fill));
+    *out_result = binding->provider->format_sectors(
+        binding->context, logical_sector, sector_count, fill);
     return LIB_STATUS_OK;
 }
 
@@ -382,21 +369,16 @@ lib_status ibmpc_hardware_board_base_media_flush(const ibmpc_hardware_board_base
     ibmpc_hardware_board_base_media_info info;
     lib_status status;
 
-    if (out_result == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = ibmpc_hardware_board_base_media_query_binding(registry, id, &info, &binding, out_result);
 
     if (status != LIB_STATUS_OK || *out_result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK)
         return status;
-    if ((info.capabilities & IBMPC_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_FLUSHABLE) == 0u) {
-        ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED);
+    if ((info.capabilities & IBMPC_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_FLUSHABLE) == 0u ||
+        binding->provider->flush == LIB_NULL) {
+        *out_result = IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED;
         return LIB_STATUS_OK;
     }
-    if (binding->provider->flush == LIB_NULL) {
-        ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED);
-        return LIB_STATUS_OK;
-    }
-    ibmpc_hardware_board_base_media_set_result(out_result,
-        binding->provider->flush(binding->context));
+    *out_result = binding->provider->flush(binding->context);
     return LIB_STATUS_OK;
 }
 
@@ -414,18 +396,18 @@ lib_status ibmpc_hardware_board_base_media_get_address_mark(const ibmpc_hardware
     if (status != LIB_STATUS_OK || *out_result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK)
         return status;
     if (binding->provider->get_address_mark == LIB_NULL) {
-        ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED);
+        *out_result = IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED;
         return LIB_STATUS_OK;
     }
-    ibmpc_hardware_board_base_media_set_result(out_result, binding->provider->get_address_mark(
-        binding->context, logical_sector, &mark));
-    if (*out_result == IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
-        mark != IBMPC_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DATA &&
+    *out_result = binding->provider->get_address_mark(
+        binding->context, logical_sector, &mark);
+    if (*out_result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) return LIB_STATUS_OK;
+    if (mark != IBMPC_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DATA &&
         mark != IBMPC_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DELETED_DATA) {
-        ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT);
+        *out_result = IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
         return LIB_STATUS_OK;
     }
-    if (*out_result == IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) *out_mark = mark;
+    *out_mark = mark;
     return LIB_STATUS_OK;
 }
 
@@ -444,10 +426,10 @@ lib_status ibmpc_hardware_board_base_media_set_address_mark(const ibmpc_hardware
     if (status != LIB_STATUS_OK || *out_result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK)
         return status;
     if (binding->provider->set_address_mark == LIB_NULL) {
-        ibmpc_hardware_board_base_media_set_result(out_result, IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED);
+        *out_result = IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED;
         return LIB_STATUS_OK;
     }
-    ibmpc_hardware_board_base_media_set_result(out_result, binding->provider->set_address_mark(
-        binding->context, logical_sector, mark));
+    *out_result = binding->provider->set_address_mark(
+        binding->context, logical_sector, mark);
     return LIB_STATUS_OK;
 }

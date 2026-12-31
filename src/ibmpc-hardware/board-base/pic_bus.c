@@ -228,8 +228,7 @@ void ibmpc_hardware_board_base_pic_irq_source_assert(ibmpc_hardware_board_base_p
     ibmpc_hardware_board_base_pic_bus *bus;
     lib_u8 line;
     lib_u8 edge;
-    if (source == LIB_NULL || source->asserted || source->master == LIB_NULL ||
-        source->slave == LIB_NULL || source->irq >= 16u) return;
+    if (source == LIB_NULL || source->asserted) return;
     bus = source->irq < 8u ? source->master : source->slave;
     line = source->irq & 7u;
     edge = (lib_u8)((1u << line) & ~bus->levels);
@@ -248,7 +247,6 @@ void ibmpc_hardware_board_base_pic_irq_source_deassert(ibmpc_hardware_board_base
     lib_u8 line;
     if (source == LIB_NULL || !source->asserted) return;
     source->asserted = LIB_FALSE;
-    if (source->master == LIB_NULL || source->slave == LIB_NULL || source->irq >= 16u) return;
     bus = source->irq < 8u ? source->master : source->slave;
     line = source->irq & 7u;
     if (bus->additional_sources[line] != 0u) --bus->additional_sources[line];

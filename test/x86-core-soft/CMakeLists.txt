@@ -190,7 +190,6 @@ endforeach()
 foreach(check IN ITEMS host_arithmetic stack_frame)
     string(REPLACE "_" "-" name "${check}")
     add_test(NAME "x86-core-soft.cpu/${name}-verifier-negative" COMMAND "${CMAKE_COMMAND}"
-        "-DPROBE_ROOT=${test_work}/${name}-negative"
         -P "${CMAKE_CURRENT_LIST_DIR}/cpu/verify_${check}_negative.cmake")
     set_tests_properties("x86-core-soft.cpu/${name}-verifier-negative" PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
 endforeach()

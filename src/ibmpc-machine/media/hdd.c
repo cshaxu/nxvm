@@ -3,9 +3,6 @@
 /* Fixed-disk media capacity and CHS geometry are construction inputs. */
 #include "lib/types/memory_interface.h"
 
-
-
-
 #include "ibmpc-machine/media/hdd.h"
 
 lib_status ibmpc_machine_media_hdd_allocate(ibmpc_machine_media_hdd **out_hdd)
@@ -209,13 +206,11 @@ static ibmpc_hardware_board_base_media_result ibmpc_machine_media_hdd_media_form
     sector_total = hdd->connect.virtual_byte_count / hdd->data.nbyte;
     if (logical_sector >= sector_total || sector_count > sector_total - logical_sector)
         return IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
-    if (lib_storage_medium_fill_at(hdd->connect.medium,
-        (lib_size)(logical_sector * hdd->data.nbyte),
-        (lib_size)sector_count * hdd->data.nbyte, fill) != LIB_STATUS_OK)
+    const lib_size offset = (lib_size)logical_sector * hdd->data.nbyte;
+    const lib_size bytes = (lib_size)sector_count * hdd->data.nbyte;
+    if (lib_storage_medium_fill_at(hdd->connect.medium, offset, bytes, fill) != LIB_STATUS_OK)
         return IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_PERMANENT;
-    if (sector_count != 0u)
-        ibmpc_machine_media_hdd_invalidate_records(hdd, logical_sector * hdd->data.nbyte,
-            (lib_u64)sector_count * hdd->data.nbyte);
+    if (bytes != 0u) ibmpc_machine_media_hdd_invalidate_records(hdd, offset, bytes);
     ++hdd->connect.media_generation;
     return IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
@@ -380,8 +375,8 @@ void ibmpc_machine_media_hdd_reset(ibmpc_machine_media_hdd *hdd) {
     }
 }
 void ibmpc_machine_media_hdd_finalize(ibmpc_machine_media_hdd *hdd) {
-    if (hdd != LIB_NULL) lib_storage_medium_destroy(&hdd->connect.medium);
     if (hdd != LIB_NULL) {
+        lib_storage_medium_destroy(&hdd->connect.medium);
         ibmpc_machine_media_hdd_clear_records(hdd);
         hdd->connect.raw_byte_count = 0u;
         hdd->connect.virtual_byte_count = 0u;

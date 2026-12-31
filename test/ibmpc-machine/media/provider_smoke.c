@@ -12,20 +12,6 @@ static const ibmpc_hardware_board_base_media_geometry ibmpc_machine_test_media_f
     2880u, 512u, 80u, 2u, 18u
 };
 
-static lib_i32 ibmpc_machine_test_media_write_file(const char *path, const void *bytes,
-    lib_size count)
-{
-    lib_storage_file_writer *writer = LIB_NULL;
-    lib_i32 failed = lib_storage_file_writer_open(path,
-        LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) != LIB_STATUS_OK ||
-        (count != 0u && lib_storage_file_writer_write(writer, bytes, count) !=
-            LIB_STATUS_OK);
-
-    if (writer != LIB_NULL && lib_storage_file_writer_close(&writer) !=
-            LIB_STATUS_OK) failed = LIB_TRUE;
-    return failed;
-}
-
 static lib_i32 ibmpc_machine_test_media_read_first(const char *path, lib_u8 expected)
 {
     lib_storage_file_reader *reader = LIB_NULL;
@@ -39,7 +25,7 @@ static lib_i32 ibmpc_machine_test_media_read_first(const char *path, lib_u8 expe
     return failed;
 }
 
-static lib_i32 ibmpc_machine_test_media_fdd_marks_survive_reset(ibmpc_machine_media_fdd *fdd,
+static lib_i32 ibmpc_machine_test_media_fdd_mark_lifetime(ibmpc_machine_media_fdd *fdd,
     const ibmpc_hardware_board_base_media_registry *registry)
 {
     ibmpc_hardware_board_base_media_info before = {0}, after = {0};
@@ -52,7 +38,6 @@ static lib_i32 ibmpc_machine_test_media_fdd_marks_survive_reset(ibmpc_machine_me
         ibmpc_hardware_board_base_media_set_address_mark(registry, 1u, 0u,
             IBMPC_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DELETED_DATA, &result) != LIB_STATUS_OK ||
         result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) return LIB_TRUE;
-    ibmpc_machine_media_fdd_reset(fdd);
     if (ibmpc_hardware_board_base_media_query(registry, 1u, &after, &result) != LIB_STATUS_OK ||
         result != IBMPC_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK || after.generation != before.generation ||
         ibmpc_hardware_board_base_media_get_address_mark(registry, 1u, 0u, &mark, &result) != LIB_STATUS_OK ||
@@ -238,8 +223,8 @@ lib_i32 main(void)
 
     fdd_bytes[0] = 0x11u;
     hdd_bytes[0] = 0x22u;
-    if (ibmpc_machine_test_media_write_file(ibmpc_machine_test_media_fdd_path, fdd_bytes, sizeof(fdd_bytes)) ||
-        ibmpc_machine_test_media_write_file(ibmpc_machine_test_media_hdd_path, hdd_bytes, sizeof(hdd_bytes))) failed = LIB_TRUE;
+    if (lib_storage_file_write_all(ibmpc_machine_test_media_fdd_path, fdd_bytes, sizeof(fdd_bytes)) != LIB_STATUS_OK ||
+        lib_storage_file_write_all(ibmpc_machine_test_media_hdd_path, hdd_bytes, sizeof(hdd_bytes)) != LIB_STATUS_OK) failed = LIB_TRUE;
     /* Rejected construction never publishes an object; destroy accepts empty slots. */
     ibmpc_machine_media_fdd_destroy(&fdd);
     ibmpc_machine_media_hdd_destroy(&hdd);
@@ -278,7 +263,7 @@ lib_i32 main(void)
         ibmpc_hardware_board_base_media_registry_bind(registry, 2u, hdd,
             ibmpc_machine_media_hdd_media_provider()) != LIB_STATUS_OK ||
         ibmpc_hardware_board_base_media_registry_freeze(registry) != LIB_STATUS_OK ||
-        ibmpc_machine_test_media_fdd_marks_survive_reset(fdd, registry) ||
+        ibmpc_machine_test_media_fdd_mark_lifetime(fdd, registry) ||
         ibmpc_machine_test_media_hdd_record_lifetime(hdd, registry) ||
         ibmpc_machine_test_media_hdd_track_lifetime(hdd, registry) ||
         ibmpc_hardware_board_base_media_query(registry, 2u, &hdd_info, &result) != LIB_STATUS_OK ||
