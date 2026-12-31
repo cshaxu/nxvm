@@ -24,7 +24,8 @@ through its test interface. Even a hidden native window requires that driver.
 ## Independent front end
 
 The Win32 GNU Ninja build check `kvm.session/frontend_link`
-builds KVM with just Lib Types, Base, Window, Console and Console Broker in a fresh
-tree. The link map must show actual archive members for both leaves,
+builds KVM with just Lib Types, Base, Window, Console and Console Broker directly from
+the source tree in a separate build directory. Ninja dependency records
+restrict project inputs to the declared providers. The link map must show actual archive members for both leaves,
 Session, Base and all four compiled Lib services. The check never runs
 the linked consumer.

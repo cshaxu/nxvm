@@ -13,14 +13,22 @@ typedef lib_i64 lib_linux_off_t;
 static lib_bool lib_storage_linux_test_reject_lock, lib_storage_linux_test_reject_open;
 static lib_i32 lib_storage_linux_test_expected_lock;
 static lib_u32 lib_storage_linux_test_closes;
+static lib_c_file lib_storage_linux_test_rejected;
 static lib_c_file *lib_storage_linux_test_open_stream(const char *path, const char *mode)
 {
     lib_test_assert(path != LIB_NULL);
     lib_test_assert(mode[0] == 'r' && mode[1] == 'b');
     lib_test_assert(mode[2] == (lib_storage_linux_test_expected_lock == LIB_LINUX_LOCK_EX ? '+' : '\0'));
-    return lib_storage_linux_test_reject_open ? LIB_NULL : lib_c_tmpfile();
+    if (lib_storage_linux_test_reject_open) return LIB_NULL;
+    return lib_storage_linux_test_reject_lock ? &lib_storage_linux_test_rejected : lib_c_tmpfile();
 }
-static lib_i32 lib_storage_linux_test_close_stream(lib_c_file *stream) { ++lib_storage_linux_test_closes; return lib_c_fclose(stream); }
+static lib_i32 lib_storage_linux_test_close_stream(lib_c_file *stream)
+{
+    ++lib_storage_linux_test_closes;
+    if (!lib_storage_linux_test_reject_lock) return lib_c_fclose(stream);
+    lib_test_assert(stream == &lib_storage_linux_test_rejected);
+    return 0;
+}
 static lib_i32 lib_storage_linux_test_descriptor(lib_c_file *stream) { lib_test_assert(stream != LIB_NULL); return 7; }
 static lib_i32 lib_storage_linux_test_lock_stream(lib_i32 fd, lib_i32 operation)
 {

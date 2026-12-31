@@ -5,42 +5,21 @@ endif()
 file(MAKE_DIRECTORY "${PROBE_ROOT}")
 find_program(CMAKE_MAKE_PROGRAM ninja REQUIRED)
 
-# Configure physically separate leaf imports with only sibling Types headers.
-set(probe "${PROBE_ROOT}/xasm32-only")
+set(probe "${PROBE_ROOT}/assembler-project")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/consumer.cmake")
-file(REMOVE_RECURSE "${probe}")
-file(MAKE_DIRECTORY "${probe}/x86-debug")
-foreach(path IN ITEMS CMakeLists.txt product/linear.c product/linear_interface.h product/protocol_interface.h)
-    get_filename_component(parent "${path}" DIRECTORY)
-    file(COPY "${CORPUS_ROOT}/${path}" DESTINATION "${probe}/leaf/x86-debug/${parent}")
-endforeach()
-file(COPY "${CORPUS_ROOT}/../lib/types" DESTINATION "${probe}/leaf/lib")
-file(COPY "${CORPUS_ROOT}/CMakeLists.txt" DESTINATION "${probe}/x86-debug")
-file(COPY "${CORPUS_ROOT}/xasm32" DESTINATION "${probe}/x86-debug")
-file(COPY "${CORPUS_ROOT}/../lib/types" DESTINATION "${probe}/lib")
-set(consumer_source [=[
-#if __has_include("x86-debug/product/debug_interface.h")
-#error "Assembler can see the excluded debugger"
-#endif
-]=])
-file(READ "${CMAKE_CURRENT_LIST_DIR}/xasm32/xasm32_smoke.c" driver)
-string(APPEND consumer_source "${driver}")
-lib_test_consumer_file("${probe}" "assembler.c" "${consumer_source}")
+lib_test_consumer_inputs(x86-debug/CMakeLists.txt x86-debug/xasm32 lib/types
+    x86-debug/product/linear.c x86-debug/product/linear_interface.h x86-debug/product/protocol_interface.h)
 lib_test_consumer_file("${probe}" CMakeLists.txt [=[
 cmake_minimum_required(VERSION 3.23)
 project(xasm32-only C)
 set(CMAKE_C_STANDARD 11)
 enable_testing()
 set(X86_DEBUG_BUILD_PRODUCT OFF)
-add_subdirectory(x86-debug)
-if(TARGET x86-debug-product-linear)
-    message(FATAL_ERROR "Assembler must not create an absent Linear target")
-endif()
-add_subdirectory(leaf/x86-debug)
+add_subdirectory("@shared_src@/x86-debug" x86-debug)
 add_executable(linear "${access}")
 target_link_libraries(linear PRIVATE x86-debug-product-linear)
 add_test(NAME linear COMMAND linear)
-add_executable(assembler assembler.c)
+add_executable(assembler "@CMAKE_CURRENT_LIST_DIR@/xasm32/xasm32_smoke.c")
 target_link_libraries(assembler PRIVATE x86-debug-xasm32)
 add_test(NAME assembler COMMAND assembler)
 get_target_property(links x86-debug-xasm32 INTERFACE_LINK_LIBRARIES)
@@ -48,8 +27,8 @@ if(TARGET x86-debug-product OR TARGET emulator-machine OR links)
     message(FATAL_ERROR "xasm32 must configure independently")
 endif()
 ]=])
-lib_test_consumer_build("${probe}" "${compiler}" "${CMAKE_MAKE_PROGRAM}"
-    "${CMAKE_CURRENT_LIST_DIR}/product/access_smoke.c")
+lib_test_consumer_build("${probe}" "${compiler}"
+    "${CMAKE_CURRENT_LIST_DIR}/product/access_smoke.c" "${CMAKE_CURRENT_LIST_DIR}/xasm32/xasm32_smoke.c")
 if(configure_consumer)
     execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
         "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
@@ -57,11 +36,13 @@ if(configure_consumer)
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${bin}" --parallel 1
     COMMAND_ERROR_IS_FATAL ANY)
+# The two leaf targets share a configure step but cannot consume one another.
+lib_test_consumer_dependencies("(xasm32|assembler)[.]dir/.*:.*/src/x86-debug/product/|linear[.]dir/.*:.*/src/x86-debug/xasm32/")
 execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${bin}"
     --output-on-failure --no-tests=error COMMAND_ERROR_IS_FATAL ANY)
 
 # Reconfigure the standalone registration hook on every invocation.
-file(WRITE "${PROBE_ROOT}/links.cmake" [=[
+lib_test_consumer_file("${PROBE_ROOT}" links.cmake [=[
 function(x86_debug_test_probe_links)
     include("${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_diagnostic.cmake")
     set(target x86-debug-test-xasm32-xasm32)
@@ -83,10 +64,17 @@ function(x86_debug_test_probe_links)
     lib_test_verify("product -> lib/base" lib_test_verify_registration x86-debug)
     set_property(TARGET ${product} PROPERTY LINK_LIBRARIES "${original}")
     target_link_libraries(${target} PRIVATE emulator-machine)
-    lib_test_verify("xasm32 -> emulator/machine" lib_test_verify_registration x86-debug)
+    # Exercise real rejection before generating a malformed build graph.
+    message(STATUS "Checking forbidden test edge")
+    lib_test_verify_registration(x86-debug)
 endfunction()
 cmake_language(DEFER CALL x86_debug_test_probe_links)
 ]=])
 execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${CMAKE_CURRENT_LIST_DIR}"
     -B "${PROBE_ROOT}/links" "-DCMAKE_C_COMPILER=${compiler}"
-    "-DCMAKE_PROJECT_INCLUDE=${PROBE_ROOT}/links.cmake" COMMAND_ERROR_IS_FATAL ANY)
+    "-DCMAKE_PROJECT_INCLUDE=${PROBE_ROOT}/links.cmake"
+    RESULT_VARIABLE result OUTPUT_VARIABLE log ERROR_VARIABLE error)
+if(result EQUAL 0 OR NOT log MATCHES "Checking forbidden test edge" OR
+   NOT error MATCHES "Forbidden x86-debug edge: xasm32 -> emulator/machine")
+    message(FATAL_ERROR "Expected configured edge rejection: ${error}")
+endif()

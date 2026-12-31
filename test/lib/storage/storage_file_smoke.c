@@ -107,14 +107,15 @@ static void lib_storage_test_writer_progress(const char *path)
 
 int main(void)
 {
-    lib_storage_file positioned = { lib_c_tmpfile() };
+    const char *path = "shared-storage-writer-binary-smoke.bin";
+    lib_storage_file positioned = { lib_c_fopen(path, "wb") };
     lib_test_assert(positioned.stream != LIB_NULL);
-    lib_test_assert(lib_storage_file_write_exact(&positioned, "Z", 1u, LIB_NULL) == LIB_STATUS_OK);
+    /* Leave a longer prefix so the EOF check below also verifies truncation. */
+    lib_test_assert(lib_storage_file_write_exact(&positioned, "stale", 5u, LIB_NULL) == LIB_STATUS_OK);
     lib_u32 initial_closes = lib_storage_test_close_calls;
     lib_test_assert(lib_storage_file_close(&positioned) == LIB_STATUS_OK);
     lib_test_assert(positioned.stream == LIB_NULL && lib_storage_test_close_calls == initial_closes + 1u);
     lib_u8 actual[sizeof(lib_storage_test_payload)] = { 0u };
-    const char *path = "shared-storage-writer-binary-smoke.bin";
     lib_storage_file_writer *writer = LIB_NULL;
     lib_c_file *file;
 

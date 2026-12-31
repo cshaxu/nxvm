@@ -5,14 +5,18 @@ endif()
 include("${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake")
 set(probe "${TEST_WORK_DIR}/types-boundary-probe")
 file(MAKE_DIRECTORY "${probe}")
+set(TEST_ROOTS "${probe}")
+file(WRITE "${probe}/fixtures/scalar.h" "lib_size value;\n")
+include("${CMAKE_CURRENT_LIST_DIR}/verify_types_boundary.cmake")
+function(lib_test_types_probe)
+    lib_test_types_source("${path}" "${source}")
+endfunction()
 function(lib_test_check_source source expected)
     set(path "${probe}/probe.c")
     if(ARGC GREATER 2)
         set(path "${probe}/${ARGV2}")
     endif()
-    file(WRITE "${path}" "${source}\n")
-    set(TEST_ROOTS "${probe}")
-    lib_test_verify("${expected}" include "${CMAKE_CURRENT_LIST_DIR}/verify_types_boundary.cmake")
+    lib_test_verify("${expected}" lib_test_types_probe)
 endfunction()
 
 lib_test_check_source("#include \"lib/types/scalar_interface.h\"\nlib_atomic_i32 value;" "Atomic consumer")
@@ -37,7 +41,6 @@ lib_test_check_source("void open_file(lib_c_file **out);" "Missing output parame
 lib_test_check_source("void f(lib_c_file *out, lib_u32 *out_);" "Missing output parameter role")
 lib_test_check_source("typedef void (*fill)(lib_size count, lib_u32 *out_result);" "")
 lib_test_check_source("typedef void (*fill)(lib_size count, lib_u32 *out);" "Missing output parameter role" "fixtures/scalar.h")
-file(REMOVE "${probe}/fixtures/scalar.h")
 lib_test_check_source("void write_to(lib_c_file *out, lib_u8 *buffer, lib_size *remaining);" "")
 lib_test_check_source("/* void f(int *out); */ void f(int *outline) { int out = 1; use(count * out); }" "")
 lib_test_verify("" lib_check_interface_order "legacy.c" "void f(lib_u8 *out) {}" HISTORICAL)
@@ -49,7 +52,6 @@ lib_test_check_source("const char *s = \"// ${raw}\"; /* ${raw} */ lib_uptr my_$
 lib_test_check_source("const char *s = \"//\"; ${raw} value;" "Raw scalar ${raw}" "fixtures/scalar.h")
 lib_test_check_source("#include <windows.h>" "header bypasses Types" "fixtures/scalar.h")
 lib_test_check_source("DWORD value;" "bypasses Types" "fixtures/scalar.h")
-file(REMOVE "${probe}/fixtures/scalar.h")
 foreach(type IN ITEMS LONG LONGLONG LPCWSTR SIZE_T SHORT PCONSOLE_SCREEN_BUFFER_INFO
         PCONSOLE_SCREEN_BUFFER_INFOEX PINPUT_RECORD PRAWINPUTDEVICE PUINT
         PCRAWINPUTDEVICE PSMALL_RECT SC_SIZE SC_MOVE SC_KEYMENU)
@@ -63,7 +65,15 @@ foreach(call IN ITEMS AllocConsole FreeConsole FillConsoleOutputCharacterW
     lib_test_check_source("void f(void) { ${call}(0); }" "function/macro bypasses Types")
 endforeach()
 lib_test_check_source("#include \"lib/types/os_input_interface.h\"\nlib_win32_input_record *record;\nconst lib_win32_raw_input_device *device;\nlib_win32_uint *count;\n/* PINPUT_RECORD */\nconst char *text = \"PUINT\";" "")
-file(REMOVE "${probe}/probe.c")
+# Keep one real nested header to verify scanner discovery and the empty-root failure.
+file(WRITE "${probe}/fixtures/scalar.h" "#include <windows.h>\n")
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOTS=${probe}"
+    -P "${CMAKE_CURRENT_LIST_DIR}/verify_types_boundary.cmake"
+    RESULT_VARIABLE result ERROR_VARIABLE error OUTPUT_QUIET)
+if(result EQUAL 0 OR NOT error MATCHES "header bypasses Types")
+    message(FATAL_ERROR "Expected nested header rejection: ${error}")
+endif()
+file(REMOVE "${probe}/fixtures/scalar.h")
 execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOTS=${probe}"
     -P "${CMAKE_CURRENT_LIST_DIR}/verify_types_boundary.cmake"
     RESULT_VARIABLE result ERROR_VARIABLE error OUTPUT_QUIET)

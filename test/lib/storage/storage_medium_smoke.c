@@ -81,7 +81,7 @@ static void lib_storage_test_medium_fill(void)
 {
     lib_storage_medium medium = { .file = { lib_c_tmpfile() },
         .byte_count = 1024u * 1024u + 7u, .mode = LIB_STORAGE_MEDIUM_DIRECT };
-    lib_u8 actual[513];
+    lib_u8 actual[8192];
     lib_test_assert(medium.file.stream != LIB_NULL);
     lib_storage_test_seek_calls = lib_storage_test_write_calls = lib_storage_test_flush_calls = 0;
     lib_test_assert(lib_storage_medium_fill_at(&medium, 0, medium.byte_count, 0x5a) == LIB_STATUS_OK);

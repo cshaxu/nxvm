@@ -1,19 +1,11 @@
 cmake_minimum_required(VERSION 3.23)
 
-# A fresh tree prevents a previous import from satisfying missing dependencies.
-get_filename_component(src "${CMAKE_CURRENT_LIST_DIR}/../../../src" ABSOLUTE)
-set(root "${CMAKE_CURRENT_BINARY_DIR}/frontend-source")
+set(root "${CMAKE_CURRENT_BINARY_DIR}/frontend-project")
 include("${CMAKE_CURRENT_LIST_DIR}/../../lib/support/consumer.cmake")
-file(REMOVE_RECURSE "${root}")
 set(lib_dirs types base window console console-broker)
-foreach(dir IN LISTS lib_dirs)
-    file(COPY "${src}/lib/${dir}" DESTINATION "${root}/lib")
-endforeach()
-foreach(script IN ITEMS CMakeLists.txt base_sources.cmake verify_diagnostic.cmake verify_system_links.cmake
-        verify_types_pairs.cmake verify_fixed_scalars.cmake)
-    file(COPY "${src}/lib/${script}" DESTINATION "${root}/lib")
-endforeach()
-file(COPY "${src}/kvm" DESTINATION "${root}")
+list(TRANSFORM lib_dirs PREPEND "lib/" OUTPUT_VARIABLE providers)
+lib_test_consumer_inputs(kvm ${providers} lib/CMakeLists.txt lib/base_sources.cmake
+    lib/verify_diagnostic.cmake lib/verify_system_links.cmake lib/verify_types_pairs.cmake lib/verify_fixed_scalars.cmake)
 # Independent consumer for the linker only. Never start a native session.
 set(consumer_source [=[
 #include "kvm/session/session_interface.h"
@@ -31,15 +23,15 @@ project(frontend LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS OFF)
 set(LIB_CONSOLE_ONLY ON)
-add_subdirectory(lib)
-add_subdirectory(kvm)
+add_subdirectory("@shared_src@/lib" lib)
+add_subdirectory("@shared_src@/kvm" kvm)
 add_executable(frontend frontend.c)
 target_link_libraries(frontend PRIVATE kvm-session lib-console-broker)
 target_compile_options(frontend PRIVATE -Wall -Wextra -Wpedantic -Werror -UNDEBUG)
 target_link_options(frontend PRIVATE -Wl,-Map=frontend.map)
 
 # Validate both direct and exported edges, including private static dependencies.
-include(lib/verify_system_links.cmake)
+include("@shared_src@/lib/verify_system_links.cmake")
 list(TRANSFORM LIB_DIRS PREPEND "lib-")
 set(owners ${LIB_DIRS} kvm-types kvm-base kvm-console kvm-window kvm-session frontend)
 foreach(owner IN LISTS owners)
@@ -56,9 +48,8 @@ foreach(owner IN LISTS owners)
 endforeach()
 ]=])
 
-# Keep the Ninja tree outside the fresh source import.
 set(ENV{CCACHE_BASEDIR} "${root}")
-lib_test_consumer_build("${root}" "${CMAKE_C_COMPILER}" "${CMAKE_MAKE_PROGRAM}")
+lib_test_consumer_build("${root}" "${CMAKE_C_COMPILER}")
 if(configure_consumer)
     execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}" -B "${bin}" -G Ninja
         "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
@@ -69,10 +60,10 @@ if(configure_consumer)
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${bin}" --target frontend --parallel 2
     COMMAND_ERROR_IS_FATAL ANY)
+lib_test_consumer_dependencies()
 file(READ "${bin}/frontend.map" link_map)
 foreach(archive IN ITEMS lib-base lib-window lib-console lib-console-broker kvm-base kvm-console kvm-window kvm-session)
     if(NOT link_map MATCHES "lib${archive}[.]a[(]")
         message(FATAL_ERROR "Standalone consumer did not link ${archive}")
     endif()
 endforeach()
-file(REMOVE_RECURSE "${root}")

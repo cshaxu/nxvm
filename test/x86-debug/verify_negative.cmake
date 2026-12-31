@@ -2,20 +2,18 @@ if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
     message(FATAL_ERROR "CORPUS_ROOT and PROBE_ROOT are required")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
-lib_test_forbidden_links("${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden x86-debug edge"
+include("${CORPUS_ROOT}/verify_corpus.cmake")
+lib_test_forbidden_links(x86_debug_check_corpus "${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden x86-debug edge"
     "target_link_libraries(x86-debug-product-linear PRIVATE emulator-machine)"
     "target_link_libraries(x86-debug-xasm32 PRIVATE x86-debug-product)"
     "target_link_libraries(x86-debug-xasm32 PRIVATE kvm-base)"
     "target_link_libraries(x86-debug-xasm32 PRIVATE emulator-machine)")
-set(verifier "${CORPUS_ROOT}/verify_corpus.cmake")
 function(x86_debug_test_reject expected)
-    set(CORPUS_ROOT "${probe}")
-    lib_test_verify("${expected}" include "${verifier}")
+    lib_test_verify("${expected}" x86_debug_check_corpus "${probe}")
 endfunction()
 foreach(path IN ITEMS probe.c xasm32/nested/probe.c)
     set(probe "${PROBE_ROOT}/layout")
     file(MAKE_DIRECTORY "${probe}/xasm32/nested")
-    file(WRITE "${probe}/CMakeLists.txt" "")
     file(WRITE "${probe}/${path}" "/* Unowned source must not be skipped. */\n")
     x86_debug_test_reject("Noncanonical x86-debug source")
     file(REMOVE "${probe}/${path}")
@@ -26,9 +24,8 @@ message(STATUS "x86-debug dependency negative coverage: OK")
 set(probe "${PROBE_ROOT}/build-bypass")
 file(REMOVE_RECURSE "${probe}")
 file(MAKE_DIRECTORY "${probe}/nested")
-configure_file("${CORPUS_ROOT}/CMakeLists.txt" "${probe}/CMakeLists.txt" COPYONLY)
 foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
-    file(APPEND "${probe}/CMakeLists.txt" "\ninclude(${build_file})\n")
+    file(WRITE "${probe}/CMakeLists.txt" "include(${build_file})\n")
     foreach(statement IN ITEMS
             "TaRgEt_LiNk_LiBrArIeS(x86-debug-xasm32 PRIVATE emulator-machine)"
             "LINK_LIBRARIES(emulator-machine)"

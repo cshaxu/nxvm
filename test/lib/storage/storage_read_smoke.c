@@ -2,13 +2,29 @@
 #include "lib/types/test_interface.h"
 #include "lib/storage/file.h"
 
-static lib_size lib_storage_test_reads;
+static lib_c_file lib_storage_test_stream;
+static const lib_u8 *lib_storage_test_bytes;
+static lib_size lib_storage_test_length, lib_storage_test_position, lib_storage_test_reads;
+
+static lib_status lib_storage_test_seek(const lib_storage_file *file, lib_i64 offset, lib_i32 origin)
+{
+    lib_test_assert(file->stream == &lib_storage_test_stream && origin == LIB_SEEK_SET);
+    lib_test_assert(offset >= 0 && (lib_u64)offset <= lib_storage_test_length);
+    lib_storage_test_position = (lib_size)offset;
+    return LIB_STATUS_OK;
+}
+
 static lib_status lib_storage_test_counted_read(const lib_storage_file *file, lib_size size, void *bytes)
 {
     ++lib_storage_test_reads;
-    return lib_storage_file_read_exact(file, size, bytes);
+    lib_test_assert(file->stream == &lib_storage_test_stream);
+    lib_test_assert(size <= lib_storage_test_length - lib_storage_test_position);
+    lib_memory_copy(bytes, lib_storage_test_bytes + lib_storage_test_position, size);
+    lib_storage_test_position += size;
+    return LIB_STATUS_OK;
 }
 
+#define lib_storage_file_platform_seek lib_storage_test_seek
 #define lib_storage_file_read_exact lib_storage_test_counted_read
 #include "lib/storage/medium.c"
 
@@ -38,9 +54,11 @@ int main(void)
     lib_storage_medium *medium;
     for (lib_size i = 0; i < length; ++i) expected[i] = (lib_u8)(i / page + i);
     lib_test_assert(lib_storage_medium_create_zero_overlay(length, &medium) == LIB_STATUS_OK);
-    medium->file.stream = lib_c_tmpfile();
-    lib_test_assert(medium->file.stream != LIB_NULL);
-    lib_test_assert(lib_c_fwrite(expected, 1, length, medium->file.stream) == length);
+    static lib_u8 base[length];
+    lib_memory_copy(base, expected, length);
+    lib_storage_test_bytes = base;
+    lib_storage_test_length = length;
+    medium->file.stream = &lib_storage_test_stream;
 
     lib_test_assert(lib_storage_medium_read_at(medium, 0, 16 * page, actual) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_test_reads == 1 && !lib_memory_compare(actual, expected, 16 * page));
@@ -87,11 +105,12 @@ int main(void)
     lib_test_assert(lib_storage_medium_read_at(medium, 0, length, actual) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(actual, expected, length));
     /* Restore all complete pages. Only the seven-byte tail still differs. */
-    for (lib_size i = 0; i < 16 * page; ++i) expected[i] = (lib_u8)(i / page + i);
+    lib_memory_copy(expected, base, 16 * page);
     lib_test_assert(lib_storage_medium_write_at(medium, 0, expected, 16 * page) == LIB_STATUS_OK);
     pages = 0;
     lib_test_assert(lib_storage_medium_base_sha256(medium, lib_storage_test_tail, &pages, digest) == LIB_STATUS_OK);
     lib_test_assert(pages == 1 && !lib_memory_compare(digest, reference, sizeof(digest)));
+    medium->file.stream = LIB_NULL;
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     return 0;
 }

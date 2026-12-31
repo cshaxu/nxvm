@@ -2,7 +2,8 @@ if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
     message(FATAL_ERROR "CORPUS_ROOT and PROBE_ROOT are required")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
-lib_test_forbidden_links("${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden ibmpc-product edge"
+include("${CORPUS_ROOT}/verify_corpus.cmake")
+lib_test_forbidden_links(ibmpc_product_check_corpus "${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden ibmpc-product edge"
     "target_link_libraries(ibmpc-product-floppy PRIVATE x86-debug-product)"
     "target_link_libraries(ibmpc-product-entry PUBLIC ibmpc-product-floppy)"
     "target_link_libraries(ibmpc-product-entry PUBLIC emulator-product)"
@@ -14,15 +15,12 @@ lib_test_forbidden_links("${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden ibmpc
     "target_link_libraries(ibmpc-product-command PRIVATE emulator-product)"
     "target_link_libraries(ibmpc-product-hotkey PRIVATE ibmpc-product-entry)"
     "target_link_libraries(ibmpc-product-hotkey PRIVATE x86-debug-product)")
-set(verifier "${CORPUS_ROOT}/verify_corpus.cmake")
 function(ibmpc_product_test_reject expected)
-    set(CORPUS_ROOT "${probe}")
-    lib_test_verify("${expected}" include "${verifier}")
+    lib_test_verify("${expected}" ibmpc_product_check_corpus "${probe}")
 endfunction()
 foreach(path IN ITEMS product/probe.c product/nested/probe.c)
     set(probe "${PROBE_ROOT}/layout")
     file(MAKE_DIRECTORY "${probe}/product/nested")
-    file(WRITE "${probe}/CMakeLists.txt" "")
     file(WRITE "${probe}/${path}" "/* Unowned source must not be skipped. */\n")
     ibmpc_product_test_reject("Noncanonical ibmpc-product source")
     file(REMOVE "${probe}/${path}")
@@ -32,9 +30,8 @@ endforeach()
 set(probe "${PROBE_ROOT}/build-bypass")
 file(REMOVE_RECURSE "${probe}")
 file(MAKE_DIRECTORY "${probe}/nested")
-configure_file("${CORPUS_ROOT}/CMakeLists.txt" "${probe}/CMakeLists.txt" COPYONLY)
 foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
-    file(APPEND "${probe}/CMakeLists.txt" "\ninclude(${build_file})\n")
+    file(WRITE "${probe}/CMakeLists.txt" "include(${build_file})\n")
     foreach(statement IN ITEMS
             "TaRgEt_LiNk_LiBrArIeS(ibmpc-product PRIVATE lib-base)"
             "LINK_LIBRARIES(lib-base)"
