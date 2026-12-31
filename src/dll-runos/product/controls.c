@@ -98,7 +98,7 @@ lib_status dll_runos_product_configure(void *context, emulator_machine *machine,
 
     emulator_session_presentation_options *out = &session->presentation;
     out->kvm.window.full_screen = controls->initial_full_screen;
-    out->kvm.display = controls->display;
+    out->kvm.display = controls->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE;
     out->kvm.window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     out->kvm.window.keep_mouse_capture_on_unfocus = LIB_TRUE;
     status = emulator_product_monitor_format_window_titles(controls->product->name,

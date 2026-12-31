@@ -11,7 +11,7 @@ Use UTF-8 with an optional BOM and Lib INI syntax. Semicolons start
 whole-line comments. Quotes may enclose values. Hash and semicolon
 characters inside disk names are literal. Resolve relative paths beside the INI.
 
-The optional [display] initial_full_screen setting accepts 0 (default)
+The optional [common] initial_full_screen setting accepts 0 (default)
 or 1. At 1 select Window and seed the KVM fullscreen preference. KVM applies fullscreen before
 first show, including recreation after a text frame. Only a settled
 viewport reaches RunOS. An unchanged size does not wake the guest. Never reapply the INI on a frame,

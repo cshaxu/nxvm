@@ -198,9 +198,7 @@ static lib_i32 dll_runos_product_launch(const nxvm_backend_request *request, lib
     dll_runos_product_controls controls = {
         .product = request->product,
         .initial_full_screen = request->initial_full_screen == 1,
-        .console_control = request->console_control == 1,
-        .display = request->display == 1 || (request->display < 0 && request->initial_full_screen == 1)
-            ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE
+        .console_control = request->console_control == 1
     };
     status = dll_runos_product_start(path, &config, &controls, native);
     if (status == LIB_STATUS_OK) return 0;

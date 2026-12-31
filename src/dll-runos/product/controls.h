@@ -13,7 +13,6 @@ typedef struct dll_runos_product_controls {
     char running_title[128];
     char paused_title[128];
     lib_bool initial_full_screen, console_control;
-    kvm_types_session_selection display;
 } dll_runos_product_controls;
 
 lib_status dll_runos_product_configure(void *context, emulator_machine *machine,
