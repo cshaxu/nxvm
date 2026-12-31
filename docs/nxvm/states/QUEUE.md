@@ -122,6 +122,8 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T623 S1 implements [public units](../proposals/m5-public-units.md).
+
 T622 S1 closed after implementing the [four-layer plan](../proposals/m5-delivery.md#four-verification-layers).
 
 T621 withdrawn before implementation at owner request. Admission b8a57c33d7 remains in Git.

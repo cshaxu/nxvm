@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S1 Public package unit boundary
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after T622. |
+| Admission And Approval | Owner requires unit-only public packages and a portable SoftPC handoff. |
+| Objective | Separate repository integrations from ten independent public suites. |
+| Non-goals | No Linux builds, sibling writes or application behavior changes. |
+| Reference Baseline | 4e24f6d176 and Td S215. Preserve local INI. |
+| Candidate Proposal | [Public units](../proposals/m5-public-units.md). |
+| Files And ABI Surface | NXVM and Shared. CMake, tests, registration, entry tools and documentation. No ABI change. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture, documentation and source policy. |
+| Verification | Windows Common, targeted negatives, full delivery and independent graph comparison. |
+| Expected Markers | Unit-only packages and every former integration in L2. |
+| Asset Needs | Existing Windows fixtures only. |
+| Reporting Requirements | Eight gates, selection parity, export hashes, actual remote and residual risks. |
+| Stop Conditions | Lost tests, undeclared dependencies or unrelated publication. |
+| Exit Criteria | Independent and aggregate inventories verified, repository delivery accepted. |
+| Original Owner Request | Public components must have only unit tests. NXVM owns the cleanup for upstream reuse. |
+| Similar-Issue Sweep | Check directories, commands, incremental scopes, registration and scheduler. |
 
 ### M5 Td S215 Public unit policy
 
