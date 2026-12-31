@@ -122,6 +122,8 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T623 S6 active [host composition](../history/M5-T623-host.md).
+
 T623 S5 closed [Windows isolation](../history/M5-T623-desktop.md).
 
 T623 S4 P5-P12 closed [presentation](../history/M5-T623-presentation-proposal.md).
