@@ -655,8 +655,8 @@ retain the one task revision. Original default-386 hardware is the NXVM App.
 Reusable build data lives under `build/.ccache/` and `build/.ninja/`.
 Only those two real directories may exist directly under `build/`.
 Resolve disposable paths from ignored root `temp.ini` using the ntvdm64
-layout (`[temp]`, absolute `Path`, positive `MaxMB`). The owner selected
-a dedicated NXVM root and a 12 GiB budget (12288 MiB). Reject missing,
+layout (`[temp]`, absolute `Path`, positive `MaxMB`). Only the local
+`temp.ini` sets the budget for the dedicated NXVM root. Reject missing,
 redirected, foreign or over-budget workspaces. Route tool temporaries,
 candidate assets, test files, logs, diagnostics and generated packages
 there. Preserve published assets, source inputs, reviewed receipts and
