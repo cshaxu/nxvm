@@ -175,6 +175,17 @@ async function observe(args, executable, native, supervisor) {
             await sleep(50);
         }
     };
+    // The Window title updates before the monitor accepts the next command.
+    const command = async (name, message) => {
+        await client.request(name);
+        await wait(async () => {
+            const {text} = await client.request('console');
+            const at = text.lastIndexOf(message);
+            return at > text.lastIndexOf('> ' + name) &&
+                (name !== 'resume' || at > text.lastIndexOf('Machine paused.')) &&
+                text.includes('> ', at + message.length);
+        }, message);
+    };
     try {
         const ready = await client.read();
         check(!args['sample-rip'] || ready.pointer_bits === 64, 'Host-PC sampling requires an x64 native fixture');
@@ -273,12 +284,7 @@ async function observe(args, executable, native, supervisor) {
                         }
                         const reset = result.desktop_frames.length === 1;
                         const message = reset ? 'Machine reset and paused.' : 'Machine stopped.';
-                        await client.request(reset ? 'reset' : 'stop');
-                        await wait(async () => {
-                            const {text} = await client.request('console');
-                            const at = text.lastIndexOf(message);
-                            return at >= 0 && text.includes('> ', at + message.length);
-                        }, message);
+                        await command(reset ? 'reset' : 'stop', message);
                         console.log(message);
                         bootStart = performance.now();
                         fresh = false;
@@ -301,7 +307,8 @@ async function observe(args, executable, native, supervisor) {
                 if (launchTime != null && performance.now() - launchTime >= 30000) { result.endpoint = 'post_launch_observation_limit'; break; }
             }
             // Include capture and encoding time in the 300 ms sample period.
-            await sleep(args['sample-rip'] ? 10 : nextFrame * 1000 - (performance.now() - start));
+            const delay = args['sample-rip'] ? 10 : nextFrame * 1000 - (performance.now() - start);
+            if (delay > 0) await sleep(delay);
         }
         if (hostSamples) result.host_samples = hostSamples;
         if (args['power-key'] && result.endpoint === 'requested_pixel_checkpoint') {
@@ -309,9 +316,9 @@ async function observe(args, executable, native, supervisor) {
             result.window_chord_sent = true;
             await sleep(4500);
         }
-        await client.request('pause');
+        await command('pause', 'Machine paused.');
         await wait(async () => (await client.request('status')).title.includes('(Paused)'), 'pause');
-        await client.request('resume');
+        await command('resume', 'Machine resumed.');
         await wait(async () => { const window = await client.request('status'); return window.window === original && window.title.includes('(Running)'); }, 'resume original Window');
         await client.request('exit');
         check((await client.request('wait-exit')).exit_code === 0, 'Product exit code is nonzero');
