@@ -25,8 +25,6 @@ struct ibmpc_machine_test_backend_setup_ini_session {
 
 /* The integration boundary accepts one ini request. VM opens declared
  * external media as discard-only sparse overlays; tests never alter assets. */
-lib_i32 ibmpc_machine_test_backend_setup_ini_session_assets_present(
-    const ibmpc_machine_backend_request *request);
 lib_status ibmpc_machine_test_backend_setup_ini_session_open(const char *directory,
     const char *file_name, ibmpc_machine_test_backend_setup_ini_session *out_session);
 lib_status ibmpc_machine_test_backend_setup_ini_session_open_with_overlay_transform(const char *directory,
@@ -45,8 +43,7 @@ lib_i32 ibmpc_machine_test_backend_setup_ini_session_wait_for_state(const ibmpc_
     emulator_machine_state state, lib_u32 milliseconds);
 lib_status ibmpc_machine_test_backend_setup_ini_session_pause(ibmpc_machine_test_backend_setup_ini_session *session,
     lib_u32 milliseconds);
-lib_status ibmpc_machine_test_backend_setup_ini_session_resume(ibmpc_machine_test_backend_setup_ini_session *session,
-    lib_u32 milliseconds);
+lib_status ibmpc_machine_test_backend_setup_ini_session_resume(ibmpc_machine_test_backend_setup_ini_session *session);
 /* Wait for a new completed pause, never the pre-resume PAUSED state. */
 lib_status ibmpc_machine_test_backend_setup_ini_session_resume_until_paused(ibmpc_machine_test_backend_setup_ini_session *session,
     lib_u32 milliseconds);

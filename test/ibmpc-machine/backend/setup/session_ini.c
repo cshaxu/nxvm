@@ -25,12 +25,11 @@ static lib_i32 ibmpc_machine_test_backend_setup_ini_session_find(const char *dir
     return ibmpc_machine_test_backend_setup_ini_load(path, out_request) == LIB_STATUS_OK;
 }
 
-lib_i32 ibmpc_machine_test_backend_setup_ini_session_assets_present(
+static lib_i32 ibmpc_machine_test_backend_setup_ini_session_assets_present(
     const ibmpc_machine_backend_request *request)
 {
     lib_size index;
 
-    if (request == LIB_NULL) return 0;
     for (index = 0u; index < request->floppy_count; ++index)
         if (GetFileAttributesA((const char *)request->floppy[index]) == INVALID_FILE_ATTRIBUTES) return 0;
     for (index = 0u; index < request->fixed_disk_count; ++index)
@@ -124,10 +123,8 @@ lib_status ibmpc_machine_test_backend_setup_ini_session_pause(ibmpc_machine_test
         milliseconds) ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-lib_status ibmpc_machine_test_backend_setup_ini_session_resume(ibmpc_machine_test_backend_setup_ini_session *session,
-    lib_u32 milliseconds)
+lib_status ibmpc_machine_test_backend_setup_ini_session_resume(ibmpc_machine_test_backend_setup_ini_session *session)
 {
-    (void)milliseconds;
     if (session == LIB_NULL || session->emulator_machine == LIB_NULL ||
         !emulator_machine_resume(session->emulator_machine)) return LIB_STATUS_INVALID_STATE;
     return LIB_STATUS_OK;
@@ -138,14 +135,12 @@ lib_status ibmpc_machine_test_backend_setup_ini_session_resume_until_paused(ibmp
 {
     lib_u32 before_pause;
     lib_u32 elapsed;
-    lib_status status;
 
     if (session == LIB_NULL || session->emulator_machine == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     before_pause = lib_atomic_u32_load_explicit(&session->paused_count,
         LIB_MEMORY_ORDER_SEQ_CST);
-    status = ibmpc_machine_test_backend_setup_ini_session_resume(session, milliseconds);
-    if (status != LIB_STATUS_OK) return status;
+    if (!emulator_machine_resume(session->emulator_machine)) return LIB_STATUS_INVALID_STATE;
     for (elapsed = 0u; elapsed < milliseconds; ++elapsed) {
         if (lib_atomic_u32_load_explicit(&session->paused_count,
                 LIB_MEMORY_ORDER_SEQ_CST) != before_pause) return LIB_STATUS_OK;

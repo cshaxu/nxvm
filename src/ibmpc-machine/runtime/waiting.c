@@ -13,7 +13,6 @@ lib_i32 ibmpc_machine_runtime_pacing_ratio_compare(lib_u64 left_numerator,
 {
     lib_bool inverted = LIB_FALSE;
 
-    if (left_denominator == 0u || right_denominator == 0u) return 0;
     for (;;) {
         lib_u64 left_integer = left_numerator / left_denominator;
         lib_u64 right_integer = right_numerator / right_denominator;
@@ -42,7 +41,6 @@ lib_i32 ibmpc_machine_runtime_pacing_ratio_compare(lib_u64 left_numerator,
 
 void ibmpc_machine_runtime_pacing_reset(ibmpc_machine_runtime_instance *session)
 {
-    if (session == LIB_NULL) return;
     session->pacing_origin_valid = LIB_FALSE;
     session->pacing_host_origin_units = 0u;
     session->pacing_host_units_per_second = 0u;
@@ -55,8 +53,7 @@ static lib_bool ibmpc_machine_runtime_pacing_waits_at_least_millisecond(
 {
     lib_u64 host_lead;
 
-    if (session == LIB_NULL || observation == LIB_NULL ||
-        session->pacing_host_units_per_second < 1000u) return LIB_FALSE;
+    if (session->pacing_host_units_per_second < 1000u) return LIB_FALSE;
     host_lead = session->pacing_host_units_per_second / 1000u;
     if (host_units > LIB_UINT64_MAX - host_lead) return LIB_FALSE;
     return ibmpc_machine_runtime_pacing_ratio_compare(target_tick -
@@ -73,10 +70,8 @@ static lib_bool ibmpc_machine_runtime_pacing_target_due(ibmpc_machine_runtime_in
     lib_u64 host_units;
     lib_u64 host_units_per_second;
 
-    if (session == LIB_NULL || observation == LIB_NULL ||
-        !observation->pacing_time_available ||
-        observation->pacing_ticks_per_second == 0u ||
-        session->speed != IBMPC_MACHINE_RUNTIME_SPEED_STANDARD) return LIB_TRUE;
+    if (!observation->pacing_time_available || observation->pacing_ticks_per_second == 0u)
+        return LIB_TRUE;
     if (lib_base_clock_monotonic_counter(&host_units,
             &host_units_per_second) != LIB_STATUS_OK || host_units_per_second == 0u) {
         ibmpc_machine_runtime_pacing_reset(session);
@@ -125,7 +120,7 @@ lib_status ibmpc_machine_runtime_pacing_wait(ibmpc_machine_runtime_instance *ses
     }
     if (session->speed != IBMPC_MACHINE_RUNTIME_SPEED_STANDARD ||
         x86_core_base_machine_capture_time_observation(session->x86_core_base_machine_context,
-            &observation) != LIB_STATUS_OK || !observation.pacing_time_available)
+            &observation) != LIB_STATUS_OK)
         return LIB_STATUS_OK;
     (void)ibmpc_machine_runtime_pacing_target_due(session, &observation,
         observation.elapsed_ticks);
