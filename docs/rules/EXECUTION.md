@@ -925,9 +925,12 @@ suite. A historical restricted receipt cannot qualify another owner.
 
 ### Verification depth
 
-Use two suites, small and full. Common owns public units and integrations
-across the ten shared packages. L1 owns frontend and DLL units. L2 owns
-frontend and DLL integrations. Checks owns all gate registrations,
+Use two suites, small and full. Common owns only unit tests of the
+ten public packages. Each package must support standalone and joint
+unit execution with its declared dependencies. Keep integration sources
+and registrations outside public packages. L1 owns frontend and DLL units.
+L2 owns frontend, DLL and repository integration scenarios, including real
+host interaction and backend composition. Checks owns all gate registrations,
 repository units and specialized audits. Keep existing package proofs,
 ABI checks and service inspections. Independent layer requests are
 diagnostic and cannot stand in for delivery. Report selection, results
