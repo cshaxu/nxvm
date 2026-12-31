@@ -110,6 +110,15 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 No active NXVM product task.
 
+### M5 Td S225 Native App module direction
+
+Governance after S224 at owner direction. Record the approved
+[module design](../proposals/m5-native-app-modules.md) in the
+[queue](QUEUE.md#pending-m5-product-work) against 5fa1075fe5.
+Closed with the proposal queued. Reviewed all eight mappings against
+src and test, ownership and links. Four documentation gates and
+whitespace passed. No build or ABI change.
+
 ### M5 Td S224 Qualification ownership
 
 Governance after S223, approved with the four-level plan. Change the
