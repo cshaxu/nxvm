@@ -135,7 +135,7 @@ lib_status emulator_session_presentation_destroy(emulator_session_presentation *
 
 void emulator_session_presentation_set_run_generation(emulator_session_presentation *presentation, lib_u32 run_generation)
 {
-    if (presentation != LIB_NULL) lib_atomic_u32_store_explicit(&presentation->run_generation,
+    lib_atomic_u32_store_explicit(&presentation->run_generation,
         run_generation, LIB_MEMORY_ORDER_SEQ_CST);
 }
 
@@ -144,7 +144,6 @@ lib_status emulator_session_presentation_apply_action(emulator_session_presentat
 {
     lib_status status;
     emulator_session_presentation_event event = { .kind = EMULATOR_SESSION_PRESENTATION_EVENT_COMPONENT_COMPLETED };
-    if (presentation == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     switch (action) {
     case KVM_SESSION_SURFACE_NONE: return LIB_STATUS_OK;
     case KVM_SESSION_SURFACE_CREATE_WINDOW:
@@ -191,7 +190,6 @@ lib_status emulator_session_presentation_apply_action(emulator_session_presentat
 lib_status emulator_session_presentation_set_state(emulator_session_presentation *presentation, emulator_session_machine_state state)
 {
     lib_status status;
-    if (presentation == LIB_NULL) return LIB_STATUS_OK;
     status = kvm_session_set_title(presentation->kvm, emulator_session_presentation_title(presentation, state));
     if (status == LIB_STATUS_OK &&
         (state == EMULATOR_SESSION_MACHINE_RUNNING || state == EMULATOR_SESSION_MACHINE_PAUSED))
@@ -236,7 +234,6 @@ lib_bool emulator_session_presentation_observe(emulator_session_presentation *pr
 lib_status emulator_session_presentation_publish_frame(emulator_session_presentation *presentation, lib_bool graphics, lib_u32 sequence,
     lib_bool window_actual, lib_bool vm_console_current)
 {
-    if (presentation == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_status status = kvm_session_publish_frame(presentation->kvm, (kvm_session_frame_publication) {
         .sequence = sequence, .graphics = graphics, .console_current = vm_console_current
     });

@@ -10,7 +10,8 @@
 
 typedef struct emulator_session_presentation emulator_session_presentation;
 
-/* Only the serialized Session consumer controls this frontend. */
+/* Only the serialized Session consumer controls this frontend. State and frame
+ * operations require a live presentation. Destroy accepts NULL after failed setup. */
 kvm_session *emulator_session_presentation_kvm(const emulator_session_presentation *presentation);
 
 typedef enum emulator_session_presentation_component {

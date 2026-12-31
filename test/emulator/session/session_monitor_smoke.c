@@ -566,7 +566,16 @@ int main(void)
     emulator_session_command_result result = {0};
     emulator_session_complete_runtime(&s, EMULATOR_SESSION_MACHINE_INIT, &result);
     lib_test_assert(s.pending_request == EMULATOR_SESSION_REQUEST_PAUSE);
+    result = (emulator_session_command_result){
+        .text = "old", .detail = "borrowed", .prompt = "-", .arm_prompt = LIB_TRUE,
+        .request = EMULATOR_SESSION_REQUEST_STOP, .exit_requested = LIB_TRUE};
     emulator_session_clear_result(&result);
+    lib_test_assert(!result.text[0]);
+    lib_test_assert(result.detail == LIB_NULL);
+    lib_test_assert(!result.prompt[0]);
+    lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE);
+    lib_test_assert(!result.exit_requested);
+    lib_test_assert(!result.arm_prompt);
     emulator_session_complete_runtime(&s, EMULATOR_SESSION_MACHINE_PAUSED, &result);
     lib_test_assert(s.pending_request == EMULATOR_SESSION_REQUEST_NONE);
     emulator_session_test_check_window_close(&s);

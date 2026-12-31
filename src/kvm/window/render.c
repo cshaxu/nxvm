@@ -3,17 +3,16 @@
 
 lib_bool kvm_window_frame_size(const kvm_types_window_frame *frame, lib_u32 *out_width, lib_u32 *out_height)
 {
-    if (frame == LIB_NULL || (frame->text == LIB_NULL && frame->graphics == LIB_NULL) || !out_width || !out_height) return LIB_FALSE;
     if (frame->graphics) {
         *out_width = frame->graphics->width; *out_height = frame->graphics->height;
-    } else {
+    } else if (frame->text) {
         lib_u32 font_height = frame->text->font_height ?
             frame->text->font_height : KVM_TYPES_TEXT_FONT_DEFAULT_HEIGHT;
         if (frame->text->text_columns > LIB_INT32_MAX / 8u ||
             frame->text->text_rows > LIB_INT32_MAX / font_height) return LIB_FALSE;
         *out_width = frame->text->text_columns * 8u;
         *out_height = frame->text->text_rows * font_height;
-    }
+    } else return LIB_FALSE;
     if (*out_width == 0u || *out_height == 0u || *out_width > LIB_INT32_MAX || *out_height > LIB_INT32_MAX ||
         (lib_size)*out_width > LIB_SIZE_MAX / *out_height / sizeof(lib_u32)) return LIB_FALSE;
     return LIB_TRUE;

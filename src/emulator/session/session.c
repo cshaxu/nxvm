@@ -22,7 +22,12 @@ struct emulator_session {
 
 static void emulator_session_clear_result(emulator_session_command_result *result)
 {
-    *result = (emulator_session_command_result) { 0 };
+    result->text[0] = '\0';
+    result->detail = LIB_NULL;
+    result->prompt[0] = '\0';
+    result->request = EMULATOR_SESSION_REQUEST_NONE;
+    result->exit_requested = LIB_FALSE;
+    result->arm_prompt = LIB_FALSE;
 }
 
 static lib_bool emulator_session_deliver_machine_input(void *context,

@@ -14,12 +14,14 @@ typedef enum emulator_session_console_actual {
 
 /* Session owns neutral lifecycle selection from an observed machine state.
  * UI adapters use this for a pause-toggle hotkey; Product still owns command
- * grammar and user-facing results. */
+ * grammar and user-facing results. A non-toggle state yields NONE and false. */
 lib_bool emulator_session_request_pause_toggle(emulator_session_machine_state state,
     emulator_session_request *out_request);
 
 typedef struct emulator_session_command_provider {
-    /* All four monitor callbacks are required at creation. */
+    /* All four monitor callbacks are required at creation. Session supplies
+     * empty strings and neutral fields. Providers terminate written strings
+     * and must not rely on unused buffer contents. */
     void (*open)(void *context, emulator_session_command_result *out_result);
     void (*reject_line)(void *context, emulator_session_command_result *out_result);
     void (*submit_line)(void *context, emulator_session_machine_state state,

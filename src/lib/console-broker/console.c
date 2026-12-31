@@ -190,8 +190,9 @@ lib_status lib_console_broker_cancel_cooked_line(lib_console_broker *broker,
     lib_console *expected_current, lib_bool *out_completed)
 {
     lib_status status;
-    if (out_completed != LIB_NULL) *out_completed = LIB_FALSE;
-    if (broker == LIB_NULL || expected_current == LIB_NULL || out_completed == LIB_NULL)
+    if (out_completed == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    *out_completed = LIB_FALSE;
+    if (broker == LIB_NULL || expected_current == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     lib_base_sync_mutex_lock(broker->transaction_lock);
     if (lib_console_broker_line_binding_matches_locked(broker, expected_current)) {

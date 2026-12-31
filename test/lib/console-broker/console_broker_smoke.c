@@ -315,8 +315,16 @@ int main(void)
         LIB_STATUS_INVALID_STATE);
     lib_test_assert(lib_console_broker_request_cooked_line(broker, first) ==
         LIB_STATUS_OK);
+    lib_test_assert(lib_console_broker_cancel_cooked_line(broker, first, LIB_NULL) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    completed = LIB_TRUE;
+    lib_test_assert(lib_console_broker_cancel_cooked_line(LIB_NULL, first, &completed) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(!completed);
+    completed = LIB_TRUE;
     lib_test_assert(lib_console_broker_cancel_cooked_line(broker, second, &completed) ==
         LIB_STATUS_INVALID_STATE && broker->backend->cooked_request);
+    lib_test_assert(!completed);
     lib_test_assert(lib_console_broker_cancel_cooked_line(broker, first, &completed) ==
         LIB_STATUS_OK && !completed && !broker->backend->cooked_request);
     lib_test_assert(lib_console_broker_request_cooked_line(broker, first) == LIB_STATUS_OK);
