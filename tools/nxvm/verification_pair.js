@@ -14,17 +14,18 @@ const graphs = ['x64', 'x86'].map(width => 'build/.ninja/gcc-' + width + '-relea
 
 // Re-review scripts, literal paths, success markers and both working
 // directories before changing either pin. The lexical screen alone is not proof.
-function plan(snapshot, cmake) {
+function plan(snapshot) {
     const rows = snapshot.rows.filter(r => r.group === 'literal-review');
     const signature = rows.map(r => [r.target, r.file, r.scriptSha256]);
     if (sha(JSON.stringify(signature)) !== '1483cecaef683891aae709a8793ec73f0a0cba9e4c8516ce73ca1076b2db1cb6')
         throw new Error('Static cohort changed. Review scripts and run individual gates.');
+    const argumentsOf = row => row.command.replace(/^(?:"[^"]+"|\S+)/, '');
     const base = root.replaceAll('\\', '/');
     const batch = snapshot.rows.find(r => r.target === 'verify-static-source-checks');
-    if (batch && (batch.group !== 'static-batch' || batch.command !== cmake + ' -P ' + base + '/' + driver))
+    if (batch && (batch.group !== 'static-batch' || argumentsOf(batch) !== ' -P ' + base + '/' + driver))
         throw new Error('Unexpected CMake batch command or mixed graph versions');
     for (const row of rows) {
-        if (row.command !== cmake + ' -DPROJECT_SOURCE_DIR:PATH=' + base + ' -P ' + base + '/' + row.file)
+        if (argumentsOf(row) !== ' -DPROJECT_SOURCE_DIR:PATH=' + base + ' -P ' + base + '/' + row.file)
             throw new Error('Unexpected CMake or arguments for ' + row.target);
     }
     return rows;
@@ -50,10 +51,9 @@ function accept(result, rows) {
 function run(report) {
     const { cmake } = require('../shared/cmake.js');
     const files = new Map(graphs.map(file => [file, hash(path.join(root, file))]));
-    files.set(cmake, hash(cmake));
-    files.set(driver, '3797ec9fc5f96276727f3f88fec472487ac0ce525841244ae65db6f02d2d8bdf');
+    files.set(driver, 'c1e6a69914100c9afa9b000a293fba4cf3154caffb94bf16b5632c678690598e');
     const snapshot = inventory(true);
-    const rows = plan(snapshot, cmake);
+    const rows = plan(snapshot);
     for (const row of rows) files.set(row.file, row.scriptSha256);
     for (const [name, digest] of Object.entries(snapshot.inputHashes)) files.set(name, digest);
     verifyFiles(files);

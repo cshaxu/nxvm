@@ -3,19 +3,20 @@
 const assert = require('node:assert/strict');
 const inventory = require('./verification_graph.js');
 const { plan, verifyFiles, accept } = require('./verification_pair.js');
-const { cmake } = require('../shared/cmake.js');
 const snapshot = inventory(true);
-const rows = plan(snapshot, cmake);
+const rows = plan(snapshot);
 const mixed = structuredClone(snapshot);
 mixed.rows = mixed.rows.filter(r => r.target !== 'verify-static-source-checks');
 mixed.rows.push({ target: 'verify-static-source-checks', group: 'single-width' });
-assert.throws(() => plan(mixed, cmake), /mixed graph versions/);
+assert.throws(() => plan(mixed), /mixed graph versions/);
 assert.equal(rows.length, 27);
-assert.throws(() => plan(snapshot, 'changed'), /Unexpected CMake/);
+const retargeted = structuredClone(snapshot);
+retargeted.rows.find(r => r.target === rows[0].target).command = 'cmake.exe -P wrong.cmake';
+assert.throws(() => plan(retargeted), /Unexpected CMake/);
 for (const field of ['group', 'target', 'file', 'scriptSha256', 'command']) {
     const other = structuredClone(snapshot);
     other.rows.find(r => r.target === rows[0].target)[field] = 'changed';
-    assert.throws(() => plan(other, cmake), /cohort changed|Unexpected CMake/);
+    assert.throws(() => plan(other), /cohort changed|Unexpected CMake/);
 }
 const files = Object.entries(snapshot.inputHashes);
 verifyFiles(files);

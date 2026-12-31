@@ -4,8 +4,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR OR NOT DEFINED TEST_WORK_DIR)
 endif()
 include("${PROJECT_SOURCE_DIR}/tools/shared/headless_run.cmake")
 nxvm_headless_run_path(supervisor)
-find_program(node_executable NAMES node REQUIRED)
-execute_process(COMMAND "${node_executable}" "${PROJECT_SOURCE_DIR}/test/tools/headless_run_behavior.js"
+execute_process(COMMAND node "${PROJECT_SOURCE_DIR}/test/tools/headless_run_behavior.js"
     "${supervisor}" "${TEST_WORK_DIR}" RESULT_VARIABLE result)
 if(NOT result STREQUAL "0")
     message(FATAL_ERROR "UNIT-AGGREGATE-SELFTEST:FAILED: ${result}")

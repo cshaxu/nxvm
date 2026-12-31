@@ -1,5 +1,5 @@
 if(WIN32)
-    owner_test(repository repository.windows-receipts "${REPOSITORY_TEST_NODE}" "${CMAKE_SOURCE_DIR}/test/tools/verify_windows.js")
+    owner_test(repository repository.windows-receipts node "${CMAKE_SOURCE_DIR}/test/tools/verify_windows.js")
     owner_test(repository repository.registration-formats "${CMAKE_COMMAND}" -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/tests/verify_registration_formats.cmake")
     owner_properties(repository.windows-receipts repository.registration-formats
         PROPERTIES LABELS "unit;repository" TIMEOUT 30)

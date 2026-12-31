@@ -3,18 +3,12 @@
 set(NXVM_TEST_REPOSITORY_ROOT "${PROJECT_SOURCE_DIR}")
 set(NXVM_TEST_ROOT "${PROJECT_SOURCE_DIR}/test/ibmpc-hardware")
 set(NXVM_X86_TEST_TARGETS)
-if(REPOSITORY_PRODUCTS_ONLY)
-    # Node is only invoked by unselected timing test targets.
-    set(PROJECT_NODE_EXECUTABLE node)
-else()
-    find_program(PROJECT_NODE_EXECUTABLE NAMES node REQUIRED)
-endif()
 if(NOT TARGET cpu-timing-manifest-catalog)
     set(NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG
         "${CMAKE_BINARY_DIR}/generated/cpu_timing_manifest_metadata_catalog.inc")
     add_custom_command(
         OUTPUT "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}"
-        COMMAND "${PROJECT_NODE_EXECUTABLE}"
+        COMMAND node
             "${NXVM_TEST_REPOSITORY_ROOT}/tools/nxvm/cpu_timing_manifest.js"
             --catalog "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}"
         DEPENDS "${NXVM_TEST_REPOSITORY_ROOT}/tools/nxvm/cpu_timing_manifest.js"
@@ -102,17 +96,17 @@ endforeach()
 
 set(results_verifier "${NXVM_TEST_REPOSITORY_ROOT}/tools/nxvm/verify_cpu_timing_results.js")
 set(results_directory "${REPOSITORY_TEST_WORK}/results")
-owner_test(ibmpc-hardware unit.core-machine-8086-timing-results "${PROJECT_NODE_EXECUTABLE}" "${results_verifier}" 8086
+owner_test(ibmpc-hardware unit.core-machine-8086-timing-results node "${results_verifier}" 8086
         "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}" "${results_directory}/8086-timing-results.json")
 owner_properties(unit.core-machine-8086-timing-results PROPERTIES
     DEPENDS "unit.machine-8086-timing-manifest-runner" LABELS "unit;ibmpc-hardware" TIMEOUT 30)
-owner_test(ibmpc-hardware unit.core-machine-8088-timing-results "${PROJECT_NODE_EXECUTABLE}" "${results_verifier}" 8088
+owner_test(ibmpc-hardware unit.core-machine-8088-timing-results node "${results_verifier}" 8088
         "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}" "${results_directory}/8088-timing-results.json"
         "${results_directory}/8086-timing-results.json")
 owner_properties(unit.core-machine-8088-timing-results PROPERTIES
     DEPENDS "unit.machine-8086-timing-manifest-runner;unit.machine-8088-timing-manifest-runner"
     LABELS "unit;ibmpc-hardware" TIMEOUT 30)
-owner_test(ibmpc-hardware unit.core-machine-8086-decoder-ledger "${PROJECT_NODE_EXECUTABLE}"
+owner_test(ibmpc-hardware unit.core-machine-8086-decoder-ledger node
         "${NXVM_TEST_REPOSITORY_ROOT}/tools/nxvm/verify_8086_decoder_ledger.js"
         "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}" "${results_directory}/8086-timing-results.json")
 owner_properties(unit.core-machine-8086-decoder-ledger PROPERTIES

@@ -389,18 +389,15 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(x86-core-soft-test-machine-machine-debug PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
-find_program(PROJECT_NODE_EXECUTABLE NAMES node)
-if(PROJECT_NODE_EXECUTABLE)
-    add_custom_target(generate-m1-probe
-        COMMAND "${PROJECT_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/nxvm/new_dos_probe.js"
-            "${PROJECT_PROBE_DIR}" "m1-text-exit" "NTVDM64:M1:TEXT:OK" 42
-        BYPRODUCTS
-            "${PROJECT_PROBE_DIR}/m1-text-exit.com"
-            "${PROJECT_PROBE_DIR}/m1-text-exit.json"
-        COMMENT "Generating deterministic M1 DOS COM probe"
-        VERBATIM
-    )
-endif()
+add_custom_target(generate-m1-probe
+    COMMAND node "${CMAKE_SOURCE_DIR}/tools/nxvm/new_dos_probe.js"
+        "${PROJECT_PROBE_DIR}" "m1-text-exit" "NTVDM64:M1:TEXT:OK" 42
+    BYPRODUCTS
+        "${PROJECT_PROBE_DIR}/m1-text-exit.com"
+        "${PROJECT_PROBE_DIR}/m1-text-exit.json"
+    COMMENT "Generating deterministic M1 DOS COM probe"
+    VERBATIM
+)
 
 
 add_executable(dll-nxvm-test-nxvm-keyboard-host-ingress
