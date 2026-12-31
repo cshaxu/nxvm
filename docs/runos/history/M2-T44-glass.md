@@ -3376,3 +3376,34 @@ that an absent wake preserves halt and pending work, then restores
 the wake and checks resume plus the existing completion contract.
 Targeted GPU checks, RunOS structure and diff passed. No installed
 media writes. S28 remains open before joint qualification.
+
+### S28 P12 Vista timer callers and absent board work
+
+For 3598 interior refresh ACK intervals in drain28w and resume28v,
+117 and 216 lacked a first board issue. In 77 and 196 the preceding
+interval also lacked a move entry. Only 15 and 12 overlapped a
+preceding RTC merge. ACK and scan boundaries differ. Do not sum.
+
+Vista SP2 caller28v used the same candidate on Overlay, sampling
+one in 128 native PM reads. Bounded stack top and ascending x86
+frame links with WHP read translation and ordinary RAM only.
+118 module bases from the guest PSAPI. Names by preceding base,
+not symbolized functions or proof of every return. Native 1080p,
+Glass enabled, 4560 moves and no timing errors, normal S5.
+During 60 s, DWM 3599/3599, QPC +0.00009 percent, 161 RTC merges.
+3325 Flips, 3317 paints and 3317 changes (55.28/s), CPU 56.984 s.
+Visible p50/p95/p99/max 16.745/32.394/50.235/199.382 ms.
+136 above 33.3 and 36 above 50. Issue to Flip 7.932/9.090/10.273/
+12.627 ms. Scan max 18.046 ms. 271 scan intervals without a first
+issue, three with issue but no Flip.
+
+Of 2932 samples the frame after the HAL pair mapped to ntkrnlpa
+1787, partmgr 759, dxgkrnl 346, tcpip 34, e100b325 five and fdc
+one. During the 200.129 ms Flip gap at 59.498 s, 98 samples.
+97 returned through ntkrnlpa+44e91. 41 and 40 included fileinfo
+at +5f51 and +5fb1 then +66d2 and +6f2b. Only one included
+ecache. Move 3935 took 200.721 ms inside SetWindowPos, unlike
+resume28v before the call. This suggests competing kernel work,
+not an exclusive time charge or proof the move called fileinfo.
+No service changes. Diagnostic only, production and test LOC
+unchanged. S28 open.
