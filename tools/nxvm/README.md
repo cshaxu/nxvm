@@ -15,8 +15,8 @@ cmake -S . -B build/.ninja/gcc-x64-release -G Ninja `
   -DREPOSITORY_BUILD_MYNES=OFF `
   -DNXVM_PROFILE_ASSETS_ROOT=O:/repos.hobby/nxvm-assets/profiles-nxvm `
   -DNXVM_PRODUCT_PROFILE=default-pc-at-80386-1440k-hdd
-cmake --build build/.ninja/gcc-x64-release --target run-unit-tests --parallel 8
-cmake --build build/.ninja/gcc-x64-release --target run-integration-tests --parallel 8
+cmake --build build/.ninja/gcc-x64-release --target run-unit-tests --parallel 4
+cmake --build build/.ninja/gcc-x64-release --target run-integration-tests --parallel 4
 ```
 
 For x86, use `build/.ninja/gcc-x86-release` with the supported x86 compiler
@@ -95,7 +95,7 @@ mandatory build or CTest jobs.
 
 The [native scheduling pilot](verification_audit.md#native-unit-scheduling-pilot-m5-td-s189-p12)
 uses 16 isolated CPU cases by default. The [V30 planner](verification_audit.md#v30-scheduling-limits-m5-td-s189-p13)
-accepts `--v30` for 54 cases and `--slots=6` for a six-slot ceiling.
+accepts `--v30` for 54 cases and `--slots=4` for a four-slot ceiling.
 Omit both `--pool` and `--pilot` for a read-only estimate. Reserve live
 runs for an idle diagnostic window.
 

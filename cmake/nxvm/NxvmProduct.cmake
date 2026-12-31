@@ -137,7 +137,7 @@ if(WIN32)
 
     # Keep the deployed console and window probes off the user's desktop.
     add_executable(dll-nxvm-test-diagnostic-product-private-desktop EXCLUDE_FROM_ALL
-        test/dll-nxvm/diagnostic/product/private_desktop.c)
+        test/tools/private_desktop.c)
     target_link_libraries(dll-nxvm-test-diagnostic-product-private-desktop PRIVATE user32)
     if(MINGW)
         target_link_options(dll-nxvm-test-diagnostic-product-private-desktop PRIVATE -municode)
@@ -1210,9 +1210,9 @@ list(REMOVE_ITEM PROJECT_UNIT_TEST_TARGETS
     ${PROJECT_INTEGRATION_TEST_TARGETS})
 set(PROJECT_UNIT_TEST_JOBS "4" CACHE STRING
     "Positive CTest parallel job count for current smoke targets")
-if(NOT PROJECT_UNIT_TEST_JOBS MATCHES "^[1-9][0-9]*$")
+if(NOT PROJECT_UNIT_TEST_JOBS MATCHES "^[1-4]$")
     message(FATAL_ERROR
-        "PROJECT_UNIT_TEST_JOBS must be a positive integer, got: ${PROJECT_UNIT_TEST_JOBS}")
+        "PROJECT_UNIT_TEST_JOBS must be between 1 and 4, got: ${PROJECT_UNIT_TEST_JOBS}")
 endif()
 set(PROJECT_UNIT_TEST_DEADLINE_SECONDS "300" CACHE STRING
     "Aggregate deadline for the complete test-aggregate CTest invocation")
@@ -1220,11 +1220,11 @@ if(NOT PROJECT_UNIT_TEST_DEADLINE_SECONDS MATCHES "^[1-9][0-9]*$")
     message(FATAL_ERROR
         "PROJECT_UNIT_TEST_DEADLINE_SECONDS must be a positive integer, got: ${PROJECT_UNIT_TEST_DEADLINE_SECONDS}")
 endif()
-set(PROJECT_INTEGRATION_TEST_JOBS "1" CACHE STRING
+set(PROJECT_INTEGRATION_TEST_JOBS "4" CACHE STRING
     "Positive CTest parallel job count for external integration tests")
-if(NOT PROJECT_INTEGRATION_TEST_JOBS MATCHES "^[1-9][0-9]*$")
+if(NOT PROJECT_INTEGRATION_TEST_JOBS MATCHES "^[1-4]$")
     message(FATAL_ERROR
-        "PROJECT_INTEGRATION_TEST_JOBS must be a positive integer, got: ${PROJECT_INTEGRATION_TEST_JOBS}")
+        "PROJECT_INTEGRATION_TEST_JOBS must be between 1 and 4, got: ${PROJECT_INTEGRATION_TEST_JOBS}")
 endif()
 set(PROJECT_ASSETS_ROOT "${CMAKE_SOURCE_DIR}/../nxvm-assets/media-nxvm" CACHE PATH
     "Owner-provided local asset root for current runtime smoke coverage")

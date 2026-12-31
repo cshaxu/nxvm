@@ -123,11 +123,12 @@ function trial(folder, rows, label, jobs) {
     const args = ['--parallel', String(jobs), '--no-tests=error', '--output-on-failure',
         '--output-junit', 'result.xml'];
     const t = performance.now();
-    const p = spawnSync(require('../shared/cmake.js').ctest, args, { cwd, timeout: 7200000, windowsHide: true });
+    const launcher = require('../shared/desktop.js').desktop();
+    const p = spawnSync(launcher, [require('../shared/cmake.js').ctest, ...args], { cwd, timeout: 7200000, windowsHide: true });
     const ms = Math.round(performance.now() - t);
     const log = Buffer.concat([p.stdout || Buffer.alloc(0), p.stderr || Buffer.alloc(0)]);
     fs.writeFileSync(path.join(cwd, 'output.log'), log);
-    const receipt = { label, command: [require('../shared/cmake.js').ctest, ...args], ms, status: p.status,
+    const receipt = { label, command: [launcher, require('../shared/cmake.js').ctest, ...args], ms, status: p.status,
         signal: p.signal, log: sha(log) };
     try {
         if (p.error || p.status !== 0) throw p.error || new Error('CTest exit ' + p.status);
@@ -158,11 +159,11 @@ function trial(folder, rows, label, jobs) {
 
 function main([dir, ...args]) {
     const modes = args.filter(arg => arg === '--pool' || arg === '--pilot');
-    const limits = args.filter(arg => /^--slots=[2-8]$/.test(arg));
+    const limits = args.filter(arg => /^--slots=[2-4]$/.test(arg));
     const all = args.includes('--v30');
     if (!dir || modes.length > 1 || limits.length > 1 ||
         args.length !== modes.length + limits.length + Number(all))
-        throw new Error('usage: node tools/nxvm/verification_parallel.js RECEIPTS [--v30] [--slots=2..8] [--pool|--pilot]');
+        throw new Error('usage: node tools/nxvm/verification_parallel.js RECEIPTS [--v30] [--slots=2..4] [--pool|--pilot]');
     const mode = modes[0];
     const cap = limits.length ? Number(limits[0].slice(-1)) : 4;
     const binaries = mode ? new Map() : undefined;

@@ -1,4 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../tools/shared/desktop.cmake")
+nxvm_private_desktop(desktop)
 foreach(name IN ITEMS CTEST_PATH TEST_DIRECTORY PARALLEL_JOBS DEADLINE_SECONDS ROUTE)
     if(NOT DEFINED ${name} OR "${${name}}" STREQUAL "")
         message(FATAL_ERROR "${name} is required")
@@ -7,8 +9,8 @@ endforeach()
 if(NOT EXISTS "${CTEST_PATH}" OR NOT IS_DIRECTORY "${TEST_DIRECTORY}")
     message(FATAL_ERROR "CTest executable or test directory missing")
 endif()
-if(NOT PARALLEL_JOBS MATCHES "^[1-9][0-9]*$" OR NOT DEADLINE_SECONDS MATCHES "^[1-9][0-9]*$")
-    message(FATAL_ERROR "Parallel jobs and deadline must be positive integers")
+if(NOT PARALLEL_JOBS MATCHES "^[1-4]$" OR NOT DEADLINE_SECONDS MATCHES "^[1-9][0-9]*$")
+    message(FATAL_ERROR "Expected 1 to 4 slots and a positive deadline")
 endif()
 if(NOT ROUTE STREQUAL "unit" AND NOT ROUTE STREQUAL "integration")
     message(FATAL_ERROR "Unsupported test route: ${ROUTE}")
@@ -43,7 +45,7 @@ foreach(owner IN LISTS owners)
         message(FATAL_ERROR "UNIT-AGGREGATE:DEADLINE: seconds=${DEADLINE_SECONDS}")
     endif()
     execute_process(COMMAND "${supervisor}" --tray=false --timeout "${remaining}s" --
-        "${CTEST_PATH}" --test-dir "${TEST_DIRECTORY}/.inventory/${owner}" --output-on-failure --no-tests=error
+        "${desktop}" "${CTEST_PATH}" --test-dir "${TEST_DIRECTORY}/.inventory/${owner}" --output-on-failure --no-tests=error
         --label-regex "^${ROUTE}$" --parallel "${PARALLEL_JOBS}"
         WORKING_DIRECTORY "${TEST_DIRECTORY}" RESULT_VARIABLE result)
     if(result STREQUAL "124")
