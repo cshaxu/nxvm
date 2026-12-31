@@ -55,17 +55,20 @@ assert.deepEqual(affected(['src/dll-nes/a.c', 'tools/shared/entry.js']), []);
 assert.deepEqual(new Set(affected(['test/dll-ob300/integration/desktop_native.c'])),
     new Set(['myob300', 'mypc110']));
 
-const { receivers, ownerTrees } = require('../../tools/shared/qualification.js');
+const { receivers, ownerTrees, preflightProofs } = require('../../tools/shared/qualification.js');
+const { ab, cd } = require('../../tools/shared/owners.js');
 assert.deepEqual(receivers(row.id, 'mypc110'), ['mypc110']);
-assert.deepEqual(receivers('x64-common', undefined, 'lib'), ['lib']);
+assert.deepEqual(receivers('x64-common', undefined, ['lib']), ['lib']);
 assert.deepEqual(receivers('x64-xt', undefined, undefined, [], []), ['my5160']);
 const narrow = receivers('x86-default', undefined, undefined, [], []);
 assert(!narrow.includes('x86-core-whp'));
 assert(narrow.includes('platform'));
 for (const width of ['x64', 'x86']) {
-    const common = receivers(width + '-common', undefined, undefined, [], []);
-    assert.equal(common.length, width === 'x64' ? 10 : 9);
-    assert(!common.includes('platform') && !common.includes('repository'));
+    const shared = receivers(width + '-common', undefined, ab);
+    assert.deepEqual(shared, ['lib', 'kvm', 'emulator', 'host', 'x86-debug', 'ibmpc-product']);
+    const machines = receivers(width + '-common', undefined, cd);
+    assert.equal(machines.length, width === 'x64' ? 5 : 4);
+    assert(machines.every(m => !shared.includes(m) && m !== 'platform' && m !== 'repository'));
 }
 for (const dual of ['host', 'nxvm', 'mynes', 'myraidenii', 'my5160', 'my5170']) assert(narrow.includes(dual));
 const canonical = ['default', 'xt', 'at', 'runos'].flatMap(key =>
@@ -92,6 +95,23 @@ try {
     assert.equal(full.count, 195);
     assert.equal(full.files.length, 2);
     assert.throws(() => ownerTrees(row.id, { tree }, ['missing']), /Missing registration/);
+    const name = 'exe-nxvm.services';
+    const host = row.id + '.host';
+    const trees = new Map([[host, row]]);
+    const command = ['cmake', '-DWIDTH=64', '-P', 'verify_services.cmake'];
+    const registrations = new Map([[host, new Map([[name, { command }]])]]);
+    const chosen = [{ id: host, group: 'unit', name }];
+    const binary = path.join(tree, 'linked.exe');
+    fs.writeFileSync(binary, 'linked');
+    const proof = { name, task: 'nxvm64.exe-services', invocation: [...command] };
+    const candidate = { id: row.id, binary, digest: require('../../tools/shared/publication.js').hash(binary), proof };
+    const audit = () => preflightProofs([candidate], chosen, trees, registrations);
+    assert.deepEqual(audit(), { pending: [], proven: [{ id: host, name, task: proof.task }] });
+    command[1] = '-DWIDTH=32';
+    assert.deepEqual(audit(), { pending: chosen, proven: [] });
+    command[1] = '-DWIDTH=64';
+    fs.writeFileSync(binary, 'stale');
+    assert.throws(audit, /Changed preflight image/);
 } finally {
     fs.rmSync(tree, { recursive: true });
 }

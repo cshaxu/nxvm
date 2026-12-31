@@ -7,7 +7,7 @@ const entry = (name, ...value) => ({ name, command: [process.execPath],
 const parse = (...tests) => inventory({ kind: 'ctestInfo', version: { major: 1 }, tests });
 const unit = entry('unit.cpu', 'unit');
 const real = entry('integration.boot', 'integration', 'desktop');
-const gate = entry('repository.source', 'checks');
+const gate = entry('repository.source', 'gate');
 // A PC unit build preserves registration identity without producing the omitted EXE.
 const partial = { kind: 'ctestInfo', version: { major: 1 },
     tests: [unit, { ...real, command: undefined }] };
@@ -26,8 +26,8 @@ assert.throws(() => select(mixed, 'medium'), /Invalid scope/);
 
 const graphs = new Map(['x86', 'x64', 'x64-at'].map(id => [id, plan]));
 for (const [scope, groups] of Object.entries({
-    small: ['unit', 'checks'],
-    integration: ['integration', 'checks'], full: ['unit', 'integration', 'checks']
+    small: ['unit', 'gate'],
+    integration: ['integration', 'gate'], full: ['unit', 'integration', 'gate']
 })) {
     const rows = select(graphs, scope);
     assert.deepEqual(rows.map(row => row.group), [...groups, ...groups, ...groups]);
@@ -39,12 +39,12 @@ assert.equal(products([]).length, 9);
 for (const ids of [['unknown'], ['mynes', 'dll-nes'], ['all', 'exe-nxvm']])
     assert.throws(() => products(ids));
 assert.throws(() => select(new Map([['x64-default.lib', plan]]), 'full'), /requires unit/);
-const layers = new Map([['x64-default.lib', parse(unit)], ['x64-default.platform', parse(real)], ['x64-default.host', plan],
+const layers = new Map([['x64-default.lib', parse(unit)], ['x64-default.x86-core-base', parse(unit)], ['x64-default.platform', parse(real)], ['x64-default.host', plan],
     ['x64-default.repository', new Map([[unit.name, 'unit']])]]);
-const separate = ['common', 'l1', 'l2', 'checks'].map(scope => select(layers, scope));
-assert.deepEqual(separate.map(rows => rows.length), [1, 1, 2, 2]);
+const separate = ['l0', 'l1', 'l2', 'l3'].map(scope => select(layers, scope));
+assert.deepEqual(separate.map(rows => rows.length), [2, 1, 1, 2]);
 assert.deepEqual(separate.flat().map(row => JSON.stringify(row)).sort(),
-    select(layers, 'full').map(row => JSON.stringify(row)).sort());
+    select(layers, 'full').filter(row => row.group !== 'gate').map(row => JSON.stringify(row)).sort());
 const { times } = require('../../tools/shared/report.js');
 assert.deepEqual(times([{ start: 0, end: 500 }, { start: 250, end: 750 }, { start: 900, end: 1000 }, {}]),
     { activeSeconds: 0.85, batchSeconds: 1.1, spanSeconds: 1 });

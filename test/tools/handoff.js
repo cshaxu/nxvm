@@ -89,8 +89,8 @@ async function exercise() {
     fs.writeFileSync(leaf, 'second');
     assert.notEqual(await inputs([], after), first);
     assert.equal(before.fixed, after.fixed);
-    assert.notDeepEqual(testInputs({ group: 'checks', expected: ['repository.owners'] }, before.leaves),
-        testInputs({ group: 'checks', expected: ['repository.owners'] }, after.leaves));
+    assert.notDeepEqual(testInputs({ owner: 'repository', group: 'unit', expected: ['repository.owners'] }, before.leaves),
+        testInputs({ owner: 'repository', group: 'unit', expected: ['repository.owners'] }, after.leaves));
     assert.deepEqual(testInputs({ group: 'integration' }, after.leaves), {});
     const classified = {};
     fs.writeFileSync(inventory, 'classified');

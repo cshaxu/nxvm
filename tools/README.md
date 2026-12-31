@@ -42,10 +42,11 @@ tools\delivery.cmd small
 tools\delivery.cmd full all
 tools\delivery.cmd small dll-nes
 tools\delivery.cmd full exe-nxvm dll-nes dll-5160
-tools\test.cmd Common all
-tools\test.cmd L1 exe-nxvm dll-nes
+tools\test.cmd L0 all
+tools\test.cmd L0 exe-nxvm
+tools\test.cmd L1 ibmpc-machine
 tools\test.cmd L2 dll-5160 dll-5170
-tools\test.cmd Checks all
+tools\test.cmd L3 exe-nxvm dll-nes
 ```
 
 Use small for units and applicable checks or full to include every
@@ -150,18 +151,21 @@ For a warm Windows measurement use CMD in a quiet workspace.
 ```cmd
 set NXVM_JOBS=8
 tools\build.cmd common --no-pause
-tools\test.cmd common
+tools\test.cmd L0 all
+tools\test.cmd L1 all
 tools\test.cmd app runos
 ```
 
 These are independent commands. The build command compiles public
-libraries without a product, test execution or publication. Common runs the ten
-shared packages' units only. Component NAME full and component NAME unit
-both run that package's complete unit suite. L1 selects product units.
-L2 all includes product scenarios and repository platform integrations
-(native audio, desktop, WHP and machine binding). Explicit product lists
-select their own integrations. Checks selects gate registrations, repository
-units and specialized audits. Discovery and builds can span additional graphs.
+libraries without a product, test execution or publication. Test foundation prepares selected resources and
+necessary self-tests once. L0 runs the independent AB packages including
+exe-nxvm. L1 runs the CD packages. Each accepts all or one package.
+Component NAME full and component NAME unit run that package's units.
+L2 runs private units including tools for all or selected DLL units.
+L3 all includes product scenarios and platform integrations (native
+audio, desktop, WHP and machine binding). Named products select their
+own integrations. Delivery includes applicable repository gates outside
+the four test counts. Builds can span additional graphs.
 
 Read layers.json and each selected layer's JSON beside selection.json.
 Batches refer to owners.json. activeSeconds counts overlapping test
@@ -226,7 +230,7 @@ This limits scheduled jobs, not children inside one compiler invocation.
 
 Keep the run ID. Read receipt.json for total time and status, selection.json
 for graph, name and class, and each stage JSON, log and JUnit for elapsed
-time and exact coverage. A stack has a separate common subdirectory.
+time and exact coverage. A stack has separate l0 and l1 subdirectories.
 A partial or failed run earns no combined pass. These test commands do not
 publish or grant release credit. Use delivery for formal gates and Git.
 
@@ -253,7 +257,7 @@ SoftPC sync. Test defaults to full for component, app and --from.
 An integration-only selection requires runnable cases. --from follows
 [consumer edges](shared/layers.js) including test links, never a list
 suffix. Standalone packages and aggregate test contracts are distinct.
-For private changes do not select stack or common. For mixed changes
+For private changes do not select stack or public tiers. For mixed changes
 use delivery and inspect the automatic baseline. Compare the requested owners
 against the affected products, selection and build log before handoff.
 

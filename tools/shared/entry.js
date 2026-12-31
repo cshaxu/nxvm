@@ -118,19 +118,24 @@ function assemble(cmake, supervisor, product, output = dir, component, layers = 
     const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', receipt.tools.desktop, ...driver,
-        '-DWHP_ONLY=' + whpOnly.join(';'), '-DSOFT_ONLY=' + softOnly.join(';'),
+        '-DWHP_ONLY=' + whpOnly.join(';'), '-DSOFT_ONLY=' + softOnly.join(';'), '-DTIER=' + (variants.tier || ''),
         '-DPC_UNITS_ONLY=' + (pcUnitsOnly ? 'ON' : 'OFF'), '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-DCOMPONENT=' + (component || ''), '-DQUALIFY=ON', '-DDELIVERY=' + (delivery && !variants.testOnly ? 'ON' : 'OFF'),
         '-P', 'cmake/BuildProducts.cmake']);
 }
 
-async function common(dir, cmake, supervisor, scope, component) {
-    assemble(cmake, supervisor, component ? 'component' : 'common', dir, component);
+async function units(dir, cmake, supervisor, tier, component) {
+    const { ab, cd } = require('./owners.js');
+    const owner = component === 'exe-nxvm' ? 'host' : component;
+    const packages = tier === 'l0' ? ab : cd;
+    if (component && (!packages.includes(owner) || component === 'host'))
+        throw Error('Unknown ' + tier + ' component: ' + component);
+    assemble(cmake, supervisor, component ? 'component' : 'common', dir, component, [], false, { tier });
     const q = require('./qualification.js');
     const rows = fs.readFileSync(path.join(dir, 'common.txt'), 'utf8').trim().split(/\r?\n/).map(line => {
         const [id, tree] = line.split('|');
         return { id, tree };
     });
-    const plan = await q.validate(dir, { rows, build: dir, component }, scope);
+    const plan = await q.validate(dir, { rows, build: dir, packages: owner ? [owner] : packages }, { name: tier });
     return q.prove(dir, supervisor, plan, receipt.jobs);
 }
 
@@ -160,7 +165,7 @@ async function build(cmake, supervisor, targets, from, selection) {
     if (!outputs.length) throw new Error('Missing receiver inventory');
     receipt.baseline = state.head;
     state.pcUnitsOnly = product === 'all' && layers.includes('nxvm') &&
-        (selection?.name === 'small' || selection?.name === 'l1');
+        (selection?.name === 'small' || selection?.name === 'l2');
     mark('prepare');
     assemble(cmake, supervisor, product, dir, undefined, layers, state.pcUnitsOnly, scope);
     mark('build');
@@ -171,12 +176,19 @@ async function build(cmake, supervisor, targets, from, selection) {
         if (!caches.has(row.tree)) caches.set(row.tree, fs.readFileSync(path.join(row.tree, 'CMakeCache.txt'), 'utf8'));
         const cache = caches.get(row.tree);
         const tool = key => cache.match(new RegExp('^CMAKE_' + key + ':FILEPATH=(.+)$', 'm'))[1];
-        await executeBatch(dir, path.basename(row.target) + '-services', [receipt.tools.desktop, cmake, '-DOBJDUMP=' + tool('OBJDUMP'),
-            '-DIMAGE=' + row.binary, '-DWIDTH=' + (row.arch === 'x64' ? 64 : 32),
-            '-P', 'test/exe-nxvm/verify_services.cmake']);
+        const command = cache.match(/^CMAKE_COMMAND:INTERNAL=(.+)$/m)[1];
+        async function audit(task, args, script, name) {
+            const invocation = [command, ...args, '-P', path.resolve(script).replaceAll('\\', '/')];
+            await executeBatch(dir, task, [receipt.tools.desktop, ...invocation]);
+            if (name) row.proof = { name, task, invocation };
+        }
+        await audit(path.basename(row.target) + '-services', ['-DIMAGE=' + row.binary, '-DOBJDUMP=' + tool('OBJDUMP'),
+            '-DWIDTH=' + (row.arch === 'x64' ? 64 : 32)], 'test/exe-nxvm/verify_services.cmake',
+            row.app === 'host' && 'exe-nxvm.services');
         if (!row.whp) return;
-        await executeBatch(dir, row.app + '-links', [receipt.tools.desktop, cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
-            '-DBINARY=' + row.source, '-DOWNER=x86-core-whp', '-P', 'test/verify_machine_links.cmake']);
+        await audit(row.app + '-links', ['-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
+            '-DOWNER=x86-core-whp', '-DBINARY=' + row.binary], 'test/verify_machine_links.cmake',
+            row.app === 'runos' && 'x86-core-whp.links/dll-runos');
     });
     mark('candidates');
     if (action === 'build') await check(state);
@@ -185,8 +197,8 @@ async function build(cmake, supervisor, targets, from, selection) {
 
 function scopeOf([name = 'full', ...extra], independent = false) {
     if (!delivery && name === 'unit') name = 'small';
-    if (extra.length || (!independent && ['l1', 'l2', 'checks'].includes(name)) || !(delivery ? ['small', 'full'] :
-        ['small', 'integration', 'full', 'l1', 'l2', 'checks']).includes(name))
+    if (extra.length || (!independent && ['l2', 'l3'].includes(name)) || !(delivery ? ['small', 'full'] :
+        ['small', 'integration', 'full', 'l2', 'l3']).includes(name))
         throw Error('Invalid suite or layer: ' + name);
     return { name };
 }
@@ -248,15 +260,15 @@ async function main() {
     receipt.tools.desktop = require('./desktop.js').desktop();
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
         '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();
+    mark('foundation');
     if (!delivery && action === 'component') {
         if (!id || args.length > 1 || !['unit', 'full', undefined].includes(args[0]))
             throw Error('Expected component NAME [unit|full]');
-        return common(dir, cmake, supervisor, { name: 'common' }, id);
+        return units(dir, cmake, supervisor, require('./owners.js').cd.includes(id) ? 'l1' : 'l0', id);
     }
-    if (!delivery && action === 'common') {
-        if (rest.length > 1 || !['unit', 'full', 'all', undefined].includes(id))
-            throw Error('Expected Common [all]');
-        return common(dir, cmake, supervisor, { name: 'common' });
+    if (!delivery && (action === 'l0' || action === 'l1')) {
+        if (args.length) throw Error('Expected a single public component or all');
+        return units(dir, cmake, supervisor, action, whole ? undefined : id);
     }
     const app = action === 'app' || (!delivery && action === 'stack') ? id : undefined;
     if (['app', 'stack'].includes(action) && (!app || args.length > (delivery ? 0 : 1)))
@@ -264,9 +276,11 @@ async function main() {
     if (action === 'stack') {
         if (!receiverFiles().some(file => receiverOwner(file) === app))
             throw Error('Unknown App: ' + app);
-        const layer = path.join(dir, 'common');
-        fs.mkdirSync(layer);
-        receipt.common = await common(layer, cmake, supervisor, scopeOf(['unit']));
+        for (const tier of ['l0', 'l1']) {
+            const layer = path.join(dir, tier);
+            fs.mkdirSync(layer);
+            receipt[tier] = await units(layer, cmake, supervisor, tier);
+        }
     }
     const from = !delivery && action === '--from';
     if (from && !id) throw Error('Expected --from OWNER');
@@ -291,13 +305,14 @@ async function main() {
     let targets;
     let options = rest;
     if (app) targets = products([app]);
-    else if (action === 'l1' || action === 'l2') {
-        targets = action === 'l2' && (whole || !rest.length) ? 'all' : products(whole ? [] : rest);
+    else if (action === 'l2' || action === 'l3') {
+        targets = whole || !rest.length ? 'all' : products(rest);
+        if (action === 'l2' && targets.includes('host')) throw Error('Use L0 for exe-nxvm units');
         options = [];
     } else if (action === 'small' || action === 'full') {
         if (rest.length) targets = whole ? 'all' : products(rest);
         options = [];
-    } else if (action === 'checks' && whole) options = [];
+    }
     const scope = staged && action !== 'test' ? null :
         scopeOf(app || from || staged ? args : [action, ...options], !app && !from && !staged);
     receipt.scope = scope;

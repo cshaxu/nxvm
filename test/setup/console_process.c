@@ -46,6 +46,15 @@ static lib_bool test_console_has_text(HANDLE output, const char *text)
     lib_size length;
 
     if (!GetConsoleScreenBufferInfo(output, &info)) return LIB_FALSE;
+    /* A result can precede Console reactivation. Only issue the next
+     * command after the new monitor prompt reaches the input cursor. */
+    if (!info.dwCursorPosition.X) return LIB_FALSE;
+    COORD prompt = info.dwCursorPosition;
+    DWORD width = prompt.X == 1 ? 1u : 2u;
+    prompt.X -= (SHORT)width;
+    if (!ReadConsoleOutputCharacterA(output, buffer, width, prompt, &read) ||
+        read != width || (width == 1 ? buffer[0] != '-' :
+            (buffer[0] != '>' || buffer[1] != ' '))) return LIB_FALSE;
     length = lib_text_length(text);
     if (length >= sizeof(buffer)) return LIB_FALSE;
     /* Monitor output may already have scrolled outside the visible viewport. */

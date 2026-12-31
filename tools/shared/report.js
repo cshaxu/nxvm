@@ -19,7 +19,7 @@ function times(rows) {
         spanSeconds: seconds(spans.length ? end - spans[0].start : 0) };
 }
 
-function report(dir, requests, widths) {
+function report(dir, requests, widths, proven) {
     const groups = new Map();
     function register(key, task, cases, covers) {
         if (!groups.has(key)) groups.set(key, []);
@@ -30,8 +30,12 @@ function report(dir, requests, widths) {
     const tasks = new Map(requests.map(r => register(layer(r.id, r.group), r.task,
         r.expected.length, r.covers.length)));
     for (const width of widths) {
-        const task = width + '-checks';
-        tasks.set(...register('Checks', task, 0, 0));
+        const task = width + '-audit';
+        tasks.set(...register('gates', task, 0, 0));
+    }
+    for (const { id, name, task, source } of proven) {
+        const [, proof] = register(layer(id, 'unit'), task, 1, 0);
+        Object.assign(proof, { name, status: 'reused', from: path.basename(source) });
     }
     async function measure(task, run) {
         const row = tasks.get(task);

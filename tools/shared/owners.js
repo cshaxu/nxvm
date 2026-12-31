@@ -4,8 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { hash } = require('./publication.js');
 const { apps, backend } = require('./layers.js');
-const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product',
-    'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'ibmpc-hardware', 'ibmpc-machine'];
+const ab = ['lib', 'kvm', 'emulator', 'host', 'x86-debug', 'ibmpc-product'];
+const cd = ['x86-core-base', 'x86-core-soft', 'x86-core-whp', 'ibmpc-hardware', 'ibmpc-machine'];
+const packages = [...ab.filter(name => name !== 'host'), ...cd];
 const profiles = { xt: 'my5160', at: 'my5170', runos: 'runos' };
 
 function owner(id, name, labels) {
@@ -16,7 +17,7 @@ function owner(id, name, labels) {
     if (labels.includes('platform')) return 'platform';
     if (name.startsWith('integration.')) return 'nxvm';
     if (labels.includes('nxvm-whp')) return 'nxvm';
-    if (labels.includes('host')) return 'host';
+    if (labels.includes('host') || labels.includes('exe-nxvm')) return 'host';
     if (labels.includes('repository')) return 'repository';
     const owners = labels.map(l => l.startsWith('dll-') ? backend(l.slice(4)) : l).filter(l => apps.has(l) || packages.includes(l));
     if (owners.length !== 1) throw Error('Unassigned or ambiguous test: ' + id + '/' + name);
@@ -30,7 +31,6 @@ const mutations = new Set(['lib.types-layout-selftest', 'lib.test-boundaries-sel
     'x86-debug.corpus-negative', 'ibmpc-product.corpus-negative']);
 
 function purpose(group, name) {
-    if (group === 'checks') return 'check';
     if (name === 'lib.test-registration' || /-(selftest|negative)$/.test(name)) return 'verifier';
     return group;
 }
@@ -43,7 +43,7 @@ const probes = new Set(['lib.test-registration', 'lib.types-layout-selftest', 'l
 
 // The following source checks read absolute inputs. Their only graph-local
 // state is a disposable verifier sandbox. Never fold executable tests.
-const checks = new Set(['repository.windows-receipts', 'repository.registration-formats',
+const scripts = new Set(['repository.windows-receipts', 'repository.registration-formats',
     'mynes.core.snapshot-fields', 'lib.types-layout', 'lib.test-boundaries',
     ...['line-endings', 'component-headers', 'decoder-80186-ledger',
     'decoder-protected-ledger', 'myob300-desktop-data', 'build-cleanup', 'coverage',
@@ -51,7 +51,8 @@ const checks = new Set(['repository.windows-receipts', 'repository.registration-
 // Source-only scripts consume absolute roots. Preserve every argument and
 // property except the CTest working directory and these private scratch roots.
 const sources = new Set([
-    ...packages.flatMap(p => [p + '.manifest', p + '.test-manifest']),
+    ...[...packages, 'exe-nxvm'].flatMap(p => [p + '.manifest', p + '.test-manifest']),
+    'lib.component-dag-forbidden-include', 'lib.component-dag-relative-include', 'lib.component-dag-unknown-include',
     'x86-core-base.src-manifest', 'x86-core-soft.source-manifest',
     'lib.linux-build-contract', 'lib.component-dag', 'kvm.naming',
     'kvm.test-boundaries', 'kvm.corpus', 'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
@@ -59,7 +60,7 @@ const sources = new Set([
     'x86-core-base.corpus', 'x86-core-base.corpus-negative',
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
     'ibmpc-machine.test-ownership',
-    'ibmpc-hardware.test-ownership', 'ibmpc-hardware.app-test-support-boundary',
+    'ibmpc-hardware.test-ownership', 'repository.app-test-support-boundary', 'repository.test-route-partition',
     'x86-core-soft.cpu/instructions-boundary',
     'x86-core-soft.cpu/host-arithmetic-verifier-negative', 'x86-core-soft.cpu/stack-frame-verifier-negative',
     'ibmpc-hardware.cpu-bus-boundary-negative', 'unit.fdc-boundary-negative',
@@ -71,18 +72,10 @@ const scratch = new Map([
     ['myraidenii.unit.tools.rom-inventory', '/rom-inventory']
 ]);
 
-const fixtureDirs = new Map([
-    ['lib.component-dag-forbidden-include', 'dag'],
-    ['lib.component-dag-relative-include', 'relative'],
-    ['lib.component-dag-unknown-include', 'unknown'],
-    ['lib.component-control-ownership', 'control'],
-    ['kvm.naming-forbidden', 'naming']
-]);
-
 const workDirs = new Map([
     ['unit.nxvm-firmware-embedding', 'test/nxvm-firmware-embedding'],
-    ['ibmpc-hardware.test-route-partition-negative', 'route-partition-probe'],
-    ['ibmpc-hardware.dependency-dag-negative', 'dependency-dag-negative']
+    ['repository.test-route-partition-negative', 'route-partition-probe'],
+    ['repository.dependency-dag-negative', 'dependency-dag-negative']
 ]);
 const probeDirs = new Map([
     ['ibmpc-product.corpus-negative', 'corpus-negative'],
@@ -108,20 +101,18 @@ function equivalence({ name, command, properties }, target) {
     if (scratch.has(name)) {
         work = cwd + scratch.get(name);
         if (command.at(-1) !== work) return;
-    } else if (fixtureDirs.has(name)) {
+    } else if (name === 'kvm.naming-forbidden') {
         // Generated negative inputs are only equivalent with the same
         // complete relative file set and bytes. Never erase a runner path.
-        const root = base + '/fixtures/' + fixtureDirs.get(name);
-        const option = name === 'kvm.naming-forbidden' ? '-DKVM_NAMING_ROOT=' : '-DLIBRARY_ROOT:PATH=';
-        work = option + root;
+        const root = base + '/fixtures/naming';
+        work = '-DKVM_NAMING_ROOT=' + root;
         if (!command.includes(work)) return;
-        if (graph && !fs.existsSync(root)) fixture = fixtureDirs.get(name);
-        else fixture = fs.readdirSync(root, { recursive: true, withFileTypes: true })
+        if (fs.existsSync(root)) fixture = fs.readdirSync(root, { recursive: true, withFileTypes: true })
             .map(entry => {
                 const file = path.join(entry.parentPath, entry.name);
                 return [path.relative(root, file), entry.isDirectory() ? null : hash(file)];
             }).sort();
-    } else if (!checks.has(name)) {
+    } else if (!scripts.has(name)) {
         if (!command.includes('-P')) return;
         if (probes.has(name) && name.startsWith(target + '.')) work = '-DTEST_WORK_DIR=' + base;
         else if (name === 'repository.shared-boundaries') work = '-DTEST_WORK_DIR=' + (graph || cwd) + '/shared-boundaries';
@@ -175,4 +166,4 @@ function independent(row, tests) {
             /^(DEPENDS|FIXTURES_|RESOURCE_|PROCESSORS|RUN_SERIAL)/.test(p.name)));
 }
 
-module.exports = { independent, partition, owner, purpose, mutations, packages, profiles };
+module.exports = { independent, partition, owner, purpose, mutations, packages, profiles, ab, cd };

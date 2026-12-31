@@ -28,7 +28,7 @@ async function readInput(file) {
 const leaf = /^test\/(?:tools\/(?:(?:owners|coverage|partial|impact|application|handoff|publication)\.js|verify_automation\.cmake)|(?:x86-core-(?:base|soft|whp)|ibmpc-hardware|ibmpc-machine)\/MANIFEST\.sha256)$/;
 
 function testInputs(row, leaves) {
-    if (row.owner === 'repository' || row.group === 'checks') {
+    if (row.owner === 'repository' || row.group === 'gate') {
         const gate = row.expected[0].match(/^repository\.(coverage|impact|handoff|publication|owners|application)$/);
         if (!gate) return leaves;
         const names = ['test/tools/' + gate[1] + '.js'];

@@ -167,11 +167,11 @@ function inventory(json, applies = () => true, unitsOnly = false) {
         if (!applies(name, properties)) continue;
         check(/^\S+$/.test(name) && !plan.has(name), 'Invalid or duplicate test ' + name);
         const { DISABLED, LABELS = [] } = Object.fromEntries(properties.map(p => [p.name, p.value]));
-        const classes = LABELS.filter(label => ['unit', 'integration', 'checks', 'governance'].includes(label));
+        const classes = LABELS.filter(label => ['unit', 'integration', 'gate'].includes(label));
         check(classes.length === 1, 'Invalid execution class ' + name);
         const omitted = unitsOnly && classes[0] === 'integration';
         check(!DISABLED && (omitted || (command?.length && fs.statSync(command[0]).isFile())), 'Unavailable test ' + name);
-        const group = classes[0] === 'governance' ? 'checks' : classes[0];
+        const [group] = classes;
         check(!/^(unit|integration)\./.test(name) || name.startsWith(group + '.'), 'Incorrect class ' + name);
         plan.set(name, group);
     }
@@ -181,19 +181,18 @@ function inventory(json, applies = () => true, unitsOnly = false) {
 
 // Use the registered owner, including dedicated XT, AT and RunOS profiles.
 function layer(id, group) {
-    const { profiles, packages } = require('./owners.js');
+    const { profiles, packages, ab } = require('./owners.js');
     const target = profiles[id.slice(4)] || id.split('.')[1];
-    if (packages.includes(target)) {
-        check(group === 'unit', 'Public package requires unit tests: ' + id);
-        return 'Common';
-    }
+    if (packages.includes(target)) check(group === 'unit', 'Public package requires unit tests: ' + id);
     if (target === 'platform') check(group === 'integration', 'Expected platform integration');
-    if (target === 'repository' || group === 'checks') return 'Checks';
-    return group === 'unit' ? 'L1' : 'L2';
+    if (group === 'gate') return 'gates';
+    if (group === 'integration') return 'L3';
+    if (ab.includes(target)) return 'L0';
+    return packages.includes(target) ? 'L1' : 'L2';
 }
 
 function select(graphs, scope) {
-    check(['small', 'integration', 'full', 'common', 'l1', 'l2', 'checks'].includes(scope), 'Invalid scope');
+    check(['small', 'integration', 'full', 'l0', 'l1', 'l2', 'l3'].includes(scope), 'Invalid scope');
     const selected = [];
     for (const [id, plan] of graphs) {
         for (const [name, group] of plan) {

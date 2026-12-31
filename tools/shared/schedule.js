@@ -13,8 +13,10 @@ function resources(row, test) {
         locks.add('cmake-mutations');
     for (const key of test.properties.find(p => p.name === 'RESOURCE_LOCK')?.value || [])
         locks.add(key === 'native_desktop' ? 'desktop' : key);
-    // The portable probes, NXVM private desktop helper and RunOS
-    // use distinct CreateDesktop names. Only shared native UI needs a lease.
+    // Separate desktops isolate input, but overlapping modal loops, window
+    // transitions and native lifecycle probes can stall on this host.
+    if (/\.integration\/(desktop|window|kvm_window_modal)$/.test(name) ||
+        /^runos\.guest-(native|sp2)$/.test(name)) locks.add('window-lifecycle');
     if (/native-(window|console)-smoke|dll-nxvm-test-nxvm-runner-display-cadence/.test(name) ||
         name === 'myraidenii.integration/window') locks.add('desktop');
     // KVM units use fixtures. Their real native drivers declare RESOURCE_LOCK.
@@ -39,7 +41,7 @@ function resources(row, test) {
 // Coalesce short independent probes in one CTest invocation. Never
 // group a native interaction, a ROM session or a linked fixture here.
 function laneKey(row, name, locks) {
-    if (row.group === 'unit') {
+    if (row.group === 'unit' && row.owner !== 'repository') {
         if (mutations.has(name)) return name;
         if (name === 'x86-core-soft.test-types-boundary' || name === 'ibmpc-hardware.test-types-boundary')
             return name;
@@ -105,7 +107,7 @@ function split(requests, registrations, isolated = false) {
 function priority(row, suppliers) {
     if (row.budget) return 8;
     if (row.locks.includes('cmake-mutations')) return 6;
-    if (row.group === 'checks') return 4;
+    if (row.group === 'gate') return 4;
     if (row.group === 'unit') {
         if (['repository', 'mypc110', 'myob300', 'my5160', 'my5170', 'runos'].includes(row.owner)) return 6;
         if (suppliers.has(row.owner)) return 5;

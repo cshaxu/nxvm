@@ -39,10 +39,10 @@ function checkEquivalence() {
 
 function checkSharedBoundaries() {
     const name = 'repository.shared-boundaries';
-    const selected = ['x64-default.repository', 'x86-default.repository'].map(id => ({ id, name, group: 'checks' }));
+    const selected = ['x64-default.repository', 'x86-default.repository'].map(id => ({ id, name, group: 'gate' }));
     const plans = new Map(selected.map(({ id }) => {
         const cwd = root + '/' + id;
-        const properties = [{ name: 'LABELS', value: ['checks', 'repository'] },
+        const properties = [{ name: 'LABELS', value: ['gate', 'repository'] },
             { name: 'WORKING_DIRECTORY', value: cwd }];
         const command = ['cmake', '-DTEST_WORK_DIR=' + cwd + '/shared-boundaries', '-P', 'shared_boundaries.cmake'];
         return [id, new Map([[name, { name, properties, command }]])];
@@ -67,17 +67,17 @@ function checkGenerated() {
         graphs.get(selected[1].id).get(name).command[1] += '/different';
         assert.equal(partition(selected, graphs).length, 2);
     }
-    const name = 'lib.component-dag-relative-include';
-    const selected = ['x64-default.lib', 'x86-default.lib'].map(id => ({ id, name, group: 'unit' }));
+    const name = 'kvm.naming-forbidden';
+    const selected = ['x64-default.kvm', 'x86-default.kvm'].map(id => ({ id, name, group: 'unit' }));
     const files = [];
     const graphs = new Map(selected.map(({ id }) => {
         const cwd = root + '/negative/' + id;
-        const work = cwd + '/fixtures/relative';
+        const work = cwd + '/fixtures/naming';
         fs.mkdirSync(work, { recursive: true });
         files.push(work + '/input.h');
         fs.writeFileSync(files.at(-1), 'original');
-        const command = ['cmake', '-DLIBRARY_ROOT:PATH=' + work, '-P', 'verify.cmake'];
-        const properties = [{ name: 'LABELS', value: ['lib', 'unit'] }, { name: 'WORKING_DIRECTORY', value: cwd }];
+        const command = ['cmake', '-DKVM_NAMING_ROOT=' + work, '-P', 'verify.cmake'];
+        const properties = [{ name: 'LABELS', value: ['kvm', 'unit'] }, { name: 'WORKING_DIRECTORY', value: cwd }];
         return [id, new Map([[name, { name, properties, command }]])];
     }));
     assert.equal(partition(selected, graphs).length, 1);
@@ -124,7 +124,7 @@ async function check() {
     checkEquivalence();
     assert.deepEqual(requests.map(r => r.owner), names);
     const { split } = require('../../tools/shared/schedule.js');
-    const tests = ['runos.guest-native', 'runos.guest-sp2', 'runos.rom', 'runos.control'];
+    const tests = ['runos.guest-dos', 'runos.guest-pci', 'runos.rom', 'runos.control'];
     const graph = 'x64-runos';
     const plan = new Map([[graph, new Map(tests.map(name => [name, {
         name, command: [process.execPath], properties: [{ name: 'LABELS', value: ['runos'] }]
@@ -186,6 +186,10 @@ async function check() {
         cases.set(name, { name, properties });
         return split([{ ...rows[0], owner, expected: [name] }], new Map([[id, cases]]))[0].locks;
     };
+    for (const [owner, name] of [['runos', 'runos.guest-native'], ['runos', 'runos.guest-sp2'],
+        ['mypc110', 'mypc110.integration/desktop'], ['nxvm', 'nxvm-whp.integration/window'],
+        ['platform', 'kvm.integration/kvm_window_modal']])
+        assert(resource(owner, name).includes('window-lifecycle'));
     const fixture = 'kvm.window/geometry';
     assert.deepEqual(resource('kvm', fixture), []);
     assert.deepEqual(resource('kvm', fixture, cases.get(probes[1]).properties), ['desktop']);
@@ -224,8 +228,8 @@ async function check() {
         --active;
     });
     const sameTree = split(requests, registrations);
-    const gated = { ...sameTree[0], group: 'checks', task: 'governance' };
-    const audit = { ...gated, task: 'x64-checks', budget: 2, expected: [] };
+    const gated = { ...sameTree[0], group: 'gate', task: 'governance' };
+    const audit = { ...gated, task: 'x64-gates', budget: 2, expected: [] };
     const guestRows = [...work, ...work.map(row => ({ ...row, task: row.task + '-peer' }))];
     await schedule([...guestRows, audit], 8, async row => {
         if (row.task === audit.task) {
