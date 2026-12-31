@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S47 Windows qualification performance
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S46 P2. S47 through S56 in order with parallel preparation. |
+| Admission And Approval | Owner approved standalone Windows throughput work following App migration. |
+| Objective | S47 identity, S48 timings, S49 isolation, S50 portable leases, S51 Window overlap, S52 prerequisites, S53 build, S54 profile isolation, S55 I/O, S56 three full runs. |
+| Non-goals | No Linux, timeout relaxation, missing tests or previous-run credit. |
+| Reference Baseline | fa8914c034. |
+| Candidate Proposal | Direct owner approval after S46. |
+| Files And ABI Surface | Shared scheduling and owner tests, NXVM desktop probe and evidence. No ABI change. |
+| Applicable Rules | Product reading sets, architecture, coding, execution and documentation. |
+| Verification | Windows delivery full all three times, all original proofs, hashes, remote. |
+| Expected Markers | 1626 obligations including 163 L3, seven desktop checkpoints. |
+| Asset Needs | Existing approved Windows fixtures. |
+| Reporting Requirements | Eight quality checks, timing and platform limits. |
+| Stop Conditions | Missing proof or unsafe publication. |
+| Exit Criteria | Windows acceptance and clean pushed tree. |
+| Original Owner Request | Restore Windows full qualification below 200 seconds. |
+| Similar-Issue Sweep | Selectors, manifests, gates, tests, ownership and delivery. |
 
 ### M5 Td S226 App path ownership
 
