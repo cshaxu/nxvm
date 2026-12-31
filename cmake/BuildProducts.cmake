@@ -357,6 +357,7 @@ endif()
 if(NOT CONFIGURE_ONLY AND (QUALIFY OR PACKAGE_ONLY) AND PRODUCT MATCHES "^(all|common)$")
     # These isolated graphs supply commands only. No CTest invocation
     # consumes their scratch directories or rewritten registrations.
+    set(inspect_packages ON)
     foreach(arch IN LISTS widths)
         foreach(pkg IN LISTS packages)
             if((TIER STREQUAL "l1" AND NOT pkg IN_LIST cd) OR (TIER STREQUAL "l0" AND pkg IN_LIST cd) OR
