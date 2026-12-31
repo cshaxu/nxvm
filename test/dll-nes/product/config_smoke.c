@@ -20,14 +20,13 @@ int main(void)
         request.ini_path = names[i];
         lib_test_assert(dll_nes_product_config_parse(&request, &config));
         lib_test_assert(!lib_text_compare((const char *)config.rom_path, expected[i]));
-        lib_test_assert(config.console_control &&
-            !config.initial_full_screen);
+        lib_test_assert(request.console_control == -1 && request.initial_full_screen == -1);
     }
     request.console_control = 0;
     pairs[1].value = "D:\\game.nes";
     lib_test_assert(dll_nes_product_config_parse(&request, &config));
     lib_test_assert(!lib_text_compare((const char *)config.rom_path, "D:\\game.nes"));
-    lib_test_assert(!config.console_control);
+    lib_test_assert(!request.console_control);
     pairs[1].value = "D:game.nes";
     lib_test_assert(!dll_nes_product_config_parse(&request, &config));
     pairs[1].value = "d:";
@@ -56,7 +55,7 @@ int main(void)
     request.console_control = 1;
     request.initial_full_screen = 1;
     lib_test_assert(dll_nes_product_config_parse(&request, &config));
-    lib_test_assert(!config.rom_path[0] && config.console_control && config.initial_full_screen);
+    lib_test_assert(!config.rom_path[0] && request.console_control && request.initial_full_screen);
     request.argc = 2;
     lib_test_assert(!dll_nes_product_config_parse(&request, &config));
     return 0;

@@ -12,20 +12,13 @@
 #include "lib/storage/medium_interface.h"
 #include "lib/types/file_interface.h"
 
-#define DLL_NES_PRODUCT_COMPOSITION_WINDOW_TITLE_CAPACITY 256u
-
 typedef struct dll_nes_product_composition
 {
     dll_nes_machine_driver *driver;
     dll_nes_product_command_context command;
     lib_u8 startup_rom_path[DLL_NES_PRODUCT_CONFIG_PATH_CAPACITY];
     lib_u8 battery_path[DLL_NES_PRODUCT_CONFIG_PATH_CAPACITY];
-    lib_u8 running_window_title[DLL_NES_PRODUCT_COMPOSITION_WINDOW_TITLE_CAPACITY];
-    lib_u8 paused_window_title[DLL_NES_PRODUCT_COMPOSITION_WINDOW_TITLE_CAPACITY];
-    lib_u8 graphics_console_status[EMULATOR_SESSION_TEXT_CAPACITY];
     const nxvm_backend_product *product;
-    lib_bool console_control;
-    lib_bool initial_full_screen;
 } dll_nes_product_composition;
 
 static lib_bool dll_nes_product_battery_path(const lib_u8 *rom_path, lib_u8 *out_path,
@@ -155,40 +148,22 @@ static lib_status dll_nes_product_composition_configure(void *opaque,
     composition->command.media_context = composition;
     composition->command.set_media = dll_nes_product_composition_set_media;
     *out_options = (emulator_session_options){
-        .console_control = composition->console_control,
         .command = {
             .context = &composition->command.monitor,
-            .open = emulator_product_monitor_provider_open,
             .reject_line = emulator_product_monitor_provider_reject_line,
             .submit_line = dll_nes_product_command_submit_line,
             .handle_window_close = dll_nes_product_command_handle_window_close,
             .handle_hotkey = dll_nes_product_command_handle_hotkey,
             .note_runtime = dll_nes_product_composition_note_runtime}};
 
-    composition->product->show_machine(composition->product->machine, LIB_FALSE);
     kvm_base_hotkey_registry hotkeys;
 
     kvm_base_hotkey_registry_initialize(&hotkeys);
     if (kvm_base_hotkey_registry_register(&hotkeys,
         &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
-    if (emulator_product_monitor_format_window_titles(composition->product->name,
-            (char *)composition->running_window_title,
-            sizeof(composition->running_window_title),
-            (char *)composition->paused_window_title,
-            sizeof(composition->paused_window_title)) != LIB_STATUS_OK ||
-        emulator_product_monitor_format_window_status(composition->product->name, composition->command.monitor.hotkeys,
-            (char *)composition->graphics_console_status,
-            sizeof(composition->graphics_console_status)) != LIB_STATUS_OK)
-        return LIB_STATUS_LIMIT_EXCEEDED;
-    out_options->presentation = (emulator_session_presentation_options){
-        .kvm = {.display = composition->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE,
-                .window.full_screen = composition->initial_full_screen,
-                .window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
-        .running_window_title = (const char *)composition->running_window_title,
-        .paused_window_title = (const char *)composition->paused_window_title,
-        .graphics_console_status_text = (const char *)composition->graphics_console_status};
-    return LIB_STATUS_OK;
+    return composition->product->present(composition->product, out_options, &hotkeys,
+        (nxvm_backend_policy){.default_console_control = LIB_TRUE});
 }
 
 lib_i32 dll_nes_product_composition_run(const dll_nes_product_startup_config *config, const nxvm_backend_product *product)
@@ -214,8 +189,6 @@ lib_i32 dll_nes_product_composition_run(const dll_nes_product_startup_config *co
     }
     composition->command.cartridge_present = config->rom_path[0] != '\0';
     composition->product = product;
-    composition->console_control = config->console_control;
-    composition->initial_full_screen = config->initial_full_screen;
     if (composition->command.cartridge_present)
         lib_memory_copy(composition->startup_rom_path, config->rom_path,
                         lib_text_length((const char *)config->rom_path) + 1u);

@@ -7,8 +7,6 @@
 
 typedef struct dll_nes_product_startup_config {
     lib_u8 rom_path[DLL_NES_PRODUCT_CONFIG_PATH_CAPACITY];
-    lib_bool console_control;
-    lib_bool initial_full_screen;
 } dll_nes_product_startup_config;
 
 lib_bool dll_nes_product_config_parse(const nxvm_backend_request *request,

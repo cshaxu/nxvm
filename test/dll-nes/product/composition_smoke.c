@@ -2,16 +2,11 @@
 
 #include "product/composition.h"
 
-static void dll_nes_test_product_machine(const char *name, lib_bool whp)
-{
-    lib_test_assert(*name && !whp);
-}
-
 int main(void)
 {
     const nxvm_backend_product product = {
         .name = "NXVM test", .banner = "Test banner", .build_timestamp = "stamp",
-        .machine = "fixture", .show_machine = dll_nes_test_product_machine
+        .machine = "fixture"
     };
     dll_nes_product_startup_config config = { .rom_path = "mynes-no-such-startup-rom.nes" };
 

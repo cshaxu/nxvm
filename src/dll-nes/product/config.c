@@ -8,10 +8,7 @@ lib_bool dll_nes_product_config_parse(const nxvm_backend_request *request,
     dll_nes_product_startup_config *out_config)
 {
     if (request->argc != 1) return LIB_FALSE;
-    dll_nes_product_startup_config config = {
-        .console_control = request->console_control != 0,
-        .initial_full_screen = request->initial_full_screen == 1
-    };
+    dll_nes_product_startup_config config = {0};
     for (lib_size i = 0; i < request->count; ++i) {
         const nxvm_backend_pair *pair = &request->pairs[i];
         if (lib_text_compare(pair->section, "nes")) continue;
