@@ -3599,3 +3599,28 @@ claim here. The reduced probe still sees both long tails.
 
 No sustained half-rate episode. Both guests miss pacing. Win7
 also misses QPC. No release claim, no new product or test LOC.
+
+P17 deadline review. From each prior Flip request to first B/P,
+count VSync ACK writes. Compare that issue's Flip request to
+the first subsequent S marker. S is after the retrace call on
+the same executor, not a physical VBlank timestamp. Exclude
+the initial partial and any interval without a following scan.
+
+| Guest | ACK count | Intervals | Miss | Last ACK to issue p50/p95 ms | Issue to Flip p50/p95 ms | Median scan margin ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win7 | 1 | 3319 | 1 | 0.250/1.737 | 7.757/8.477 | 7.117 |
+| Win7 | 2 | 133 | 0 | 1.691/3.398 | 7.539/8.100 | 7.038 |
+| Vista | 1 | 3156 | 0 | 0.383/1.526 | 6.937/7.789 | 7.794 |
+| Vista | 2 | 154 | 0 | 0.311/2.443 | 6.805/8.491 | 8.823 |
+
+The remaining 4/40 intervals with more ACKs had no miss after
+issue. This does not count periods skipped before issue as hits.
+
+From observation end to next movement above 30 ms, Win7 had six
+gaps, four containing complete VP counter intervals. No HLT, PM
+read or RTC merge in those four interior samples. Vista had two
+gaps and neither included a merge or HLT in the measured interiors.
+Before move 3873 the 175.3 ms interior held 138.3 ms VP calls,
+79.6 ms VP runtime including 46.6 ms hypervisor and 12933 I/O
+intercepts. Counter scopes overlap. No per-thread readiness or
+pending IRQ timestamps can be inferred from these counters.
