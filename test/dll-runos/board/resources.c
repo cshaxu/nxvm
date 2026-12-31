@@ -1,4 +1,5 @@
 #include "board/resources_interface.h"
+#include "../product/resources_interface.h"
 #include "lib/types/test_interface.h"
 
 #define DLL_RUNOS_TEST_BOARD_COUNT(a) (sizeof(a) / sizeof((a)[0]))
@@ -64,11 +65,10 @@ static void dll_runos_test_board_check_routes(void)
     lib_test_assert(DLL_RUNOS_BOARD_FDC_DMA == 2u && DLL_RUNOS_BOARD_DMA_CASCADE == 4u);
 }
 
-void dll_runos_test_product_host_ports(void);
-
 int main(void)
 {
     dll_runos_test_product_host_ports();
+    dll_runos_test_product_config();
     lib_test_assert(DLL_RUNOS_BOARD_PROFILE_VERSION == 1u);
     dll_runos_test_board_check_memory();
     dll_runos_test_board_check_ports();

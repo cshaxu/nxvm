@@ -1,3 +1,4 @@
+#include "resources_interface.h"
 #include "product/host_ports.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"

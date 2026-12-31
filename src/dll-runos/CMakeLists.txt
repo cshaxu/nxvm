@@ -12,7 +12,8 @@ if(REPOSITORY_BUILD_WHP)
         endif()
     endfunction()
     dll_runos_objects(host-ports product/host_ports.c)
-    dll_runos_objects(product product/main.c product/config.c product/controls.c
+    dll_runos_objects(config product/config.c)
+    dll_runos_objects(product product/main.c product/controls.c
         board/media.c machine/session.c)
     dll_runos_objects(vhd storage/vhd.c)
     dll_runos_objects(scanout machine/scanout.c)
@@ -42,6 +43,7 @@ if(REPOSITORY_BUILD_WHP)
     dll_runos_objects(memory board/pc.c board/ata.c board/video.c)
     set(runos_all_objects $<TARGET_OBJECTS:dll-runos-host-ports-objects>
         $<TARGET_OBJECTS:dll-runos-product-objects>
+        $<TARGET_OBJECTS:dll-runos-config-objects>
         $<TARGET_OBJECTS:dll-runos-vhd-objects>
         $<TARGET_OBJECTS:dll-runos-scanout-objects>
         $<TARGET_OBJECTS:dll-runos-probe-objects>

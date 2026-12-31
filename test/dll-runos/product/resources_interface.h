@@ -1,0 +1,7 @@
+#ifndef DLL_RUNOS_TEST_PRODUCT_RESOURCES_INTERFACE_H
+#define DLL_RUNOS_TEST_PRODUCT_RESOURCES_INTERFACE_H
+
+void dll_runos_test_product_host_ports(void);
+void dll_runos_test_product_config(void);
+
+#endif

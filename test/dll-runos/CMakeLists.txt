@@ -54,10 +54,11 @@ if(TARGET dll-runos)
         set_tests_properties(runos.${kind} PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     endforeach()
 
-    add_executable(dll-runos-test-resources-check board/resources.c product/host_ports.c
-        $<TARGET_OBJECTS:dll-runos-host-ports-objects>)
+    add_executable(dll-runos-test-resources-check board/resources.c product/host_ports.c product/config.c
+        $<TARGET_OBJECTS:dll-runos-host-ports-objects> $<TARGET_OBJECTS:dll-runos-config-objects>)
     target_include_directories(dll-runos-test-resources-check PRIVATE ../../src/dll-runos)
-    target_link_libraries(dll-runos-test-resources-check PRIVATE cfgmgr32 ibmpc-hardware-board-at)
+    target_link_libraries(dll-runos-test-resources-check PRIVATE cfgmgr32 ibmpc-hardware-board-at
+        lib-storage exe-nxvm-storage lib-base)
     target_compile_options(dll-runos-test-resources-check PRIVATE $<TARGET_PROPERTY:dll-runos-product-objects,COMPILE_OPTIONS>
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
     add_test(NAME runos.resources COMMAND dll-runos-test-resources-check)
