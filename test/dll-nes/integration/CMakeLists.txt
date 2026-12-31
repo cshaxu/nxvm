@@ -43,18 +43,16 @@ target_link_libraries(dll-nes-test-integration-ppu-timing-rom PRIVATE dll-nes-te
 add_test(NAME mynes.integration.ppu-timing-rom-smoke COMMAND dll-nes-test-integration-ppu-timing-rom)
 
 if(WIN32)
-    add_executable(dll-nes-test-integration-native-window native_window_smoke.c
-        ../../../src/exe-nxvm/product.c)
+    add_executable(dll-nes-test-integration-native-window native_window_smoke.c native_host.c)
     target_link_libraries(dll-nes-test-integration-native-window PRIVATE dll-nes-product dll-nes-machine-driver
-        emulator-product emulator-machine emulator-session lib-storage lib-base)
+        exe-nxvm-product emulator-machine emulator-session lib-storage lib-base)
     add_test(NAME mynes.integration.native-window-smoke COMMAND dll-nes-test-integration-native-window)
     # This test creates a native Window and samples its composed client pixels.
     # It is a desktop integration check, not a headless automatic unit gate.
 
-    add_executable(dll-nes-test-integration-native-console native_console_smoke.c
-        ../../../src/exe-nxvm/product.c)
+    add_executable(dll-nes-test-integration-native-console native_console_smoke.c native_host.c)
     target_link_libraries(dll-nes-test-integration-native-console PRIVATE dll-nes-product dll-nes-machine-driver
-        emulator-product emulator-machine emulator-session lib-storage lib-base)
+        exe-nxvm-product emulator-machine emulator-session lib-storage lib-base)
     add_test(NAME mynes.integration.native-console-smoke COMMAND dll-nes-test-integration-native-console)
     # It drives and samples a native Console; keep it with the other
     # desktop-composition checks rather than the headless automatic suite.

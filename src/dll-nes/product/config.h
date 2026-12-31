@@ -1,7 +1,7 @@
 #ifndef DLL_NES_PRODUCT_CONFIG_H
 #define DLL_NES_PRODUCT_CONFIG_H
 
-#include "nxvm_backend_interface.h"
+#include "exe-nxvm/nxvm_backend_interface.h"
 
 #define DLL_NES_PRODUCT_CONFIG_PATH_CAPACITY 1024u
 

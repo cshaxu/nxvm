@@ -1,4 +1,4 @@
-#include "exe-nxvm/product_interface.h"
+#include "emulator/product/composition_interface.h"
 #include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
@@ -22,7 +22,6 @@ typedef struct dll_nes_test_integration_native_console_fixture
     dll_nes_machine_driver *driver;
     emulator_machine *machine;
     emulator_session *session;
-    dll_nes_product_command_context command;
     HANDLE session_thread;
     lib_i32 session_result;
 } dll_nes_test_integration_native_console_fixture;
@@ -245,12 +244,11 @@ static void dll_nes_test_integration_wait_for_changed_image(HANDLE input, HANDLE
     lib_test_assert(!"native Console did not present changed text cells");
 }
 
-int main(void)
+lib_i32 emulator_product_run(const emulator_product_definition *definition)
 {
     dll_nes_test_integration_native_console_fixture fixture = {0};
     emulator_machine_driver driver;
-    emulator_session_options session_options;
-    kvm_base_hotkey_registry hotkeys;
+    emulator_session_options session_options = {0};
     dll_nes_test_integration_console_image idle;
     HANDLE input;
     HANDLE output;
@@ -271,27 +269,10 @@ int main(void)
     lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &fixture.machine) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_set_removable_media(fixture.machine, DLL_NES_TEST_INTEGRATION_FIXTURE_PATH,
                                               LIB_STORAGE_MEDIUM_READONLY));
-    dll_nes_product_command_initialize(&fixture.command, fixture.machine, LIB_TRUE);
-    session_options = (emulator_session_options){
-        .initial_state = EMULATOR_SESSION_MACHINE_STOPPED,
-        .console_control = LIB_TRUE,
-        .machine = fixture.machine,
-        .command = {
-            .context = &fixture.command.monitor,
-            .open = emulator_product_monitor_provider_open,
-            .reject_line = emulator_product_monitor_provider_reject_line,
-            .submit_line = dll_nes_product_command_submit_line,
-            .handle_hotkey = exe_nxvm_pause,
-            .note_runtime = dll_nes_product_command_note_runtime}};
-    kvm_base_hotkey_registry_initialize(&hotkeys);
-    lib_test_assert(kvm_base_hotkey_registry_register(&hotkeys,
-        &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
-    session_options.presentation = (emulator_session_presentation_options){
-        .publisher = &publisher,
-        .kvm = {.window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
-        .running_window_title = "MyNes native Console smoke (Running)",
-        .paused_window_title = "MyNes native Console smoke (Paused)",
-        .graphics_console_status_text = "NES video requires a window."};
+    lib_test_assert(definition->configure(definition->context, fixture.machine, &session_options) == LIB_STATUS_OK);
+    session_options.initial_state = EMULATOR_SESSION_MACHINE_STOPPED;
+    session_options.machine = fixture.machine;
+    session_options.presentation.publisher = &publisher;
     lib_test_assert(emulator_session_create(&session_options, &fixture.session) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(fixture.machine, dll_nes_test_integration_state_sink, &fixture);
     emulator_machine_set_frame_sink(fixture.machine, dll_nes_test_integration_frame_sink, &fixture);
