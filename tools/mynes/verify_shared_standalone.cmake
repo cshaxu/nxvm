@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Temp.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
 if(NOT ARCHITECTURE MATCHES "^(x64|x86)$")
     message(FATAL_ERROR "ARCHITECTURE must be x64 or x86")
 endif()
