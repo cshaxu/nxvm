@@ -532,3 +532,54 @@ discovery 36.774, execution 405.829 and finish 4.883. Overlapping layer
 seconds Common 1190 in 149.791, Checks 41 in 70.015, L1 228 in 34.521
 and L2 163 in 265.114. Archived 28 runs. Current output empty.
 Unrelated rc232-m0 retained. P5 records closure and remote check.
+
+### M5 T623 S10 AB consumer import
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S9 P5. |
+| Admission And Approval | Owner requested latest SoftPC AB and two-slot audit. |
+| Objective | Use main graph consumers and retire stale nested build scheduling. |
+| Non-goals | No S6 host ownership, ABI, local INI, CD implementation or Linux changes. |
+| Reference Baseline | NXVM 87214588a9 and SoftPC 67da0f8a75d07a951fc789a902249bbaf00aa7d8. |
+| Candidate Proposal | Direct owner request after S9 timing review. |
+| Files And ABI Surface | Shared AB source and test pairs, build and verification receivers. No ABI change. |
+| Applicable Rules | NXVM reading set, source policy, execution, coding, architecture and documentation. |
+| Verification | Compare ten trees, inspect link and negative probes, four-slot isolated Windows full all. |
+| Expected Markers | Main graph consumer checks, all four layers and installed hashes. |
+| Asset Needs | Existing authorized Windows inputs for host and all DLL profiles. |
+| Reporting Requirements | Ownership, probe replacement, time, failures and remote. |
+| Stop Conditions | Lost coverage, unsafe release, peer drift or ambiguous ownership. |
+| Exit Criteria | Verified import, consumer acceptance and reviewed delivery. |
+| Original Owner Request | Import SoftPC AB and explain two-slot reservations. |
+| Similar-Issue Sweep | Check all package registrations, caches, resource locks and scheduling tests. |
+
+## S10 closure
+
+NXVM e9c455d8f7 admitted this stage. Td S218 separately withdrew the O
+volume reserve. Shared 065af0fddf imported SoftPC
+67da0f8a75d07a951fc789a902249bbaf00aa7d8 and adapted receivers.
+Shared 9365a9cc55 published 16 Windows images. Both pushed and verified.
+All 431 tracked files across ten trees match. No production C/H, ABI,
+S6 ownership, license, guest media or local INI change. No Linux build.
+
+- Retired four nested consumers per width, their cache injection, task
+  priorities, two consumer locks and corresponding two-slot reservations.
+  Only repository.coverage reserves two for simultaneous isolated children.
+  Main graph links, independent headers, Hotkey maps, two rejection tests
+  and separate policy coverage replace the old consumers. No sibling input.
+- ef021a0b failed repository.shared-boundaries. After owner authorization,
+  accept only the two exact forbidden-link registrations in their own
+  CMakeLists. Three additional misuse cases and the existing probe passed.
+  The probe exposed the changed Lib vocabulary signature. Adapted Core
+  Base, WHP test and mixed host receivers with their checked token streams
+  and updated the Base manifest. b707bea4 refused stale build recovery.
+- Four isolated Windows slots, delivery full all b832b5c4, publication
+  6d2b5518, 385.459 seconds including build 18.378, discovery 1.249 and
+  tests 346.285. Common 1188, Checks 41, L1 228, L2 163 passed. Of 1620,
+  1529 ran and 91 used same-run evidence. JUnit confirms both widths
+  executed x86-debug.forbidden-link, ibmpc-product.forbidden-link and
+  ibmpc-product.hotkey_policy. S9 tests took 405.829 seconds under
+  different cache conditions. No isolated causal speedup claim.
+- Installed SHA-256 values verified. Archived eleven runs, emptied current,
+  retained unrelated rc232-m0. P4 records S10 closure. T623 stays open.
