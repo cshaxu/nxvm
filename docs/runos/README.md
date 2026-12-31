@@ -210,13 +210,13 @@ tools\test.cmd app runos
 For the documentation check alone use
 `cmake -P tools/runos/check.cmake`. No compiler or guest media is needed.
 
-For T2 qualification only, run build/.ninja/gcc-x64-release/test/dll-runos/dll-runos-test-control-check.exe --qualify in isolation. Routine tests use one functional pair.
+For T2 qualification only, run build/.ninja/gcc-x64-release/test/app-runos/app-runos-test-control-check.exe --qualify in isolation. Routine tests use one functional pair.
 
 ### Owner-media checks
 
 Stage nxvm64.exe and runoswhp.dll with the runos firmware subdirectory.
 Select dos.vhd in Overlay mode in the private nxvm.ini.
-Run dll-runos-test-native-check.exe with the absolute path to the staged nxvm64.exe.
+Run app-runos-test-native-check.exe with the absolute path to the staged nxvm64.exe.
 It reads the Windows console after ver, scrolling and cls, checks Window
 pixels, checks capture release by CAM and focus loss, types Ver across a Shift focus reset in Window, verifies each painted letter and the restored Console line, executes the command, requests a DOS reboot via Ctrl+Alt+D,
 pauses and exits.
@@ -242,9 +242,9 @@ Confirm the source interactively. Preserve the source partition on
 every boot. Leave existing installed samples and the other guest's
 firmware profile unchanged. Use winxp_installed.vhd for desktop trials.
 
-For VGA graphics, run Node on test/dll-runos/integration/product/graphics.cjs from a scratch directory with the DLL, dll-runos-test-native-check.exe and nxvm64.exe paths in order. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
+For VGA graphics, run Node on test/app-runos/integration/product/graphics.cjs from a scratch directory with the DLL, app-runos-test-native-check.exe and nxvm64.exe paths in order. NASM creates a COM fixture on a disposable clone. The guest checks AUX motion and left press and release. The native test checks red, green and blue bands in the Window and returns to DOS with Space. No host pointer injection or installed mouse driver is required.
 
-For pre-NT qualification run Node on test/dll-runos/integration/product/qualify.cjs from a scratch directory with the DLL, an unused second argument and nxvm64.exe. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size.
+For pre-NT qualification run Node on test/app-runos/integration/product/qualify.cjs from a scratch directory with the DLL, an unused second argument and nxvm64.exe. The COM checks arithmetic, memory, I/O progress and disk data before entering a keyboard loop and masked halt. The controller pauses, resets and verifies the file size.
 
 ### Windows 2000 Professional SP2 OEM preview
 

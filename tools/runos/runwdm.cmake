@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.24)
 find_program(RUNOS_CL32 cl REQUIRED)
 include("${CMAKE_CURRENT_LIST_DIR}/addon.cmake")
 get_filename_component(bin "${RUNOS_CL32}" DIRECTORY)
-set(src "${CMAKE_CURRENT_LIST_DIR}/../../src/dll-runos/addon/wddm")
+set(src "${CMAKE_CURRENT_LIST_DIR}/../../src/app-runos/addon/wddm")
 if(RUNOS_NT STREQUAL "vista")
     set(nt 0x0600)
     # WDK 7.1 Vista displib requires revision 1053 even on Vista RTM.
@@ -50,7 +50,7 @@ execute_process(COMMAND "${bin}/link.exe" /nologo /dll /entry:DllMain@12 /subsys
 configure_file("${src}/runwdm.inf" "${out}/runwdm.inf" @ONLY NEWLINE_STYLE CRLF)
 
 if(RUNOS_VERIFY_ADDON)
-    set(test "${CMAKE_CURRENT_LIST_DIR}/../../test/dll-runos/addon/wddm")
+    set(test "${CMAKE_CURRENT_LIST_DIR}/../../test/app-runos/addon/wddm")
     execute_process(COMMAND "${RUNOS_CL32}" ${common} "${test}/entry.c"
         WORKING_DIRECTORY "${out}" COMMAND_ERROR_IS_FATAL ANY)
     foreach(check IN ITEMS allocation mode runtime transfer)

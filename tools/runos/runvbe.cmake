@@ -5,7 +5,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/addon.cmake")
 execute_process(COMMAND "${CC32}" -print-file-name=libvideoprt.a
     OUTPUT_VARIABLE port OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
 get_filename_component(lib "${port}" DIRECTORY)
-set(src "${CMAKE_CURRENT_LIST_DIR}/../../src/dll-runos/addon/winnt")
+set(src "${CMAKE_CURRENT_LIST_DIR}/../../src/app-runos/addon/winnt")
 set(out "${CMAKE_CURRENT_BINARY_DIR}/runvbe")
 file(MAKE_DIRECTORY "${out}")
 execute_process(COMMAND "${CC32}" -I "${CMAKE_CURRENT_LIST_DIR}/../../src" -isystem "${lib}/../include/ddk"
@@ -27,7 +27,7 @@ configure_file("${src}/runcom.inf" "${out}/runcom.inf" @ONLY NEWLINE_STYLE CRLF)
 set(check "")
 if(RUNOS_VERIFY_ADDON)
     execute_process(COMMAND "${CC32}" ${runos_addon_flags} ${runos_addon_gui}
-        -o "${out}/check.exe" "${CMAKE_CURRENT_LIST_DIR}/../../test/dll-runos/integration/addon/viewport.c"
+        -o "${out}/check.exe" "${CMAKE_CURRENT_LIST_DIR}/../../test/app-runos/integration/addon/viewport.c"
         -lshell32 -luser32 -ladvapi32 -lkernel32 COMMAND_ERROR_IS_FATAL ANY)
     set(check --check)
 endif()

@@ -1,0 +1,6 @@
+#ifndef APP_RUNOS_TEST_BOARD_USB_SERIAL_INTERFACE_H
+#define APP_RUNOS_TEST_BOARD_USB_SERIAL_INTERFACE_H
+
+void app_runos_test_board_check_usb_serial(void);
+
+#endif

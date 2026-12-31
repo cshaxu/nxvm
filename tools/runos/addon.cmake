@@ -4,7 +4,7 @@ set(runos_addon_flags -Os -ffreestanding -nostdlib -Wall -Werror -std=c11)
 set(runos_addon_gui -Wl,--subsystem,windows:5.00,--entry,_start@0,--strip-all,--no-insert-timestamp)
 
 function(runos_pack_addon output)
-    set(src "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../src/dll-runos/addon/winnt")
+    set(src "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../src/app-runos/addon/winnt")
     execute_process(COMMAND "${CC32}" -I "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../src"
         ${runos_addon_flags} ${runos_addon_gui}
         -o "${output}/runguest.exe" "${src}/runguest.c" "${src}/../common/vbe.c"

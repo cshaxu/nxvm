@@ -7,7 +7,7 @@ static int emit(FILE *out, const char *name, ID3DBlob *code)
 {
     const BYTE *data = code->lpVtbl->GetBufferPointer(code);
     const SIZE_T size = code->lpVtbl->GetBufferSize(code);
-    fprintf(out, "static const BYTE dll_runos_machine_%s[] = {", name);
+    fprintf(out, "static const BYTE app_runos_machine_%s[] = {", name);
     for (SIZE_T i = 0; i < size; ++i)
         fprintf(out, "%s%u,", i % 24 ? "" : "\n    ", (unsigned)data[i]);
     fputs("\n};\n", out);

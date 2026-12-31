@@ -1,0 +1,7 @@
+#ifndef APP_RUNOS_TEST_PRODUCT_RESOURCES_INTERFACE_H
+#define APP_RUNOS_TEST_PRODUCT_RESOURCES_INTERFACE_H
+
+void app_runos_test_product_host_ports(void);
+void app_runos_test_product_config(void);
+
+#endif

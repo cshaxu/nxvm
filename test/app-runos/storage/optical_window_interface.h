@@ -1,0 +1,6 @@
+#ifndef APP_RUNOS_TEST_STORAGE_OPTICAL_WINDOW_INTERFACE_H
+#define APP_RUNOS_TEST_STORAGE_OPTICAL_WINDOW_INTERFACE_H
+
+void app_runos_test_storage_check_optical_window(void);
+
+#endif
