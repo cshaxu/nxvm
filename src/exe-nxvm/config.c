@@ -19,12 +19,11 @@ static lib_bool exe_nxvm_backend_name(const char *name)
     return LIB_TRUE;
 }
 
-static const char *exe_nxvm_option(lib_i32 *option, const char *value,
-    const char *off, const char *on)
+static const char *exe_nxvm_option(lib_i32 *option, const char *value)
 {
     if (*option != -1) return "duplicate option";
-    if (!lib_text_compare(value, off)) *option = 0;
-    else if (!lib_text_compare(value, on)) *option = 1;
+    if (!lib_text_compare(value, "0")) *option = 0;
+    else if (!lib_text_compare(value, "1")) *option = 1;
     else return "unexpected value";
     return LIB_NULL;
 }
@@ -38,12 +37,10 @@ static const char *exe_nxvm_setting(exe_nxvm_config *config, const char *key, co
         config->backend = value;
         return LIB_NULL;
     }
-    if (!lib_text_compare(key, "display"))
-        return exe_nxvm_option(&request->display, value, "console", "window");
     if (!lib_text_compare(key, "console_control"))
-        return exe_nxvm_option(&request->console_control, value, "0", "1");
+        return exe_nxvm_option(&request->console_control, value);
     if (!lib_text_compare(key, "initial_full_screen"))
-        return exe_nxvm_option(&request->initial_full_screen, value, "0", "1");
+        return exe_nxvm_option(&request->initial_full_screen, value);
     return "unknown option";
 }
 
@@ -129,7 +126,7 @@ lib_status exe_nxvm_config_load(exe_nxvm_config *config, lib_i32 argc, char **ar
     config->request = (nxvm_backend_request){
         .argc = argc, .argv = argv, .directory = config->directory,
         .ini_path = config->ini_path, .pairs = config->pairs,
-        .console_control = -1, .display = -1, .initial_full_screen = -1
+        .console_control = -1, .initial_full_screen = -1
     };
     status = lib_storage_file_read_text(config->ini_path, EXE_NXVM_CONFIG_MAX_BYTES,
         &config->document);

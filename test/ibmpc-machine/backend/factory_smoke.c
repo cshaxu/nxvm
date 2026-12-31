@@ -98,7 +98,7 @@ lib_i32 main(void)
 {
     ibmpc_product_ui_options ui = {0};
     const ibmpc_machine_backend_request display = {
-        .console_control = 1, .window = LIB_TRUE, .full_screen = LIB_TRUE
+        .console_control = 1, .full_screen = LIB_TRUE
     };
     if (ibmpc_machine_backend_configure_ui(&display, &ui) != LIB_STATUS_OK ||
         !ui.console_control || ui.kvm.display != KVM_TYPES_SESSION_WINDOW ||

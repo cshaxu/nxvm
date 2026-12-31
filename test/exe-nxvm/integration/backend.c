@@ -12,7 +12,7 @@ static lib_i32 exe_nxvm_test_integration_launch(const nxvm_backend_request *requ
 {
     const nxvm_backend_pair *pairs = request->pairs;
     if (request->argc != 2 || lib_text_compare(request->argv[1], "fixture action") ||
-        request->console_control != 0 || request->display != 1 ||
+        request->console_control != 0 ||
         request->initial_full_screen != 1 || request->count != 2u ||
         lib_text_compare(pairs[0].section, "extension") || pairs[0].key ||
         lib_text_compare(pairs[1].section, "extension") ||

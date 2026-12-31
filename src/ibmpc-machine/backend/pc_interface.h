@@ -24,7 +24,6 @@ static inline lib_i32 ibmpc_machine_backend_pc_run(const nxvm_backend_request *l
     if (ibmpc_machine_backend_ini_apply(&settings, launch->ini_path, launch->ini_path,
             &request) != LIB_STATUS_OK) return 2;
     request.console_control = launch->console_control == 1;
-    request.window = launch->display == 1;
     request.full_screen = launch->initial_full_screen == 1;
     return ibmpc_machine_backend_run(launch->product, &request, binding);
 }

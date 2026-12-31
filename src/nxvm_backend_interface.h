@@ -31,9 +31,8 @@ typedef struct nxvm_backend_request {
     const char *ini_path;
     const nxvm_backend_pair *pairs;
     lib_size count;
-    /* -1 means unspecified. Display selects console (0) or window (1). */
+    /* -1 means unspecified. */
     lib_i32 console_control;
-    lib_i32 display;
     lib_i32 initial_full_screen;
 } nxvm_backend_request;
 
@@ -49,7 +48,7 @@ _Static_assert(sizeof(NXVM_BACKEND_ABI) <= sizeof(((nxvm_backend_descriptor *)0)
     "ABI revision must include the terminator");
 _Static_assert(sizeof(nxvm_backend_pair) == 3 * sizeof(void *) &&
     sizeof(nxvm_backend_product) == 6 * sizeof(void *) &&
-    sizeof(nxvm_backend_request) == (sizeof(void *) == 8 ? 72 : 40) &&
+    sizeof(nxvm_backend_request) == (sizeof(void *) == 8 ? 64 : 36) &&
     offsetof(nxvm_backend_request, pairs) == 5 * sizeof(void *) &&
     sizeof(nxvm_backend_descriptor) == (sizeof(void *) == 8 ? 56 : 40) &&
     offsetof(nxvm_backend_descriptor, identity) == (sizeof(void *) == 8 ? 32 : 28),

@@ -23,7 +23,7 @@ function nesProduct(file) {
     const config = path.join(work, 'nxvm.ini');
     fs.copyFileSync(host, exe);
     fs.copyFileSync(binary, dll);
-    const vm = '[common]\nbackend=' + path.basename(binary) + '\ndisplay=window\nconsole_control=1\n';
+    const vm = '[common]\nbackend=' + path.basename(binary) + '\nconsole_control=1\n';
     for (const [body, code] of [['[nes]\nunknown=x.nes', 2],
         ['[nes]\nrom=missing.nes', 1]]) {
         fs.writeFileSync(config, vm + body);

@@ -50,7 +50,7 @@ static void exe_nxvm_test_valid(void)
     char *argv[] = {"host", "opaque"};
     exe_nxvm_test_document =
         "\xef\xbb\xbf; comment\r\n[empty]\n[common]\nbackend = \"custom.DLL\"\n"
-        "console_control=0\ndisplay=console\ninitial_full_screen=1\n"
+        "console_control=0\ninitial_full_screen=1\n"
         "[extension]\nbackend=\"custom # data\"\n[other]\nbackend=\n";
     for (lib_size i = 0; i < sizeof(roots) / sizeof(roots[0]); ++i) {
         exe_nxvm_test_directory = roots[i].directory;
@@ -64,7 +64,7 @@ static void exe_nxvm_test_valid(void)
             !lib_text_compare_n(request->directory, roots[i].path, prefix));
         lib_test_assert(request->argc == 2 && request->argv == argv);
         lib_test_assert(!lib_text_compare(config.backend, "custom.DLL"));
-        lib_test_assert(request->console_control == 0 && request->display == 0 &&
+        lib_test_assert(request->console_control == 0 &&
             request->initial_full_screen == 1);
         const nxvm_backend_pair *pairs = request->pairs;
         lib_test_assert(request->count == 5u && !lib_text_compare(pairs[0].section, "empty"));
@@ -78,7 +78,7 @@ static void exe_nxvm_test_valid(void)
     exe_nxvm_test_document = "[common]\nbackend=unlisted.dll";
     lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_OK);
     lib_test_assert(!config.request.count && config.request.console_control == -1 &&
-        config.request.display == -1 && config.request.initial_full_screen == -1);
+        config.request.initial_full_screen == -1);
     lib_release(config.document);
 }
 
@@ -88,8 +88,8 @@ static void exe_nxvm_test_invalid(void)
         "", "backend=x.dll", "[common]\n", "[common]\nbackend=x", "[common]\nbackend=.dll",
         "[common]\nbackend=../x.dll", "[common]\nbackend=dir\\x.dll", "[common]\nbackend=C:x.dll",
         "[common]\nbackend=x.dll\n[common]", "[common]\nbackend=x.dll\nbackend=x.dll",
-        "[common]\nbackend=x.dll\nengine=auto", "[common]\nbackend=x.dll\ndisplay=raster",
-        "[common]\nbackend=x.dll\ndisplay=window\ndisplay=console",
+        "[common]\nbackend=x.dll\nengine=auto", "[common]\nbackend=x.dll\ndisplay=console",
+        "[common]\nbackend=x.dll\nconsole_control=0\nconsole_control=1",
         "[common]\nbackend=x.dll\nconsole_control=yes",
         "[common]\nbackend=x.dll\ninitial_full_screen=2",
         "[common]\nbackend=x.dll\n[extension]\n[a]\n[extension]",

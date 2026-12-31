@@ -12,7 +12,6 @@
 typedef struct ibmpc_machine_backend_request {
     lib_u8 file_name[IBMPC_MACHINE_BACKEND_REQUEST_PATH_MAX];
     lib_i32 console_control;
-    lib_bool window;
     lib_bool full_screen;
     lib_u8 floppy[IBMPC_MACHINE_BACKEND_REQUEST_MEDIA_SLOT_COUNT][IBMPC_MACHINE_BACKEND_REQUEST_PATH_MAX];
     lib_u8 fixed_disk[IBMPC_MACHINE_BACKEND_REQUEST_MEDIA_SLOT_COUNT][IBMPC_MACHINE_BACKEND_REQUEST_PATH_MAX];

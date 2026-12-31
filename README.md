@@ -83,7 +83,8 @@ manual-project, Autotools, and Makefile instructions are retired.
 2. In `assets/nxvm.ini` set `[common]` → `backend=default64.dll` and start
    `assets/nxvm64.exe`. For x86 use `default32.dll` with `nxvm32.exe`.
    Choose a matching DLL by its complete filename. WHP requires x64.
-   Keep console_control, display and initial_full_screen in [common].
+   Only backend, console_control and initial_full_screen belong in [common].
+   Start in Console by default. Graphics use Window automatically.
    Keep [default], [5160], [5170], [ob300], [pc110], [runos], [nes] and [raidenii] together.
    Only the selected DLL reads its own section.
    See the [release matrix](docs/rules/EXECUTION.md#required-release-variants).
