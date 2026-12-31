@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S7 SoftPC refresh and verification I/O audit
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Next S after S6 P7. |
+| Admission And Approval | Owner requested an exact import and a repository-wide verification I/O audit. |
+| Objective | Pin the ten SoftPC trees and identify redundant copies, reads and writes. |
+| Non-goals | No unrelated optimization, upstream edits, Linux builds or INI changes. |
+| Reference Baseline | 02a2b3b610. |
+| Candidate Proposal | [Verification I/O](../history/M5-T623-io.md). |
+| Files And ABI Surface | Five public src/test pairs, receiving gates, consumers and Windows artifacts. Preserve S6 host ownership. |
+| Applicable Rules | Product reading sets, execution, architecture, coding, documentation and source policy. |
+| Verification | Compare Git trees and bytes, audit production consumers, four-slot private Windows full all. |
+| Expected Markers | Exact public files, retained coverage and verified receiver hashes. |
+| Asset Needs | Existing Windows inputs. |
+| Reporting Requirements | I/O inventory, eight checks, limitations and remote. |
+| Stop Conditions | Third-party material, lost host behavior or weakened checks. |
+| Exit Criteria | Exact import, reviewed audit and passing delivery. |
+| Original Owner Request | Import SoftPC public trees verbatim and audit copy and repeated I/O patterns. |
+| Similar-Issue Sweep | Public packages, diagnostics, application tests, gates and delivery. |
 
 ### M5 Td S216 Four-slot private Windows execution
 
