@@ -139,14 +139,13 @@ if(TARGET dll-runos)
     shared_register_machine_link_check(x86-core-whp dll-runos)
     shared_register_machine_link_check(x86-core-soft dll-runos-test-soft-check)
 
-    find_program(runos_node node REQUIRED)
     # Manual offline qualification requires owner media and Windows attach rights.
     add_executable(dll-runos-test-native-check EXCLUDE_FROM_ALL integration/product/native.c)
     target_link_libraries(dll-runos-test-native-check PRIVATE lib-base user32 gdi32)
     if(REPOSITORY_QUALIFICATION_DIR)
         foreach(kind IN ITEMS dos graphics qualify pci linear native sp2)
             add_test(NAME runos.guest-${kind}
-                COMMAND "${runos_node}" "${CMAKE_CURRENT_SOURCE_DIR}/integration/product/windows.cjs"
+                COMMAND node "${CMAKE_CURRENT_SOURCE_DIR}/integration/product/windows.cjs"
                     "${kind}" "$<TARGET_FILE:dll-runos>" "$<TARGET_FILE:dll-runos-test-native-check>"
                     "${REPOSITORY_QUALIFICATION_DIR}/runos-${kind}" "${repository_test_host}")
             set_tests_properties(runos.guest-${kind} PROPERTIES
@@ -178,10 +177,10 @@ if(TARGET dll-runos)
     if(TARGET build-unit-tests)
         add_dependencies(build-unit-tests dll-runos-test-vhd-check)
     endif()
-    add_test(NAME runos.vhd COMMAND "${runos_node}"
+    add_test(NAME runos.vhd COMMAND node
         "${CMAKE_CURRENT_LIST_DIR}/storage/fixed.cjs" "$<TARGET_FILE:dll-runos-test-vhd-check>")
     set_tests_properties(runos.vhd PROPERTIES LABELS "runos;unit" TIMEOUT 60)
-    add_test(NAME runos.lease COMMAND "${runos_node}"
+    add_test(NAME runos.lease COMMAND node
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:dll-runos>" "${runos_nasm}" "${repository_test_host}")
     set_tests_properties(runos.lease PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
@@ -192,7 +191,7 @@ if(TARGET dll-runos)
     endif()
     set_tests_properties(runos.vhd runos.lease PROPERTIES WORKING_DIRECTORY "${disk_work}")
 
-    add_test(NAME runos.console COMMAND "${runos_node}"
+    add_test(NAME runos.console COMMAND node
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:dll-runos-test-monitor-check>" monitor)
     set_tests_properties(runos.console PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
@@ -229,7 +228,7 @@ if(TARGET dll-runos)
                 ibmpc-hardware-board-base ibmpc-hardware-adapter)
         endif()
     endforeach()
-    add_test(NAME runos.post COMMAND "${runos_node}"
+    add_test(NAME runos.post COMMAND node
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:${post_program}>" ${post_host})
     set_tests_properties(runos.post PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
     add_test(NAME runos.machine COMMAND dll-runos-test-probe-check --check-machine)

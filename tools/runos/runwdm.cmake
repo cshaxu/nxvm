@@ -77,7 +77,7 @@ if(RUNOS_VERIFY_ADDON)
         -Wl,--entry,_start@0,--subsystem,console:6.00,--strip-all,--no-insert-timestamp
         -o "${out}/glass.exe" "${test}/glass.c" -lshell32 -ldwmapi -ld3d9 -ldxguid -lgdi32 -luser32 -lkernel32
         WORKING_DIRECTORY "${out}" COMMAND_ERROR_IS_FATAL ANY)
-    execute_process(COMMAND "${NODE}" "${CMAKE_CURRENT_LIST_DIR}/runvbe.cjs" "${out}" --glass
+    execute_process(COMMAND node "${CMAKE_CURRENT_LIST_DIR}/runvbe.cjs" "${out}" --glass
         COMMAND_ERROR_IS_FATAL ANY)
 endif()
 
