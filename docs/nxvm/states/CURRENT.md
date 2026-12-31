@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S31 SoftPC session refresh
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue open T623 after S30 P2. |
+| Admission And Approval | Owner approved S31 import, necessary adaptation and delivery. |
+| Objective | Match all ten AB trees and verify live presentation and result initialization contracts. |
+| Non-goals | No local AB fork, Linux targets, media, configuration or ABI revision. |
+| Reference Baseline | NXVM 4a35dcea7e and SoftPC dcaa447671fae0f1bc3f2dac613c759eedc50e87. |
+| Candidate Proposal | Direct owner request following source review. |
+| Files And ABI Surface | Shared src/test pairs, necessary consumers and Windows images, NXVM records. No layout change. |
+| Applicable Rules | NXVM reading set, source policy, execution, architecture, coding and documentation. |
+| Verification | Compare Git trees and bytes, manifests, callbacks, Windows tools/delivery.cmd full all with eight private slots, installed hashes, docs and remote. |
+| Expected Markers | Ten identical trees, complete Common, L1, L2 and Checks, 16 images. |
+| Asset Needs | Existing authorized Windows fixtures and overlays. |
+| Reporting Requirements | Separate refresh and three warm walls, median and range versus S30, eight gates and failures. |
+| Stop Conditions | Ownership drift, stale evidence, lost coverage, isolation or unsafe publication. |
+| Exit Criteria | Qualified images, reviewed changes, verified push and clean checkout. |
+| Original Owner Request | Import latest SoftPC ten directories unchanged, adapt, time full suite, self-review and push without Linux. |
+| Similar-Issue Sweep | Check session outputs, cancellation, frame sizes and presentation lifetimes across all consumers. |
 
 ### M5 Td S221 Local budget authority
 
