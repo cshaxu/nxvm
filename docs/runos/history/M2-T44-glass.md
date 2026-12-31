@@ -3739,3 +3739,38 @@ bins per second. This is a supply model of these recorded calls,
 not DWM sampling times or a hardware limit. A move can become
 visible before return. No phase adjustment, workload change,
 product or test line delta. S28 stays open.
+
+### S28 P22 Vista subsequent boot
+
+Test the hypothesis that long calls require the first post-install
+boot. P10 sched28c ETW switched-thread spans intersecting slow
+moves across that diagnostic session included 151 ms WMIADAP,
+101 ms DWM and 83 ms WmiPrvSE. Snapshot identities, including
+the earlier sampler overlap. Not an attribution to setup.
+
+Vista SP2 next21v. One extra ordinary restart within the same
+disposable Overlay after installing 1.16 and restarting. Single
+VP, full native 1080p overlapping windows, Glass enabled, no
+changes to policy or service priority. 4560 moves in 76000 ms,
+timing errors zero, S5 and host exit zero. Central 60 s, DWM
+3599/3599, QPC -0.00004 percent. 16626 staging groups, 3322
+Flips, 3303 paint returns and 3303 ROI changes (55.05/s).
+Gaps p50/p95/p99/max 16.779/32.615/49.943/74.307 ms, 128 over
+33.3 and 33 over 50. First issue to Flip 7.094/10.147 ms
+p50/p95. Eight late in 3320 interior spans. Process CPU 57.094 s.
+305 RTC merges. P21 maximum occupied return bins 3310/3600.
+
+| Central seconds | Move entries | Calls above 30 ms | ROI changes |
+| --- | ---: | ---: | ---: |
+| 0 to 10 | 597 | 5 | 563 |
+| 10 to 20 | 591 | 8 | 526 |
+| 20 to 30 | 601 | 10 | 561 |
+| 30 to 40 | 599 | 14 | 539 |
+| 40 to 50 | 598 | 9 | 546 |
+| 50 to 60 | 595 | 0 | 568 |
+
+By entry, including calls finishing outside their bin. Long
+calls persist without first-boot setup. Last ten seconds still
+lack 32 changes without one such call. No grounds to delay
+measurement or suppress background services. No production or
+test line change. S28 open.
