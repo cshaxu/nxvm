@@ -427,3 +427,108 @@ the initial public contract constraint. No DLL ABI or AB edits.
 | HDD finalize | 3→2 |
 | Runtime capture_display_snapshot, publish_display, devices_reset | 2→1, 9→8, 4→3 |
 | Test direct_write and write_file, mark_lifetime, check_floppy_lifecycle | both 5 removed, renamed 25→25, 14→16 for reset observations |
+
+### M5 T623 S9 CD unit and verifier efficiency
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S8 P4. |
+| Admission And Approval | Owner approved parallel work on CD unit tests and gates. |
+| Objective | Eliminate repeated calculations, reads, writes and checks on verified paths. |
+| Non-goals | No AB tree, guest behavior, ABI, local INI or Linux changes. |
+| Reference Baseline | f6af1eb841. |
+| Candidate Proposal | [CD corpus](../history/M5-T623-cd-corpus-proposal.md). |
+| Files And ABI Surface | Five CD test packages, checkers, manifests and receiving registration. No ABI change. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture and documentation. |
+| Verification | Three paired warm CD runs per revision, standalone checks and four-slot isolated Windows full all. |
+| Expected Markers | All assertions, independent entry support and installed hashes verified. |
+| Asset Needs | Existing Windows inputs. Owner permits 270 GiB floor for S9 only. |
+| Reporting Requirements | Wall times, case reconciliation, eight checks, limitations and remote. |
+| Stop Conditions | Lost coverage, unsafe sharing or ambiguous ownership. |
+| Exit Criteria | Reviewed tests and gates, Windows acceptance and verified delivery. |
+| Original Owner Request | Clean CD unit test redundancy with multiple agents and preserve independent execution. |
+| Similar-Issue Sweep | Base and WHP coordinator, Soft, Hardware and Machine one helper each. |
+
+## S9 closure
+
+P1 a8db160e65 admitted CD. Owner extended same-run proof reuse to
+all components, approved joint source gates with marker reconciliation
+and allowed 270 GiB for S9 only. Shared owns component tests and
+selection, NXVM owns receiving gates and evidence. T623 stays open.
+
+1. Performance. Three warm Windows CD runs per revision, four isolated
+   slots excluding AB, build and discovery. Actual wall seconds
+   49.254, 44.122, 43.933 before and 39.063, 39.774, 38.671 after.
+   Median 44.122 to 39.063, down 11.5 percent. Including discovery
+   50.185, 44.810, 44.429 to 39.682, 40.217, 39.209.
+   Samples 9aeb89a8, 58b85949, ead6d4fc and 2bbfd854, 15972b0e,
+   9c85e5e9 characterize CD before subsequent repository harness edits.
+2. Complexity. Changed C/H files only. Function base plus if, for,
+   while, non-default case, conditional and short-circuit operators
+   on comment and string stripped source. Lexical estimates 5246 to
+   4936 lines, 156 to 149 functions, 1714 to 1584 points, peak 64 to
+   63. Media adds end-byte checks. Runtime main dispatches capabilities
+   once. Constant ROM data trades 68 KiB for stack setup and copies.
+3. Boundaries. Base shares immutable port and clock inputs. WHP
+   coalesces execute checks. Soft shares one decoder source across
+   three separately compiled profiles. Hardware owns timing setup.
+   Machine owns file readback. No production C or ABI changes.
+4. Simplicity. Avoid read-only write scans, stop at the newest committed
+   V30 write, keep full RAM comparisons and failed transfer observations.
+   Three timing receivers retain their resets. Two FDD fixture seeds
+   per width total 12288 bytes instead of 2949120. Preserve full size
+   construction, invalid geometry, reopen, page and fault cases.
+5. Dependencies. CPU/PIC, FDC and DMA gates use real inputs. No 54-file
+   staging or 27 nested CMake calls. Match first diagnostics for 17 and
+   seven injections. Hardware retains real exit and nested path probes.
+   Exercise 29 scalar failures in memory. Keep standalone aggregates.
+6. Coverage. Component runs Base 40, Soft 383, WHP 9 (x64), Hardware
+   430 and Machine 36 passed. CD 904 to 898 solely from four instruction
+   checks sharing one scan per width. Require all four markers. Six
+   inventories match the three original SHA-256 values. Removing CPU,
+   DMA or stack success text failed reconciliation.
+7. Execution. Pair actual Ninja commands and source roots. Joint runs
+   execute 70 source checks once, nine graph checks on each width and
+   three real boundaries through selected mutation suites. Prior pushes
+   select impact only. Keep same-publication recovery. Cache configuration
+   per graph. NXVM adds build-edge checks to portable ownership.
+   Installed bytes, graph freshness and checkout integrity remain distinct.
+8. Consistency. Updated manifests, registration and probe accounting.
+   e7fb9437 exposed stale constructor classification. Verify 122 direct
+   owners including the shared timing header, three callers and 97
+   historical identities. 38054e31 exposed two tests expecting retired
+   history fields. Check isolation from old receipts and input invalidation.
+   AB and local INI unchanged. No Linux build.
+
+
+### S9 complexity detail
+
+Lexical scores above, grouped by receiver. Soft decoder 186/286/386
+main 30/43/41 replaced with scan 7, write 5 and main 32. V30
+entry_prepare 20 to 19, entry_check 64 to 63, memory_check_plan
+31 to 30. WHP __wrap_WHvTranslateGva 9 to 8. Machine removed
+direct_read_first and read_first at 5 each for first_byte_matches 4.
+Direct and provider main 55/43 to 49/42, fdd_mark_lifetime 25 to 28,
+backend check_service_profiles/check_routing/main 8/11/1 to 7/10/3.
+Hardware three reset and advance pairs at 2 each and prepare 8/8/7
+become shared reset/advance/prepare 1/1/6. Arithmetic run_with_setup
+and seed_words 16/7 to 11/5. Control run, seed_pop, seed_loop_not_taken,
+seed_transfer, seed_interrupt and seed_iret 16/3/3/6/8/4 to 13/2/2/5/6/3.
+Legacy run_case 15 to 12.
+
+### S9 delivery
+
+Shared P2 f7efd71de5, NXVM P3 0cde283236 and Shared P4 34efbe6a22
+pushed and verified. Windows build 8eee26f1 took 23.683 seconds,
+publication 173dc790 took 44.595. All 16 installed SHA-256 values
+matched. PC110 missed post_102 before the first run was interrupted.
+Recovery be72fcae reported ENOENT after a runtime path change. Refreshed
+stale inventories and ran full tests afresh on the same publication.
+PC110 passed unchanged. The transient cause remains unconfirmed.
+
+7b609759 passed 1622 of 1622 in 187 batches, 1531 actual and 91
+same-run credits. Test entry 454.414 seconds including preflight 6.927,
+discovery 36.774, execution 405.829 and finish 4.883. Overlapping layer
+seconds Common 1190 in 149.791, Checks 41 in 70.015, L1 228 in 34.521
+and L2 163 in 265.114. Archived 28 runs. Current output empty.
+Unrelated rc232-m0 retained. P5 records closure and remote check.

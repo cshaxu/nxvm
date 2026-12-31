@@ -122,6 +122,7 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T623 S9 closed [CD units](../history/M5-T623-public-units.md#s9-closure).
 T623 S8 closed [CD quality](../history/M5-T623-public-units.md#s8-closure).
 T623 S7 closed [verification I/O](../history/M5-T623-io.md).
 
