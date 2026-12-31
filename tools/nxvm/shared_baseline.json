@@ -11,16 +11,7 @@
     "test/kvm": "d04f0fd8a8276a8187b92f568d8532688cd265f3",
     "test/emulator": "2918fbb58e6855b0fc00d93e750c74d589494bfd",
     "test/x86-debug": "0fa2fa810f93ef098250d32f07ede5878ca8f047",
-    "test/ibmpc-product": "8b377156587462af810f78cd1e74f2d10e52041b"
+    "test/ibmpc-product": "0024085559010265395f0e846045bc0154578e67"
   },
-  "local_overrides": {
-    "src/ibmpc-product": {
-      "upstream": "d06288b8c452499f34196f9150ce765f3910343e",
-      "reason": "T623 S6 EXE owns presentation"
-    },
-    "test/ibmpc-product": {
-      "upstream": "5efca23034774d557acb01365eaef79b8402885e",
-      "reason": "T623 S6 EXE owns presentation"
-    }
-  }
+  "snapshot": "SoftPC working tree over 9dbc5b74789b5defc113fec562b4ad1dbcb19cc9 (T623 S7, all ten trees)"
 }
