@@ -8,7 +8,7 @@ const { git, head, branch, inputs, handoff } = require('./handoff.js');
 const { hash, verify, publish, rollback } = require('./publication.js');
 const { matrix } = require('./candidates.js');
 const { impact, protect, preflight, receiverOwner, receiverFiles } = require('./impact.js');
-const { execute } = require('./coverage.js');
+const { execute, executeBatch } = require('./coverage.js');
 const [entry, verb = 'full', ...rest] = process.argv.slice(2);
 const action = verb.toLowerCase();
 const delivery = entry === 'delivery';
@@ -167,17 +167,17 @@ async function build(cmake, supervisor, targets, from, selection) {
     state.rows = matrix(dir, delivery && !scope.testOnly, outputs);
     state.graph = graphFiles(dir, state.rows);
     const caches = new Map();
-    for (const row of state.rows) {
+    await require('./qualification.js').pool([...state.rows], receipt.jobs, async row => {
         if (!caches.has(row.tree)) caches.set(row.tree, fs.readFileSync(path.join(row.tree, 'CMakeCache.txt'), 'utf8'));
         const cache = caches.get(row.tree);
         const tool = key => cache.match(new RegExp('^CMAKE_' + key + ':FILEPATH=(.+)$', 'm'))[1];
-        execute(dir, path.basename(row.target) + '-services', [receipt.tools.desktop, cmake, '-DOBJDUMP=' + tool('OBJDUMP'),
+        await executeBatch(dir, path.basename(row.target) + '-services', [receipt.tools.desktop, cmake, '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DIMAGE=' + row.binary, '-DWIDTH=' + (row.arch === 'x64' ? 64 : 32),
             '-P', 'test/exe-nxvm/verify_services.cmake']);
-        if (!row.whp) continue;
-        execute(dir, row.app + '-links', [receipt.tools.desktop, cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
+        if (!row.whp) return;
+        await executeBatch(dir, row.app + '-links', [receipt.tools.desktop, cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DBINARY=' + row.source, '-DOWNER=x86-core-whp', '-P', 'test/verify_machine_links.cmake']);
-    }
+    });
     mark('candidates');
     if (action === 'build') await check(state);
     return state;
