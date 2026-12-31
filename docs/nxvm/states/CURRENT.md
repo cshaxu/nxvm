@@ -108,7 +108,14 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 Td S228 RunOS desktop choice
+
+Governance after S227 at owner direction against 83b962731f. NXVM P1
+admits the RunOS-only exception. Shared P2 aligns execution and the
+Windows guide. NXVM P3 records review. Preserve private desktops for
+other products and shared checks, supervision, deadlines and leases.
+Review L0 self-test attribution, four documentation gates, links,
+whitespace and remote. No implementation, ABI or artifact changes.
 
 ### M5 Td S227 Build foundation and private desktop policy
 
