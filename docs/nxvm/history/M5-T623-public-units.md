@@ -747,3 +747,65 @@ retirement took 0.260 and 0.207 seconds versus 5.320 and 5.252 in
 91add1b3. Single samples, no suite speedup claim. All 16 hashes matched.
 Archived eight runs. Local INI and unrelated rc232-m0 retained. No Linux.
 T623 remains open.
+
+### M5 T623 S21 SoftPC Lib test slot refresh
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S20 P4. Owner expressly kept T623 open and corrected the requested number to S21. |
+| Admission And Approval | Owner approved the latest ten-tree import, full suite and timing. |
+| Objective | Align the Lib layout probe with the actual single-process test budget. |
+| Non-goals | No behavior, ABI, user configuration, Linux, media or RunOS task changes. |
+| Reference Baseline | NXVM 7ddedddb4d and SoftPC 02c98f1c752b445aa712722322376b80cb409861. |
+| Candidate Proposal | Direct owner request after S20. |
+| Files And ABI Surface | Shared Lib test registration and manifest, WHP direct atomic include and manifest after d782d575, local budget alignment, Windows delivery and NXVM records. |
+| Applicable Rules | NXVM reading set, source policy, execution, architecture, coding and documentation. |
+| Verification | Compare five source and test pairs. Time three warm Windows delivery full all runs with eight private slots. |
+| Expected Markers | Unchanged selection, real layout selftest, four layers and installed hashes. |
+| Asset Needs | Existing authorized Windows fixtures and overlays. |
+| Reporting Requirements | Wall times, input equivalence, failures, artifact and remote verification. |
+| Stop Conditions | Lost ownership, isolation, test coverage or unsafe publication. |
+| Exit Criteria | Reviewed import, full qualification, timing and remote confirmation. |
+| Original Owner Request | Import current SoftPC public ten directories unchanged and measure full delivery. |
+| Similar-Issue Sweep | Check CTest registration and NXVM scheduling on both widths. |
+
+## S21 closure
+
+P1 6bd76b10d4, import 6a195e6c33, WHP d4bc6422dd, workspace
+bab5a2545b and release 7d241f8505 verified on master. SoftPC 02c98f1c
+and final aeca4578 match all ten trees and 431 files. Only the Lib test
+registration and manifest changed there. The layout probe lost its
+two-processor reservation. Timeout, cost, mutation lock, independent
+execution and S6 ownership remain intact.
+
+First full d782d575 exposed a missing direct atomic interface include
+after d43cdc7432. Updated WHP and its manifest without changing behavior.
+Initial budget overflow stopped entry. Td S220 then S221 made local
+temp.ini the sole positive MiB authority. No historical archive cleanup
+by S21. Governance changed HEAD and 6a081c22 rejected stale receivers.
+Preserved those receivers before rebuilding. fc2bfa1c caught a stale
+fixed-limit negative. Cleanup contract passed. Preliminary full times
+206.479, 188.749 and 185.253 precede S221 and are excluded.
+
+Windows delivery full all, eight private slots, warm caches, seconds.
+Each run includes entry compilation, relinks, publication and checks.
+Commit and push are separate.
+
+| Receipt | Build | Tests | Wall |
+| --- | ---: | ---: | ---: |
+| 81b59add | 15.945 | 156.897 | 194.177 |
+| b2aa6817 | 16.111 | 153.794 | 187.959 |
+| bbaa1210 | 17.699 | 159.328 | 195.586 |
+
+Median 194.177. Same inputs f339d9fc37 and S20 selection c09a2f067.
+Common 1188, L1 228, L2 163 and Checks 41 passed each time.
+Layout selftest ran in 0.853, 0.805 and 0.819 seconds. All 16 hashes
+matched. No speedup attribution. No Linux build. Product INI unchanged.
+
+Quality review covered timing and scheduling, one fewer parser branch,
+local ownership, removal of duplicate limits, explicit WHP dependency,
+paired parser tests, unchanged coverage and consistent units and naming.
+Reviewed packet, queue, baseline and four documentation gates.
+Scoped cleanup archived 29 runs and removed 528 spent files after graph
+review. No change to other owners' scratch. Automatic review retained
+two S21 Git stash backups 3e75596225 and 8c562ce822. T623 remains open.

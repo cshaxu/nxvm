@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T623 S21 SoftPC Lib test slot refresh
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S20 P4. Owner expressly kept T623 open and corrected the requested number to S21. |
-| Admission And Approval | Owner approved the latest ten-tree import, full suite and timing. |
-| Objective | Align the Lib layout probe with the actual single-process test budget. |
-| Non-goals | No behavior, ABI, user configuration, Linux, media or RunOS task changes. |
-| Reference Baseline | NXVM 7ddedddb4d and SoftPC 02c98f1c752b445aa712722322376b80cb409861. |
-| Candidate Proposal | Direct owner request after S20. |
-| Files And ABI Surface | Shared Lib test registration and manifest, WHP direct atomic include and manifest after d782d575, local budget alignment, Windows delivery and NXVM records. |
-| Applicable Rules | NXVM reading set, source policy, execution, architecture, coding and documentation. |
-| Verification | Compare five source and test pairs. Time three warm Windows delivery full all runs with eight private slots. |
-| Expected Markers | Unchanged selection, real layout selftest, four layers and installed hashes. |
-| Asset Needs | Existing authorized Windows fixtures and overlays. |
-| Reporting Requirements | Wall times, input equivalence, failures, artifact and remote verification. |
-| Stop Conditions | Lost ownership, isolation, test coverage or unsafe publication. |
-| Exit Criteria | Reviewed import, full qualification, timing and remote confirmation. |
-| Original Owner Request | Import current SoftPC public ten directories unchanged and measure full delivery. |
-| Similar-Issue Sweep | Check CTest registration and NXVM scheduling on both widths. |
+No active NXVM product task.
 
 ### M5 Td S221 Local budget authority
 
@@ -235,7 +216,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 S20 | [Window retirement](../history/M5-T623-public-units.md#s20-closure) closed. S12 through S19 [Eight-slot qualification](../history/M5-T623-public-units.md#s12-through-s19-closure) closed. S11 [Eight slots](../history/M5-T623-public-units.md#s11-closure) closed. S10 [AB import](../history/M5-T623-public-units.md#s10-closure) closed. S9 [CD units](../history/M5-T623-public-units.md#s9-closure) closed. S8 [CD quality](../history/M5-T623-public-units.md#s8-closure) closed. [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 S21 | [Lib slot](../history/M5-T623-public-units.md#s21-closure) closed. [Window retirement](../history/M5-T623-public-units.md#s20-closure) closed. S12 through S19 [Eight-slot qualification](../history/M5-T623-public-units.md#s12-through-s19-closure) closed. S11 [Eight slots](../history/M5-T623-public-units.md#s11-closure) closed. S10 [AB import](../history/M5-T623-public-units.md#s10-closure) closed. S9 [CD units](../history/M5-T623-public-units.md#s9-closure) closed. S8 [CD quality](../history/M5-T623-public-units.md#s8-closure) closed. [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |

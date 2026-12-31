@@ -122,6 +122,7 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T623 S21 closed [Lib slot](../history/M5-T623-public-units.md#s21-closure).
 T623 S20 closed [Window retirement](../history/M5-T623-public-units.md#s20-closure).
 T623 S11 through S19 closed [Eight-slot delivery](../history/M5-T623-public-units.md#s12-through-s19-closure).
 T623 S10 closed [AB import](../history/M5-T623-public-units.md#s10-closure).
