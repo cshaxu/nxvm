@@ -328,3 +328,55 @@ predating the request layout change are not compatible.
 | Exit Criteria | Windows Large, all 16 image versions and digests, eight-point review and remote verification. |
 | Original Owner Request | Use the S6 version 0.5.620.6 without P. Print the help hint directly under Current Machine instead of the full help page. Limit [common] to backend, console_control and initial_full_screen. |
 | Similar-Issue Sweep | Check CMake, JS, RunOS and all Windows receivers. |
+
+## S8 closure
+
+The owner specified 0.5.620.7 for the S7 release and moved machine
+files beside the EXEs. S8 is the corrective record after closed S7.
+P1 564b0650f9 admitted the work. P2 95bf2b0c0f, P3 186bddd8b9,
+P4 bbaba10cc6 and P5 7edcde1402 updated the tag, CMOS paths, tests,
+instructions and owner moves. The tracked NES snapshot retained its
+Git blob. Both released NES hosts loaded isolated copies with the
+configured ROM and reported Machine loaded and paused. Verified
+unchanged hashes for nes.snapshot, pc110.cmos and ob300.cmos.
+CMOS stays untracked. PC110 WHP retains separate pc110whp.cmos.
+
+Windows Large run-fb7b267e-9660-413d-aa26-57e5e768987f built and
+published. RunOS guest reset took 1109 ms against the 1000 ms limit.
+Continuation without the original baseline variable was rejected.
+With that variable restored run-b5f32aa9-900e-4db7-894a-73c5b5d978d2
+passed the same test and completed coverage on unchanged binaries.
+No timing relaxation or claim of a permanent latency fix. Reconciled
+185 owners including 84 covered entries against 1411 unit, 163 integration
+and 37 checks. All 16 versions and digests verified. P6 4d26bc9e5f
+published all images together per the T620 exception. Remote checked.
+Archived seven runs and cleared current, preserving rc232-m0. No Linux.
+
+Eight checks. Literal paths add no runtime work or branches. CMOS policy
+stays with each DLL. Removed nested staging and retained explicit NES
+filenames. Frozen A/B unchanged. Both PC110 profiles check persistence
+and sibling isolation. Reused the existing desktop and snapshot tests.
+Host, DLL and asset naming now match the selected release and files.
+
+## S8 brief
+
+### M5 T620 S8 Correct S7 identity and flat state paths
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T620 S7. |
+| Admission And Approval | Owner requires 0.5.620.7 and moved the local CMOS files and tracked snapshot into assets. |
+| Objective | Correct the S7 version and follow the new state paths. |
+| Non-goals | Preserve local values unless specifically approved. No Linux builds or A/B changes. |
+| Reference Baseline | 09342b0822. |
+| Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
+| Files And ABI Surface | Shared tag and gates, PC110 and OB300 CMOS, NES snapshot, docs and integration tests. |
+| Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
+| Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
+| Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
+| Asset Needs | Tracked inputs and existing owner-local verification media. |
+| Reporting Requirements | Record the S7 correction and version checks. |
+| Stop Conditions | Mixed versions, conflicting work or weakened obligations. |
+| Exit Criteria | Windows Large, all 16 image versions and digests, eight-point review and remote verification. |
+| Original Owner Request | Use 0.5.620.7 and align DLLs with flat assets. |
+| Similar-Issue Sweep | Check CMake, JS, RunOS and all Windows receivers. |
