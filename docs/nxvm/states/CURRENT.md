@@ -108,24 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T623 S6 Host composition
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Product continuation after S5. |
-| Admission And Approval | Owner approved eight backend migration, retaining close policy in IBM PC Product and individual DLLs. |
-| Objective | Assemble interactive sessions once in exe-nxvm. |
-| Non-goals | No A changes, generic close fallback, Linux builds, sibling edits or local INI changes. |
-| Reference Baseline | 7f074454db. |
-| Candidate Proposal | [Host composition](../history/M5-T623-host.md). |
-| Files And ABI Surface | Backend ABI 0.5.623.6, host, IBM PC Product and Machine, games, RunOS, tests and gates. |
-| Applicable Rules | Product reading sets, execution, architecture, coding, documentation and source policy. |
-| Verification | Independent PC package checks, host unit, Windows full all with four slots, hashes and remote. |
-| Expected Markers | Single interactive composition root, intact close policies, help, debugger, power and pipe tests. |
-| Asset Needs | Existing Windows fixtures and matched 16-image release. |
-| Reporting Requirements | Eight gates, timing, limitations and commit evidence. |
-| Stop Conditions | Mixed ABI, weakened tests or concurrent ownership conflict. |
-| Exit Criteria | Reviewed Windows delivery and archived evidence. |
+No active NXVM product task.
 
 ### M5 Td S216 Four-slot private Windows execution
 
@@ -196,7 +179,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 S6 | [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 | [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |

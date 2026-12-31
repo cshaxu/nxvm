@@ -21,11 +21,11 @@ src/
                         ISA-neutral execution, control, UI and composition
   x86-debug/{xasm32,product}/
                         portable assembler/disassembler and Debug CLI
-  ibmpc-product/        shared PC interaction and process entry
+  ibmpc-product/        shared PC commands, hotkeys and window close policy
   ibmpc-hardware/{chips,board-base,board-xt,board-at,firmware,adapter}/
   ibmpc-machine/{runtime,media,backend}/
                         runtime, storage and optional PC backend assembly
-  exe-nxvm/             product identity, configuration and DLL loading
+  exe-nxvm/             identity, configuration, DLL loading and presentation
   x86-core-soft/{cpu,fpu,machine}/
                         software CPU/FPU and current Machine implementation
   x86-core-base/        portable processor and executor contracts and plan validation

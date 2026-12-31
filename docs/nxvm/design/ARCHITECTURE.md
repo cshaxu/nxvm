@@ -2,8 +2,11 @@
 
 Each top-level component owns the build target with its directory name.
 The exe-nxvm frontend owns the product name, version, build timestamp,
-machine display format, configuration and DLL loading. The launch ABI passes the
-selected machine label and synchronous presentation services into launch.
+machine display format, configuration and DLL loading. Only the EXE reads and applies [common].
+The backend receives a resource directory and parsed non-host sections.
+It submits its machine, control bindings and policy to a synchronous host
+operation. The host alone assembles the interactive Emulator Product,
+Monitor startup, window titles, console status and KVM presentation.
 Each dll-* backend owns its label, guest properties and policy. Build IDs
 remain independent of the user-visible product version.
 
@@ -82,12 +85,11 @@ verification and acceptance; the task history retains the cutover sequence.
   fixed-factory adaptation, `INFO`/`SPEED` extensions, drive A extension registration and NXVM
   identity. It is a private NXVM-family component, not an IBM PC or SoftPC
   dependency.
-- Each flat PC App consumes the shared PC identity/version and supplies its
-  fixed binding to the sole `ibmpc-product`
-  process entry, banner and cleanup body. Its fixed composition binding selects
-  one Profile's frozen values/assets and preparation for Product's shared factory.
-  NXVM Product consumes Machine's public creation/INFO/speed API; Machine has no
-  Product dependency or duplicate runtime input type.
+- Each flat PC App selects its fixed Profile and assets. The backend owns
+  factory setup and cleanup. IBM PC Product supplies commands, hotkeys and
+  pause on window close. Machine runtime stays independent of product policy.
+  RunOS requests guest power and each game supplies its own close handler.
+  The host preserves those callbacks without supplying a default.
 - `ibmpc-machine/runtime` is that driver: asset/media lifetime, bounded execution,
   pacing and copied input/output/debug adaptation. It has no machine-name
   switch, independent lifecycle queue or guest-device state.

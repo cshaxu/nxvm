@@ -5,7 +5,8 @@ interaction model. At T618 cutover all use the same adjacent nxvm.ini and host p
 
 ## NXVM
 
-Only [common] selects a literal backend DLL and sets console_control
+Only exe-nxvm reads [common]. DLLs receive neither the INI filename nor
+its host options. The EXE selects a literal backend DLL and applies console_control
 and initial_full_screen. These are the only three keys. Console is the default.
 Graphics use Window. Set initial_full_screen=1 to start in full-screen Window.
 Leave one blank line after Current Machine, then print
