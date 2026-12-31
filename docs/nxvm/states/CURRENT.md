@@ -110,6 +110,14 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 No active NXVM product task.
 
+### M5 Td S223 Internal test ownership
+
+Governance after S222 at e0704784da. Owner fixes the functional model
+at three levels. Define responsibility within L1 and L2. P1 admission,
+Shared P2 architecture, NXVM P3 reconcile the audit link and close.
+Check four guides, links, diff and remote. Preserve test selection,
+the independent Checks gate and coverage. Stop on conflicting scope.
+
 ### M5 Td S222 Test ownership by layer
 
 Closed after b4a0e7a3c5 and d2c69836c1 at owner request.
