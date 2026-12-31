@@ -289,14 +289,15 @@ lib_status dll_runos_machine_session(x86_core_base_machine_context **core, ibmpc
     }
     emulator_machine_driver driver = dll_runos_machine_driver(&engine);
     HMODULE module = network->routed ? dll_runos_machine_transport(&engine, network) : NULL;
-    if (present || (network->routed && !module)) {
-        if (network->routed && !module) {
-            lib_c_fprintf(lib_c_stderr, "RunOS: unable to open runos/network/runos-nat.dll or selected source address\n");
-            status = LIB_STATUS_IO_ERROR;
-        } else status = present(context, &engine, driver);
-        if (module && !engine.host) dll_runos_machine_disconnect(&engine, module, engine.adapters);
+    if (network->routed && !module) {
+        lib_c_fprintf(lib_c_stderr, "RunOS: unable to open runos/network/runos-nat.dll or selected source address\n");
+        status = LIB_STATUS_IO_ERROR;
+    }
+    if (present || status != LIB_STATUS_OK) {
+        if (status == LIB_STATUS_OK) status = present(context, &engine, driver);
         if (engine.host) *core = LIB_NULL;
         else {
+            if (module) dll_runos_machine_disconnect(&engine, module, engine.adapters);
             dll_runos_board_ohci_close(&usb);
             dll_runos_machine_wake_destroy(&engine);
         }

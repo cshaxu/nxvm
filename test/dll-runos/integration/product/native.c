@@ -182,14 +182,21 @@ static DWORD dll_runos_test_integration_product_wait_capture(BOOL captured)
         if (state.hwndCapture == (captured ? dll_runos_test_integration_product_guest_window : NULL)) return ERROR_SUCCESS;
         Sleep(20u);
     } while (GetTickCount64() < end);
+    lib_c_fprintf(lib_c_stderr, "Capture timeout: expected %d, actual %p, focus %p\n",
+        captured, (void *)state.hwndCapture, (void *)state.hwndFocus);
     return ERROR_TIMEOUT;
 }
 
 static DWORD dll_runos_test_integration_product_capture_mouse(void)
 {
-    if (!PostMessageW(dll_runos_test_integration_product_guest_window, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(30, 30)) ||
-        !PostMessageW(dll_runos_test_integration_product_guest_window, WM_LBUTTONUP, 0, MAKELPARAM(30, 30)))
-        return GetLastError();
+    /* An existing fullscreen capture can satisfy the predicate before a
+     * posted click runs. Complete both edges before issuing CAM. */
+    HWND window = dll_runos_test_integration_product_guest_window;
+    DWORD_PTR result;
+    if (!SendMessageTimeoutW(window, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(30, 30),
+            SMTO_ABORTIFHUNG, 2000u, &result) ||
+        !SendMessageTimeoutW(window, WM_LBUTTONUP, 0, MAKELPARAM(30, 30),
+            SMTO_ABORTIFHUNG, 2000u, &result)) return ERROR_WRITE_FAULT;
     return dll_runos_test_integration_product_wait_capture(TRUE);
 }
 
@@ -212,7 +219,10 @@ static DWORD dll_runos_test_integration_product_window_chord(DWORD key, DWORD sc
         if (!SetKeyboardState(saved)) ok = FALSE;
     }
     if (!AttachThreadInput(own, target, FALSE)) ok = FALSE;
-    if (!ok) return ERROR_INVALID_DATA;
+    if (!ok) {
+        lib_c_fprintf(lib_c_stderr, "Window chord %c failed\n", (int)key);
+        return ERROR_INVALID_DATA;
+    }
     /* KVM binds the break to its make. Detach before CAI can retire the Window. */
     return PostMessageW(window, WM_KEYUP, key, down | 0xc0000000u) ? ERROR_SUCCESS : GetLastError();
 }
@@ -265,6 +275,17 @@ static DWORD dll_runos_test_integration_product_window_ver(HDC dc, RECT area, CO
     return dll_runos_test_integration_product_wait_capture(TRUE);
 }
 
+/* The child shows the window before assigning keyboard focus. */
+static BOOL dll_runos_test_integration_product_input_ready(HANDLE process)
+{
+    if (!dll_runos_test_integration_product_guest_window)
+        EnumWindows(dll_runos_test_integration_product_find_guest, GetProcessId(process));
+    HWND window = dll_runos_test_integration_product_guest_window;
+    GUITHREADINFO state = {.cbSize = sizeof(state)};
+    return window && GetGUIThreadInfo(GetWindowThreadProcessId(window, NULL), &state) &&
+        state.hwndFocus == window;
+}
+
 static DWORD dll_runos_test_integration_product_close_and_resume(HANDLE input, HANDLE process)
 {
     const char *paused[] = {"Machine paused.", NULL};
@@ -281,8 +302,7 @@ static DWORD dll_runos_test_integration_product_close_and_resume(HANDLE input, H
     if (error) return error;
     dll_runos_test_integration_product_guest_window = NULL;
     do {
-        EnumWindows(dll_runos_test_integration_product_find_guest, GetProcessId(process));
-        if (dll_runos_test_integration_product_guest_window) return ERROR_SUCCESS;
+        if (dll_runos_test_integration_product_input_ready(process)) return ERROR_SUCCESS;
     } while (WaitForSingleObject(process, 20u) == WAIT_TIMEOUT && GetTickCount64() < deadline);
     return ERROR_TIMEOUT;
 }
@@ -291,10 +311,8 @@ static DWORD dll_runos_test_integration_product_window_mode(HANDLE process, BOOL
 {
     const ULONGLONG deadline = GetTickCount64() + 5000u;
     do {
-        if (!dll_runos_test_integration_product_guest_window)
-            EnumWindows(dll_runos_test_integration_product_find_guest, GetProcessId(process));
+        if (!dll_runos_test_integration_product_input_ready(process)) continue;
         HWND window = dll_runos_test_integration_product_guest_window;
-        if (!window) continue;
         const BOOL popup = (GetWindowLongW(window, GWL_STYLE) & WS_POPUP) != 0;
         if (!fullscreen && !popup) return ERROR_SUCCESS;
         if (!popup || !fullscreen) continue;
@@ -382,14 +400,23 @@ static DWORD dll_runos_test_integration_product_switch_view(HANDLE input, HANDLE
     lib_c_printf("Window active\n%s", dll_runos_test_integration_product_screen);
     error = dll_runos_test_integration_product_close_and_resume(input, process);
     if (!error) error = dll_runos_test_integration_product_window_chord('I', 0x17);
-    const char *prompt[] = {"C>Ver", NULL};
-    if (!error) error = dll_runos_test_integration_product_expect(process, prompt);
     if (error) return error;
-    const char *first = lib_text_find_substring(dll_runos_test_integration_product_screen, "C>");
-    if (first != dll_runos_test_integration_product_screen + prompt_end.Y * (DLL_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS + 1) || first[5] != ' ' ||
-        dll_runos_test_integration_product_cursor.X != prompt_end.X + 3 || dll_runos_test_integration_product_cursor.Y != prompt_end.Y) return ERROR_INVALID_DATA;
-    lib_c_printf("Console restored\n%s", dll_runos_test_integration_product_screen);
-    return ERROR_SUCCESS;
+    /* Console writes cells and cursor separately. Require both in one observation. */
+    const ULONGLONG end = GetTickCount64() + 10000u;
+    do {
+        error = dll_runos_test_integration_product_capture();
+        if (error) return error;
+        const char *first = lib_text_find_substring(dll_runos_test_integration_product_screen, "C>");
+        if (first == dll_runos_test_integration_product_screen + prompt_end.Y * (DLL_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS + 1) &&
+            !lib_text_compare_n(first, "C>Ver ", 6u) &&
+            dll_runos_test_integration_product_cursor.X == prompt_end.X + 3 &&
+            dll_runos_test_integration_product_cursor.Y == prompt_end.Y) {
+            lib_c_printf("Console restored\n%s", dll_runos_test_integration_product_screen);
+            return ERROR_SUCCESS;
+        }
+        if (WaitForSingleObject(process, 20u) != WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
+    } while (GetTickCount64() < end);
+    return ERROR_TIMEOUT;
 }
 
 static BOOL graphics, dll_runos_test_integration_product_linear;
