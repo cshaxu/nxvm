@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T624 S1 Portable AB probes
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after T623. |
+| Admission And Approval | Owner requested further P commits for AB test efficiency. |
+| Objective | Reduce repeated setup in portable AB verification. |
+| Non-goals | No Linux, sibling edits, production change or reduced coverage. |
+| Reference Baseline | 2a2875d9cf. Preserve local INI. |
+| Candidate Proposal | [AB probes](../proposals/m5-ab-probes.md). |
+| Files And ABI Surface | NXVM documentation and Shared unit CMake or scheduler. ABI unchanged. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture, documentation and source policy. |
+| Verification | Windows dual-width probes, independent and joint qualification. |
+| Expected Markers | Retained diagnostics, link maps, runtime assertions and unit inventories. |
+| Asset Needs | Existing Windows fixtures only. |
+| Reporting Requirements | Cost comparison, eight gates, residual risks and remote identity. |
+| Stop Conditions | Lost checks or undeclared inputs. |
+| Exit Criteria | Measure before and after, review all affected cases and deliver. |
+| Original Owner Request | Improve AB public component unit efficiency in NXVM. |
+| Similar-Issue Sweep | Check Lib, KVM, Emulator, Debug and PC Product standalone probes. |
 
 ### M5 Td S215 Public unit policy
 

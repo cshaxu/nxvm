@@ -122,6 +122,8 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T624 S1 admitted [AB probes](../proposals/m5-ab-probes.md).
+
 T623 S1 closed [public units](../history/M5-T623-public-units.md).
 
 T622 S1 closed after implementing the [four-layer plan](../proposals/m5-delivery.md#four-verification-layers).
