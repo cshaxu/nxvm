@@ -13,7 +13,7 @@ void exe_nxvm_monitor_open(void *context, emulator_session_command_result *out)
 
 static void exe_nxvm_show_machine(const char *machine, lib_bool whp)
 {
-    lib_c_printf("Current Machine: %s (%s%s)\n"
+    lib_c_printf("Current Machine: %s (%s%s)\n\n"
         "Type 'help' to view available commands and hotkeys.\n\n", machine,
         sizeof(void *) == 8u ? "x64" : "x86", whp ? ", WHP" : "");
 }

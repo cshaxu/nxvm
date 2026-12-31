@@ -35,7 +35,7 @@ function(exe_nxvm_test_check expected marker)
         string(CONCAT banner "^Neko's x86 Virtual Machine [[]0[.]5[.]620[.]6[]]\n"
             "Copyright [(]c[)] 2012-2026 Xu Ha[.]\n\n"
             "Built on [A-Z][a-z][a-z] [ 0-9][0-9] [0-9]+ [0-9]+:[0-9]+:[0-9]+\n\n"
-            "Current Machine: fixture [(]${width}[)]\n"
+            "Current Machine: fixture [(]${width}[)]\n\n"
             "Type 'help' to view available commands and hotkeys[.]\n\n$")
         if(NOT output MATCHES "${banner}")
             message(FATAL_ERROR "Unexpected frontend banner: ${output}")
