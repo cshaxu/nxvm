@@ -3706,3 +3706,36 @@ Scan wall total 2.840 to 1.686 s plus 3.096 s new preparation.
 RTC merges 121 to 159. No pacing gain demonstrated even with
 full reuse. Do not adopt or expand to Vista. Zero production or
 test line delta. No frozen edits. S28 remains open.
+
+### S28 P21 Notification pairing and movement supply
+
+Single VP retained by owner. Reuse P17 only. For each Flush
+return through first colour copy start, count render wake and
+immediate resume signals. Discard the earlier open interval
+when a second Flush returns first (520 Win7, zero Vista).
+336 Win7 and 479 Vista adjacent retained pairs have zero then
+two signals with immediate resume first in the second interval.
+The event carries no job identifier. Do not reset it speculatively.
+
+Group complete first board issue to Flip spans containing that
+second interval vs others. Win7 328 at 7.671/8.558 ms p50/p95
+vs 3129 at 7.759/8.468. Vista 461 at 6.855/7.935 vs 2889 at
+6.949/7.789. No evidence of a tail large enough to justify
+changing completion ownership. A signal alone never retires DMA.
+
+Use the calibrated guest TSC of P17. Partition host time into
+3600 consecutive 1/60 s bins, advancing the start phase through
+one period including events just beyond the central window.
+At every event residue move that event to its preceding bin.
+Count nonempty bins separately for SetWindowPos entry and return.
+
+| Guest | Entry min/max | Return min/max | Return gap p95/p99/max ms |
+| --- | --- | --- | --- |
+| Win7 | 3244/3553 | 3209/3525 | 18.871/24.280/53.372 |
+| Vista | 3076/3439 | 3017/3356 | 21.220/58.370/196.489 |
+
+Even the best fixed phase gives 58.75/55.93 occupied return
+bins per second. This is a supply model of these recorded calls,
+not DWM sampling times or a hardware limit. A move can become
+visible before return. No phase adjustment, workload change,
+product or test line delta. S28 stays open.
