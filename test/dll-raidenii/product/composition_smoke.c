@@ -42,8 +42,7 @@ lib_status dll_raidenii_machine_images_load(const char *anchor,
     const char *const paths[DLL_RAIDENII_MACHINE_IMAGE_COUNT],
     dll_raidenii_machine_images **out_images)
 {
-    if (out_images == LIB_NULL || anchor == LIB_NULL || paths == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
+    lib_test_assert(out_images != LIB_NULL && anchor != LIB_NULL && paths != LIB_NULL);
     ++dll_raidenii_test_product_image_load_count;
     lib_test_assert(lib_text_compare(anchor, "C:\\raiden\\") == 0);
     for (lib_size index = 0u; index < DLL_RAIDENII_MACHINE_IMAGE_COUNT; ++index)
@@ -61,7 +60,7 @@ void dll_raidenii_machine_images_destroy(dll_raidenii_machine_images *images)
 lib_status dll_raidenii_machine_images_board_config(const dll_raidenii_machine_images *images,
     dll_raidenii_core_board_config *out_config)
 {
-    if (images == LIB_NULL || out_config == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_test_assert(images != LIB_NULL && out_config != LIB_NULL);
     *out_config = (dll_raidenii_core_board_config){0};
     return LIB_STATUS_OK;
 }
@@ -69,7 +68,7 @@ lib_status dll_raidenii_machine_images_board_config(const dll_raidenii_machine_i
 lib_status dll_raidenii_core_board_create(const dll_raidenii_core_board_config *config,
     dll_raidenii_core_board **out_board)
 {
-    if (config == LIB_NULL || out_board == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_test_assert(config != LIB_NULL && out_board != LIB_NULL);
     *out_board = dll_raidenii_test_product_board_status == LIB_STATUS_OK ?
         (dll_raidenii_core_board *)(lib_uptr)2u : LIB_NULL;
     dll_raidenii_test_product_executor_live = *out_board != LIB_NULL;
@@ -96,7 +95,7 @@ lib_status dll_raidenii_core_board_destroy(dll_raidenii_core_board *board)
 lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *options,
     lib_audio_pcm_stream **out_stream)
 {
-    if (options == LIB_NULL || out_stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_test_assert(options != LIB_NULL && out_stream != LIB_NULL);
     lib_test_assert(options->sample_rate == DLL_RAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE);
     lib_test_assert(options->channel_count == DLL_RAIDENII_CORE_AUDIO_PCM_CHANNELS);
     *out_stream = dll_raidenii_test_product_stream_status == LIB_STATUS_OK ?
@@ -106,7 +105,7 @@ lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *optio
 
 lib_status lib_audio_pcm_stream_destroy(lib_audio_pcm_stream **stream)
 {
-    if (stream == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_test_assert(stream != LIB_NULL);
     if (*stream != LIB_NULL) {
         ++dll_raidenii_test_product_stream_destroy_count;
         *stream = LIB_NULL;
@@ -118,8 +117,7 @@ lib_status dll_raidenii_machine_create(dll_raidenii_core_board *board, lib_audio
     dll_raidenii_machine_context **out_machine)
 {
     (void)stream;
-    if (board == LIB_NULL || out_machine == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
+    lib_test_assert(board != LIB_NULL && out_machine != LIB_NULL);
     *out_machine = dll_raidenii_test_product_machine_status == LIB_STATUS_OK ?
         (dll_raidenii_machine_context *)(lib_uptr)4u : LIB_NULL;
     return dll_raidenii_test_product_machine_status;
@@ -127,7 +125,7 @@ lib_status dll_raidenii_machine_create(dll_raidenii_core_board *board, lib_audio
 
 lib_status dll_raidenii_machine_destroy(dll_raidenii_machine_context **machine)
 {
-    if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_test_assert(machine != LIB_NULL);
     lib_test_assert(!dll_raidenii_test_product_executor_live);
     if (dll_raidenii_test_product_destroy_fails) return LIB_STATUS_IO_ERROR;
     if (*machine != LIB_NULL) {
@@ -140,7 +138,7 @@ lib_status dll_raidenii_machine_destroy(dll_raidenii_machine_context **machine)
 lib_status dll_raidenii_machine_driver_get(dll_raidenii_machine_context *machine,
     emulator_machine_driver *out_driver)
 {
-    if (machine == LIB_NULL || out_driver == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_test_assert(machine != LIB_NULL && out_driver != LIB_NULL);
     if (dll_raidenii_test_product_driver_status != LIB_STATUS_OK) return dll_raidenii_test_product_driver_status;
     *out_driver = (emulator_machine_driver){.context = machine};
     return LIB_STATUS_OK;

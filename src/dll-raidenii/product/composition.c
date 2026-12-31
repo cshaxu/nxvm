@@ -62,7 +62,6 @@ static lib_status dll_raidenii_product_destroy_machine(void *opaque)
     dll_raidenii_product_composition *composition = opaque;
     lib_status status;
 
-    if (composition == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = dll_raidenii_core_board_release_machine(composition->board);
     if (status != LIB_STATUS_OK) return status;
     status = dll_raidenii_machine_destroy(&composition->machine);
@@ -81,7 +80,6 @@ static lib_status dll_raidenii_product_bind_machine(void *opaque,
 {
     dll_raidenii_product_composition *composition = opaque;
 
-    if (composition == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     composition->emulator = emulator;
     return LIB_STATUS_OK;
 }

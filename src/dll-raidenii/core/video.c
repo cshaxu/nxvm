@@ -270,17 +270,6 @@ static lib_status dll_raidenii_core_video_layer_draw(const dll_raidenii_core_vid
     return LIB_STATUS_OK;
 }
 
-static lib_bool dll_raidenii_core_video_sprite_entry_is_empty(const lib_u8 *source)
-{
-    lib_u8 value = 0u;
-    lib_u8 index;
-
-    for (index = 0u; index < DLL_RAIDENII_CORE_SPRITE_DESCRIPTOR_BYTES; ++index) {
-        value |= source[index];
-    }
-    return value == 0u ? LIB_TRUE : LIB_FALSE;
-}
-
 static lib_status dll_raidenii_core_video_sprite_draw(const dll_raidenii_core_video *video,
     const lib_u8 *sprite_bytes, lib_u32 *pixels)
 {
@@ -299,8 +288,7 @@ static lib_status dll_raidenii_core_video_sprite_draw(const dll_raidenii_core_vi
         lib_u8 tile_y;
 
         if (status != LIB_STATUS_OK) return status;
-        if (dll_raidenii_core_video_sprite_entry_is_empty(source) || descriptor.tile_index == 0u)
-            continue;
+        if (descriptor.tile_index == 0u) continue;
         for (tile_y = 0u; tile_y < descriptor.height_tiles; ++tile_y) {
             lib_u8 tile_x;
 
@@ -362,13 +350,15 @@ lib_status dll_raidenii_core_video_frame_copy(const dll_raidenii_core_video *vid
         pixel_count != DLL_RAIDENII_CORE_GRAPHICS_FRAME_PIXELS) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (sprite_buffer != LIB_NULL) {
+    const lib_bool draw_sprites = sprite_buffer != LIB_NULL &&
+        dll_raidenii_core_video_layer_is_enabled(video, 4u);
+    if (draw_sprites) {
         status = dll_raidenii_core_sprite_buffer_latched_copy(sprite_buffer, 0u,
             sprite_bytes, sizeof(sprite_bytes));
         if (status != LIB_STATUS_OK) return status;
     }
     lib_memory_set(out_pixels, 0, DLL_RAIDENII_CORE_GRAPHICS_FRAME_PIXELS * sizeof(*out_pixels));
-    if (sprite_buffer != LIB_NULL && dll_raidenii_core_video_layer_is_enabled(video, 4u)) {
+    if (draw_sprites) {
         status = dll_raidenii_core_video_sprite_draw(video, sprite_bytes, out_pixels);
         if (status != LIB_STATUS_OK) return status;
     }

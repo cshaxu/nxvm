@@ -303,6 +303,13 @@ static lib_i32 dll_raidenii_test_core_graphics_sprite_layers(void)
             goto done;
         }
     }
+    /* Disable the sprite layer without changing the visible latched tile. */
+    if (dll_raidenii_core_video_crtc_write(&video, 0x1cu, 0x1eu) != LIB_STATUS_OK ||
+        dll_raidenii_core_video_frame_copy(&video, 0u, 0u, sprites, pixels,
+            DLL_RAIDENII_CORE_GRAPHICS_FRAME_PIXELS) != LIB_STATUS_OK ||
+        pixels[0u] != 0x000000ffu ||
+        dll_raidenii_core_video_crtc_write(&video, 0x1cu, 0x0eu) != LIB_STATUS_OK)
+        goto done;
     stream[DLL_RAIDENII_CORE_SPRITE_BYTES] = 0x22u;
     dll_raidenii_test_core_graphics_sprite_descriptor_set(descriptor, 1u, 1u, 1u, LIB_FALSE, LIB_FALSE);
     descriptor[4u] = 0xffu;
@@ -315,7 +322,10 @@ static lib_i32 dll_raidenii_test_core_graphics_sprite_layers(void)
         pixels[0u] != 0x00ff0000u) {
         goto done;
     }
-    dll_raidenii_test_core_graphics_sprite_descriptor_set(descriptor, 0u, 1u, 1u, LIB_FALSE, LIB_FALSE);
+    /* A zero tile stays hidden even with visible data and foreground priority. */
+    stream[0u] = 0xf2u;
+    lib_memory_set(descriptor, 0, sizeof(descriptor));
+    dll_raidenii_test_core_graphics_sprite_descriptor_set(descriptor, 0u, 1u, 3u, LIB_FALSE, LIB_FALSE);
     if (dll_raidenii_core_sprite_buffer_write(sprites, 0u, descriptor, sizeof(descriptor)) !=
             LIB_STATUS_OK) {
         goto done;
@@ -330,6 +340,7 @@ static lib_i32 dll_raidenii_test_core_graphics_sprite_layers(void)
         pixels[0u] != 0x000000ffu) {
         goto done;
     }
+    stream[0u] = 0xffu;
     /* Entry zero wins the sprite overlap even when its priority places it
      * behind the background; the rear sprite must not leak through. */
     dll_raidenii_test_core_graphics_sprite_descriptor_set(descriptor, 1u, 1u, 0u, LIB_FALSE, LIB_FALSE);
