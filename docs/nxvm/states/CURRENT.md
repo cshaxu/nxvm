@@ -108,7 +108,36 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S33 Assertion ownership audit
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T623 after S32 P7. |
+| Admission And Approval | Owner approved parallel review and correction of every L1 and L2 assertion. |
+| Objective | Prove private behavior at its owner and retain distinct outer evidence. |
+| Non-goals | No new levels, relaxed checks, Linux products, media or ABI changes. |
+| Reference Baseline | 19052f394d, S32 selection c09a2f06721b. |
+| Candidate Proposal | Direct request after S32 and Td S223. |
+| Files And ABI Surface | EXE, PC, MyNES, MyRaidenII, RunOS and Shared tests and essential wiring, Windows delivery, NXVM records. |
+| Applicable Rules | Product reading sets, architecture test ownership, coding, documentation, execution. |
+| Verification | Map L1 and L2 registrations to sources and assertions, compare before and after, Windows delivery full all in eight private slots, docs, hashes and remote. |
+| Expected Markers | Account for all 228 and 163 obligations including reused proofs. No distinct observation lost. |
+| Asset Needs | Existing approved Windows fixtures only. |
+| Reporting Requirements | Review inventory, migrations, limitations, eight gates, failures and delivery. |
+| Stop Conditions | Lost proof, unsafe publication, ownership conflict or unverified equivalence. |
+| Exit Criteria | Reconciled batch, full acceptance, owner commits, clean remote-aligned tree. |
+| Original Owner Request | Audit all L1 and L2 assertions in parallel, fill inner gaps and simplify outer tests without lowering standards. |
+| Similar-Issue Sweep | Include embedded checks, helpers, scripts, markers, negative paths and shared registrations. |
+
+The batch ledger starts with S32 receipt 9b392b09 owners and L1/L2
+reports. Track every registration and assertion group, preserve distinct
+boundary proofs and transfer unresolved gaps explicitly. RunOS helper
+owns test/dll-runos, games owns test/dll-nes and test/dll-raidenii,
+PC owns test/dll-nxvm, test/dll-5160, test/dll-5170 and test/integration/pc.
+Each reads its product authorities, real callers, S32 and S223. No helper
+Git writes, docs, builds or generated outputs. Coordinator owns remaining
+paths and sole qualification. Join at assertion review before delivery.
+RunOS reviews coordinator, games reviews PC and PC reviews games.
 
 ### M5 Td S223 Internal test ownership
 
