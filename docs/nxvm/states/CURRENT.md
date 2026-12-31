@@ -108,9 +108,21 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+### M5 T623 S64 Portable checks and foundation
+
+Owner approved after S63. Baseline e64e5074ea plus Td S229. P1 admit,
+Shared implementation, then evidence and closure. Review AB, CD, private
+units, integrations and embedded checks against actual consumers. Remove
+artificial verifier probes from daily suites, keep real gates, portable
+independence and distinct ABI coverage. Use package checks directly.
+Parallel helpers own AB, CD and foundation scheduling. Coordinator owns
+integration, review and Git. Follow the guide, shared rules and tools README.
+Require Windows full all, timing, eight gates, diff and remote verification.
+Stop on lost real coverage or isolation. No Linux builds. T623 stays open.
+
 ### M5 Td S229 Component checker ownership
 
-Admitted after S228 at e64e5074ea by owner direction. P1 admission,
+Closed after S228 at e64e5074ea by owner direction. Four guides passed. P1 admission,
 Shared P2 align architecture and execution, P3 review and admit T623 S64.
 Review four guides, document gates, whitespace and remote. No build changes.
 
