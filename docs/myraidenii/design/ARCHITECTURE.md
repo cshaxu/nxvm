@@ -2,7 +2,7 @@
 
 ## Ownership And Dependencies
 
-MyRaidenII uses `src/dll-raidenii`. Keep three real
+MyRaidenII uses `src/app-raidenii`. Keep three real
 responsibilities when implementation begins:
 
 - `product`: entry, identity/version/banner, INI/assets policy, controls and

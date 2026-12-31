@@ -1,0 +1,22 @@
+add_library(app-raidenii-product STATIC config.c composition.c)
+target_include_directories(app-raidenii-product PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+target_link_libraries(app-raidenii-product PUBLIC lib-audio-pcm lib-base emulator-product-monitor app-raidenii-machine
+    lib-storage lib-types)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(app-raidenii-product PRIVATE -Wall -Wextra -Wpedantic -Werror)
+elseif(MSVC)
+    target_compile_options(app-raidenii-product PRIVATE /W4 /WX)
+endif()
+
+add_library(app-raidenii MODULE main.c)
+target_link_libraries(app-raidenii PRIVATE app-raidenii-product)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(app-raidenii PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    target_link_options(app-raidenii PRIVATE "$<$<CONFIG:Release>:-Wl,--strip-debug>")
+elseif(MSVC)
+    target_compile_options(app-raidenii PRIVATE /W4 /WX)
+endif()
+
+if(COMMAND repository_publish_product)
+    repository_publish_product(myraidenii app-raidenii)
+endif()
