@@ -37,7 +37,16 @@ a parallel workspace check before admission. Removed before verification.
 - Consistency. Build, qualification and diagnostic routes share the cap
   and bootstrap. Desktop creation failure stops launch.
 
-Implementation delivered. Cleanup pending. A credential manager sentinel
-blocked finish. Automatic review denied cleanup of temporary evidence
-and the isolated checkout with staged implementation. Preserve both
-until authorized. Do not disturb unrelated workspace data.
+## S5 closure
+
+P7 4b5237923a retained the delivery evidence pending owner approval.
+The owner approved cleanup for P8. Archived all 20 receipts including
+the two failed attempts and preserved the credential manager sentinel
+with the push record. Verified the graph digest for 1317 generated
+files before cleanup. The active output directory is empty. The final
+global sweep reported an unrelated RC232 workspace, left untouched.
+
+Verified the staged patch against the exported bytes before retiring
+the private checkout and branch. The local INI is byte-identical.
+No product or tool changed after full verification. P8 closes S5 with
+documentation checks, diff review and remote verification.

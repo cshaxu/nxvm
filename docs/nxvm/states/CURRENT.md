@@ -108,28 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T623 S5 Four-slot Windows qualification
-
-Windows delivery passed through P6. Only [temporary cleanup](../history/M5-T623-desktop.md) remains.
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Next S after the presentation follow-up. |
-| Admission And Approval | Owner requested four slots and private desktops for all runs. |
-| Objective | Share the Windows budget and isolate every qualification batch. |
-| Non-goals | No public package, product, ABI, local INI or Linux changes. |
-| Reference Baseline | 4fa5b21d12. |
-| Candidate Proposal | [Windows isolation](../history/M5-T623-desktop.md). |
-| Files And ABI Surface | Shared launcher, Windows routes, PC and game diagnostics, tests and tools. |
-| Applicable Rules | Product reading sets, execution, architecture, coding, documentation and source policy. |
-| Verification | Nested desktops, argument and handle forwarding, deadlines, Windows full all. |
-| Expected Markers | Four slots across widths and distinct private desktop names. |
-| Asset Needs | Existing authorized Windows assets. |
-| Reporting Requirements | Eight gates, suite, artifacts, limitations and remote. |
-| Stop Conditions | Interactive fallback, lost coverage or conflicting ownership. |
-| Exit Criteria | Windows receipts and remote match. |
-| Original Owner Request | Four slots, all isolated. |
-| Similar-Issue Sweep | Build, discovery, aggregate, checks, test, diagnostics and delivery. |
+No active NXVM product task.
 
 ### M5 Td S216 Four-slot private Windows execution
 
@@ -200,7 +179,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 | [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 | [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
