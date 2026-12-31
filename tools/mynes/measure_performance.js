@@ -111,7 +111,7 @@ function measure(values) {
                 const stderr = path.join(output, `${name}-${mode}.error.txt`);
                 const metrics = path.join(scratch, `${invocation++}.json`);
                 const result = spawnSync(supervisor, ['--tray=false', '--timeout', `${values.deadline}s`, '--stdout', stdout, '--stderr', stderr,
-                    '--', processProbe, String(values.processor), metrics, executable, rom, mode],
+                    '--', require('../shared/desktop.js').desktop(), processProbe, String(values.processor), metrics, executable, rom, mode],
                 {encoding:'utf8', windowsHide:true, timeout:values.deadline * 1000 + 10000});
                 check(result.status !== 124 && !result.error, `${name}/${mode} benchmark exceeded its deadline or could not start`);
                 check(result.status === 0, `${name}/${mode} benchmark failed: ${fs.existsSync(stderr) ? fs.readFileSync(stderr, 'utf8') : result.stderr}`);
