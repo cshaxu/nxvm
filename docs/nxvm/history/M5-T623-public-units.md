@@ -708,3 +708,42 @@ Admission 13582ea90e, Shared 8580f9de6b, NXVM e4144097fe, Shared
 861695c34b and release e8c2075d0e pushed and verified. All 16 installed
 SHA-256 values matched. Archived 32 runs and cleared current. Unrelated
 rc232-m0 remains outside this delivery.
+
+### M5 T623 S20 Window retirement fixture import
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S19 P2. |
+| Admission And Approval | Owner requested latest SoftPC AB ten-tree refresh. |
+| Objective | Verify blocked retirement at the actual worker join. |
+| Non-goals | No S6 host ownership, ABI, local INI, CD implementation or Linux changes. |
+| Reference Baseline | NXVM 2e591fddaf and SoftPC 7fa3049b6c66235ae9d0da5ccfcf14e0615fc564. |
+| Candidate Proposal | Direct owner request after S19. |
+| Files And ABI Surface | Shared Lib and KVM test fixtures and manifests, all product receivers. No ABI change. |
+| Applicable Rules | NXVM reading set, source policy, execution, coding, architecture and documentation. |
+| Verification | Compare ten trees, inspect join and lifecycle assertions, eight-slot isolated Windows full all. |
+| Expected Markers | Dual-width KVM window retirement, all four layers and installed hashes. |
+| Asset Needs | Existing authorized Windows inputs for host and all DLL profiles. |
+| Reporting Requirements | Ownership, probe replacement, time, failures and remote. |
+| Stop Conditions | Lost coverage, unsafe release, peer drift or ambiguous ownership. |
+| Exit Criteria | Verified import, consumer acceptance and reviewed delivery. |
+| Original Owner Request | Import latest SoftPC public ten directories. |
+| Similar-Issue Sweep | Audit the Win32 wait, test macro lifetime, scenario driver and all ten directories. |
+
+## S20 closure
+
+P1 1dc4d1a228, Shared b19f8ab1a3 and publication e64d2949c1 pushed
+and verified. SoftPC main 7fa3049b6c66235ae9d0da5ccfcf14e0615fc564
+matches all ten committed trees and 431 files. Only two test sources and
+their manifests changed. No production, license, ABI or S6 changes.
+
+Scenario 24 checks the blocked worker and infinite timeout at the real
+Win32 join, releases the worker and waits for successful destruction.
+The test macro is scoped to the component include. No elapsed five-second
+threshold remains. The desktop driver continues to own the real probe.
+Windows full all 268165c4 passed in 196.141 seconds with eight private
+slots. Common 1188, L1 228, L2 163, Checks 41. JUnit x86 and x64
+retirement took 0.260 and 0.207 seconds versus 5.320 and 5.252 in
+91add1b3. Single samples, no suite speedup claim. All 16 hashes matched.
+Archived eight runs. Local INI and unrelated rc232-m0 retained. No Linux.
+T623 remains open.
