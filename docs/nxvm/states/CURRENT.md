@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S3 Warm AB unit execution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after T623 S2. |
+| Admission And Approval | Owner requested further P commits for AB test efficiency. |
+| Objective | Target a three-run warm AB median below ten seconds on eight slots. |
+| Non-goals | No Linux, sibling edits, production change or reduced coverage. |
+| Reference Baseline | c1034e0ef0. Preserve local INI. |
+| Candidate Proposal | [AB probes](../history/M5-T623-ab-probes-proposal.md). |
+| Files And ABI Surface | NXVM documentation and Shared unit CMake or scheduler. ABI unchanged. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture, documentation and source policy. |
+| Verification | Windows dual-width probes, isolated and joint execution, full all. Use managed current slots, temp.ini quota, normal timeouts and cleanup. |
+| Expected Markers | Retained diagnostics, link maps, runtime assertions and unit inventories. |
+| Asset Needs | Existing Windows fixtures only. |
+| Reporting Requirements | Cost comparison, eight gates, residual risks and remote identity. |
+| Stop Conditions | Lost checks or undeclared inputs. |
+| Exit Criteria | Measure before and after, review all affected cases and deliver. |
+| Original Owner Request | Improve AB public component unit efficiency in NXVM. |
+| Similar-Issue Sweep | Check Lib, KVM, Emulator, Debug and PC Product standalone probes. |
 
 ### M5 Td S215 Public unit policy
 
@@ -173,7 +192,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 | [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 S2 | [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
