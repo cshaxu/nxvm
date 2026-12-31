@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S5 Four-slot Windows qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Next S after the presentation follow-up. |
+| Admission And Approval | Owner requested four slots and private desktops for all runs. |
+| Objective | Share the Windows budget and isolate every qualification batch. |
+| Non-goals | No public package, product, ABI, local INI or Linux changes. |
+| Reference Baseline | 4fa5b21d12. |
+| Candidate Proposal | [Windows isolation](../history/M5-T623-desktop.md). |
+| Files And ABI Surface | Shared launcher, Windows routes, PC and game diagnostics, tests and tools. |
+| Applicable Rules | Product reading sets, execution, architecture, coding, documentation and source policy. |
+| Verification | Nested desktops, argument and handle forwarding, deadlines, Windows full all. |
+| Expected Markers | Four slots across widths and distinct private desktop names. |
+| Asset Needs | Existing authorized Windows assets. |
+| Reporting Requirements | Eight gates, suite, artifacts, limitations and remote. |
+| Stop Conditions | Interactive fallback, lost coverage or conflicting ownership. |
+| Exit Criteria | Windows receipts and remote match. |
+| Original Owner Request | Four slots, all isolated. |
+| Similar-Issue Sweep | Build, discovery, aggregate, checks, test, diagnostics and delivery. |
 
 ### M5 Td S216 Four-slot private Windows execution
 
