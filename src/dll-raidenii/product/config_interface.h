@@ -6,7 +6,7 @@
 
 typedef struct dll_raidenii_product_config {
     /* Borrowed from the host only until image construction completes. */
-    const char *ini_path;
+    const char *directory;
     const char *image_paths[DLL_RAIDENII_MACHINE_IMAGE_COUNT];
 } dll_raidenii_product_config;
 

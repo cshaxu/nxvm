@@ -20,22 +20,16 @@ int main(void)
         {"raidenii", "samples_2", "pcm2.bin"}
     };
     nxvm_backend_request request = {
-        .argc = 1, .pairs = pairs, .count = sizeof(pairs) / sizeof(pairs[0]),
-        .console_control = -1, .initial_full_screen = -1};
+        .argc = 1, .pairs = pairs, .count = sizeof(pairs) / sizeof(pairs[0])};
     dll_raidenii_product_config config;
-    static const char *const names[] = {"C:\\nxvm.ini", "/nxvm.ini",
-        "\\\\server\\share\\nxvm.ini", "C:\\apps\\nxvm.ini"};
+    static const char *const names[] = {"C:\\", "/",
+        "\\\\server\\share\\", "C:\\apps\\"};
     for (lib_size i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
-        request.ini_path = names[i];
+        request.directory = names[i];
         lib_test_assert(dll_raidenii_product_config_parse(&request, &config));
-        lib_test_assert(config.ini_path == names[i]);
-        lib_test_assert(request.console_control == -1 && request.initial_full_screen == -1);
+        lib_test_assert(config.directory == names[i]);
         lib_test_assert(config.image_paths[DLL_RAIDENII_MACHINE_IMAGE_SPRITES_4] == pairs[10].value);
     }
-    request.console_control = 0;
-    request.initial_full_screen = 1;
-    lib_test_assert(dll_raidenii_product_config_parse(&request, &config));
-    lib_test_assert(!request.console_control && request.initial_full_screen);
     request.argc = 2;
     lib_test_assert(!dll_raidenii_product_config_parse(&request, &config));
     request.argc = 1;
@@ -50,6 +44,6 @@ int main(void)
     pairs[1].key = "program_even";
     pairs[1].value = "";
     lib_test_assert(!dll_raidenii_product_config_parse(&request, &config));
-    lib_test_assert(!lib_text_compare(config.ini_path, "C:\\apps\\nxvm.ini"));
+    lib_test_assert(!lib_text_compare(config.directory, "C:\\apps\\"));
     return 0;
 }

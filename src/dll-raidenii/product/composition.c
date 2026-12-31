@@ -13,7 +13,6 @@
 #include "lib/types/file_interface.h"
 
 typedef struct dll_raidenii_product_composition {
-    const nxvm_backend_product *product;
     dll_raidenii_core_board *board;
     dll_raidenii_machine_context *machine;
     lib_audio_pcm_stream *pending_stream;
@@ -39,25 +38,6 @@ static emulator_session_request dll_raidenii_product_handle_window_close(void *c
 {
     (void)context;
     return EMULATOR_SESSION_REQUEST_PAUSE;
-}
-
-static lib_bool dll_raidenii_product_handle_hotkey(void *opaque,
-    emulator_session_machine_state state, const lib_u8 *identifier,
-    emulator_session_command_result *out_result)
-{
-    emulator_product_monitor_provider *monitor = opaque;
-    emulator_session_request request;
-
-    if (monitor == LIB_NULL || identifier == LIB_NULL || out_result == LIB_NULL ||
-        lib_text_compare((const char *)identifier, "pause-toggle") != 0)
-        return LIB_FALSE;
-    if (!emulator_session_request_pause_toggle(state, &request))
-        request = EMULATOR_SESSION_REQUEST_PAUSE;
-    return emulator_product_monitor_request_lifecycle(monitor,
-        request == EMULATOR_SESSION_REQUEST_RESUME ?
-            EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME :
-            EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE,
-        state, out_result);
 }
 
 static void dll_raidenii_product_note_runtime(void *opaque,
@@ -107,7 +87,8 @@ static lib_status dll_raidenii_product_bind_machine(void *opaque,
 }
 
 static lib_status dll_raidenii_product_configure(void *opaque,
-    emulator_machine *emulator, emulator_session_options *out_options)
+    emulator_machine *emulator, emulator_session_command_provider *command,
+    kvm_base_hotkey_registry *hotkeys)
 {
     dll_raidenii_product_composition *composition = opaque;
 
@@ -116,22 +97,14 @@ static lib_status dll_raidenii_product_configure(void *opaque,
         .context = composition,
         .hotkeys = {dll_raidenii_product_hotkeys,
             sizeof(dll_raidenii_product_hotkeys) / sizeof(dll_raidenii_product_hotkeys[0])}};
-    *out_options = (emulator_session_options){
-        .command = {
-            .context = &composition->monitor,
-            .reject_line = emulator_product_monitor_provider_reject_line,
-            .submit_line = emulator_product_monitor_provider_submit_line,
-            .handle_window_close = dll_raidenii_product_handle_window_close,
-            .handle_hotkey = dll_raidenii_product_handle_hotkey,
-            .note_runtime = dll_raidenii_product_note_runtime}};
-
-    kvm_base_hotkey_registry hotkeys;
-    kvm_base_hotkey_registry_initialize(&hotkeys);
-    if (kvm_base_hotkey_registry_register(&hotkeys,
-        &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
-        return LIB_STATUS_INTERNAL_ERROR;
-    return composition->product->present(composition->product, out_options, &hotkeys,
-        (nxvm_backend_policy){.default_console_control = LIB_TRUE});
+    (void)hotkeys;
+    *command = (emulator_session_command_provider){
+        .context = &composition->monitor,
+        .reject_line = emulator_product_monitor_provider_reject_line,
+        .submit_line = emulator_product_monitor_provider_submit_line,
+        .handle_window_close = dll_raidenii_product_handle_window_close,
+        .note_runtime = dll_raidenii_product_note_runtime};
+    return LIB_STATUS_OK;
 }
 
 static lib_status dll_raidenii_product_construct(dll_raidenii_product_composition *composition,
@@ -141,7 +114,7 @@ static lib_status dll_raidenii_product_construct(dll_raidenii_product_compositio
     dll_raidenii_core_board_config board_config;
     lib_status status;
 
-    status = dll_raidenii_machine_images_load(config->ini_path, config->image_paths, &images);
+    status = dll_raidenii_machine_images_load(config->directory, config->image_paths, &images);
     if (status == LIB_STATUS_OK)
         status = dll_raidenii_machine_images_board_config(images, &board_config);
     if (status == LIB_STATUS_OK)
@@ -180,13 +153,11 @@ lib_i32 dll_raidenii_product_run(const dll_raidenii_product_config *config, cons
         lib_c_fprintf(lib_c_stderr, "Cannot allocate machine composition.\n");
         return 1;
     }
-    composition->product = product;
     status = dll_raidenii_product_construct(composition, config);
     if (status == LIB_STATUS_OK) {
-        result = emulator_product_run(&(emulator_product_definition){
-            .build_timestamp = product->build_timestamp,
-            .banner = product->banner,
-            .machine = {
+        result = product->run(product->host, &(nxvm_backend_definition){
+            .prefer_monitor = LIB_TRUE, .pause_key = LIB_KEY_ESCAPE,
+            .machine = &(emulator_product_machine){
                 .machine = composition,
                 .driver = composition->driver,
                 .bind = dll_raidenii_product_bind_machine,

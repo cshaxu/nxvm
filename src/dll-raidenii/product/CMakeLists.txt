@@ -1,6 +1,6 @@
 add_library(dll-raidenii-product STATIC config.c composition.c)
 target_include_directories(dll-raidenii-product PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../..")
-target_link_libraries(dll-raidenii-product PUBLIC lib-audio-pcm lib-base emulator-product dll-raidenii-machine
+target_link_libraries(dll-raidenii-product PUBLIC lib-audio-pcm lib-base emulator-product-monitor dll-raidenii-machine
     lib-storage lib-types)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(dll-raidenii-product PRIVATE -Wall -Wextra -Wpedantic -Werror)
