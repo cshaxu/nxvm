@@ -187,6 +187,8 @@ T604 closed after [S13](../history/M5-T604-deduplication.md#s13-shared-test-prod
 1. [Guest execution and isolated App budgets](../proposals/m5-guest-execution-and-isolated-app-budgets.md)
 2. [x87 coprocessor execution](../proposals/m5-x87-coprocessor-execution.md)
 
+T623 S57 through S63 closed [Windows L0](../history/M5-T623-S57-S63-L0.md).
+
 T623 S47 through S56 closed [Windows performance](../history/M5-T623-S47-S56-windows.md).
 
 [Native App modules](../proposals/m5-native-app-modules.md) closed under T623 S42 through S46. See [Native App delivery](../history/M5-T623-S42-S46-apps.md).
