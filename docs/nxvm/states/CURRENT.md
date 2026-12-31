@@ -112,21 +112,22 @@ No active NXVM product task.
 
 ### M5 Td S223 Internal test ownership
 
-Governance after S222 at e0704784da. Owner fixes the functional model
-at three levels. Define responsibility within L1 and L2. P1 admission,
-Shared P2 architecture, NXVM P3 reconcile the audit link and close.
-Check four guides, links, diff and remote. Preserve test selection,
-the independent Checks gate and coverage. Stop on conflicting scope.
+Closed after 27eb3e80ad and 7be0838360. Owner confirmed exactly three
+functional levels. L1 separates private operations from product policy.
+L2 separates real boundary checks, assembly and representative user
+workflows. These are internal responsibilities. Checks stays separate.
+Reviewed S222 findings, four documentation gates, links, order and diff.
+No test selection, runner or product changes. T623 remains open.
 
 ### M5 Td S222 Test ownership by layer
 
 Closed after b4a0e7a3c5 and d2c69836c1 at owner request.
-[Layer ownership](../../rules/ARCHITECTURE.md#test-ownership-from-l0-through-l5)
+[Layer ownership](../../rules/ARCHITECTURE.md#test-ownership-within-l0-l1-and-l2)
 requires nested units, lean user journeys and regression at the first
 broken contract. S31 receipt 37f7dac4 recorded selected obligations
 and equivalent coverage within them as Common 1188 (74), L1 228 (3),
-L2 163 (0), Checks 41 (15). Common spans ten owners. L3 through L5
-have no separate runnable suites. Registration cannot prove assertion
+L2 163 (0), Checks 41 (15). Common spans ten owners. Checks is separate.
+Registration cannot prove assertion
 ownership. Sampled config, NES debug, native and WHP paths. First prove
 diagnostic details and active debug rejection at L1 before thinning L2.
 Keep real loader, native focus and WHP recovery evidence. S30 native
