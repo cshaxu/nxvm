@@ -1,13 +1,15 @@
 #ifndef X86_CORE_WHP_OBSERVATION_H
 #define X86_CORE_WHP_OBSERVATION_H
 
+#include "lib/types/atomic_interface.h"
 #include "x86-core-whp/observation_interface.h"
 #include "x86-core-base/machine/interrupt_interface.h"
 
 /* Only native VP entry needs a host timer. Machine retains ownership of
  * the device deadline and caller's remaining ticks. */
 lib_status x86_core_whp_run_scheduled(x86_core_base_executor *executor, const struct x86_core_base_machine_context *machine,
-    lib_u64 remaining, x86_core_whp_interval interval, x86_core_base_run_result *out);
+    lib_u64 remaining, x86_core_whp_interval interval,
+    const lib_atomic_i32 *yield_budget, x86_core_base_run_result *out);
 
 void x86_core_whp_wake_active(x86_core_base_executor *executor);
 void x86_core_whp_connect_interrupts(x86_core_base_executor *executor,

@@ -467,7 +467,8 @@ static lib_status x86_core_whp_service_once(x86_core_base_machine_context *machi
         if (status != LIB_STATUS_OK) return status;
         cpu->nmi_pending = LIB_FALSE;
     }
-    status = x86_core_whp_run_scheduled(cpu->vp, machine, remaining, x86_core_whp_service_interval, result);
+    status = x86_core_whp_run_scheduled(cpu->vp, machine, remaining, x86_core_whp_service_interval,
+        &machine->yield_budget, result);
     if (status != LIB_STATUS_OK) return status;
     lib_u64 ticks = result->service_ticks;
     if (cpu->service_poll_ticks)

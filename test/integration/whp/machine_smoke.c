@@ -15,6 +15,7 @@ typedef struct x86_core_whp_test_integration_receiver {
     lib_bool reject;
     lib_bool refresh;
     lib_bool hold;
+    lib_bool yield_before_entry;
     lib_bool cancel_input;
     lib_bool reset_on_output;
     lib_u64 scheduled;
@@ -149,7 +150,12 @@ static void x86_core_whp_test_integration_refresh_complete(void *owner)
 
 static lib_bool x86_core_whp_test_integration_hold(void *owner)
 {
-    return ((x86_core_whp_test_integration_receiver *)owner)->hold;
+    x86_core_whp_test_integration_receiver *test = owner;
+    if (test->yield_before_entry) {
+        test->yield_before_entry = LIB_FALSE;
+        x86_core_base_machine_yield_budget(test->machine);
+    }
+    return test->hold;
 }
 
 static lib_bool x86_core_whp_test_integration_dma_request(void *owner)
@@ -280,6 +286,11 @@ static void x86_core_whp_test_integration_check_reset(x86_core_base_machine_serv
                 test.writes == pass - 1u);
         }
         test.hold = LIB_FALSE;
+        /* A device yields after the budget starts but before VP entry. */
+        test.yield_before_entry = LIB_TRUE;
+        lib_test_assert(x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK);
+        lib_test_assert(!test.yield_before_entry && result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET &&
+            result.ticks == 0u && test.elapsed == 12u && test.writes == pass - 1u);
         lib_test_assert(x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK);
         lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
             result.linear_pc == 0x106u && test.writes == pass && test.elapsed == result.ticks + 12u &&

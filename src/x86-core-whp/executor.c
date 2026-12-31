@@ -1079,20 +1079,30 @@ static lib_status x86_core_whp_interrupt(x86_core_base_executor *executor)
     return status == LIB_STATUS_OK ? x86_core_whp_inject(executor, vector, LIB_FALSE, values[3]) : status;
 }
 
-static lib_status x86_core_whp_enter(x86_core_base_executor *executor, lib_u32 budget_us,
-    WHV_RUN_VP_EXIT_CONTEXT *event)
+static lib_bool x86_core_whp_begin(x86_core_base_executor *executor, lib_u32 budget_us,
+    const lib_atomic_i32 *yield_budget)
 {
     const lib_u64 duration = ((lib_u64)budget_us * executor->service_clock.denominator +
         999999u) / 1000000u;
     lib_win32_counter now;
     lib_win32_acquire_srwlock_exclusive(&executor->timer_lock);
+    /* Pair the last budget check with publishing active_until. A wake
+     * before publication cannot cancel an inactive VP. */
+    if (yield_budget && lib_atomic_i32_load_explicit(yield_budget, LIB_MEMORY_ORDER_ACQUIRE)) {
+        lib_win32_release_srwlock_exclusive(&executor->timer_lock);
+        return LIB_FALSE;
+    }
     lib_win32_query_performance_counter(&now);
     executor->timer_status = LIB_STATUS_OK;
     executor->active_until = (lib_u64)now.QuadPart + duration;
     if (!executor->armed_until || executor->active_until < executor->armed_until)
         x86_core_whp_arm(executor, (lib_u64)now.QuadPart);
     lib_win32_release_srwlock_exclusive(&executor->timer_lock);
+    return LIB_TRUE;
+}
 
+static lib_status x86_core_whp_enter(x86_core_base_executor *executor, WHV_RUN_VP_EXIT_CONTEXT *event)
+{
     HRESULT result = WHvRunVirtualProcessor(executor->partition, 0u, event, sizeof(*event));
 
     lib_win32_acquire_srwlock_exclusive(&executor->timer_lock);
@@ -1194,6 +1204,7 @@ static lib_bool x86_core_whp_repeated_input(x86_core_base_executor *executor,
 
 static lib_status x86_core_whp_run_interval(x86_core_base_executor *executor, lib_u32 budget_us,
     const struct x86_core_base_machine_context *machine, lib_u64 remaining, x86_core_whp_interval interval,
+    const lib_atomic_i32 *yield_budget,
     x86_core_base_run_result *out)
 {
     lib_win32_counter start, end;
@@ -1244,7 +1255,13 @@ static lib_status x86_core_whp_run_interval(x86_core_base_executor *executor, li
             lib_win32_query_performance_counter(&after);
             start.QuadPart += after.QuadPart - before.QuadPart;
         }
-        if (status == LIB_STATUS_OK) status = x86_core_whp_enter(executor, budget_us, &event);
+        if (status != LIB_STATUS_OK) return status;
+        if (!x86_core_whp_begin(executor, budget_us, yield_budget)) {
+            executor->readiness = X86_CORE_WHP_READY;
+            *out = (x86_core_base_run_result){X86_CORE_BASE_EXIT_CANCELLED, 0u, LIB_FALSE};
+            return LIB_STATUS_OK;
+        }
+        status = x86_core_whp_enter(executor, &event);
         if (status == LIB_STATUS_OK && event.ExitReason != WHvRunVpExitReasonCanceled)
             executor->debug_event = LIB_FALSE;
         if (status == LIB_STATUS_OK && !management->input &&
@@ -1272,14 +1289,15 @@ lib_status x86_core_base_executor_run(x86_core_base_executor *executor,
 {
     if (executor == LIB_NULL || out == LIB_NULL || budget_us == 0u)
         return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_core_whp_run_interval(executor, budget_us, LIB_NULL, 0u, LIB_NULL, out);
+    return x86_core_whp_run_interval(executor, budget_us, LIB_NULL, 0u, LIB_NULL, LIB_NULL, out);
 }
 
 lib_status x86_core_whp_run_scheduled(x86_core_base_executor *executor, const struct x86_core_base_machine_context *machine,
-    lib_u64 remaining, x86_core_whp_interval interval, x86_core_base_run_result *out)
+    lib_u64 remaining, x86_core_whp_interval interval,
+    const lib_atomic_i32 *yield_budget, x86_core_base_run_result *out)
 {
     const lib_u32 budget = executor->store.remaining ? 0u : interval(machine, remaining);
-    return x86_core_whp_run_interval(executor, budget, machine, remaining, interval, out);
+    return x86_core_whp_run_interval(executor, budget, machine, remaining, interval, yield_budget, out);
 }
 
 lib_status x86_core_base_executor_cancel(x86_core_base_executor *executor)

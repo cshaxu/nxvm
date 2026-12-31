@@ -1,3 +1,4 @@
+#include "lib/types/atomic_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-core-whp/observation_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
@@ -12,10 +13,11 @@ static lib_bool x86_core_whp_test_integration_polling;
 
 lib_status __wrap_x86_core_whp_run_scheduled(x86_core_base_executor *executor,
     const x86_core_base_machine_context *machine, lib_u64 remaining, x86_core_whp_interval service,
-    x86_core_base_run_result *result)
+    const lib_atomic_i32 *yield_budget, x86_core_base_run_result *result)
 {
     /* The 500-tick split allows just 16 us on the host. Give native
      * dispatch its own guard while replaying guest time below. */
+    lib_test_assert(yield_budget != LIB_NULL);
     lib_test_assert(service(machine, remaining) > 0u);
     lib_status status = x86_core_base_executor_run(executor, 100000u, result);
     if (status != LIB_STATUS_OK) return status;
