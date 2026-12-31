@@ -30,14 +30,31 @@ function checkCache(dir) {
     }
 }
 
+let counter;
 function usage(dir) {
-    let bytes = 0;
+    // Node Dirent lacks sizes. Win32 returns them in the directory listing.
+    if (process.platform === 'win32' && dir !== process.env.NXVM_TEST_OUTPUT) {
+        const { execFileSync, spawnSync } = require('node:child_process');
+        counter ??= execFileSync(require('./cmake.js').cmake,
+            ['-DWORKSPACE_USAGE=ON', '-P', path.join(__dirname, 'desktop.cmake')],
+            { encoding: 'utf8', windowsHide: true, timeout: 60000 }).trim();
+        const result = spawnSync(counter, [dir], { encoding: 'utf8', windowsHide: true });
+        if (result.status === 2) throw Error('Linked workspace entry: ' + dir);
+        if (result.status !== 0 || !/^\d+\s*$/.test(result.stdout))
+            throw result.error || Error('Incomplete workspace scan: ' + dir);
+        return BigInt(result.stdout);
+    }
+    return walk(dir);
+}
+
+function walk(dir) {
+    let bytes = 0n;
     for (const name of fs.readdirSync(dir)) {
         const file = path.join(dir, name);
         const info = fs.lstatSync(file, { throwIfNoEntry: false });
         if (!info) continue;
         if (info.isSymbolicLink()) throw Error('Linked workspace entry: ' + file);
-        bytes += info.isDirectory() ? usage(file) : info.size;
+        bytes += info.isDirectory() ? walk(file) : BigInt(info.size);
     }
     return bytes;
 }

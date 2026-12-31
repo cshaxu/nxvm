@@ -44,7 +44,11 @@ try {
     fs.mkdirSync(tree);
     fs.mkdirSync(testDir);
     try {
+        assert.equal(temp.check(scratch), 0n);
+        fs.writeFileSync(path.join(build, sample), 'x');
+        assert.equal(temp.check(scratch), 1n);
         fs.writeFileSync(path.join(build, sample), 'fixture');
+        assert.equal(temp.check(scratch), 7n);
         const digest = crypto.createHash('sha256').update('fixture').digest('hex');
         const proof = ['--reviewed', digest + '=' + sample];
         run([sample, ...proof], 'persistent cache');
