@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S4 CD corpus coverage
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective public unit coverage after closed T623 S3. |
+| Admission And Approval | Owner requested CD corpus parity at 48aafd0e55. No exceptions. |
+| Objective | Enforce C and D production and test boundaries in independent and joint unit runs. |
+| Non-goals | No AB edits, runtime change, Linux build or general scheduling overhaul. |
+| Reference Baseline | 48aafd0e55. Preserve the local NES INI. |
+| Candidate Proposal | [CD corpus](../history/M5-T623-cd-corpus-proposal.md). |
+| Files And ABI Surface | Shared source checks, test registration, manifests and ownership metadata. ABI fixed. |
+| Applicable Rules | NXVM reading set, execution, architecture, coding, documentation and source policy. |
+| Verification | Independent Windows corpus probes, rejection cases, full all and inventory comparison. |
+| Expected Markers | Five production corpus checks, test ownership, unchanged prior cases and verified release hashes. |
+| Asset Needs | Existing Windows inputs only. |
+| Reporting Requirements | Coverage delta, measured cost, eight gates, limitations and remote. |
+| Stop Conditions | Lost tests, weakened platform boundary or undeclared dependency. |
+| Exit Criteria | All five owners covered and reviewed, delivered and archived. |
+| Original Owner Request | Bring CD public components to corpus standard. |
+| Similar-Issue Sweep | Compare Base, Soft, WHP, Hardware and Machine against AB registration patterns. |
 
 ### M5 Td S215 Public unit policy
 
@@ -173,7 +192,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 | [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 S3 | [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |

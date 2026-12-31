@@ -122,6 +122,8 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T623 S4 admitted [CD corpus](../history/M5-T623-cd-corpus-proposal.md).
+
 T623 S3 closed [warm AB units](../history/M5-T623-public-units.md).
 
 T624 S1 withdrawn before implementation. T623 S2 closed [AB probes](../history/M5-T623-public-units.md).
