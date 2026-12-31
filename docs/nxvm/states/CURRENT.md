@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S10 AB consumer import
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S9 P5. |
+| Admission And Approval | Owner requested latest SoftPC AB and two-slot audit. |
+| Objective | Use main graph consumers and retire stale nested build scheduling. |
+| Non-goals | No S6 host ownership, ABI, local INI, CD implementation or Linux changes. |
+| Reference Baseline | NXVM 87214588a9 and SoftPC 67da0f8a75d07a951fc789a902249bbaf00aa7d8. |
+| Candidate Proposal | Direct owner request after S9 timing review. |
+| Files And ABI Surface | Shared AB source and test pairs, build and verification receivers. No ABI change. |
+| Applicable Rules | NXVM reading set, source policy, execution, coding, architecture and documentation. |
+| Verification | Compare ten trees, inspect link and negative probes, four-slot isolated Windows full all. |
+| Expected Markers | Main graph consumer checks, all four layers and installed hashes. |
+| Asset Needs | Existing authorized Windows inputs for host and all DLL profiles. |
+| Reporting Requirements | Ownership, probe replacement, time, failures and remote. |
+| Stop Conditions | Lost coverage, unsafe release, peer drift or ambiguous ownership. |
+| Exit Criteria | Verified import, consumer acceptance and reviewed delivery. |
+| Original Owner Request | Import SoftPC AB and explain two-slot reservations. |
+| Similar-Issue Sweep | Check all package registrations, caches, resource locks and scheduling tests. |
 
 ### M5 Td S217 Environment tools
 
