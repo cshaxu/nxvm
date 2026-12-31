@@ -51,22 +51,41 @@ static void dll_pc110_test_integration_reject(const ibmpc_machine_backend_machin
         machine.composition.driver.context == LIB_NULL && dll_pc110_test_integration_releases == 1u);
 }
 
+/* This probe drives Core without the runtime runner. Service an ordinary
+ * HLT through Core deadlines, never the suspended clock or CPU shutdown. */
+static lib_bool dll_pc110_test_integration_wait(x86_core_base_machine_context *machine,
+    const x86_core_base_machine_run_result *result)
+{
+    lib_u8 advanced;
+    if (result->detail == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
+        ibmpc_hardware_chips_vl82c420_suspend_refresh_enabled(dll_pc110_test_integration_firmware->configuration_chip))
+        return LIB_FALSE;
+    lib_test_assert(x86_core_base_machine_advance_to_next_deadline(machine, &advanced) == LIB_STATUS_OK);
+    if (!advanced)
+        lib_test_assert(x86_core_base_machine_advance_l1_compatibility(machine, &advanced) == LIB_STATUS_OK);
+    return advanced;
+}
+
 static void dll_pc110_test_integration_verify_resume(emulator_machine_driver *driver)
 {
     x86_core_base_machine_context *machine = dll_pc110_test_integration_firmware->machine;
     x86_core_base_machine_run_result result = {0};
     const x86_core_base_machine_run_budget slice = {.ticks = DLL_PC110_CPU_CLOCK_HZ / 1000u};
-    for (lib_u32 i = 0; i < 30000u; ++i) {
+    lib_u32 runs = 0;
+    while (runs < 30000u) {
+        ++runs;
         lib_test_assert(x86_core_base_machine_run(machine, slice, &result) == LIB_STATUS_OK);
         if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
-            ibmpc_hardware_chips_vl82c420_suspend_refresh_enabled(dll_pc110_test_integration_firmware->configuration_chip)) break;
+            !dll_pc110_test_integration_wait(machine, &result)) break;
     }
-    lib_c_printf("PC110 suspend pc=%08x ticks=%llu\n", result.linear_pc,
-        (unsigned long long)result.elapsed_ticks);
+    const lib_bool refresh = ibmpc_hardware_chips_vl82c420_suspend_refresh_enabled(
+        dll_pc110_test_integration_firmware->configuration_chip);
+    lib_c_printf("PC110 suspend pc=%08x ticks=%llu runs=%u reason=%u detail=%08x smram=%u refresh=%u\n",
+        result.linear_pc, (unsigned long long)result.elapsed_ticks, runs, (lib_u32)result.reason, result.detail,
+        (lib_u32)dll_pc110_test_integration_firmware->smram_active, (lib_u32)refresh);
     lib_c_fflush(lib_c_stdout);
     lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
-        result.linear_pc == 0x39333u && dll_pc110_test_integration_firmware->smram_active &&
-        ibmpc_hardware_chips_vl82c420_suspend_refresh_enabled(dll_pc110_test_integration_firmware->configuration_chip));
+        result.linear_pc == 0x39333u && dll_pc110_test_integration_firmware->smram_active && refresh);
     lib_u8 saved[X86_CORE_BASE_SX_IMAGE_BYTES];
     const lib_u8 *image = dll_pc110_test_integration_firmware->shadow + DLL_PC110_FIRMWARE_BYTES +
         X86_CORE_BASE_SX_ENTRY + X86_CORE_BASE_SX_IMAGE_OFFSET;
@@ -82,12 +101,17 @@ static void dll_pc110_test_integration_verify_resume(emulator_machine_driver *dr
     lib_test_assert(!ibmpc_hardware_chips_vl82c420_suspend_refresh_enabled(dll_pc110_test_integration_firmware->configuration_chip));
     /* Stop at each service boundary to observe the first return from SMM. */
     const x86_core_base_machine_run_budget step = {.ticks = 1u};
-    for (lib_u32 i = 0; i < 100000u; ++i) {
+    runs = 0;
+    while (runs < 100000u) {
+        ++runs;
         lib_test_assert(x86_core_base_machine_run(machine, step, &result) == LIB_STATUS_OK);
         if (result.linear_pc == 0xfdd11u && !dll_pc110_test_integration_firmware->smram_active) break;
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+            !dll_pc110_test_integration_wait(machine, &result)) break;
     }
-    lib_c_printf("PC110 resume pc=%08x ticks=%llu\n", result.linear_pc,
-        (unsigned long long)result.elapsed_ticks);
+    lib_c_printf("PC110 resume pc=%08x ticks=%llu runs=%u reason=%u detail=%08x smram=%u\n",
+        result.linear_pc, (unsigned long long)result.elapsed_ticks, runs, (lib_u32)result.reason, result.detail,
+        (lib_u32)dll_pc110_test_integration_firmware->smram_active);
     lib_c_fflush(lib_c_stdout);
     lib_test_assert(result.linear_pc == 0xfdd11u && !dll_pc110_test_integration_firmware->smram_active &&
         lib_memory_compare(saved, image, sizeof(saved)) == 0);
