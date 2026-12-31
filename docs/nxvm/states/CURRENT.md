@@ -108,7 +108,39 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S34 Qualification tiers
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S33 P8. One active stage, S34 through S41 in order with parallel preparation and joint final qualification. |
+| Admission And Approval | Owner approved all eight stages, rule update, public import and master delivery. |
+| Objective | S34 rules, S35 six packages, S36 independent L0, S37 CD L1, S38 local L2 and integration L3, S39 gate ownership, S40 selection and reports, S41 acceptance. |
+| Non-goals | No Linux products, public forks, lost proofs or cross-repository dependencies. |
+| Reference Baseline | c71b8af9aa and SoftPC 06d7e94464c7ddaa2c9bbe2ab25ac1ff48cd4e1c. |
+| Candidate Proposal | Direct owner instruction following S33. |
+| Files And ABI Surface | Public packages and tests, ABI include relocation, consumers, harness, Windows delivery and governance. |
+| Applicable Rules | Product reading sets, architecture, coding, execution, documentation, source policy. |
+| Verification | Compare twelve trees, reconcile S33 cases, run independent tiers, Windows delivery full all, verify publication, documentation and remote. |
+| Expected Markers | Independent AB, CD, private units and integration. All distinct obligations retained once. |
+| Asset Needs | Existing authorized fixtures and private desktops. |
+| Reporting Requirements | Timing, eight gates, deltas, risks and delivery. |
+| Stop Conditions | Divergent packages, missing proof, unsafe publication or ownership conflict. |
+| Exit Criteria | Passed joint verification and clean remote-aligned workspace. |
+| Original Owner Request | Import AB verbatim and unify foundation and L0 through L3, retire Checks and repeated work. |
+| Similar-Issue Sweep | Registration, selectors, manifests, workspace, ABI imports, native host, reports and specialized gates. |
+
+Frontend owns consumers and loader, registration owns CTest and gates,
+scheduler owns selection and reporting. Coordinator owns import, build
+scope, governance, tools tests and final independent review. Helpers use
+the shared reading set and owner guides, no builds or Git writes.
+
+### M5 Td S224 Qualification ownership
+
+Governance after S223, approved with the four-level plan. Change the
+shared architecture and execution authorities only. Preserve leaf-first
+coverage, independent AB and CD tests and representative integration.
+Four documentation gates, link and change review required. No artifacts.
+T623 S34 through S41 owns implementation.
 
 ### M5 Td S223 Internal test ownership
 
@@ -122,7 +154,7 @@ No test selection, runner or product changes. T623 remains open.
 ### M5 Td S222 Test ownership by layer
 
 Closed after b4a0e7a3c5 and d2c69836c1 at owner request.
-[Layer ownership](../../rules/ARCHITECTURE.md#test-ownership-within-l0-l1-and-l2)
+[Layer ownership](../../rules/ARCHITECTURE.md#test-ownership-within-l0-through-l3)
 requires nested units, lean user journeys and regression at the first
 broken contract. S31 receipt 37f7dac4 recorded selected obligations
 and equivalent coverage within them as Common 1188 (74), L1 228 (3),
