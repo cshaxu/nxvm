@@ -1,5 +1,5 @@
 # Build-only byte conversion: no raw firmware or input paths enter tracked source.
-if(NOT APP_OWNER MATCHES "^dll_[a-z0-9_]+$")
+if(NOT APP_OWNER MATCHES "^app_[a-z0-9_]+$")
     message(FATAL_ERROR "Expected App firmware owner")
 endif()
 set(source "#include \"ibmpc-machine/runtime/input_interface.h\"\n\n")

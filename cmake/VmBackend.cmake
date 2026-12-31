@@ -1,5 +1,5 @@
 # The consuming image chooses one provider. Tests keep native A archives.
-# Only the Windows VM modules import their services from the host.
+# VM modules use the host's A services on both platforms.
 function(repository_bind_services directory)
     get_property(targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
     foreach(target IN LISTS targets)

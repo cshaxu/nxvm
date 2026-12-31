@@ -1,0 +1,4 @@
+{
+    global: nxvm_backend_query;
+    local: *;
+};
