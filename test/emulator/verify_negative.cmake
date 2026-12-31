@@ -270,25 +270,4 @@ execute_process(COMMAND "${CMAKE_COMMAND}" -S "${PROBE_ROOT}" -B "${PROBE_ROOT}/
     "-DEMULATOR_ROOT=${EMULATOR_ROOT}" "-Dsupport=${CMAKE_CURRENT_LIST_DIR}/../lib/support"
     "-Dchecker=${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake" COMMAND_ERROR_IS_FATAL ANY)
 
-# No KVM, Machine, Control or Session implementation in this consumer.
-set(leaf "${PROBE_ROOT}/monitor-only")
-file(COPY "${EMULATOR_ROOT}/../lib/types" DESTINATION "${leaf}/lib")
-foreach(path IN ITEMS CMakeLists.txt product/CMakeLists.txt product/monitor.c
-        product/monitor_interface.h session/result_interface.h)
-    configure_file("${EMULATOR_ROOT}/${path}" "${leaf}/emulator/${path}" COPYONLY)
-endforeach()
-file(WRITE "${leaf}/CMakeLists.txt" [=[
-cmake_minimum_required(VERSION 3.23)
-project(monitor-only C)
-set(EMULATOR_BUILD_RUNTIME OFF)
-add_subdirectory(emulator)
-add_executable(monitor "${driver}")
-target_link_libraries(monitor PRIVATE emulator-product-monitor)
-]=])
-set(ENV{CCACHE_BASEDIR} "${leaf}")
-execute_process(COMMAND "${CMAKE_COMMAND}" -S "${leaf}" -B "${leaf}/out" -G Ninja
-    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-    "-DCMAKE_C_COMPILER=${compiler}" "-Ddriver=${CMAKE_CURRENT_LIST_DIR}/product/monitor_smoke.c"
-    COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${leaf}/out" --parallel 1 COMMAND_ERROR_IS_FATAL ANY)
 file(REMOVE_RECURSE "${PROBE_ROOT}")

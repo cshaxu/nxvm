@@ -52,9 +52,12 @@ add_test(NAME x86-debug.corpus COMMAND "${CMAKE_COMMAND}"
 set_tests_properties(x86-debug.corpus PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 add_test(NAME x86-debug.corpus-negative COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
+    -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
+add_test(NAME x86-debug.consumer-link COMMAND "${CMAKE_COMMAND}"
+    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/consumer-link"
     "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-    "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
-set_tests_properties(x86-debug.corpus-negative PROPERTIES COST 12 LABELS "unit;x86-debug" TIMEOUT 30)
+    "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_consumer.cmake")
+set_tests_properties(x86-debug.corpus-negative x86-debug.consumer-link PROPERTIES COST 12 LABELS "unit;x86-debug" TIMEOUT 30)
 add_test(NAME x86-debug.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")

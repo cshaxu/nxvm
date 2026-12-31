@@ -45,9 +45,12 @@ add_test(NAME ibmpc-product.corpus COMMAND "${CMAKE_COMMAND}"
 set_tests_properties(ibmpc-product.corpus PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
 add_test(NAME ibmpc-product.corpus-negative COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
+    -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
+add_test(NAME ibmpc-product.consumer-link COMMAND "${CMAKE_COMMAND}"
+    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/consumer-link"
     "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-    "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
-set_tests_properties(ibmpc-product.corpus-negative PROPERTIES PROCESSORS 2 COST 16 LABELS "unit;ibmpc-product" TIMEOUT 30)
+    "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_consumer.cmake")
+set_tests_properties(ibmpc-product.corpus-negative ibmpc-product.consumer-link PROPERTIES PROCESSORS 2 COST 16 LABELS "unit;ibmpc-product" TIMEOUT 30)
 add_test(NAME ibmpc-product.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")

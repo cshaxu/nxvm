@@ -97,6 +97,14 @@ function(repository_unit_images)
                 set_property(TEST "${name}" DIRECTORY "${dir}" PROPERTY WORKING_DIRECTORY "${REPOSITORY_TEST_WORK}/${pkg}")
             endif()
         endforeach()
+        # Only the generated build tree persists. Recreate the isolated
+        # source import in the normal scratch workspace on every run.
+        foreach(name IN ITEMS kvm.session/frontend_link "${pkg}.consumer-link")
+            if(name IN_LIST cases)
+                set_property(TEST "${name}" DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT
+                    "LIB_TEST_CONSUMER_CACHE=${repository_root}/build/.ninja/consumer-${graph_name}-${pkg}")
+            endif()
+        endforeach()
         if(NOT pkg MATCHES "^(x86-core-|nxvm-)")
             continue()
         endif()

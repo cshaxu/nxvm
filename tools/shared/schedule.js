@@ -11,6 +11,9 @@ function resources(row, test) {
     // deadline in S12. Start them early and avoid stacking them.
     if (name === 'lib.types-layout-selftest' || name === 'emulator.verifier-negative')
         locks.add('cmake-mutations');
+    // A pair of two-job child builds can otherwise saturate four slots.
+    if (name === 'kvm.session/frontend_link' || name === 'ibmpc-product.consumer-link')
+        locks.add('consumer:' + name);
     for (const key of test.properties.find(p => p.name === 'RESOURCE_LOCK')?.value || [])
         locks.add(key === 'native_desktop' ? 'desktop' : key);
     // The portable probes, NXVM private desktop helper and RunOS
@@ -36,11 +39,14 @@ function resources(row, test) {
     return [...locks].sort();
 }
 
+const consumers = new Set(['kvm.session/frontend_link', 'emulator.consumer-link',
+    'x86-debug.consumer-link', 'ibmpc-product.consumer-link']);
+
 // Coalesce short independent probes in one CTest invocation. Never
 // group a native interaction, a ROM session or a linked fixture here.
 function laneKey(row, name, locks) {
     if (row.group === 'unit') {
-        if (mutations.has(name)) return name;
+        if (mutations.has(name) || consumers.has(name)) return name;
         if (name === 'x86-core-soft.test-types-boundary' || name === 'ibmpc-hardware.test-types-boundary')
             return name;
         return 'unit:' + locks.join(',');
@@ -108,6 +114,7 @@ function priority(row) {
     if (row.group === 'checks') return 4;
     // Release both widths before the long profile and guest chains queue up.
     if (row.group === 'unit' && ['mypc110', 'myob300', 'my5160', 'my5170', 'runos'].includes(row.owner)) return 5;
+    if (row.group === 'unit' && consumers.has(row.expected[0])) return 3;
     if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'ibmpc-hardware' ? 2 : 1;
     const name = row.expected[0];
     if (name.endsWith('/desktop') || row.locks.includes('pc110-firmware')) return 7;
@@ -127,7 +134,8 @@ async function schedule(requests, slots, execute) {
     const running = new Map();
     const locks = new Set();
     // The slot isolation regression deliberately launches two children.
-    const weight = r => r.expected.includes('repository.coverage') ? Math.min(2, slots) : 1;
+    const weight = r => r.expected.includes('repository.coverage') ||
+        r.locks.some(k => k.startsWith('consumer:')) ? Math.min(2, slots) : 1;
     const free = Array.from({ length: slots }, (_, slot) => slot);
     let failure;
     while (queue.length || running.size) {

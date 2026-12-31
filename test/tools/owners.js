@@ -147,6 +147,17 @@ async function check() {
     for (const name of mutations) cases.set(name, { name, properties: [] });
     const heavy = split(probesByOwner, new Map([[id, cases]]));
     assert(heavy.every(row => row.locks.includes('cmake-mutations')));
+    const consumer = 'kvm.session/frontend_link';
+    cases.set(consumer, { name: consumer, properties: [] });
+    const links = split(['x86', 'x64'].map(task => ({ ...rows[0], task, group: 'unit',
+        owner: 'kvm', expected: [consumer] })), new Map([[id, cases]]));
+    let linking = false;
+    await schedule(links, 4, async () => {
+        assert(!linking);
+        linking = true;
+        await new Promise(resolve => setImmediate(resolve));
+        linking = false;
+    });
     const occupied = new Set();
     let active = 0, peak = 0;
     await schedule(work, 4, async row => {

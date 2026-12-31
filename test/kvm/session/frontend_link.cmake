@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.23)
 
 # A fresh tree prevents a previous import from satisfying missing dependencies.
 get_filename_component(src "${CMAKE_CURRENT_LIST_DIR}/../../../src" ABSOLUTE)
-string(RANDOM LENGTH 12 id)
-set(root "${CMAKE_CURRENT_BINARY_DIR}/kvm-${id}")
+set(root "${CMAKE_CURRENT_BINARY_DIR}/frontend-source")
+file(REMOVE_RECURSE "${root}")
 set(lib_dirs types base window console console-broker)
 foreach(dir IN LISTS lib_dirs)
     file(COPY "${src}/lib/${dir}" DESTINATION "${root}/lib")
@@ -54,9 +54,10 @@ foreach(owner IN LISTS owners)
 endforeach()
 ]=])
 
-# Normalize this unique scratch path for compiler caching without reusing a tree.
+# Keep the Ninja tree outside the fresh source import.
 set(ENV{CCACHE_BASEDIR} "${root}")
-set(bin "${root}/out")
+include("${CMAKE_CURRENT_LIST_DIR}/../../lib/support/consumer.cmake")
+lib_test_consumer_build("${root}" "${CMAKE_C_COMPILER}" "${CMAKE_MAKE_PROGRAM}")
 execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}" -B "${bin}" -G Ninja
     "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
     "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
