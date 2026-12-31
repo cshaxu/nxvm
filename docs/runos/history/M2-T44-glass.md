@@ -3207,3 +3207,69 @@ Manual staging now describes the actual host/DLL pair, configuration,
 memory units, Overlay selection and optional kit path. Checked against
 the product parser, the integration staging helper and the two real
 Overlay launches. No installed media writes or new acceptance claim.
+
+### S28 posted filter experiment
+
+Retained yield28w has 2949 and 2119 posted BLITs after groups one
+and three before collection. These consume guest-visible data. Vista
+yield28v has 1745 and 3132 posted filter lists there, plus 1118
+single linear filters after group one. Source views can begin part
+way into the previous target at its pitch. Equal-base forwarding
+does not cover those views.
+
+In an isolated build, translate aligned contained source views at
+equal pitch into the pending target, seed missing bands and keep
+ordered ACK and guest publication. The GPU unit probe passed offset
+and clipped views, two filters, single filter and pitch fallback.
+Vista SP2 filter28v Overlay, 1080p overlapping windows, Glass enabled,
+central 60 s, normal shutdown. 1429 prepared groups, 4142 source
+regions totaling 120228624 logical bytes including unfilled bands.
+No target creation during capture. 2983 Flips, 2975 paints, 2976
+visible changes (49.60/s), gap p95/p99/max 33.912/50.293/117.339 ms,
+286 above 33.3 ms and 32 above 50 ms. Issue to Flip median/p95
+11.720/13.216 ms. Process CPU 62.531 s. DWM 3601/3601, QPC
++0.0019 percent. 3723 periodic overlaps in 61440 edges.
+
+Within that sample 1751/1033/198 complete intervals with zero/one/two
+prepared groups show issue to Flip medians 11.847/11.628/11.088 ms
+and summed Flush medians 3.244/3.285/3.222 ms. Total Flush calls
+occupied 9.749 s vs 6.442 s in retained yield28v. These are wall
+spans, not GPU time. The strata have different work and scheduling.
+Cannot assign the regression to forwarding or assume a speedup.
+Do not merge the prototype. No workload or installation changes.
+
+### S28 Machine thread at submission
+
+Vista SP2 meter28v uses the retained driver path with thread cycle
+and logical processor samples bracketing Flush. Private Overlay,
+native 1080p pair, Glass on, 4560 moves, DWM errors zero, S5 exit.
+Central 60 s DWM 3599/3599, QPC +0.00024 percent vs calibrated
+TSC. 3339 Flips, 3331 paints, 3332 changes (55.53/s), visible
+gap p95/p99/max 32.811/50.088/85.105 ms, 128 above 33.3 ms and
+35 above 50 ms. CPU 56.156 s. Issue to Flip median/p95 7.611/8.880
+ms. Of 261 intervals without Flip, 260 also lack a first issue.
+
+16708 Flush spans, median/p95/max 0.367/0.506/1.170 ms, median
+399998 thread cycles. 5151 changed logical processor between
+samples (median 0.383 ms vs 0.354 to 0.365 by stable processor).
+This includes driver work and possible waits. Neither equate
+cycles to GPU time nor infer that pinning would remove stalls.
+
+Independently classify 3598 interior scan intervals by first board
+issue. At their start, measure age of last SetWindowPos return.
+Check prior scan for IDE transfer or RTC pending overlap. Count
+slow moves intersecting either scan at 30 ms and above.
+
+| Capture | Issue | Intervals | Age median ms | In call at start | Prior IDE | Prior RTC | Slow move |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| meter28v | yes | 3337 | 6.227 | 198 | 1904 | 183 | 121 |
+| meter28v | no | 261 | 18.094 | 124 | 176 | 27 | 106 |
+| yield28w | yes | 3405 | 5.562 | 75 | 190 | 273 | 0 |
+| yield28w | no | 193 | 15.928 | 0 | 22 | 28 | 0 |
+
+Columns overlap. Without any of the last three observations,
+68 Vista and 147 Win7 silent intervals remain. Next move begins
+a median 3.354 and 1.987 ms after the silent interval starts.
+Do not classify all gaps as late GPU work. No CPU affinity,
+priority, clock or service changes. Production and test LOC delta
+zero for this evidence. S28 remains open.
