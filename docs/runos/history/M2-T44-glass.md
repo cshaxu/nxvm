@@ -3520,3 +3520,37 @@ No sustained 2:1 episode. Optimistic common phase move coverage
 3555/3468 across 3598 intervals. Longest no-issue runs two and
 eleven scans. Neither guest meets the steady gate. No persistent
 code changes or service changes. S28 open.
+
+### S28 P16 Motion supply and scan phase
+
+Reused P15, same 60 s capture. Calibrate move entry TSC against
+host samples. Group each interior scan interval by move entries
+in the preceding interval. Count no B/P start before the next scan.
+This grouping includes a late previous submission spanning the
+boundary. It is distinct from the P15 no-work count. Ages at scan
+are descriptive bins only.
+
+| Moves before scan | Win7 missing / total | Vista missing / total |
+| --- | ---: | ---: |
+| None | 91/100 | 210/217 |
+| One below 2 ms old | 1/242 | 15/353 |
+| One 2 to below 12 ms old | 0/2990 | 1/2767 |
+| One at least 12 ms old | 60/175 | 17/92 |
+| Multiple | 0/90 | 1/168 |
+
+Deduplicate missed intervals by first subsequent move, counting
+the first miss only. For the empty preceding interval class, 88
+Win7 and 163 Vista distinct inter-entry gaps. Medians below in ms,
+not additive. Sleep sums all Sleep(1) calls across a gap and
+includes descheduling. Timing queries include thread accounting.
+
+| Guest | Gap | SetWindowPos | Timing queries | Sleep | Other |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Win7 | 19.313 | 0.360 | 0.022 | 18.878 | 0.005 |
+| Vista | 19.813 | 8.568 | 0.083 | 9.924 | 0.003 |
+
+3593/3589 moves returned in the host interval. First to last
+entry exceeded nominal spacing by 110.747/166.073 ms. No outer
+Machine halted wait in either trace. The wait gaps cannot be
+removed by shortening that wait. No change to application pacing,
+clock, hardware, product or tests. S28 open.
