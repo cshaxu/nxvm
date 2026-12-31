@@ -190,29 +190,13 @@ int main(void)
     lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 16u,
         response, sizeof(response), &response_size) == LIB_STATUS_OK);
     lib_test_assert(response_size == 12u && dll_nes_test_integration_read_u16(response + 2u) == 8u);
-    request[8u] = 2u;
-    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 16u,
-        response, sizeof(response), &response_size) == LIB_STATUS_INVALID_ARGUMENT);
 
     dll_nes_test_integration_header(request, 9u, 12u);
+    lib_memory_set(response, 0x5au, sizeof(response));
     lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 20u,
         response, sizeof(response), &response_size) == LIB_STATUS_UNSUPPORTED);
-    lib_memory_set(response, 0x5au, sizeof(response));
-    dll_nes_test_integration_header(request, 1u, 0u); request[0] = 2u;
-    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 8u,
-        response, sizeof(response), &response_size) == LIB_STATUS_UNSUPPORTED);
     lib_test_assert(response_size == 0u && response[0] == 0x5au);
-    dll_nes_test_integration_header(request, 1u, 1u); request[8] = 0u;
-    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 9u,
-        response, sizeof(response), &response_size) == LIB_STATUS_INVALID_ARGUMENT);
-    dll_nes_test_integration_header(request, 1u, 0u);
-    lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request, 8u,
-        response, 51u, &response_size) == LIB_STATUS_INVALID_ARGUMENT);
 
     {
         lib_u16 address;

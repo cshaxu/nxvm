@@ -63,6 +63,27 @@ static void dll_nes_test_machine_make_cnrom_fixture(void)
     dll_nes_test_machine_fixture[prg_offset + 0x7ffdu] = 0x80u;
 }
 
+static void dll_nes_test_machine_reject_debug_packets(dll_nes_machine_driver *driver)
+{
+    lib_u8 request[9] = {2u, 0u, DLL_NES_MACHINE_DEBUG_OBSERVE};
+    lib_u8 response[52];
+    lib_size size = sizeof(response);
+
+    lib_memory_set(response, 0x5au, sizeof(response));
+    lib_test_assert(dll_nes_machine_driver_execute_debug(driver, request, 8u,
+        response, sizeof(response), &size) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(size == 0u && response[0] == 0x5au);
+    request[0] = DLL_NES_MACHINE_DEBUG_VERSION;
+    request[4] = 1u;
+    lib_test_assert(dll_nes_machine_driver_execute_debug(driver, request, sizeof(request),
+        response, sizeof(response), &size) == LIB_STATUS_INVALID_ARGUMENT);
+    request[4] = 0u;
+    lib_test_assert(dll_nes_machine_driver_execute_debug(driver, request, 8u,
+        response, sizeof(response) - 1u, &size) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(dll_nes_machine_driver_execute_debug(driver, request, 8u,
+        response, sizeof(response), &size) == LIB_STATUS_OK && size == sizeof(response));
+}
+
 int main(void)
 {
     dll_nes_machine_driver *driver = LIB_NULL;
@@ -78,6 +99,7 @@ int main(void)
     lib_test_assert(dll_nes_machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
     accepted = driver->machine;
     lib_test_assert(accepted != LIB_NULL);
+    dll_nes_test_machine_reject_debug_packets(driver);
     {
         kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY };
         input.origin.identity = 101u;
@@ -252,7 +274,6 @@ int main(void)
         frame.data.graphics->stride == 256u);
     lib_test_assert(frame.data.graphics->pixels[0] == 0x666666u &&
         frame.data.graphics->pixels[256u * 239u + 255u] == 0x666666u);
-    lib_test_assert(frame.data.graphics->pixels[0] == 0x666666u);
     lib_test_assert(dll_nes_machine_driver_copy_frame(driver, &frame, &dll_nes_test_machine_frame_produced) == LIB_STATUS_OK && dll_nes_test_machine_frame_produced == 0u);
     dll_nes_test_core_begin_frame(driver->machine)[0] = 0x1c3u;
     lib_test_assert(dll_nes_machine_driver_copy_frame(driver, &frame, &dll_nes_test_machine_frame_produced) == LIB_STATUS_OK && dll_nes_test_machine_frame_produced == 1u);

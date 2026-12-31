@@ -17,6 +17,7 @@ static lib_status dll_nes_test_diagnostic_probe(const char *path, lib_bool chara
     lib_status status = dll_nes_machine_driver_create(&driver,
         &(dll_nes_machine_driver_options){0});
     lib_u32 latches = 0u, nonzero = 0u, close_pairs = 0u;
+    lib_bool start_seen = LIB_FALSE, release_seen = LIB_FALSE;
     lib_u32 reads = 0u, writes = 0u;
     lib_u64 previous_cycle = 0u;
     lib_bool injected = LIB_FALSE, released = LIB_FALSE;
@@ -82,6 +83,9 @@ static lib_status dll_nes_test_diagnostic_probe(const char *path, lib_bool chara
                 lib_u64 gap = state.cycles - previous_cycle;
                 if (latches != 0u && gap < 1000u) ++close_pairs;
                 if (counters.captured != 0u) ++nonzero;
+                if (counters.captured == 0x08u) start_seen = LIB_TRUE;
+                if (start_seen && counters.captured == 0u && (character || released))
+                    release_seen = LIB_TRUE;
                 if (latches < 12u)
                     lib_c_printf("latch=%u frame=%u gap_cycles=%llu buttons=%02x\n",
                         latches, counters.frames,
@@ -94,7 +98,7 @@ static lib_status dll_nes_test_diagnostic_probe(const char *path, lib_bool chara
         if (counters.frames >= 200u) {
             lib_c_printf("latches=%u nonzero=%u close_pairs=%u\n",
                 latches, nonzero, close_pairs);
-            status = latches == 0u ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
+            status = release_seen ? LIB_STATUS_OK : LIB_STATUS_INVALID_STATE;
             goto done;
         }
     }
