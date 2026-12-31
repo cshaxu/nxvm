@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S9 CD unit and verifier efficiency
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S8 P4. |
+| Admission And Approval | Owner approved parallel work on CD unit tests and gates. |
+| Objective | Eliminate repeated calculations, reads, writes and checks on verified paths. |
+| Non-goals | No AB tree, guest behavior, ABI, local INI or Linux changes. |
+| Reference Baseline | f6af1eb841. |
+| Candidate Proposal | [CD corpus](../history/M5-T623-cd-corpus-proposal.md). |
+| Files And ABI Surface | Five CD test packages, checkers, manifests and receiving registration. No ABI change. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture and documentation. |
+| Verification | Three paired warm CD runs per revision, standalone checks and four-slot isolated Windows full all. |
+| Expected Markers | All assertions, independent entry support and installed hashes verified. |
+| Asset Needs | Existing Windows inputs. Owner permits 270 GiB floor for S9 only. |
+| Reporting Requirements | Wall times, case reconciliation, eight checks, limitations and remote. |
+| Stop Conditions | Lost coverage, unsafe sharing or ambiguous ownership. |
+| Exit Criteria | Reviewed tests and gates, Windows acceptance and verified delivery. |
+| Original Owner Request | Clean CD unit test redundancy with multiple agents and preserve independent execution. |
+| Similar-Issue Sweep | Base and WHP coordinator, Soft, Hardware and Machine one helper each. |
 
 ### M5 Td S217 Environment tools
 
