@@ -1,7 +1,7 @@
 #ifndef DLL_RUNOS_PRODUCT_CONTROLS_H
 #define DLL_RUNOS_PRODUCT_CONTROLS_H
 
-#include "nxvm_backend_interface.h"
+#include "exe-nxvm/nxvm_backend_interface.h"
 #include "emulator/product/composition_interface.h"
 #include "ibmpc-product/hotkey_policy_interface.h"
 

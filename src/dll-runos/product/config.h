@@ -1,7 +1,7 @@
 #ifndef DLL_RUNOS_PRODUCT_CONFIG_H
 #define DLL_RUNOS_PRODUCT_CONFIG_H
 
-#include "nxvm_backend_interface.h"
+#include "exe-nxvm/nxvm_backend_interface.h"
 #include "../board/boot_order_interface.h"
 #include "../network/link_interface.h"
 #include "lib/storage/medium_interface.h"

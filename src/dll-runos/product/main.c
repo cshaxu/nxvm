@@ -1,7 +1,7 @@
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0a00
 #endif
-#include "nxvm_storage_interface.h"
+#include "exe-nxvm/nxvm_storage_interface.h"
 #include "host_ports.h"
 #include "lib/types/win32/memory_interface.h"
 #include "lib/types/memory_interface.h"

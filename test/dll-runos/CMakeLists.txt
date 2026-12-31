@@ -27,7 +27,7 @@ if(TARGET dll-runos AND MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
 endif()
 add_test(NAME runos.governance
     COMMAND "${CMAKE_COMMAND}" ${runos_link_check} -P "${PROJECT_SOURCE_DIR}/tools/runos/check.cmake")
-set_tests_properties(runos.governance PROPERTIES LABELS "runos;governance" TIMEOUT 60)
+set_tests_properties(runos.governance PROPERTIES LABELS "runos;gate" TIMEOUT 60)
 
 if(TARGET dll-runos)
     add_executable(dll-runos-test-scanout-check machine/scanout.c machine/console.c machine/gpu.c
@@ -224,7 +224,8 @@ if(TARGET dll-runos)
     endif()
     foreach(probe IN ITEMS dll-runos-test-monitor-check dll-runos-test-soft-check dll-runos-test-post-check)
         if(TARGET ${probe})
-            target_sources(${probe} PRIVATE integration/product/main.c ../../src/exe-nxvm/config.c ../../src/exe-nxvm/product.c)
+            target_sources(${probe} PRIVATE integration/product/main.c)
+            target_link_libraries(${probe} PRIVATE exe-nxvm-config exe-nxvm-product)
             target_link_libraries(${probe} PRIVATE d3d11 cfgmgr32 ibmpc-hardware-chip-optical
                 ibmpc-hardware-chip-svga ibmpc-hardware-ata-dma ibmpc-hardware-chip-uart16550
                 lib-storage exe-nxvm-storage lib-ini lib-base x86-core-machine-api emulator-product ibmpc-product-hotkey

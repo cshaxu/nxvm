@@ -286,21 +286,29 @@ static BOOL dll_runos_test_integration_product_input_ready(HANDLE process)
         state.hwndFocus == window;
 }
 
-static DWORD dll_runos_test_integration_product_close_and_resume(HANDLE input, HANDLE process)
+/* The Console can expose its saved prompt before the old Window retires. */
+static DWORD dll_runos_test_integration_product_retired(HANDLE process, ULONGLONG deadline)
 {
-    const char *paused[] = {"Machine paused.", NULL};
-    if (!PostMessageW(dll_runos_test_integration_product_guest_window, WM_CLOSE, 0, 0)) return GetLastError();
-    DWORD error = dll_runos_test_integration_product_expect(process, paused);
-    if (error) return error;
-    const ULONGLONG deadline = GetTickCount64() + 5000u;
     while (IsWindowVisible(dll_runos_test_integration_product_guest_window)) {
         if (GetTickCount64() >= deadline) return ERROR_TIMEOUT;
         if (WaitForSingleObject(process, 20u) != WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
     }
+    dll_runos_test_integration_product_guest_window = NULL;
+    return ERROR_SUCCESS;
+}
+
+static DWORD dll_runos_test_integration_product_close_and_resume(HANDLE input, HANDLE process)
+{
+    const char *paused[] = {"Machine paused.", "> ", NULL};
+    if (!PostMessageW(dll_runos_test_integration_product_guest_window, WM_CLOSE, 0, 0)) return GetLastError();
+    DWORD error = dll_runos_test_integration_product_expect(process, paused);
+    if (error) return error;
+    const ULONGLONG deadline = GetTickCount64() + 5000u;
+    error = dll_runos_test_integration_product_retired(process, deadline);
+    if (error) return error;
     error = dll_runos_test_integration_product_tap(input, 'R', 0x13, L'r', 0);
     if (!error) error = dll_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
     if (error) return error;
-    dll_runos_test_integration_product_guest_window = NULL;
     do {
         if (dll_runos_test_integration_product_input_ready(process)) return ERROR_SUCCESS;
     } while (WaitForSingleObject(process, 20u) == WAIT_TIMEOUT && GetTickCount64() < deadline);
@@ -359,9 +367,9 @@ static DWORD dll_runos_test_integration_product_switch_view(HANDLE input, HANDLE
     if (!error) error = dll_runos_test_integration_product_window_chord('I', 0x17);
     const char *prompt_text[] = {"C>", NULL};
     if (!error) error = dll_runos_test_integration_product_expect(process, prompt_text);
+    if (!error) error = dll_runos_test_integration_product_retired(process, GetTickCount64() + 5000u);
     if (!error) error = dll_runos_test_integration_product_tap(input, 'F', 0x21, 0, chord);
     if (!error) error = dll_runos_test_integration_product_expect(process, prompt_text);
-    dll_runos_test_integration_product_guest_window = NULL;
     if (!error) error = dll_runos_test_integration_product_tap(input, 'I', 0x17, 0, chord);
     if (!error) error = dll_runos_test_integration_product_window_mode(process, TRUE);
     if (!error) error = dll_runos_test_integration_product_window_chord('F', 0x21);
@@ -639,7 +647,7 @@ static DWORD dll_runos_test_integration_product_interact(HANDLE input, HANDLE pr
     const char *prompts[][2] = {{"Enter new date", NULL}, {"Enter new time", NULL}};
     const char *ready[] = {"C>", NULL};
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
-    const char *paused[] = {"Machine paused.", NULL};
+    const char *paused[] = {"Machine paused.", "> ", NULL};
     if (dll_runos_test_integration_product_sp2 || dll_runos_test_integration_product_fullscreen) {
         DWORD error;
         if (dll_runos_test_integration_product_sp2)
