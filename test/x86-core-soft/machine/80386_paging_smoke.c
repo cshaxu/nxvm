@@ -237,7 +237,7 @@ static lib_i32 x86_core_soft_test_machine_paging_test_delivered_page_fault(void)
     lib_i32 failed = !x86_core_soft_test_machine_paging_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
 
     if (!failed) {
-        if (!failed) failed |= !x86_core_soft_test_machine_paging_install_tables(state.machine, code_entry, data_entry,
+        failed = !x86_core_soft_test_machine_paging_install_tables(state.machine, code_entry, data_entry,
             stack_entry) || !x86_core_soft_test_machine_paging_write_bootstrap(state.machine, protected_code,
             sizeof(protected_code));
         if (!failed) failed |= x86_core_base_machine_memory_write(state.machine, 0x0600u,
@@ -245,7 +245,7 @@ static lib_i32 x86_core_soft_test_machine_paging_test_delivered_page_fault(void)
         if (!failed) failed |= !x86_core_soft_test_machine_paging_run(state.machine, 0, &result, &diagnostic);
     }
     if (!failed) {
-        if (!failed) failed |= x86_core_base_machine_memory_write(state.machine, 0x0500u + 14u * 8u,
+        failed = x86_core_base_machine_memory_write(state.machine, 0x0500u + 14u * 8u,
             gate, sizeof(gate)) != LIB_STATUS_OK || x86_core_base_machine_memory_write(
             state.machine, 0x0080u, faulting_code, sizeof(faulting_code)) !=
             LIB_STATUS_OK || x86_core_base_machine_memory_write(state.machine, 0x0100u,
@@ -277,7 +277,7 @@ static lib_i32 x86_core_soft_test_machine_paging_test_delivered_page_fault(void)
             after.esi != before.esi || after.edi != before.edi;
     }
     if (!failed) {
-        if (!failed) failed |= x86_core_base_machine_run(state.machine, (x86_core_base_machine_run_budget){ 1u, 0u },
+        failed = x86_core_base_machine_run(state.machine, (x86_core_base_machine_run_budget){ 1u, 0u },
             &result) != LIB_STATUS_OK || result.reason !=
             X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
         if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
@@ -338,7 +338,7 @@ static lib_i32 x86_core_soft_test_machine_paging_test_valid_path(x86_core_base_c
     protected_code[8] = (lib_u8)(upper >> 24u);
 
     if (!failed) {
-        if (!failed) failed |= x86_core_base_machine_set_trace_provider(state.machine,
+        failed = x86_core_base_machine_set_trace_provider(state.machine,
             &trace_provider) != LIB_STATUS_OK;
         if (!failed) failed |= !x86_core_soft_test_machine_paging_install_tables(state.machine, code_entry, data_entry,
             stack_entry);
@@ -431,7 +431,7 @@ static lib_i32 x86_core_soft_test_machine_paging_test_fault(lib_u32 code_entry, 
     lib_i32 failed = !x86_core_soft_test_machine_paging_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
 
     if (!failed) {
-        if (!failed) failed |= !x86_core_soft_test_machine_paging_install_tables(state.machine, code_entry, data_entry,
+        failed = !x86_core_soft_test_machine_paging_install_tables(state.machine, code_entry, data_entry,
             stack_entry);
         if (!failed) failed |= !x86_core_soft_test_machine_paging_write_bootstrap(state.machine, protected_code,
             protected_code_size);
@@ -519,7 +519,7 @@ static lib_i32 x86_core_soft_test_machine_paging_test_cr3_directory_reload(void)
     lib_i32 failed = !x86_core_soft_test_machine_paging_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
 
     if (!failed) {
-        if (!failed) failed |= !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY,
+        failed = !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY,
                 X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE | present_writable) ||
             !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE,
                 present_writable) ||
@@ -539,7 +539,7 @@ static lib_i32 x86_core_soft_test_machine_paging_test_cr3_directory_reload(void)
                 sizeof(protected_code));
     }
     if (!failed) {
-        if (!failed) failed |= !x86_core_soft_test_machine_paging_run(state.machine, 0, &result, &diagnostic);
+        failed = !x86_core_soft_test_machine_paging_run(state.machine, 0, &result, &diagnostic);
         if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
         if (!failed) failed |= diagnostic.first_fault.valid || cpu.cr0 !=
@@ -592,7 +592,7 @@ static lib_i32 x86_core_soft_test_machine_paging_test_cached_translation(void)
         0, 0, LIB_NULL);
 
     if (!failed) {
-        if (!failed) failed |= x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL,
+        failed = x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL,
                 &first_value, sizeof(first_value)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_RELOAD_DATA_PHYSICAL,
                 &second_value, sizeof(second_value)) != LIB_STATUS_OK ||
@@ -607,7 +607,7 @@ static lib_i32 x86_core_soft_test_machine_paging_test_cached_translation(void)
             X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY || cpu.eflags != 0x00000002u;
     }
     if (!failed) {
-        if (!failed) failed |= !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND +
+        failed = !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND +
                 3u * 4u, replacement) || x86_core_base_machine_run(state.machine,
                 (x86_core_base_machine_run_budget){ 1u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||

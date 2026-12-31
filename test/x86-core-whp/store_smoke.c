@@ -23,13 +23,14 @@ HRESULT WINAPI __wrap_WHvGetVirtualProcessorRegisters(WHV_PARTITION_HANDLE parti
     UINT32 vp, const WHV_REGISTER_NAME *names, UINT32 count, WHV_REGISTER_VALUE *out_values)
 {
     (void)partition;
+    lib_test_assert(!vp);
     if (count == X86_CORE_WHP_CR4 - X86_CORE_WHP_DEBUG + 1u) {
-        lib_test_assert(!vp && names[0] == WHvX64RegisterDr7 && names[count - 1u] == WHvX64RegisterCr4);
+        lib_test_assert(names[0] == WHvX64RegisterDr7 && names[count - 1u] == WHvX64RegisterCr4);
         lib_memory_copy(out_values, x86_core_whp_test_registers + X86_CORE_WHP_DEBUG, count * sizeof(*out_values));
         ++x86_core_whp_test_reduced_get;
         return S_OK;
     }
-    lib_test_assert(!vp && count == 19u && names[8] == WHvX64RegisterRip);
+    lib_test_assert(count == 19u && names[8] == WHvX64RegisterRip);
     lib_memory_copy(out_values, x86_core_whp_test_registers, sizeof(x86_core_whp_test_registers));
     return S_OK;
 }
@@ -38,6 +39,7 @@ HRESULT WINAPI __wrap_WHvSetVirtualProcessorRegisters(WHV_PARTITION_HANDLE parti
     UINT32 vp, const WHV_REGISTER_NAME *names, UINT32 count, const WHV_REGISTER_VALUE *in)
 {
     (void)partition;
+    lib_test_assert(!vp);
     if (count == 2u && names[0] == WHvX64RegisterEs) {
         lib_test_assert(names[1] == WHvX64RegisterDs);
         x86_core_whp_test_registers[X86_CORE_WHP_DS] = in[1];
@@ -45,7 +47,7 @@ HRESULT WINAPI __wrap_WHvSetVirtualProcessorRegisters(WHV_PARTITION_HANDLE parti
         return S_OK;
     }
     if (count == 3u) {
-        lib_test_assert(!vp && names[0] == WHvX64RegisterRax && names[1] == WHvX64RegisterRip &&
+        lib_test_assert(names[0] == WHvX64RegisterRax && names[1] == WHvX64RegisterRip &&
             names[2] == WHvX64RegisterRflags);
         x86_core_whp_test_registers[0] = in[0];
         x86_core_whp_test_registers[X86_CORE_WHP_IP] = in[1];
@@ -53,7 +55,7 @@ HRESULT WINAPI __wrap_WHvSetVirtualProcessorRegisters(WHV_PARTITION_HANDLE parti
         ++x86_core_whp_test_reduced_set;
         return S_OK;
     }
-    lib_test_assert(!vp && count == 10u && names[9] == WHvX64RegisterRflags);
+    lib_test_assert(count == 10u && names[9] == WHvX64RegisterRflags);
     lib_memory_copy(x86_core_whp_test_registers, in, count * sizeof(*in));
     return S_OK;
 }
