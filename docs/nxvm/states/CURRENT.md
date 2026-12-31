@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S8 CD preconditions and quality
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S7 P12. |
+| Admission And Approval | Owner requested CD quality work with emphasis on defensive programming. |
+| Objective | Remove redundant decisions proven unreachable by caller contracts. |
+| Non-goals | No AB, ABI, Linux or local INI changes. |
+| Reference Baseline | fe2006292a. |
+| Candidate Proposal | [CD corpus](../history/M5-T623-public-units.md). |
+| Files And ABI Surface | Three CPU packages and IBM PC Hardware and Machine, manifests and Windows receivers. |
+| Applicable Rules | Product guide, execution, documentation, coding and architecture rules. |
+| Verification | Trace callers and tests, private desktop Windows full all, verify release hashes. |
+| Expected Markers | All four layers pass with unchanged public contracts. |
+| Asset Needs | Existing Windows fixtures and authorized guest media. |
+| Reporting Requirements | Eight checks, complexity, deltas, limitations and remote. |
+| Stop Conditions | Ambiguous ownership, lost coverage or changed guest semantics. |
+| Exit Criteria | Reviewed CD changes, passing delivery and remote verification. |
+| Original Owner Request | Review and improve CD under all eight gates, especially defensive programming. |
+| Similar-Issue Sweep | Check null guards, repeated range checks and silent defaults across five packages. |
 
 ### M5 Td S217 Environment tools
 
