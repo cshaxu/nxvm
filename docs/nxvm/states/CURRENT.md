@@ -108,7 +108,35 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S32 L1 and L2 test ownership
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T623 after S31 P4 and Td S223. |
+| Admission And Approval | Owner requests parallel implementation of the three-level rule. |
+| Objective | Prove private behavior in L1 before trimming repeated L2 work. Keep distinct user journeys. |
+| Non-goals | No new levels, public package changes, Linux outputs, production, media or ABI changes. |
+| Reference Baseline | 253e78dca4 and S31 full 37f7dac4. |
+| Candidate Proposal | Td S222 audit corrected by S223. |
+| Files And ABI Surface | NXVM EXE and PC tests, MyNES, MyRaidenII, RunOS and Shared integration tests where justified, Windows matrix and NXVM records. |
+| Applicable Rules | Selected product reading sets, shared architecture test ownership, coding boundaries, execution, documentation. |
+| Verification | Review assertions and negative paths, eight-slot Windows delivery full all, compare selections and hashes, documentation and remote. |
+| Expected Markers | Diagnostic details and active debugger errors at L1, preserved loader, recovery and real host observations. |
+| Asset Needs | Existing local Windows fixtures only. |
+| Reporting Requirements | Per-owner disposition, distinct obligations, timing, failures, eight gates and push. |
+| Stop Conditions | Coverage loss, unsafe fixture, owner conflict or unverified transfer. |
+| Exit Criteria | Reviewed equivalence, verified Windows delivery and clean remote-aligned checkout. |
+| Original Owner Request | Use multiple agents to implement internal L1 and L2 layering only. |
+| Similar-Issue Sweep | Examine all product and platform registrations and analogous negative cases. |
+
+Helpers read this packet, their product authorities, S222 and S223 and
+their tests and production callers. Host owns test/exe-nxvm only.
+NES owns test/dll-nes only. Guest owns test/dll-runos only and reviews
+test/integration/whp read-only. Coordinator covers remaining tests.
+No helper writes generated outputs, fixtures, Git or documentation or
+runs builds. Join with assertion maps before cross-review and sole
+coordinator qualification. Host reviews NES, NES reviews Host and
+Guest reviews coordinator changes. Coordinator reviews Guest.
 
 ### M5 Td S223 Internal test ownership
 
