@@ -143,19 +143,23 @@ async function isolatedWriters() {
         }
         const id = 'contract-inventory';
         const scratch = id + '-' + path.basename(path.dirname(dir));
-        const discover = key => discoverTree({ dir, id: key, tree: graph, ctest, scratch });
+        const discover = (key, files) => discoverTree({ dir, id: key, tree: graph, ctest, scratch, files });
         const listing = await discover(id);
         const bytes = fs.readFileSync(path.join(dir, id + '-list.log'));
         assert.deepEqual(JSON.parse(bytes), listing);
         assert.deepEqual(listing.tests.map(test => test.name), ['top', 'child']);
         const warm = id + '-warm';
-        assert.deepEqual(await discover(warm), listing);
+        const nested = path.join(graph, 'nested');
+        assert.deepEqual(await discover(warm, [nested, graph]), listing);
         assert.deepEqual(fs.readFileSync(path.join(dir, warm + '-list.log')), bytes);
         assert.equal(JSON.parse(fs.readFileSync(path.join(dir, warm + '-list.json'))).reused, true);
         const cache = path.join(graph, '.test-list');
         fs.appendFileSync(cache, 'corrupt');
         assert.deepEqual(await discover(id + '-repair'), listing);
         assert.deepEqual(fs.readFileSync(cache), bytes);
+        fs.appendFileSync(path.join(nested, 'CTestTestfile.cmake'), '\n# changed leaf\n');
+        assert.deepEqual(await discover(id + '-leaf', [nested]), listing);
+        assert(!JSON.parse(fs.readFileSync(path.join(dir, id + '-leaf-list.json'))).reused);
         async function run(name, slot, tree) {
             const root = privateRoot(dir, slot, tree);
             await executeBatch(dir, name, [ctest, '--test-dir', root, '-R', '^' + name + '$',

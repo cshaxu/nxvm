@@ -84,9 +84,18 @@ async function pool(queue, slots, executeItem) {
 async function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files }) {
     const name = id + '-list';
     const start = performance.now();
-    const registration = [...new Set([tree, ...(files || [])].map(f => path.resolve(f)))].flatMap(root =>
-        fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('CTestTestfile.cmake')).sort()
-            .map(f => [path.join(root, f), hash(path.join(root, f))]));
+    // An inventory can point at a parent and its nested leaves. Include
+    // every generated registration exactly once, even after file additions.
+    const roots = [];
+    const registration = [];
+    for (const root of [tree, ...(files || [])].map(f => path.resolve(f)).sort()) {
+        if (roots.some(parent => root === parent || root.startsWith(parent + path.sep))) continue;
+        roots.push(root);
+        for (const file of fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('CTestTestfile.cmake')).sort()) {
+            const input = path.join(root, file);
+            registration.push([input, hash(input)]);
+        }
+    }
     const key = JSON.stringify([pcUnitsOnly, ctest, tree, registration]);
     const output = path.join(dir, name + '.log');
     const cache = path.join(tree, '.test-list');
