@@ -923,12 +923,47 @@ consumers. Keep resource leases for shared workspaces, desktops and
 publication. A selected RunOS full suite requires its complete guest
 suite. A historical restricted receipt cannot qualify another owner.
 
+### Isolated Windows tests
+
+Run every automated Windows test batch on a fresh private desktop using
+the repository launcher. This includes build foundation self-tests,
+discovery, gates, L0 through L3, individual cases, diagnostics, negative
+probes, retries and resumed work, including direct commands outside the
+suite entries. Launch test children there or on another private desktop.
+Hidden windows, a separate console or a process supervisor alone do not
+provide desktop isolation.
+
+Never switch the user's desktop, steal focus, read or inject interactive
+input, capture the user's screen, change their clipboard or cursor state,
+or expose windows, prompts or test audio to the user. Direct interaction
+at test-owned resources only. If isolation cannot be established or is
+lost, stop the affected run and report failure. Never fall back to the
+interactive desktop or require the user to stop working. Preserve process
+tree supervision, deadlines, resource leases and cleanup on every exit.
+Verify the launch path and include parent and child desktop identity
+checks in launcher acceptance.
+
 ### Verification depth
 
-Use two suites, small and full. Prepare only required fixtures
-and environment self-tests. L0 owns shared AB units including the host.
+Use two suites, small and full. Build foundation owns required setup and
+all self-tests of the build, test and delivery mechanisms across every
+layer. Audit by the behavior under test, including nested checks in tools,
+fixtures and gates. This covers Git handoff, impact selection, publication,
+workspace, toolchain, process and desktop isolation, registration, verifier
+negative probes, scheduling, coverage and receipt validation.
+
+Run applicable self-tests once per distinct contract in the current
+invocation. Preserve real width-specific, link and runtime checks.
+Include package-local self-tests when running that package independently.
+Account for them under build foundation without duplicating execution or
+requiring a parent repository. Only actual prerequisites block startup.
+Independent checks may overlap other work. Every required failure blocks
+acceptance. Report foundation coverage and elapsed time separately and
+reconcile the full inventory including embedded checks.
+
+L0 owns shared AB units including the host.
 L1 owns CD units. Public packages support independent and joint execution
-with declared dependencies. L2 owns private DLL and tooling units.
+with declared dependencies. L2 owns private App units.
 L3 owns integrations outside public packages, including actual host
 interaction and backend composition. Run package gates with their owners
 and repository governance once per applicable delivery. Keep existing package proofs,
@@ -954,10 +989,8 @@ and [test contract](CODING.md#windows-qualification) apply to every tier.
    backends, profiles, independent components, tests and helpers. Reuse
    Ninja and repository ccache. One writer per tree, eight total slots.
    Default to eight for build, test and delivery. Smaller diagnostic budgets
-   are allowed. Share the ceiling across widths. Launch every Windows
-   qualification batch on a private desktop, including L0 through L3 and
-   applicable repository gates. Keep process-tree deadlines and resource locks. Fail on desktop
-   creation or launch errors without switching to the interactive desktop.
+   are allowed. Share the ceiling across widths. Apply the
+   [isolated Windows test rules](#isolated-windows-tests) at every entry.
    Never touch sources or flush caches to force freshness. Each release
    requires a fresh App entry object, a timestamp within that build,
    and recorded candidate hash, revision, PE, backend and banner.

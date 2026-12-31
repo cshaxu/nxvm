@@ -51,8 +51,12 @@ fixtures, checks and documentation as well as production calls.
 There are exactly four functional test levels. Subdivide responsibility
 within each level by the production dependency graph. These distinctions
 do not create additional levels, suite entry points or execution barriers.
-Test foundation prepares selected resources and necessary self-tests
-once per invocation. Assign gates to their owner. Report repository-wide
+Build foundation prepares selected resources and owns all infrastructure
+self-tests across L0 through L3. Keep portable checks with their packages
+and count each obligation once. A verifier tested against an invalid
+fixture is a foundation self-test. A verifier checking real component
+inputs is an owner gate. Product error handling remains with the product.
+Keep these responsibilities distinct even in one process. Report repository-wide
 delivery constraints separately from test counts. See [verification depth](EXECUTION.md#verification-depth).
 Product evidence grades and timing model levels have separate meanings.
 
@@ -66,7 +70,7 @@ Product evidence grades and timing model levels have separate meanings.
   transitions, limits and failure outputs at their source. Test a
   composed unit for the decisions and connections it adds. Keep
   packages independently runnable with their declared dependencies.
-- L2 owns non-public units. Within each private tool or DLL, test private
+- L2 owns private App units. Within each App, test private
   operations first at their owner, including parsing, transitions,
   boundaries and error details. Test the enclosing module for its
   own coordination and product policy. For example, test option
