@@ -3624,3 +3624,52 @@ Before move 3873 the 175.3 ms interior held 138.3 ms VP calls,
 79.6 ms VP runtime including 46.6 ms hypervisor and 12933 I/O
 intercepts. Counter scopes overlap. No per-thread readiness or
 pending IRQ timestamps can be inferred from these counters.
+
+### S28 P19 Guest scheduler and host service overlap
+
+Vista sched28c. Exclude the earlier overlapping sampler through
+34.49 s. Align ETW move state totals with calibrated TSC move
+intervals, not cumulative process time. Nine moves above 30 ms
+total 539.55 ms, with 533.99 ms recorded off CPU outside the
+waiting state. Across those calls, intersect host service spans
+with the move intervals. IDE service 5.27 ms, GPU flush 19.10,
+scan 14.68, texture check 6.55 and upload 2.73. Extending each
+interval by one refresh on either side, the maxima were 3.326,
+0.616, 0.892, 0.284 and 0.106 ms respectively. Full VP sample
+intervals inside the calls cover 383.58 ms, 271.85 in RunVP,
+229.39 runtime including 46.20 hypervisor. Zero HLT, 6912 PM
+reads within 7589 I/O intercepts. Different clocks and overlapping
+scopes. No single measured host service spans the missing frames.
+
+Win7 SP1 gap19w. Temporary kernel scheduler trace in Overlay.
+Intersect thread switch and ready events with the gap from after
+the previous observation to entry of the next move. Keep separate
+from the earlier probe of time inside the move. Start, stop,
+processing and event loss all zero. 35272 mover switch-outs and
+25764 ready events. Counts do not imply every wake had a distinct
+ready record. Charge Waiting until ready or reschedule, and other
+off-CPU time including preemption separately. Process identity by
+thread and process snapshots and events. The command window stayed
+visible and only 4559 moves fit the 76 s loop. Diagnostic only,
+excluded from the paired gate. Normal S5 and host exit.
+
+| Central gaps | Count | Total ms | Running | Waiting | Other off CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All | 3570 | 56352.0 | 118.1 | 29820.7 | 26373.4 |
+| Above 30 ms | 6 | 253.8 | 0.1 | 38.1 | 215.3 |
+| No prior move and no first issue, distinct gaps | 128 | 2466.6 | 7.5 | 1314.1 | 1143.3 |
+
+Guest QPC totals differ slightly from TSC. Six long gaps, no RTC
+merge. Four with full VP intervals, no HLT or PM read inside them.
+Each longest off-CPU segment had TID 852 as the switch-in thread
+when the mover left. Five exits were Waiting and one Ready. That
+thread was in PID 808 hosting eight services including UxSms and
+SysMain. This does not identify a specific service or establish
+continuous ownership. TID 40 in System accounted for more time
+within all long gaps than 852. Do not disable services.
+
+Native 1080p Glass, DWM 3599/3599, zero timing errors. 3414 Flips,
+3411 paints, 56.87 observed changes/s, p95/p99/max gaps
+32.056/34.041/50.845 ms, motion CPU 51.344 s. Submission to Flip
+p50/p95 8.292/11.886 ms. QPC error -0.06916 percent. No product
+or test LOC change. S28 remains open.
