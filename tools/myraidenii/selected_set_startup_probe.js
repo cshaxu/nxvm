@@ -119,7 +119,7 @@ async function main() {
         }
         const name = path.basename(backend);
         fs.copyFileSync(backend, path.join(stage, name), fs.constants.COPYFILE_EXCL);
-        const ini = ['[common]', 'backend=' + name, 'display=window', 'console_control=0', '[raidenii]',
+        const ini = ['[common]', 'backend=' + name, 'console_control=0', '[raidenii]',
             ...roles.map((role, index) => `${role.replaceAll('-', '_')}=${selectedImages[index].name}`)];
         write('nxvm.ini', ini.join('\r\n') + '\r\n');
         const product = path.join(stage, path.basename(target));

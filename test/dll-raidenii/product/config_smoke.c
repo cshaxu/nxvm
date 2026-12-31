@@ -21,7 +21,7 @@ int main(void)
     };
     nxvm_backend_request request = {
         .argc = 1, .pairs = pairs, .count = sizeof(pairs) / sizeof(pairs[0]),
-        .display = -1, .console_control = -1, .initial_full_screen = -1};
+        .console_control = -1, .initial_full_screen = -1};
     dll_raidenii_product_config config;
     static const char *const names[] = {"C:\\nxvm.ini", "/nxvm.ini",
         "\\\\server\\share\\nxvm.ini", "C:\\apps\\nxvm.ini"};
@@ -29,16 +29,13 @@ int main(void)
         request.ini_path = names[i];
         lib_test_assert(dll_raidenii_product_config_parse(&request, &config));
         lib_test_assert(config.ini_path == names[i]);
-        lib_test_assert(config.display == KVM_TYPES_SESSION_WINDOW &&
-            config.console_control && !config.initial_full_screen);
+        lib_test_assert(config.console_control && !config.initial_full_screen);
         lib_test_assert(config.image_paths[DLL_RAIDENII_MACHINE_IMAGE_SPRITES_4] == pairs[10].value);
     }
-    request.display = 0;
     request.console_control = 0;
     request.initial_full_screen = 1;
     lib_test_assert(dll_raidenii_product_config_parse(&request, &config));
-    lib_test_assert(config.display == KVM_TYPES_SESSION_CONSOLE &&
-        !config.console_control && config.initial_full_screen);
+    lib_test_assert(!config.console_control && config.initial_full_screen);
     request.argc = 2;
     lib_test_assert(!dll_raidenii_product_config_parse(&request, &config));
     request.argc = 1;

@@ -326,7 +326,6 @@ static dll_raidenii_product_config dll_raidenii_test_product_composition_config(
     config.ini_path = "C:\\raiden\\nxvm.ini";
     for (lib_size index = 0u; index < DLL_RAIDENII_MACHINE_IMAGE_COUNT; ++index)
         config.image_paths[index] = "image.bin";
-    config.display = KVM_TYPES_SESSION_WINDOW;
     config.console_control = LIB_TRUE;
     config.initial_full_screen = LIB_TRUE;
     return config;
@@ -383,12 +382,9 @@ int main(void)
     dll_raidenii_test_product_destroy_fails = LIB_FALSE;
     lib_test_assert(dll_raidenii_test_product_retained_machine.destroy(dll_raidenii_test_product_retained_machine.machine) == LIB_STATUS_OK);
     lib_release(dll_raidenii_test_product_retained_machine.machine);
-    config.display = KVM_TYPES_SESSION_CONSOLE;
-    lib_test_assert(dll_raidenii_product_run(&config, &product) == 1);
     lib_test_assert(dll_raidenii_test_product_image_load_count == 9 && dll_raidenii_test_product_image_destroy_count == 8 &&
         dll_raidenii_test_product_machine_destroy_count == 6 && dll_raidenii_test_product_board_destroy_count == 8);
     lib_test_assert(dll_raidenii_test_product_executor_releases == 8);
-    config.display = KVM_TYPES_SESSION_WINDOW;
     dll_raidenii_test_product_release_fails = LIB_TRUE;
     lib_test_assert(dll_raidenii_product_run(&config, &product) == 1);
     lib_test_assert(dll_raidenii_test_product_executor_live && dll_raidenii_test_product_machine_destroy_count == 6 && dll_raidenii_test_product_board_destroy_count == 8);

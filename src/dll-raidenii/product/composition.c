@@ -154,7 +154,7 @@ static lib_status dll_raidenii_product_configure(void *opaque,
         &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
     out_options->presentation = (emulator_session_presentation_options){
-        .kvm = {.display = KVM_TYPES_SESSION_WINDOW,
+        .kvm = {.display = composition->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE,
                 .window.full_screen = composition->initial_full_screen,
                 .window.component.hotkeys = hotkeys, .console.hotkeys = hotkeys},
         .running_window_title = composition->running_window_title,
@@ -204,10 +204,6 @@ lib_i32 dll_raidenii_product_run(const dll_raidenii_product_config *config, cons
     lib_status status;
 
     if (config == LIB_NULL) return 1;
-    if (config->display != KVM_TYPES_SESSION_WINDOW) {
-        lib_c_fprintf(lib_c_stderr, "Console display is not supported; set display=window in nxvm.ini [common].\n");
-        return 1;
-    }
     composition = lib_allocate_zero(1u, sizeof(*composition));
     if (composition == LIB_NULL) {
         lib_c_fprintf(lib_c_stderr, "Cannot allocate machine composition.\n");
