@@ -118,7 +118,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Non-goals | Preserve local values unless specifically approved. No Linux builds or A/B changes. |
 | Reference Baseline | c3f946bfa2. |
 | Candidate Proposal | [Unified frontend](../proposals/m5-unified-frontend.md#selection-and-identity). |
-| Files And ABI Surface | Shared ABI tag, release checks and rule, RunOS native expectation, all Windows images. Compact EXE startup hint. Remove display from the launch request and rebuild every receiver. |
+| Files And ABI Surface | Shared ABI tag, release checks and rule, RunOS native expectation, all Windows images. Separate the EXE startup hint from Current Machine by one blank line. Remove display from the launch request and rebuild every receiver. |
 | Applicable Rules | NXVM reading set, architecture, coding, UX, roadmap, execution and documentation. Retain the existing release and verification gates pending cutover. |
 | Verification | Owner-approved unrestricted Windows Large. Exercise every affected graph including all RunOS integrations and review each owner before push. Four documentation gates, RunOS governance and remote checks. |
 | Expected Markers | One query, version and width check, one host A provider and DLL-owned B/C/D. |
