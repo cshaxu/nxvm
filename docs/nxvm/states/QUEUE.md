@@ -122,6 +122,8 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
+T622 S1 implements the [four-layer plan](../proposals/m5-delivery.md#four-verification-layers).
+
 T621 withdrawn before implementation at owner request. Admission b8a57c33d7 remains in Git.
 
 T620 S8 closed with 0.5.620.7 and flat state files. T620 S7 closed with release 0.5.620.6 and three common keys. T620 S6 closed with [common] and eight product sections. T620 completed follow-ups after [S1](../history/M5-T620-unified-product.md#s1-closure) for ownership, ABI, lifecycle and Windows release.

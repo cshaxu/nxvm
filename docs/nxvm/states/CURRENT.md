@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T622 S1 Four-layer Windows suites
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after closed T620 and withdrawn T621. |
+| Admission And Approval | Owner approved four independent layers and two delivery suites. |
+| Objective | Select and report Common, L1, L2 and Checks with product sets. |
+| Non-goals | No Linux, product source or ABI revision. |
+| Reference Baseline | e5105398d5 and policy 00b9ceb916. |
+| Candidate Proposal | [Windows delivery](../proposals/m5-delivery.md#four-verification-layers). |
+| Files And ABI Surface | Shared Windows JS, CMake, test tools, entry guide and refreshed receivers. |
+| Applicable Rules | NXVM reading set, execution, architecture, coding and documentation. |
+| Verification | Compare inventories, multi-target selection, negative cases and full Windows delivery. |
+| Expected Markers | Exact coverage, scoped outputs, independent layer timing and evidence. |
+| Asset Needs | Existing local Windows test media. |
+| Reporting Requirements | Coverage, exclusions, eight review gates, failures and remote proof. |
+| Stop Conditions | Missing obligations, lease conflict or unintended publication. |
+| Exit Criteria | Four selections, two suites and full Windows acceptance. |
+| Original Owner Request | Remove the middle tier and support any set of EXE and DLL targets. |
+| Similar-Issue Sweep | Diagnostic, incremental, staged, profile, package and recovery paths. |
 
 ### M5 Td S214 Windows qualification layers
 
