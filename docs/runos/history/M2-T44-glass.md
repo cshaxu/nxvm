@@ -3471,3 +3471,52 @@ Count entire service spans touching each call. Includes writes.
 Neither CPU attribution nor exclusive stall duration. No repeat
 of the rejected P36 read deferral. Keep guest services and real
 single VP scheduling. S28 remains open.
+
+### S28 P15 Machine boundary costs
+
+Same candidate as P14. Temporary 1-in-64 pseudorandom service
+sample. QPC around initial interval selection, direct scalar transfer
+and register preparation, register write, then poll accounting and
+elapsed publication. Zero scalar spans on other paths. Group by
+native port when present. Extrapolated wall ms including sampling
+overhead and possible descheduling. No WHP residency in these four
+columns. Separate VP counters overlap, not additive.
+
+| Central 60 s | Samples | Interval | Transfer | Set | Publication |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Win7 cost28w | 9047 | 141.15 | 73.32 | 42.85 | 669.02 |
+| Of which IDE | 379 | 4.35 | 6.23 | 5.08 | 12.24 |
+| Vista cost28v | 21372 | 253.98 | 204.10 | 201.45 | 964.76 |
+| Of which IDE | 4523 | 52.25 | 74.98 | 60.79 | 153.45 |
+| Of which PM | 6404 | 86.57 | 74.56 | 104.52 | 286.56 |
+
+Vista 199.065 ms Flip gap at 56.315 s. 222 samples, 194 PM.
+Estimated four spans 2.12/1.36/2.37/6.60 ms. A 190.916 ms gap
+before move 3744 overlaps it. Surrounding 199.186 ms counter
+window has 12817 PM reads and 150.627 ms in RunVP, 86.937 ms VP
+runtime including hypervisor 49.262 ms. Twelve scans over the move
+gap. Do not attribute all of this to PM, storage or a single thread.
+Win7 five observation-to-entry gaps above 30 ms total 218.69 ms,
+all with IDE activity. 412 service records total 11.21 ms. No
+basis to cache live deadlines across arbitrary device changes.
+
+Both guests native 1080p paired motion, Glass on, 4560 moves,
+zero DWM timing errors, Overlay and normal S5. Same short 120 Hz
+ROI sampling limit. No old build. Development only.
+
+| Measure | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| DWM frames / refreshes | 3599 / 3599 | 3598 / 3598 |
+| Flips / paints / changes | 3447 / 3447 / 3447 | 3355 / 3344 / 3345 |
+| ROI changes/s | 57.45 | 55.75 |
+| Interval p95/p99/max ms | 25.369/40.463/56.640 | 32.648/49.686/200.499 |
+| Above 33.3 / 50 ms | 73 / 2 | 130 / 29 |
+| Issue to Flip p50/p95 ms | 7.902/8.749 | 7.131/8.080 |
+| Scans lacking first issue / late | 152 / 0 | 243 / 1 |
+| Process CPU seconds | 45.828 | 55.844 |
+| QPC rate error percent | -0.04564 | +0.00034 |
+
+No sustained 2:1 episode. Optimistic common phase move coverage
+3555/3468 across 3598 intervals. Longest no-issue runs two and
+eleven scans. Neither guest meets the steady gate. No persistent
+code changes or service changes. S28 open.
