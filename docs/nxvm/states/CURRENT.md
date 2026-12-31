@@ -135,6 +135,7 @@ Governance after S219. Owner permanently raised the dedicated local
 workspace budget to 12 GiB and retained all archives. Check four guides,
 execution policy, documentation gates, diff and remote. Keep path, cache,
 media and isolation rules unchanged. S21 implements the approved limit.
+Four structural gates, policy review, diff and remote passed. Closed after 892036017d.
 
 ### M5 Td S219 Eight private slots
 
