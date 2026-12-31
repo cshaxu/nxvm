@@ -115,10 +115,10 @@ function graphFiles(root, rows) {
 
 function assemble(cmake, supervisor, product, output = dir, component, layers = [], pcUnitsOnly = false, variants = {}) {
     const { whpOnly = [], softOnly = [] } = variants;
-    const parallel = !whpOnly.length && product !== 'runos' && (delivery || product === 'all' || product === 'common') && Number(process.env.NXVM_JOBS || 8) > 1;
+    const parallel = !whpOnly.length && product !== 'runos' && (delivery || product === 'all' || product === 'common') && Number(process.env.NXVM_JOBS || 4) > 1;
     const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
-    execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', ...driver,
+    execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', receipt.tools.desktop, ...driver,
         '-DWHP_ONLY=' + whpOnly.join(';'), '-DSOFT_ONLY=' + softOnly.join(';'),
         '-DPC_UNITS_ONLY=' + (pcUnitsOnly ? 'ON' : 'OFF'), '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'), '-DCOMPONENT=' + (component || ''), '-DQUALIFY=ON', '-DDELIVERY=' + (delivery && !variants.testOnly ? 'ON' : 'OFF'),
         '-P', 'cmake/BuildProducts.cmake']);
@@ -170,11 +170,11 @@ async function build(cmake, supervisor, targets, from, selection) {
     for (const row of state.rows) {
         const cache = fs.readFileSync(path.join(row.tree, 'CMakeCache.txt'), 'utf8');
         const tool = key => cache.match(new RegExp('^CMAKE_' + key + ':FILEPATH=(.+)$', 'm'))[1];
-        execute(dir, path.basename(row.target) + '-services', [cmake, '-DOBJDUMP=' + tool('OBJDUMP'),
+        execute(dir, path.basename(row.target) + '-services', [receipt.tools.desktop, cmake, '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DIMAGE=' + row.binary, '-DWIDTH=' + (row.arch === 'x64' ? 64 : 32),
             '-P', 'test/exe-nxvm/verify_services.cmake']);
         if (!row.whp) continue;
-        execute(dir, row.app + '-links', [cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
+        execute(dir, row.app + '-links', [receipt.tools.desktop, cmake, '-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DBINARY=' + row.source, '-DOWNER=x86-core-whp', '-P', 'test/verify_machine_links.cmake']);
     }
     mark('candidates');
@@ -222,8 +222,8 @@ function acquire() {
 async function main() {
     if (!['test', 'delivery'].includes(entry)) throw new Error('Expected test or delivery');
     const { cmake, ctest } = require('./cmake.js');
-    const jobs = process.env.NXVM_JOBS || (delivery ? '8' : '4');
-    if (!/^[1-8]$/.test(jobs)) throw Error('NXVM_JOBS must be between 1 and 8');
+    const jobs = process.env.NXVM_JOBS || '4';
+    if (!/^[1-4]$/.test(jobs)) throw Error('NXVM_JOBS must be between 1 and 4');
     process.env.NXVM_JOBS = jobs;
     receipt.jobs = Number(jobs);
     receipt.tools = { cmake, ctest, version: '4.4.1', node: process.version };
@@ -244,6 +244,7 @@ async function main() {
             console.log('Commit receipt', id);
         });
     }
+    receipt.tools.desktop = require('./desktop.js').desktop();
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
         '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();
     if (!delivery && action === 'component') {

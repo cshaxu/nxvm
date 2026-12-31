@@ -28,9 +28,9 @@ if(NOT PRODUCT MATCHES "^(all|common)$" AND NOT PRODUCT IN_LIST default_apps AND
 endif()
 set(jobs "$ENV{NXVM_JOBS}")
 if(jobs STREQUAL "")
-    set(jobs 8)
-elseif(NOT jobs MATCHES "^[1-8]$")
-    message(FATAL_ERROR "NXVM_JOBS must be between 1 and 8")
+    set(jobs 4)
+elseif(NOT jobs MATCHES "^[1-4]$")
+    message(FATAL_ERROR "NXVM_JOBS must be between 1 and 4")
 endif()
 find_program(ninja NAMES ninja REQUIRED)
 find_program(ccache NAMES ccache REQUIRED)
@@ -201,6 +201,7 @@ function(plan_profile arch key)
             set(installed ON)
         endif()
         configure_graph("${arch}" "${tree}" "${root}"
+            "-DPROJECT_UNIT_TEST_JOBS=4" "-DPROJECT_INTEGRATION_TEST_JOBS=4"
             "-DREPOSITORY_INSTALLED_HOST=${installed}"
             "-DPROJECT_ARTIFACT_ARCHITECTURE=${arch}"
             "-DREPOSITORY_REFRESH_HOST=${refresh_host}"

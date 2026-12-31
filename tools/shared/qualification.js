@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { Worker, workerData, isMainThread } = require('node:worker_threads');
+const { desktop } = require('./desktop.js');
 const { execute, executeBatch, inventory, select } = require('./coverage.js');
 const { schedule, split } = require('./schedule.js');
 const { partition, mutations, owner, packages, profiles } = require('./owners.js');
@@ -90,7 +91,7 @@ function enumerate(data) {
 
 if (!isMainThread && require.main === module) {
     const { dir, name, tree, ctest, key, output, cache, manifest } = workerData;
-    execute(dir, name, [ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
+    execute(dir, name, [workerData.launcher, ctest, '--test-dir', tree, '--show-only=json-v1'], undefined, 600000);
     if (!JSON.parse(fs.readFileSync(output)).tests.some(test => !test.command)) {
         fs.copyFileSync(output, cache);
         fs.writeFileSync(manifest, JSON.stringify({ key, sha256: hash(output) }));
@@ -121,7 +122,7 @@ function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files, ctest
         }
     }
     return require('./workspace.js').batch(dir, { owner: 'discovery', id: scratch, slot: 0, task: name }, work =>
-        enumerate({ dir, name, tree: privateRoot(work, 0, tree), ctest, key, output, cache, manifest }));
+        enumerate({ launcher: desktop(), dir, name, tree: privateRoot(work, 0, tree), ctest, key, output, cache, manifest }));
 }
 
 // Choose native CTest directories before launching CTest. The graph ID
@@ -301,7 +302,7 @@ function privateRoot(dir, slot, tree) {
 
 function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations, graph) {
     const root = privateRoot(work, slot, tree);
-    const env = { ...process.env, NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work };
+    const env = { ...process.env, NXVM_DESKTOP_LAUNCHER: desktop(), NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work };
     if (expected.includes('repository.automation')) {
         env.NXVM_AUTOMATION_COMMANDS = path.join(dir, id + '-automation.txt');
         const commands = [...registrations].filter(([key]) => key.startsWith(graph.id + '.'))
@@ -310,10 +311,10 @@ function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, s
     }
     const file = path.join(dir, task + '.txt');
     fs.writeFileSync(file, expected.join('\n') + '\n');
-    const desktop = expected.filter(name => name.endsWith('/desktop')).length;
+    const desktopCases = expected.filter(name => name.endsWith('/desktop')).length;
     const deadline = (id.endsWith('runos') ? 1200 : 300)
-        + desktop * 1620 + expected.filter(name => name.startsWith('mynes.integration/')).length * 600;
-    return executeBatch(dir, task, [supervisor, '--tray=false', '--timeout', deadline + 's', '--', ctest, '--test-dir', root, '--tests-from-file', file,
+        + desktopCases * 1620 + expected.filter(name => name.startsWith('mynes.integration/')).length * 600;
+    return executeBatch(dir, task, [supervisor, '--tray=false', '--timeout', deadline + 's', '--', desktop(), ctest, '--test-dir', root, '--tests-from-file', file,
         '--parallel', String(jobs), '--no-tests=error', '--output-on-failure',
         '--output-junit', path.join(dir, task + '.xml')], expected, env);
 }
@@ -351,7 +352,7 @@ function verifierProofs(dir, requests, session, recovery) {
     };
 }
 
-async function prove(dir, supervisor, { chosen, trees, requests, registrations }, jobs = 8, app, layers = [], recovery) {
+async function prove(dir, supervisor, { chosen, trees, requests, registrations }, jobs = 4, app, layers = [], recovery) {
     const { cmake, ctest } = require('./cmake.js');
     fs.writeFileSync(path.join(dir, 'selection.json'), JSON.stringify(chosen));
     fs.writeFileSync(path.join(dir, 'owners.json'), JSON.stringify(requests));
@@ -367,7 +368,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
             const request = { owner: 'repository', id: width + '-specialized', slot: 0, task: width + '-checks' };
             await measure(request.task, () => require('./workspace.js').batch(dir, request, async work => {
                 const log = await executeBatch(dir, width + '-checks',
-                    [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake, '--build', tree,
+                    [supervisor, '--tray=false', '--timeout', '7200s', '--', desktop(), cmake, '--build', tree,
                         '--parallel', budget, '--target', 'verify-current-specialized-gates'],
                     undefined, { ...process.env, NXVM_JOBS: budget, NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work });
                 for (const marker of [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
@@ -377,7 +378,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
             }));
         });
         session = recovery && require('./recovery.js').session(dir, recovery.source,
-            recovery.publication, requests, registrations, jobs, [supervisor, ctest, cmake, process.execPath], recovery.leaves);
+            recovery.publication, requests, registrations, jobs, [supervisor, desktop(), ctest, cmake, process.execPath], recovery.leaves);
         const proofs = recovery?.probes && verifierProofs(dir, requests, session, recovery);
         const work = session ? requests.filter(r => session.needs(r)) : requests;
         await schedule(work, jobs, request => measure(request.task, async () => {

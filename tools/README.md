@@ -203,8 +203,9 @@ link contracts and storage probes remain separate. Absolute source manifest
 checks share only identical command and property inputs. See owners.json for
 the executing case and each covered registration.
 
-`NXVM_JOBS` accepts 1 through 8. Tests default to four slots, build and
-delivery to eight. Use 1 for a serial timing. Discovery and independent
+`NXVM_JOBS` accepts 1 through 4. Build, test and delivery default to four slots total across widths.
+Each build, discovery, check and test batch runs on a fresh private Windows desktop.
+Creation failure stops the batch. The launcher never switches the interactive desktop. Use 1 for a serial timing. Discovery and independent
 component work use up to four disjoint trees. The aggregate uses the
 requested budget. The scheduler leases shared writable profiles and native devices per case. Each occupied slot owns one private CTest root until its child exits. Per-task outputs remain distinct.
 Each ABI shares a single final Ninja invocation across selected profiles.

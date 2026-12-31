@@ -105,8 +105,8 @@ if (require.main === module) {
     const { cmake } = require('./cmake.js');
     const { layers, whpOnly = [], softOnly = [] } = selection([process.argv[2]]);
     const product = layers.length === 1 ? layers[0] : 'all';
-    const result = require('node:child_process').spawnSync(cmake,
-        ['-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'),
+    const result = require('node:child_process').spawnSync(require('./desktop.js').desktop(),
+        [cmake, '-DPRODUCT=' + product, '-DLAYERS=' + layers.join(';'),
             '-DWHP_ONLY=' + whpOnly.join(';'), '-DSOFT_ONLY=' + softOnly.join(';'), '-P', 'cmake/BuildProducts.cmake'],
         { stdio: 'inherit', windowsHide: true });
     process.exitCode = result.status ?? 1;

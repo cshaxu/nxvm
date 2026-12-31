@@ -145,7 +145,6 @@
     "test/dll-nxvm/diagnostic/linear/hardware.c function __real_WHvRunVirtualProcessor",
     "test/dll-nxvm/diagnostic/linear/hardware.c function __wrap_WHvMapGpaRange",
     "test/dll-nxvm/diagnostic/linear/hardware.c function __wrap_WHvRunVirtualProcessor",
-    "test/dll-nxvm/diagnostic/product/private_desktop.c function wmain",
     "test/dll-runos/addon/wddm/allocation.c function entry",
     "test/dll-runos/addon/wddm/allocation.c macro ExAllocatePoolWithTag",
     "test/dll-runos/addon/wddm/allocation.c macro ExFreePoolWithTag",

@@ -7,7 +7,8 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const [cmake, output, ...args] = process.argv.slice(2);
 const widths = ['x64', 'x86'];
-const slots = Number(process.env.NXVM_JOBS || 8);
+const slots = Number(process.env.NXVM_JOBS || 4);
+if (!Number.isInteger(slots) || slots < 2 || slots > 4) throw Error('Dual build needs 2 to 4 slots');
 
 function build(width, index) {
     const dir = path.join(output, width);

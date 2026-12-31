@@ -24,7 +24,7 @@ if /i "%product%"=="--from" (
     goto finish
 )
 call "%~dp0shared\cmake.cmd" || exit /b 1
-"%NXVM_CMAKE_BIN%\cmake.exe" "-DPRODUCT=%product%" "-DCOMPONENT=%component%" -P "%~dp0..\cmake\BuildProducts.cmake"
+node "%~dp0shared\desktop.js" "%NXVM_CMAKE_BIN%\cmake.exe" "-DPRODUCT=%product%" "-DCOMPONENT=%component%" -P "%~dp0..\cmake\BuildProducts.cmake"
 :finish
 set "result=%errorlevel%"
 if /i "%product%"=="--from" popd
