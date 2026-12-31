@@ -135,6 +135,7 @@ Governance after S220. Owner requires temp.ini alone to set the budget.
 Supersede the fixed policy amount. Retain dedicated paths, actual usage
 checks and archives. Review all four documentation gates, diff and remote.
 S21 implements the parser and contract tests.
+Four gates, policy review, diff and remote passed. Closed after a307909047.
 
 ### M5 Td S220 Temporary storage budget
 
