@@ -53,8 +53,22 @@ within each level by the production dependency graph. These distinctions
 do not create additional levels, suite entry points or execution barriers.
 Build foundation prepares selected resources and owns all infrastructure
 self-tests across L0 through L3. Keep portable checks with their packages
-and count each obligation once. A verifier tested against an invalid
-fixture is a foundation self-test. A verifier checking real component
+and count each obligation once. Apply these rules across repositories.
+
+1. Lib owns reusable checker mechanisms. Integrators invoke the public
+   package checks directly with declared inputs, including in joint runs.
+2. Each owner declares only its specific dependencies and constraints.
+3. Inspect real production, test and build inputs.
+4. Do not duplicate portable checks in consumers or repository scanners.
+5. Exercise artificial checker violations when changing the checker,
+   outside routine suites. Preserve actual product and tool failure tests.
+6. Enforce ownership and dependency contracts without fixing incidental
+   implementation details such as helper call counts.
+7. Verify behavior with unit tests at the owning layer.
+8. Run each identical check once per invocation. Keep distinct inputs,
+   contracts, toolchains and ABI-sensitive evidence separate.
+
+A verifier checking real component
 inputs is an owner gate. Product error handling remains with the product.
 Keep these responsibilities distinct even in one process. Report repository-wide
 delivery constraints separately from test counts. See [verification depth](EXECUTION.md#verification-depth).

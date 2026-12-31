@@ -958,10 +958,12 @@ Use two suites, small and full. Build foundation owns required setup and
 all self-tests of the build, test and delivery mechanisms across every
 layer. Audit by the behavior under test, including nested checks in tools,
 fixtures and gates. This covers Git handoff, impact selection, publication,
-workspace, toolchain, process and desktop isolation, registration, verifier
-negative probes, scheduling, coverage and receipt validation.
+workspace, toolchain, process and desktop isolation, registration, scheduling, coverage and receipt validation.
 
-Run applicable self-tests once per distinct contract in the current
+Keep synthetic tests of the checkers themselves out of routine suites,
+including standalone runs. Validate changed rules with targeted positive
+and negative evidence. Invoke package checks directly for shared inputs.
+Run applicable infrastructure tests once per distinct contract in the current
 invocation. Preserve real width-specific, link and runtime checks.
 Include package-local self-tests when running that package independently.
 Account for them under build foundation without duplicating execution or
