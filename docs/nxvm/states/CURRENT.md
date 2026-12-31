@@ -129,6 +129,14 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Original Owner Request | Import SoftPC public trees verbatim and audit copy and repeated I/O patterns. |
 | Similar-Issue Sweep | Public packages, diagnostics, application tests, gates and delivery. |
 
+### M5 Td S217 Environment tools
+
+Owner directs scripts to use Node, CMake and CTest without preflight or
+binary verification. After Td S216, review Windows routes against 53ad7397f8.
+P1 records scope, P2 sets policy. S7 implements and verifies under its own
+number. Four documentation gates, diff and remote required. Preserve all
+product tests and third-party helper validation. No product change in Td.
+
 ### M5 Td S216 Four-slot private Windows execution
 
 Owner requested four slots and private desktops. Policy reviewed against
