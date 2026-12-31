@@ -259,3 +259,11 @@ the Shared source/test corpus.
   receiving adapters are migrated locally, without an upstream fork.
 - No SoftPC App, proprietary code, firmware or media imported. See
   [S5 evidence](../../../history/M5-T587-token-import.md).
+
+## T623 S7 Public verifier refresh
+
+Owner-approved MIT import from SoftPC 9dbc5b74789b5defc113fec562b4ad1dbcb19cc9
+and its S6-compatible working snapshot. Same src and test paths for Lib,
+KVM, Emulator, x86-debug and ibmpc-product. Preserved notices. No media
+or product implementation imported. See [tree IDs](../../../../../tools/nxvm/shared_baseline.json)
+and [comparison and Windows evidence](../../../history/M5-T623-io.md).

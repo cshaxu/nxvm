@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T623 S7 SoftPC refresh and verification I/O audit
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Next S after S6 P7. |
-| Admission And Approval | Owner requested an exact import and a repository-wide verification I/O audit. |
-| Objective | Pin the ten SoftPC trees and identify redundant copies, reads and writes. |
-| Non-goals | No unrelated optimization, upstream edits, Linux builds or INI changes. |
-| Reference Baseline | 02a2b3b610. |
-| Candidate Proposal | [Verification I/O](../history/M5-T623-io.md). |
-| Files And ABI Surface | Five public src/test pairs, receiving gates, consumers and Windows artifacts. Preserve S6 host ownership and retire tool preflights per Td S217. |
-| Applicable Rules | Product reading sets, execution, architecture, coding, documentation and source policy. |
-| Verification | Compare Git trees and bytes, audit production consumers, four-slot private Windows full all. |
-| Expected Markers | Exact public files, retained coverage and verified receiver hashes. |
-| Asset Needs | Existing Windows inputs. |
-| Reporting Requirements | I/O inventory, eight checks, limitations and remote. |
-| Stop Conditions | Third-party material, lost host behavior or weakened checks. |
-| Exit Criteria | Exact import, reviewed audit and passing delivery. |
-| Original Owner Request | Import SoftPC public trees verbatim and audit copy and repeated I/O patterns. |
-| Similar-Issue Sweep | Public packages, diagnostics, application tests, gates and delivery. |
+No active NXVM product task.
 
 ### M5 Td S217 Environment tools
 
@@ -204,7 +185,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 | [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 | [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
