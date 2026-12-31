@@ -46,33 +46,40 @@ symmetric for construction, publication, failure outputs and teardown.
 Apply these boundaries to public and internal includes, build visibility,
 fixtures, checks and documentation as well as production calls.
 
-## Test ownership from L0 through L5
+## Test ownership within L0, L1 and L2
 
-Assign each assertion to the innermost owner that can reproduce the
-behavior through its real contract. Test depth follows the production
-dependency graph. It does not impose serial execution.
+There are exactly three functional test levels. Subdivide responsibility
+within each level by the production dependency graph. These distinctions
+do not create additional levels, suite entry points or execution barriers.
+Checks is a separate gate. See [verification depth](EXECUTION.md#verification-depth).
+Product evidence grades and timing model levels have separate meanings.
 
-- L0 (Common) is the public component unit suite. Subdivide it within
-  each component along its actual dependency edges. Test leaf logic,
-  state transitions, limits and failure outputs at their source. Test
-  a composed unit for the decisions and connections it adds. Keep
+- L0 (Common) owns public component units. Test leaf logic, state
+  transitions, limits and failure outputs at their source. Test a
+  composed unit for the decisions and connections it adds. Keep
   packages independently runnable with their declared dependencies.
-- L1 through L5 surround that core. L1 owns EXE and DLL unit logic,
-  including their private policies and errors. L2 owns integration.
-  At each wider scope prove the additional interaction or outcome
-  observable there. Define the distinct scope and evidence of any
-  further level before claiming it. See [verification depth](EXECUTION.md#verification-depth)
-  for runnable selections. Checks is orthogonal. Product evidence
-  grades and timing model levels have separate meanings.
-- As scope grows, prefer short representative user journeys with
-  observable outcomes. Exercise lower layers as needed without
-  repeating their assertion matrices. Keep a negative scenario outside
-  only for a distinct risk such as loader compatibility, real host
-  failure, recovery across owners or a user-visible diagnostic.
-  Put exhaustive combinations, contrived inputs and fault permutations
-  at the smallest faithful boundary. Before thinning an outer test,
-  establish equivalent inner coverage and retain each distinct outer
-  obligation.
+- L1 owns non-public units. Within each EXE or DLL, test private
+  operations first at their owner, including parsing, transitions,
+  boundaries and error details. Test the enclosing module for its
+  own coordination and product policy. For example, test option
+  rejection and the diagnostic at the configuration unit, then test
+  how the startup policy handles that failure. Do not repeat the
+  option matrix or the public component's tests.
+- L2 owns integration. Within L2, use the narrowest real interaction
+  for contracts between components, then cover product assembly and
+  host or guest interaction where each introduces a distinct risk.
+  At the widest scope exercise representative user workflows and
+  assert visible results. For example, prove EXE and DLL compatibility
+  at loading, then check that a user can start, operate and exit the
+  selected machine without replaying the loader failure matrix.
+
+Exercise lower layers as needed without repeating their assertion matrices. Keep a negative scenario outside
+only for a distinct risk such as loader compatibility, real host
+failure, recovery across owners or a user-visible diagnostic.
+Put exhaustive combinations, contrived inputs and fault permutations
+at the smallest faithful boundary. Before thinning an outer test,
+establish equivalent inner coverage and retain each distinct outer
+obligation.
 
 When a wider test or user finds a defect, identify the first violated
 contract. A missed inner defect is a coverage gap at that owner. Add
