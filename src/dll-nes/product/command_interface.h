@@ -32,8 +32,6 @@ void dll_nes_product_command_initialize(dll_nes_product_command_context *context
 void dll_nes_product_command_submit_line(void *context, emulator_session_machine_state state,
     const char *line, emulator_session_command_result *out_result);
 emulator_session_request dll_nes_product_command_handle_window_close(void *context);
-lib_bool dll_nes_product_command_handle_hotkey(void *context, emulator_session_machine_state state,
-    const lib_u8 *identifier, emulator_session_command_result *out_result);
 void dll_nes_product_command_note_runtime(void *context, emulator_session_machine_state prior,
     emulator_session_machine_state completed, emulator_session_command_result *out_result);
 

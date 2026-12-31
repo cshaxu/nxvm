@@ -5,7 +5,7 @@
 int main(void)
 {
     static const char *const names[] = {
-        "C:\\nxvm.ini", "/nxvm.ini", "\\\\server\\share\\nxvm.ini", "C:\\apps\\nxvm.ini"};
+        "C:\\", "/", "\\\\server\\share\\", "C:\\apps\\"};
     static const char *const expected[] = {
         "C:\\fixture game.nes", "/fixture game.nes",
         "\\\\server\\share\\fixture game.nes", "C:\\apps\\fixture game.nes"};
@@ -13,20 +13,16 @@ int main(void)
         {"nes", LIB_NULL, LIB_NULL},
         {"nes", "rom", "fixture game.nes"}};
     nxvm_backend_request request = {
-        .argc = 1, .pairs = pairs, .count = 2,
-        .console_control = -1, .initial_full_screen = -1};
+        .argc = 1, .pairs = pairs, .count = 2};
     dll_nes_product_startup_config config;
     for (lib_size i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
-        request.ini_path = names[i];
+        request.directory = names[i];
         lib_test_assert(dll_nes_product_config_parse(&request, &config));
         lib_test_assert(!lib_text_compare((const char *)config.rom_path, expected[i]));
-        lib_test_assert(request.console_control == -1 && request.initial_full_screen == -1);
     }
-    request.console_control = 0;
     pairs[1].value = "D:\\game.nes";
     lib_test_assert(dll_nes_product_config_parse(&request, &config));
     lib_test_assert(!lib_text_compare((const char *)config.rom_path, "D:\\game.nes"));
-    lib_test_assert(!request.console_control);
     pairs[1].value = "D:game.nes";
     lib_test_assert(!dll_nes_product_config_parse(&request, &config));
     pairs[1].value = "d:";
@@ -52,10 +48,8 @@ int main(void)
     lib_test_assert(dll_nes_product_config_parse(&request, &config));
     lib_test_assert(!lib_text_compare((const char *)config.rom_path, "D:\\game.nes"));
     request.count = 0;
-    request.console_control = 1;
-    request.initial_full_screen = 1;
     lib_test_assert(dll_nes_product_config_parse(&request, &config));
-    lib_test_assert(!config.rom_path[0] && request.console_control && request.initial_full_screen);
+    lib_test_assert(!config.rom_path[0]);
     request.argc = 2;
     lib_test_assert(!dll_nes_product_config_parse(&request, &config));
     return 0;

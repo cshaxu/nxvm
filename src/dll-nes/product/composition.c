@@ -18,7 +18,6 @@ typedef struct dll_nes_product_composition
     dll_nes_product_command_context command;
     lib_u8 startup_rom_path[DLL_NES_PRODUCT_CONFIG_PATH_CAPACITY];
     lib_u8 battery_path[DLL_NES_PRODUCT_CONFIG_PATH_CAPACITY];
-    const nxvm_backend_product *product;
 } dll_nes_product_composition;
 
 static lib_bool dll_nes_product_battery_path(const lib_u8 *rom_path, lib_u8 *out_path,
@@ -128,12 +127,11 @@ static lib_status dll_nes_product_composition_bind_machine(void *opaque,
 }
 
 static lib_status dll_nes_product_composition_configure(void *opaque,
-    emulator_machine *machine, emulator_session_options *out_options)
+    emulator_machine *machine, emulator_session_command_provider *command,
+    kvm_base_hotkey_registry *hotkeys)
 {
     dll_nes_product_composition *composition = opaque;
 
-    if (composition == LIB_NULL || machine == LIB_NULL || out_options == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     if (composition->command.cartridge_present &&
         !dll_nes_product_composition_set_media(composition,
                                    (const char *)composition->startup_rom_path))
@@ -147,23 +145,14 @@ static lib_status dll_nes_product_composition_configure(void *opaque,
     dll_nes_machine_driver_request_input_reset(composition->driver);
     composition->command.media_context = composition;
     composition->command.set_media = dll_nes_product_composition_set_media;
-    *out_options = (emulator_session_options){
-        .command = {
-            .context = &composition->command.monitor,
-            .reject_line = emulator_product_monitor_provider_reject_line,
-            .submit_line = dll_nes_product_command_submit_line,
-            .handle_window_close = dll_nes_product_command_handle_window_close,
-            .handle_hotkey = dll_nes_product_command_handle_hotkey,
-            .note_runtime = dll_nes_product_composition_note_runtime}};
-
-    kvm_base_hotkey_registry hotkeys;
-
-    kvm_base_hotkey_registry_initialize(&hotkeys);
-    if (kvm_base_hotkey_registry_register(&hotkeys,
-        &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) != LIB_STATUS_OK)
-        return LIB_STATUS_INTERNAL_ERROR;
-    return composition->product->present(composition->product, out_options, &hotkeys,
-        (nxvm_backend_policy){.default_console_control = LIB_TRUE});
+    (void)hotkeys;
+    *command = (emulator_session_command_provider){
+        .context = &composition->command.monitor,
+        .reject_line = emulator_product_monitor_provider_reject_line,
+        .submit_line = dll_nes_product_command_submit_line,
+        .handle_window_close = dll_nes_product_command_handle_window_close,
+        .note_runtime = dll_nes_product_composition_note_runtime};
+    return LIB_STATUS_OK;
 }
 
 lib_i32 dll_nes_product_composition_run(const dll_nes_product_startup_config *config, const nxvm_backend_product *product)
@@ -188,16 +177,14 @@ lib_i32 dll_nes_product_composition_run(const dll_nes_product_startup_config *co
         return 1;
     }
     composition->command.cartridge_present = config->rom_path[0] != '\0';
-    composition->product = product;
     if (composition->command.cartridge_present)
         lib_memory_copy(composition->startup_rom_path, config->rom_path,
                         lib_text_length((const char *)config->rom_path) + 1u);
     /* From here only the ordered destroy callback may release the context.
      * Failed executor shutdown can leave it borrowed after run returns. */
-    return emulator_product_run(&(emulator_product_definition){
-        .build_timestamp = product->build_timestamp,
-        .banner = product->banner,
-        .machine = {
+    return product->run(product->host, &(nxvm_backend_definition){
+        .prefer_monitor = LIB_TRUE, .pause_key = LIB_KEY_ESCAPE,
+        .machine = &(emulator_product_machine){
             .machine = composition,
             .driver = emulator_driver,
             .bind = dll_nes_product_composition_bind_machine,

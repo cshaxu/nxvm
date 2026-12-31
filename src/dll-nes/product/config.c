@@ -22,7 +22,7 @@ lib_bool dll_nes_product_config_parse(const nxvm_backend_request *request,
         }
         lib_memory_copy(config.rom_path, pair->value, length + 1u);
         if (!lib_base_process_resolve((char *)config.rom_path, sizeof(config.rom_path),
-                request->ini_path)) return LIB_FALSE;
+                request->directory)) return LIB_FALSE;
     }
     *out_config = config;
     return LIB_TRUE;

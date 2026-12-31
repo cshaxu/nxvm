@@ -49,8 +49,6 @@ static void dll_nes_test_product_verify_stopped_startup(void)
 
 int main(void)
 {
-    static const lib_u8 pause_toggle[] = "pause-toggle";
-    static const lib_u8 unknown_hotkey[] = "unknown";
     dll_nes_product_command_context context;
     dll_nes_product_command_context startup_context;
     dll_nes_product_command_context loaded_context;
@@ -137,22 +135,10 @@ int main(void)
     lib_test_assert(dll_nes_test_product_command_output_compare(result.text, "Insert a cartridge before reset.\n") == 0);
     dll_nes_product_command_initialize(&loaded_context, 0, LIB_TRUE);
     lib_test_assert(dll_nes_product_command_handle_window_close(&loaded_context) == EMULATOR_SESSION_REQUEST_PAUSE);
-    lib_test_assert(dll_nes_product_command_handle_hotkey(&loaded_context, EMULATOR_SESSION_MACHINE_PAUSED,
-        pause_toggle, &result));
+    lib_test_assert(emulator_product_monitor_request_lifecycle(&loaded_context.monitor,
+        EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME, EMULATOR_SESSION_MACHINE_PAUSED, &result));
     lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE);
     lib_test_assert(dll_nes_test_product_command_output_compare(result.text, "Debugger request failed.\n") == 0);
-    lib_test_assert(dll_nes_product_command_handle_hotkey(&loaded_context, EMULATOR_SESSION_MACHINE_RUNNING,
-        pause_toggle, &result));
-    lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_PAUSE);
-    lib_test_assert(dll_nes_product_command_handle_hotkey(&loaded_context, EMULATOR_SESSION_MACHINE_STOPPED,
-        pause_toggle, &result));
-    lib_test_assert(dll_nes_test_product_command_output_compare(result.text, "Machine is stopped; use start or reset.\n") == 0);
-    lib_test_assert(dll_nes_product_command_handle_hotkey(&loaded_context, EMULATOR_SESSION_MACHINE_ERROR,
-        pause_toggle, &result));
-    lib_test_assert(dll_nes_test_product_command_output_compare(result.text,
-        "Machine has failed; exit and restart the program.\n") == 0);
-    lib_test_assert(!dll_nes_product_command_handle_hotkey(&loaded_context, EMULATOR_SESSION_MACHINE_RUNNING,
-        unknown_hotkey, &result));
     dll_nes_product_command_submit_line(&loaded_context, EMULATOR_SESSION_MACHINE_STOPPED, "start", &result);
     lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_START && !result.arm_prompt);
     dll_nes_product_command_submit_line(&loaded_context, EMULATOR_SESSION_MACHINE_STOPPED, "help", &result);

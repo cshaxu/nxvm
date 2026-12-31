@@ -1,3 +1,4 @@
+#include "exe-nxvm/product_interface.h"
 #include "kvm/base/publisher_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
@@ -315,7 +316,7 @@ int main(void)
             .reject_line = emulator_product_monitor_provider_reject_line,
             .submit_line = dll_nes_product_command_submit_line,
             .handle_window_close = dll_nes_product_command_handle_window_close,
-            .handle_hotkey = dll_nes_product_command_handle_hotkey,
+            .handle_hotkey = exe_nxvm_pause,
             .note_runtime = dll_nes_test_integration_note_runtime}};
     kvm_base_hotkey_registry_initialize(&hotkeys);
     lib_test_assert(kvm_base_hotkey_registry_register(&hotkeys,

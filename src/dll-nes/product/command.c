@@ -885,26 +885,6 @@ emulator_session_request dll_nes_product_command_handle_window_close(void *conte
     return EMULATOR_SESSION_REQUEST_PAUSE;
 }
 
-lib_bool dll_nes_product_command_handle_hotkey(void *opaque, emulator_session_machine_state state,
-                                   const lib_u8 *identifier, emulator_session_command_result *out_result)
-{
-    dll_nes_product_command_context *context = opaque;
-
-    if (identifier == LIB_NULL) return LIB_FALSE;
-    dll_nes_product_command_result(out_result, LIB_NULL);
-    if (lib_text_compare((const char *)identifier, "pause-toggle") == 0) {
-        emulator_session_request request;
-
-        if (!emulator_session_request_pause_toggle(state, &request))
-            request = EMULATOR_SESSION_REQUEST_PAUSE;
-        return emulator_product_monitor_request_lifecycle(&context->monitor,
-            request == EMULATOR_SESSION_REQUEST_RESUME ?
-                EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME :
-                EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE, state, out_result);
-    }
-    return LIB_FALSE;
-}
-
 void dll_nes_product_command_note_runtime(void *opaque, emulator_session_machine_state prior,
                               emulator_session_machine_state completed, emulator_session_command_result *out_result)
 {
