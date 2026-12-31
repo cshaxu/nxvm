@@ -85,3 +85,77 @@ Archived 13 receipts and cleared current.
 8. Consistency. Preserved CTest names and per-architecture obligations.
    The four guides, packet identifiers, queue, proposal links and actual
    changes were reviewed for P4 closure of S1 and T623.
+
+### M5 T623 S2 Portable AB probes
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Owner-Reopen. Owner directed T623 S2 after withdrawal of T624 S1 (534ae62285) before implementation. |
+| Admission And Approval | Owner requested further P commits for AB test efficiency. |
+| Objective | Reduce repeated setup in portable AB verification. |
+| Non-goals | No Linux, sibling edits, production change or reduced coverage. |
+| Reference Baseline | 2a2875d9cf. Preserve local INI. |
+| Candidate Proposal | [AB probes](M5-T623-ab-probes-proposal.md). |
+| Files And ABI Surface | NXVM documentation and Shared unit CMake or scheduler. ABI unchanged. |
+| Applicable Rules | NXVM reading set, execution, coding, architecture, documentation and source policy. |
+| Verification | Windows dual-width probes, independent and joint qualification. |
+| Expected Markers | Retained diagnostics, link maps, runtime assertions and unit inventories. |
+| Asset Needs | Existing Windows fixtures only. |
+| Reporting Requirements | Cost comparison, eight gates, residual risks and remote identity. |
+| Stop Conditions | Lost checks or undeclared inputs. |
+| Exit Criteria | Measure before and after, review all affected cases and deliver. |
+| Original Owner Request | Improve AB public component unit efficiency in NXVM. |
+| Similar-Issue Sweep | Check Lib, KVM, Emulator, Debug and PC Product standalone probes. |
+
+## S2 delivery and qualification
+
+T624 S1 was withdrawn before implementation. P1 451d0468d5 reopened
+T623 under owner direction. Shared P2 f62c24741f separates source
+mutations from four native consumers. NXVM P3 f495d7ef3c pins all
+ten trees. Shared P4 0253ba8e46 publishes 16 verified Windows images.
+Exchange all five AB test directories together with the matching src.
+No sibling writes or Linux builds. The cache environment setting is
+optional for consumers outside this repository.
+
+The first full run 7e202caa failed the LF check on a local proposal
+line ending. Corrected it and restarted on changed bytes. Full all
+run-4a581206-6cd3-4725-96ef-f92ebbe2d0dd passed 1617/1617 in 210.198 s,
+including 174.168 s of checks and tests. Common 1187, L1 226, L2 163,
+Checks 41, both specialized gates passed. No verifier history reused.
+Compared all S1 selection rows, six additional ABI unit registrations.
+Archived 21 receipts. Current cleared. The cleanup command still flags
+pre-existing rc232-m0, intentionally retained. Preserved local NES INI.
+It prevents automatic baseline advancement. Explicit P4 scope selection
+for MyNES returned only nes32.dll and nes64.dll. No standalone full
+binary rerun per package. Isolated graphs and real consumers verified.
+
+## S2 eight checks
+
+1. Performance. Eight slots, S1 b1023ecb to S2 dca20541, Common
+   56.945 to 45.034 s, active 38.248 to 35.915 s. Preparation build
+   13.193 to 3.295 s varies with graph reuse. AB JUnit sums 94.422
+   to 68.703 s. Four groups 57.931 to 30.221 s. KVM 12.573 to 4.711,
+   Monitor 12.233 to 6.120, Debug 14.764 to 7.506, PC 18.361 to
+   11.884. These sums overlap. No five-second claim. First cache
+   population d4b35030 took 116.558 s with graph refresh, 64.999 active.
+2. Complexity. Production unchanged. One shared CMake cache decision,
+   four isolated consumers and existing scheduler. No second result store.
+3. Ownership. Lib test support owns cache invalidation. Repository injects
+   stable per-graph directories. Only consuming packages own their probes.
+4. Simplicity. Removed duplicate source-only execution from three pairs.
+   Fresh source imports retain exclusion checks. The split adds support
+   and registration code. No source count reduction claimed.
+5. Dependencies. Consumer links never enter mutation history. Run maps,
+   header probes and runtime assertions per ABI. Clean rebuild on changed
+   copied bytes, drivers, options or compiler. System SDK replacement
+   outside recorded inputs still relies on toolchain and Ninja behavior.
+6. Correspondence. Five manifests and ten pinned trees checked. Retained
+   all negative assertions and delivery checks from S1.
+7. Execution. Earlier four-slot trial 7b148765 regressed to 121.994 s.
+   Staggered two-job consumers and reserved slots. Intermediate warm
+   02994766 took 66.526 s versus b542311e 102.267. Final changed cache
+   routing measured at eight slots. Seven scratch checks covered hits,
+   equal-time byte replacement, deletion, absent digest and flag changes.
+8. Consistency. Reviewed cumulative T diff, naming, queue, manifests,
+   four documentation gates and remote identities. No product ABI change.
+   S2 and T623 close with P5.
