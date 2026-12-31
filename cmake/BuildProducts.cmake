@@ -226,6 +226,7 @@ function(plan_profile arch key)
             "-DREPOSITORY_NATIVE_ONLY:STRING=${native_csv}"
             "-DREPOSITORY_SOFT_ONLY:STRING=${soft_csv}"
             "-DNXVM_PRODUCT_PROFILE=${default_profile}" "-DPROJECT_VERIFY_DEPENDENCY_DAG=${QUALIFY}")
+        shared_workspace("${tree}" "${root}")
         set_property(GLOBAL PROPERTY "configured-${arch}" TRUE)
     endif()
     if(CONFIGURE_ONLY)
@@ -268,6 +269,7 @@ function(build_width arch)
         configure_graph("${arch}" "${tree}" "${source}"
             "-DCMAKE_PROJECT_INCLUDE_BEFORE=${root}/cmake/BuildEnvironment.cmake"
             "-DCMAKE_PROJECT_INCLUDE=${root}/cmake/PublicIndex.cmake")
+        shared_workspace("${tree}" "${source}")
         if(NOT CONFIGURE_ONLY)
             execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --target ${target} --parallel ${jobs}
                 COMMAND_ERROR_IS_FATAL ANY)
@@ -353,6 +355,8 @@ if(NOT PACKAGE_ONLY)
     endforeach()
 endif()
 if(NOT CONFIGURE_ONLY AND (QUALIFY OR PACKAGE_ONLY) AND PRODUCT MATCHES "^(all|common)$")
+    # These isolated graphs supply commands only. No CTest invocation
+    # consumes their scratch directories or rewritten registrations.
     foreach(arch IN LISTS widths)
         foreach(pkg IN LISTS packages)
             if((TIER STREQUAL "l1" AND NOT pkg IN_LIST cd) OR (TIER STREQUAL "l0" AND pkg IN_LIST cd) OR
@@ -361,7 +365,6 @@ if(NOT CONFIGURE_ONLY AND (QUALIFY OR PACKAGE_ONLY) AND PRODUCT MATCHES "^(all|c
                 continue()
             endif()
             set(tree "${root}/build/.ninja/standalone-${arch}-test-${pkg}")
-            set(ENV{NINJA_STATUS} "[%f/%t] @standalone-${arch}-test-${pkg} ")
             configure_graph("${arch}" "${tree}" "${root}/test/${pkg}"
                 "-DCMAKE_PROJECT_INCLUDE_BEFORE=${root}/cmake/BuildEnvironment.cmake")
             # Check the isolated link graph on contract changes without
