@@ -952,7 +952,12 @@ and [test contract](CODING.md#windows-qualification) apply to every tier.
 
 1. Build the complete cached Release graph for affected products, widths,
    backends, profiles, independent components, tests and helpers. Reuse
-   Ninja and repository ccache. One writer per tree, eight total slots.
+   Ninja and repository ccache. One writer per tree, four total slots.
+   Default to four for build, test and delivery. Smaller diagnostic budgets
+   are allowed. Share the ceiling across widths. Launch every Windows
+   qualification batch on a private desktop, including Common, L1, L2 and
+   Checks. Keep process-tree deadlines and resource locks. Fail on desktop
+   creation or launch errors without switching to the interactive desktop.
    Never touch sources or flush caches to force freshness. Each release
    requires a fresh App entry object, a timestamp within that build,
    and recorded candidate hash, revision, PE, backend and banner.
