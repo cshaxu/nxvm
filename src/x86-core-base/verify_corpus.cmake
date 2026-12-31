@@ -44,7 +44,8 @@ function(x86_core_base_check_source path source)
         # WHv declarations use SDK result and register count types.
         string(REGEX REPLACE "(^|[^a-zA-Z0-9_])(HRESULT|UINT32)([^a-zA-Z0-9_]|$)" "\\1whp_abi\\3" code "${code}")
     endif()
-    lib_check_shared_vocabulary("${path}" "${code}" HISTORICAL)
+    lib_c_tokens(tokens "${code}")
+    lib_check_shared_vocabulary("${path}" "${code}" HISTORICAL "${tokens}")
 endfunction()
 
 function(x86_core_base_check_link owner dependency)

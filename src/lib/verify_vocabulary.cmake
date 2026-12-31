@@ -53,9 +53,8 @@ function(lib_check_atomic_dependency path source)
 endfunction()
 
 # Native tests select their platform. Portable product layers cannot.
-function(lib_check_shared_vocabulary path source layer)
+function(lib_check_shared_vocabulary path source layer tokens)
     lib_check_atomic_dependency("${path}" "${source}")
-    lib_c_tokens(tokens "${source}")
     lib_check_fixed_scalars("${path}" "${tokens}")
     lib_check_interface_order("${path}" "${tokens}" "${layer}")
     list(JOIN types_crt "|" raw_crt)

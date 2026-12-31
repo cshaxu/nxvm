@@ -1,6 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/verify_fixed_scalars.cmake")
 
-# Optional third argument supplies the source text.
+# Optional source text, then output names for tokens and literal-preserving text.
 function(lib_includes file output)
     if(ARGC GREATER_EQUAL 3)
         set(source "${ARGV2}")
@@ -9,8 +9,11 @@ function(lib_includes file output)
     endif()
     # Include address-taking and aliases, not only direct calls.
     string(REGEX REPLACE "\\\\\r?\n" "" source "${source}")
-    if(source MATCHES "lib_console_write_text_frame|kvm_base_frame_exchange_publish")
+    if(ARGC GREATER 3 OR source MATCHES "lib_console_write_text_frame|kvm_base_frame_exchange_publish")
         lib_c_tokens(tokens "${source}")
+        if(ARGC GREATER 3)
+            set(${ARGV3} "${tokens}" PARENT_SCOPE)
+        endif()
         if(tokens MATCHES "(^|[^A-Za-z0-9_])lib_console_write_text_frame([^A-Za-z0-9_]|$)" AND
            NOT file MATCHES "^src/lib/console/console([.]c|_interface[.]h)$" AND
            (NOT DEFINED shared_console_writer OR NOT file MATCHES "${shared_console_writer}") AND
@@ -25,6 +28,9 @@ function(lib_includes file output)
     endif()
     if(source MATCHES "/[*/]")
         lib_c_tokens(source "${source}" KEEP_LITERALS)
+    endif()
+    if(ARGC GREATER 4)
+        set(${ARGV4} "${source}" PARENT_SCOPE)
     endif()
     string(REGEX MATCHALL "(^|[\r\n])[ \t]*#[ \t]*include[^\r\n]*" lines "${source}")
     set(headers)

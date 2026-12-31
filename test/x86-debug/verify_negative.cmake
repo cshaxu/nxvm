@@ -3,7 +3,7 @@ if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
 include("${CORPUS_ROOT}/verify_corpus.cmake")
-lib_test_forbidden_links(x86_debug_check_corpus "${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden x86-debug edge"
+lib_test_forbidden_links(x86_debug_check_build "${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden x86-debug edge"
     "target_link_libraries(x86-debug-product-linear PRIVATE emulator-machine)"
     "target_link_libraries(x86-debug-xasm32 PRIVATE x86-debug-product)"
     "target_link_libraries(x86-debug-xasm32 PRIVATE kvm-base)"
@@ -36,11 +36,11 @@ foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
     endforeach()
     file(REMOVE "${probe}/${build_file}")
 endforeach()
-set(probe "${PROBE_ROOT}/vocabulary")
-file(MAKE_DIRECTORY "${probe}/xasm32")
+function(x86_debug_test_check_source)
+    x86_debug_check_source(xasm32/probe.c "${source}")
+endfunction()
 function(x86_debug_test_reject_source source expected)
-    file(WRITE "${probe}/xasm32/probe.c" "${source}\n")
-    x86_debug_test_reject("${expected}")
+    lib_test_verify("${expected}" x86_debug_test_check_source)
 endfunction()
 x86_debug_test_reject_source("void *pointer = NULL;" "Raw CRT vocabulary")
 x86_debug_test_reject_source("#include SELECTED_HEADER" "Computed include")
@@ -52,8 +52,5 @@ x86_debug_test_reject_source("void f(void) { fclose(0); }" "function/macro bypas
 x86_debug_test_reject_source("${raw} value;" "Raw scalar ${raw}")
 x86_debug_test_reject_source("#include \"lib/types/private.h\"" "Private dependency")
 
-file(REMOVE "${probe}/xasm32/probe.c")
-file(MAKE_DIRECTORY "${probe}/product")
-file(WRITE "${probe}/product/linear.c" "#include \"x86-debug/product/debug_interface.h\"")
-x86_debug_test_reject("Forbidden Linear dependency")
-file(REMOVE "${probe}/product/linear.c")
+lib_test_verify("Forbidden Linear dependency" x86_debug_check_source product/linear.c
+    "#include \"x86-debug/product/debug_interface.h\"")

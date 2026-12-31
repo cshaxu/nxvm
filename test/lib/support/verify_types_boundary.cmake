@@ -1,7 +1,8 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_vocabulary.cmake")
 
 function(lib_test_types_source path source)
-    lib_check_shared_vocabulary("${path}" "${source}" TEST)
+    lib_c_tokens(tokens "${source}")
+    lib_check_shared_vocabulary("${path}" "${source}" TEST "${tokens}")
     if(source MATCHES "(^|[\r\n])[ \t]*#[ \t]*include[ \t]*<")
         lib_reject("Test external header bypasses Types: ${path}")
     endif()

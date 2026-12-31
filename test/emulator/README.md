@@ -33,6 +33,8 @@ test packages own their own minimal drivers. No architecture
 commands or registers belong to this fixture. The scripted `machine_wait` test
 separately covers failure interleavings without scheduling or desktop input.
 
+The Monitor unit links directly to emulator-product-monitor.
+
 Snapshot uses a Machine stub and real Storage files. It checks lazy truncation,
 unsupported saves, close failure precedence and missing files.
 

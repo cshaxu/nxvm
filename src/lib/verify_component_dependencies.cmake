@@ -1,3 +1,4 @@
+include("${CMAKE_CURRENT_LIST_DIR}/verify_graph.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/verify_system_links.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/component_dependencies.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/verify_includes.cmake")
@@ -33,20 +34,6 @@ function(lib_component_source relative_source source_text)
     set(includes_${relative_source} "${edges}" PARENT_SCOPE)
 endfunction()
 
-file(GLOB_RECURSE library_sources RELATIVE "${LIBRARY_ROOT}"
-    "${LIBRARY_ROOT}/*.c" "${LIBRARY_ROOT}/*.h")
-set(library_headers)
-foreach(relative_source IN LISTS library_sources)
-    if(relative_source MATCHES "\\.h$")
-        list(APPEND library_headers "${relative_source}")
-    endif()
-    file(READ "${LIBRARY_ROOT}/${relative_source}" library_body_${relative_source})
-    lib_component_source("${relative_source}" "${library_body_${relative_source}}")
-endforeach()
-
-include("${CMAKE_CURRENT_LIST_DIR}/verify_graph.cmake")
-lib_check_header_cycles(Lib ${library_headers})
-
 function(lib_check_link owner dependency)
     string(REGEX REPLACE "^lib-" "" owner "${owner}")
     string(REGEX REPLACE "^lib-" "" dependency "${dependency}")
@@ -60,6 +47,25 @@ function(lib_check_link owner dependency)
     endif()
 endfunction()
 
-if(EXISTS "${LIBRARY_ROOT}/CMakeLists.txt")
-    lib_component_links("${LIBRARY_ROOT}/CMakeLists.txt" lib_check_link)
+macro(lib_scan_components)
+    file(GLOB_RECURSE library_sources RELATIVE "${LIBRARY_ROOT}"
+        "${LIBRARY_ROOT}/*.c" "${LIBRARY_ROOT}/*.h")
+    set(library_headers)
+    foreach(relative_source IN LISTS library_sources)
+        if(relative_source MATCHES "\\.h$")
+            list(APPEND library_headers "${relative_source}")
+        endif()
+        file(READ "${LIBRARY_ROOT}/${relative_source}" library_body_${relative_source})
+        lib_component_source("${relative_source}" "${library_body_${relative_source}}")
+    endforeach()
+
+    lib_check_header_cycles(Lib ${library_headers})
+
+    if(EXISTS "${LIBRARY_ROOT}/CMakeLists.txt")
+        lib_component_links("${LIBRARY_ROOT}/CMakeLists.txt" lib_check_link)
+    endif()
+endmacro()
+
+if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
+    lib_scan_components()
 endif()

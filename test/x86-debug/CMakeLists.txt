@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.23)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    project(shared-test-x86-debug LANGUAGES C)
+    if(LIB_TEST_LINK_PROBE)
+        project(shared-test-x86-debug LANGUAGES NONE)
+    else()
+        project(shared-test-x86-debug LANGUAGES C)
+    endif()
     enable_testing()
 endif()
 set(CMAKE_C_STANDARD 11)
@@ -53,11 +57,11 @@ set_tests_properties(x86-debug.corpus PROPERTIES LABELS "unit;x86-debug" TIMEOUT
 add_test(NAME x86-debug.corpus-negative COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
     -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
-add_test(NAME x86-debug.consumer-link COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/consumer-link"
-    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-    "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_consumer.cmake")
-set_tests_properties(x86-debug.corpus-negative x86-debug.consumer-link PROPERTIES COST 12 LABELS "unit;x86-debug" TIMEOUT 30)
+add_test(NAME x86-debug.forbidden-link COMMAND "${CMAKE_COMMAND}"
+    "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/links"
+    "-DEXPECTED=Forbidden x86-debug edge: xasm32 -> emulator/machine"
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_forbidden_link.cmake")
+set_tests_properties(x86-debug.corpus-negative x86-debug.forbidden-link PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 add_test(NAME x86-debug.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")

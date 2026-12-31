@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.23)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    project(shared-test-ibmpc-product LANGUAGES C)
+    if(LIB_TEST_LINK_PROBE)
+        project(shared-test-ibmpc-product LANGUAGES NONE)
+    else()
+        project(shared-test-ibmpc-product LANGUAGES C)
+    endif()
     enable_testing()
 endif()
 set(CMAKE_C_STANDARD 11)
@@ -35,6 +39,12 @@ set(SHARED_IBMPC_PRODUCT_TEST_TARGETS)
 
 lib_test_register(ibmpc-product floppy ibmpc-product-floppy)
 lib_test_register(ibmpc-product hotkey ibmpc-product-hotkey)
+lib_test_register(ibmpc-product hotkey_policy ibmpc-product-hotkey)
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    foreach(target IN ITEMS ibmpc-product-test-hotkey ibmpc-product-test-hotkey-policy)
+        target_link_options(${target} PRIVATE "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/${target}.map")
+    endforeach()
+endif()
 lib_test_register(ibmpc-product debug_result ibmpc-product-command)
 lib_test_register(ibmpc-product entry ibmpc-product-entry)
 lib_test_register(ibmpc-product entry_policy ibmpc-product-entry)
@@ -46,11 +56,11 @@ set_tests_properties(ibmpc-product.corpus PROPERTIES LABELS "unit;ibmpc-product"
 add_test(NAME ibmpc-product.corpus-negative COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
     -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
-add_test(NAME ibmpc-product.consumer-link COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/consumer-link"
-    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-    "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_consumer.cmake")
-set_tests_properties(ibmpc-product.corpus-negative ibmpc-product.consumer-link PROPERTIES PROCESSORS 2 COST 16 LABELS "unit;ibmpc-product" TIMEOUT 30)
+add_test(NAME ibmpc-product.forbidden-link COMMAND "${CMAKE_COMMAND}"
+    "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/links"
+    "-DEXPECTED=Forbidden ibmpc-product edge: ibmpc-product -> lib/base"
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_forbidden_link.cmake")
+set_tests_properties(ibmpc-product.corpus-negative ibmpc-product.forbidden-link PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
 add_test(NAME ibmpc-product.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
@@ -94,4 +104,22 @@ function(ibmpc_product_test_check_unit_links target)
 endfunction()
 lib_test_verify_registration(ibmpc-product)
 
-add_custom_target(shared-ibmpc-product-tests DEPENDS ${SHARED_IBMPC_PRODUCT_TEST_TARGETS})
+# Compile each public header independently and track transitive changes with Ninja.
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    file(GLOB headers "${CORPUS_ROOT}/*_interface.h")
+    foreach(header IN LISTS headers)
+        get_filename_component(name "${header}" NAME)
+        add_custom_command(OUTPUT "${name}.deps"
+            COMMAND "${CMAKE_C_COMPILER}" -std=c11 "-I${CORPUS_ROOT}/.." -x c -fsyntax-only
+                -MD -MT "${name}.deps" -MF "${name}.deps" "${header}"
+            DEPENDS "${header}" DEPFILE "${name}.deps" VERBATIM)
+        list(APPEND closures "${name}.deps")
+    endforeach()
+    set(verify "${CMAKE_CURRENT_LIST_DIR}/verify_closure.cmake")
+    add_custom_command(OUTPUT closure.checked
+        COMMAND "${CMAKE_COMMAND}" "-DHEADERS=${closures}" -P "${verify}"
+        COMMAND "${CMAKE_COMMAND}" -E touch closure.checked
+        DEPENDS "${verify}" ${closures} ibmpc-product-test-hotkey ibmpc-product-test-hotkey-policy VERBATIM)
+    list(APPEND SHARED_IBMPC_PRODUCT_TEST_TARGETS closure.checked)
+endif()
+add_custom_target(shared-ibmpc-product-tests ALL DEPENDS ${SHARED_IBMPC_PRODUCT_TEST_TARGETS})

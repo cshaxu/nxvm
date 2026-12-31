@@ -1,10 +1,9 @@
 cmake_minimum_required(VERSION 3.23)
 
-function(emulator_test_check_assertions relative includes source)
-    if(NOT relative MATCHES "^session/" OR NOT source MATCHES "kvm_session_handle_hotkey")
+function(emulator_test_check_assertions relative includes tokens)
+    if(NOT relative MATCHES "^session/" OR NOT tokens MATCHES "kvm_session_handle_hotkey")
         return()
     endif()
-    lib_c_tokens(tokens "${source}")
     string(REGEX MATCHALL "[A-Za-z0-9_]+[ \t\r\n]*[(]|[()]" calls "${tokens}")
     set(depth 0)
     foreach(call IN LISTS calls)

@@ -3,7 +3,7 @@ if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
 include("${CORPUS_ROOT}/verify_corpus.cmake")
-lib_test_forbidden_links(ibmpc_product_check_corpus "${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden ibmpc-product edge"
+lib_test_forbidden_links(ibmpc_product_check_build "${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden ibmpc-product edge"
     "target_link_libraries(ibmpc-product-entry PUBLIC emulator-product)"
     "target_link_libraries(ibmpc-product-floppy PRIVATE x86-debug-product)"
     "target_link_libraries(ibmpc-product-entry PUBLIC ibmpc-product-floppy)"
@@ -42,11 +42,11 @@ foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
     endforeach()
     file(REMOVE "${probe}/${build_file}")
 endforeach()
-set(probe "${PROBE_ROOT}/vocabulary")
-file(MAKE_DIRECTORY "${probe}")
+function(ibmpc_product_test_check_source)
+    ibmpc_product_check_source(probe.c "${source}")
+endfunction()
 function(ibmpc_product_test_reject_source source expected)
-    file(WRITE "${probe}/probe.c" "${source}\n")
-    ibmpc_product_test_reject("${expected}")
+    lib_test_verify("${expected}" ibmpc_product_test_check_source)
 endfunction()
 ibmpc_product_test_reject_source("provider.handle_hotkey = dispatch;" "Only PC Entry")
 ibmpc_product_test_reject_source("provider->handle_hotkey\n = dispatch;" "Only PC Entry")
@@ -61,8 +61,6 @@ ibmpc_product_test_reject_source("void f(void) { fclose(0); }" "function/macro b
 ibmpc_product_test_reject_source("${raw} value;" "Raw scalar ${raw}")
 ibmpc_product_test_reject_source("#include \"lib/types/private.h\"" "Private dependency")
 
-set(probe "${PROBE_ROOT}/policy")
-file(MAKE_DIRECTORY "${probe}")
 foreach(pair IN ITEMS "floppy.c entry_interface.h" "command.c floppy_interface.h"
         "hotkey.c entry_interface.h" "hotkey_interface.h command_interface.h"
         "hotkey_policy_interface.h extensions_interface.h" "floppy_interface.h hotkey_policy_interface.h"
@@ -72,10 +70,8 @@ foreach(pair IN ITEMS "floppy.c entry_interface.h" "command.c floppy_interface.h
     string(REPLACE " " ";" fields "${pair}")
     list(GET fields 0 source)
     list(GET fields 1 header)
-    file(WRITE "${probe}/${source}" "#include \"ibmpc-product/${header}\"\n")
-    ibmpc_product_test_reject("Forbidden PC policy include")
-    file(REMOVE "${probe}/${source}")
+    lib_test_verify("Forbidden PC policy include" ibmpc_product_check_source "${source}"
+        "#include \"ibmpc-product/${header}\"")
 endforeach()
-file(WRITE "${probe}/hotkey.c" "#include \"x86-debug/product/debug_interface.h\"\n")
-ibmpc_product_test_reject("Forbidden PC policy include")
-file(REMOVE "${probe}/hotkey.c")
+lib_test_verify("Forbidden PC policy include" ibmpc_product_check_source hotkey.c
+    "#include \"x86-debug/product/debug_interface.h\"")

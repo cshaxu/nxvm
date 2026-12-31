@@ -53,15 +53,21 @@ if(lib_test_desktop)
     lib_window_test_fixture(kvm-test-window-window-keyboard-lifetime keyboard)
 endif()
 
-if(lib_test_desktop AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR STREQUAL "Ninja")
-    add_test(NAME kvm.session/frontend_link COMMAND "${CMAKE_COMMAND}"
-        "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
-        "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-        "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/session/frontend_link.cmake")
-    set_tests_properties(kvm.session/frontend_link PROPERTIES
-        LABELS "unit;kvm" TIMEOUT 90 PROCESSORS 2 COST 14)
-endif()
+# Validate both direct and exported edges, including private static dependencies.
+set(owners lib-types lib-base lib-window lib-console lib-console-broker
+    kvm-types kvm-base kvm-console kvm-window kvm-session)
+foreach(owner IN LISTS owners)
+    foreach(property IN ITEMS LINK_LIBRARIES INTERFACE_LINK_LIBRARIES)
+        get_property(edges TARGET ${owner} PROPERTY ${property})
+        foreach(edge IN LISTS edges)
+            string(REGEX REPLACE "^[$]<LINK_ONLY:([^>]+)>$" "\\1" dep "${edge}")
+            if(NOT dep IN_LIST owners)
+                string(REGEX REPLACE "^lib-" "" component "${owner}")
+                lib_check_native_link("${component}" "${dep}")
+            endif()
+        endforeach()
+    endforeach()
+endforeach()
 
 add_test(NAME kvm.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=kvm"

@@ -59,7 +59,8 @@ elseif(TEST_LAYER IN_LIST local_layers)
                     "lib_status whp_import" checked "${checked}")
                 string(REGEX REPLACE [[UINT32 (vp|count)]] "lib_u32 value" checked "${checked}")
             endif()
-            lib_check_shared_vocabulary("${relative}" "${checked}" TEST)
+            lib_c_tokens(tokens "${checked}")
+            lib_check_shared_vocabulary("${relative}" "${checked}" TEST "${tokens}")
         endif()
         lib_includes("test/${TEST_LAYER}/${relative}" includes "${source}")
         string(REGEX MATCH "/(linux|win32)/" platform "${relative}")
@@ -152,6 +153,19 @@ while(pending)
             [[include\("\${CMAKE_CURRENT_LIST_DIR}/([.][.]/lib/)?(support/register|support/verify_links|verify_links)[.]cmake"\)]]
             "" source "${source}")
         if(TEST_LAYER MATCHES "^(ibmpc-product|x86-debug)$")
+            # Only the owner's named rejection test may run this shared script.
+            string(CONCAT rejection "add_test(NAME ${TEST_LAYER}.forbidden-link COMMAND "
+                [=["${CMAKE_COMMAND}"
+    "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/links"
+    "-DEXPECTED=Forbidden ]=] "${TEST_LAYER}" [=[ edge: ]=])
+            if(TEST_LAYER STREQUAL "ibmpc-product")
+                string(APPEND rejection "ibmpc-product -> lib/base")
+            else()
+                string(APPEND rejection "xasm32 -> emulator/machine")
+            endif()
+            string(APPEND rejection [=["
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_forbidden_link.cmake")]=])
+            string(REPLACE "${rejection}" "" source "${source}")
             string(REPLACE [[include("${CORPUS_ROOT}/component_dependencies.cmake")]] "" source "${source}")
             if(TEST_LAYER STREQUAL "ibmpc-product")
                 string(REPLACE [[include("${shared_sources}/${package}/component_dependencies.cmake")]] "" source "${source}")

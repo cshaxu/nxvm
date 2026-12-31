@@ -1,5 +1,3 @@
-include("${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake")
-
 include("${CMAKE_CURRENT_LIST_DIR}/verify_fixed_scalars.cmake")
 
 # Compare declarations and both providers without compiling the other host.
@@ -23,7 +21,7 @@ function(lib_base_signatures root files output)
 endfunction()
 
 # Select CNG or the portable provider without changing the public contract.
-function(lib_base_sources root platform output)
+function(lib_base_sources root output)
     set(native clock.c input.c process.c sync.c)
     foreach(host IN ITEMS linux win32)
         set(expected ${native})
@@ -52,7 +50,7 @@ function(lib_base_sources root platform output)
         if(NOT bound STREQUAL declared)
             lib_reject("Base signature mismatch for ${host}")
         endif()
+        list(TRANSFORM ${host}_sources PREPEND "base/")
+        set(${output}_${host} "${${host}_sources}" PARENT_SCOPE)
     endforeach()
-    list(TRANSFORM ${platform}_sources PREPEND "base/" OUTPUT_VARIABLE providers)
-    set(${output} ${providers} PARENT_SCOPE)
 endfunction()

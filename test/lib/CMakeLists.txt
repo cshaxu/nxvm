@@ -14,6 +14,11 @@ if(NOT TARGET lib-types)
     add_subdirectory("${LIB_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/lib")
 endif()
 
+foreach(host IN ITEMS linux win32)
+    get_directory_property(types_groups_${host} DIRECTORY "${LIB_ROOT}" DEFINITION types_groups_${host})
+    get_directory_property(providers_${host} DIRECTORY "${LIB_ROOT}" DEFINITION platform_sources_${host})
+endforeach()
+
 # Tests consume only shared sources; no importing product resources or targets.
 set(SHARED_LIB_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/support/register.cmake")
@@ -106,7 +111,6 @@ if(WIN32)
 
     # POSIX doubles guard the Linux headers. Never fall through to the host
     # bindings exported by lib-types when exercising a Linux leaf on Windows.
-    lib_verify_native_types("${LIB_ROOT}/types")
     set(linux_headers "${CMAKE_CURRENT_BINARY_DIR}/include/linux")
     foreach(group IN LISTS types_groups_linux)
         configure_file("${LIB_ROOT}/types/linux/${group}_interface.h"
@@ -147,7 +151,10 @@ lib_test_reject_dependency(component-dag-forbidden-include dag
     "Forbidden component edge: console-broker -> storage")
 lib_test_reject_dependency(component-dag-relative-include relative "canonical lib/")
 lib_test_reject_dependency(component-dag-unknown-include unknown "Unknown component edge: base -> unknown")
+# Reuse the provider lists only in the invocation that configured them.
 add_test(NAME lib.types-layout-selftest COMMAND "${CMAKE_COMMAND}"
+    "-Dtypes_groups_linux=${types_groups_linux}" "-Dtypes_groups_win32=${types_groups_win32}"
+    "-Dproviders_linux=${providers_linux}" "-Dproviders_win32=${providers_win32}"
     "-DLIBRARY_ROOT=${LIB_ROOT}" "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/types_layout_selftest.cmake")
 add_test(NAME lib.test-types-boundary COMMAND "${CMAKE_COMMAND}"

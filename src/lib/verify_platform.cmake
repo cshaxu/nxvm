@@ -10,22 +10,25 @@ set(provider_window window/window_interface.h base/sync_interface.h base/input_a
 
 # Headers can expose service declarations transitively. Reject references
 # including aliases and address taking. Base provides platform primitives.
-set(service_api)
-foreach(contract IN LISTS library_headers)
-    if(contract MATCHES "^(audio|console|console-broker|ini|storage)/.*_interface[.]h$")
-        lib_c_tokens(body "${library_body_${contract}}")
-        string(REGEX MATCHALL "[a-zA-Z_][a-zA-Z0-9_]*[ \t\r\n]*[(]" signatures "${body}")
-        foreach(signature IN LISTS signatures)
-            string(REGEX MATCH "^[a-zA-Z0-9_]+" name "${signature}")
-            list(APPEND service_api "${name}")
-        endforeach()
-    endif()
-endforeach()
-# Focus is a direct platform implementation, with no root-layer operation.
-list(FILTER service_api INCLUDE REGEX "^lib_(audio|console|ini|storage)_")
-list(REMOVE_ITEM service_api lib_console_request_focus lib_console_bound)
-list(FILTER service_api EXCLUDE REGEX "^lib_console_backend_")
-list(JOIN service_api "|" service_api)
+function(lib_collect_service_api)
+    set(service_api)
+    foreach(contract IN LISTS library_headers)
+        if(contract MATCHES "^(audio|console|console-broker|ini|storage)/.*_interface[.]h$")
+            lib_c_tokens(body "${library_body_${contract}}")
+            string(REGEX MATCHALL "[a-zA-Z_][a-zA-Z0-9_]*[ \t\r\n]*[(]" signatures "${body}")
+            foreach(signature IN LISTS signatures)
+                string(REGEX MATCH "^[a-zA-Z0-9_]+" name "${signature}")
+                list(APPEND service_api "${name}")
+            endforeach()
+        endif()
+    endforeach()
+    # Focus is a direct platform implementation, with no root-layer operation.
+    list(FILTER service_api INCLUDE REGEX "^lib_(audio|console|ini|storage)_")
+    list(REMOVE_ITEM service_api lib_console_request_focus lib_console_bound)
+    list(FILTER service_api EXCLUDE REGEX "^lib_console_backend_")
+    list(JOIN service_api "|" service_api)
+    set(service_api "${service_api}" PARENT_SCOPE)
+endfunction()
 
 # Reuse the layout verifier's C tokens and component-relative paths.
 function(lib_check_platform_owner path local_source code)
