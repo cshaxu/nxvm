@@ -1,6 +1,8 @@
 add_executable(exe-nxvm-test-config config.c ../../src/exe-nxvm/config.c)
 target_link_libraries(exe-nxvm-test-config PRIVATE lib-ini lib-base lib-storage)
-add_test(NAME host.config COMMAND exe-nxvm-test-config)
+add_test(NAME host.config COMMAND "${CMAKE_COMMAND}"
+    "-DPROBE=$<TARGET_FILE:exe-nxvm-test-config>"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_config.cmake")
 set_tests_properties(host.config PROPERTIES LABELS "host;unit" TIMEOUT 30)
 add_dependencies(build-unit-tests exe-nxvm-test-config)
 

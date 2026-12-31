@@ -90,7 +90,12 @@ static void exe_nxvm_test_invalid(void)
     static const char *const invalid[] = {
         "", "backend=x.dll", "[common]\n", "[common]\nbackend=x", "[common]\nbackend=.dll",
         "[common]\nbackend=../x.dll", "[common]\nbackend=dir\\x.dll", "[common]\nbackend=C:x.dll",
-        "[common]\nbackend=x.dll\n[common]", "[common]\nbackend=x.dll\nbackend=x.dll",
+        "[common]\nbackend=x.dll\nbackend=x.dll",
+        "[common]\nbackend=x.dll\n[common]",
+        "[common]\nbackend=extension.dll\nconsole_control=0\ninitial_full_screen=1\n"
+        "[extension]\ndisplay=fixture\n[common]\n",
+        "[common]\nbackend=a.dll\nbackend=b.dll", "[common]\nunknown=7",
+        "[common]\nbackend=cwd/extension.dll",
         "[common]\nbackend=x.dll\nengine=auto", "[common]\nbackend=x.dll\ndisplay=console",
         "[common]\nbackend=x.dll\nconsole_control=0\nconsole_control=1",
         "[common]\nbackend=x.dll\nconsole_control=yes",
