@@ -1765,6 +1765,19 @@ static void dll_runos_test_machine_gpu_unpacked(dll_runos_machine_engine *engine
     dll_runos_test_machine_gpu_submit(engine);
     dll_runos_test_machine_gpu_finish(engine, before + 3);
     lib_test_assert(pixels[6] == 0xff000000u);
+    /* Distinct weights and texel centres catch swapped intermediate taps. */
+    strip->pixel.code[15].source[1].swizzle = 0xff;
+    const float ramp[4][4] = {{1},{1.f/64,2.f/64,3.f/64,4.f/64},{5.f/64,6.f/64,7.f/64,8.f/64}};
+    lib_memory_copy(strip->constants[1], ramp, sizeof(ramp));
+    for (unsigned tap = 0; tap < 8; ++tap) {
+        pixels[20 + tap] = 0xff000080u | (tap << 20) | ((14u - tap) << 12);
+        const float centre = (tap + 0.5f) / 8.f;
+        for (unsigned i = 0; i < 4; ++i)
+            lib_memory_copy(strip->extra_inputs[i][tap], &centre, sizeof(centre));
+    }
+    dll_runos_test_machine_gpu_submit(engine);
+    dll_runos_test_machine_gpu_finish(engine, before + 4);
+    lib_test_assert(pixels[6] == 0xff2a5448u);
 }
 
 static void dll_runos_test_machine_gpu_image(dll_runos_machine_engine *engine, lib_u32 *pixels)

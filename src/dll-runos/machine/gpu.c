@@ -1152,8 +1152,6 @@ static lib_bool dll_runos_machine_image_program(const dll_runos_board_program *p
             !lib_memory_compare(ops + 2, &opacity, sizeof(opacity)));
 }
 
-/* Packed UV pairs feed a separable eight-tap RGB filter. Check every
- * operand, including masks and modifiers, before using the native path. */
 /* Eight independent UVs, two vectors of scalar weights and a final
  * colour interpolation. Match every operand before specializing. */
 static lib_bool dll_runos_machine_unpacked_filter(const dll_runos_board_instruction *ops)
@@ -1179,6 +1177,8 @@ static lib_bool dll_runos_machine_unpacked_filter(const dll_runos_board_instruct
     return !lib_memory_compare(ops + 16, finish, sizeof(finish));
 }
 
+/* Packed UV pairs feed a separable eight-tap RGB filter. Check every
+ * operand, including masks and modifiers, before using the native path. */
 static lib_bool dll_runos_machine_filter_program(const dll_runos_board_program *program)
 {
     static const unsigned char order[] = {0, 4, 5, 1, 6, 2, 7, 3};

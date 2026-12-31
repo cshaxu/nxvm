@@ -3451,3 +3451,23 @@ Production +51 lines, tests +66. Existing shader compiler, GPU unit
 and Overlay link passed. Check last tap only, blend, changed last
 texel, untouched out-of-range shadow and changed weight swizzle
 returning to the interpreter. No frozen or stored disk changes.
+
+### S28 P14 tap order and long movement intervals
+
+Independent filter review. Moved packed-program comment back to
+its recognizer. Added 13 test lines, eight different texel centres
+and scalar weights with exact RGB 42/84/72. Real GPU unit passed.
+
+Retained drain28w and bound28v, central 60 s. For 3598 scan intervals
+sweep a single common phase over the earlier grid and assign a serial
+move at most once while it overlaps a free interval. Optimistic maxima
+3565 and 3485, below 3570. No change to the application or clock.
+
+Win7 six gaps above 30 ms from end of guest observation to next
+move entry total 249.84 ms. Five overlap 405 primary IDE transfers
+whose service intervals total 11.02 ms. Vista 40 calls over 30 ms
+total 1890.08 ms. 38 overlap 2893 transfers totaling 148.28 ms.
+Count entire service spans touching each call. Includes writes.
+Neither CPU attribution nor exclusive stall duration. No repeat
+of the rejected P36 read deferral. Keep guest services and real
+single VP scheduling. S28 remains open.
