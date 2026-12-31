@@ -7,23 +7,26 @@ find_program(CMAKE_MAKE_PROGRAM ninja REQUIRED)
 
 # Configure physically separate leaf imports with only sibling Types headers.
 set(probe "${PROBE_ROOT}/xasm32-only")
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/consumer.cmake")
 file(REMOVE_RECURSE "${probe}")
 file(MAKE_DIRECTORY "${probe}/x86-debug")
 foreach(path IN ITEMS CMakeLists.txt product/linear.c product/linear_interface.h product/protocol_interface.h)
-    configure_file("${CORPUS_ROOT}/${path}" "${probe}/leaf/x86-debug/${path}" COPYONLY)
+    get_filename_component(parent "${path}" DIRECTORY)
+    file(COPY "${CORPUS_ROOT}/${path}" DESTINATION "${probe}/leaf/x86-debug/${parent}")
 endforeach()
 file(COPY "${CORPUS_ROOT}/../lib/types" DESTINATION "${probe}/leaf/lib")
-configure_file("${CORPUS_ROOT}/CMakeLists.txt" "${probe}/x86-debug/CMakeLists.txt" COPYONLY)
+file(COPY "${CORPUS_ROOT}/CMakeLists.txt" DESTINATION "${probe}/x86-debug")
 file(COPY "${CORPUS_ROOT}/xasm32" DESTINATION "${probe}/x86-debug")
 file(COPY "${CORPUS_ROOT}/../lib/types" DESTINATION "${probe}/lib")
-file(WRITE "${probe}/assembler.c" [=[
+set(consumer_source [=[
 #if __has_include("x86-debug/product/debug_interface.h")
 #error "Assembler can see the excluded debugger"
 #endif
 ]=])
 file(READ "${CMAKE_CURRENT_LIST_DIR}/xasm32/xasm32_smoke.c" driver)
-file(APPEND "${probe}/assembler.c" "${driver}")
-file(WRITE "${probe}/CMakeLists.txt" [=[
+string(APPEND consumer_source "${driver}")
+lib_test_consumer_file("${probe}" "assembler.c" "${consumer_source}")
+lib_test_consumer_file("${probe}" CMakeLists.txt [=[
 cmake_minimum_required(VERSION 3.23)
 project(xasm32-only C)
 set(CMAKE_C_STANDARD 11)
@@ -45,12 +48,13 @@ if(TARGET x86-debug-product OR TARGET emulator-machine OR links)
     message(FATAL_ERROR "xasm32 must configure independently")
 endif()
 ]=])
-include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/consumer.cmake")
 lib_test_consumer_build("${probe}" "${compiler}" "${CMAKE_MAKE_PROGRAM}"
     "${CMAKE_CURRENT_LIST_DIR}/product/access_smoke.c")
-execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
-    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-    -B "${bin}" "-Daccess=${CMAKE_CURRENT_LIST_DIR}/product/access_smoke.c" "-DCMAKE_C_COMPILER=${compiler}" COMMAND_ERROR_IS_FATAL ANY)
+if(configure_consumer)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
+        "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
+        -B "${bin}" "-Daccess=${CMAKE_CURRENT_LIST_DIR}/product/access_smoke.c" "-DCMAKE_C_COMPILER=${compiler}" COMMAND_ERROR_IS_FATAL ANY)
+endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${bin}" --parallel 1
     COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${bin}"

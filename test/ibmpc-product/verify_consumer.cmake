@@ -5,31 +5,18 @@ endif()
 file(MAKE_DIRECTORY "${PROBE_ROOT}")
 find_program(CMAKE_MAKE_PROGRAM ninja REQUIRED)
 
-# Compile every public header as the first and only include.
-file(GLOB headers "${CORPUS_ROOT}/*_interface.h")
-foreach(header IN LISTS headers)
-    execute_process(COMMAND "${compiler}" -std=c11 "-I${CORPUS_ROOT}/.." -x c -fsyntax-only
-        -MMD -MF "${PROBE_ROOT}/header.d" "${header}" COMMAND_ERROR_IS_FATAL ANY)
-    file(READ "${PROBE_ROOT}/header.d" deps)
-    get_filename_component(name "${header}" NAME)
-    if((name MATCHES "^(hotkey|floppy|extensions|command_extensions|ui)" AND deps MATCHES "x86-debug/|ibmpc-product/command_interface") OR
-       (name MATCHES "^(command|floppy|ui)" AND deps MATCHES "ibmpc-product/hotkey") OR
-       (name MATCHES "^hotkey" AND deps MATCHES "ibmpc-product/(command_extensions|extensions|entry|floppy)"))
-        message(FATAL_ERROR "Unexpected PC header closure: ${deps}")
-    endif()
-endforeach()
-
 # Build real providers with neither the PC composition sources nor Debug present.
 set(probe "${PROBE_ROOT}/hotkey-only")
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/consumer.cmake")
 file(REMOVE_RECURSE "${probe}")
 file(MAKE_DIRECTORY "${probe}/ibmpc-product")
 foreach(path IN ITEMS CMakeLists.txt hotkey.c hotkey_interface.h hotkey_policy.c hotkey_policy_interface.h)
-    configure_file("${CORPUS_ROOT}/${path}" "${probe}/ibmpc-product/${path}" COPYONLY)
+    file(COPY "${CORPUS_ROOT}/${path}" DESTINATION "${probe}/ibmpc-product")
 endforeach()
 foreach(package IN ITEMS lib kvm emulator)
     file(COPY "${CORPUS_ROOT}/../${package}" DESTINATION "${probe}")
 endforeach()
-file(WRITE "${probe}/actual.c" [=[
+set(consumer_source [=[
 #include "ibmpc-product/hotkey_policy_interface.h"
 #include "lib/types/text_interface.h"
 #if __has_include("x86-debug/product/debug_interface.h") || __has_include("ibmpc-product/entry_interface.h")
@@ -68,11 +55,25 @@ int main(void)
     return ibmpc_product_hotkey_configure(&policy, &monitor) == LIB_STATUS_OK;
 }
 ]=])
-file(WRITE "${probe}/CMakeLists.txt" [=[
+lib_test_consumer_file("${probe}" "actual.c" "${consumer_source}")
+lib_test_consumer_file("${probe}" CMakeLists.txt [=[
 cmake_minimum_required(VERSION 3.23)
 project(hotkey-only C)
 set(CMAKE_C_STANDARD 11)
 enable_testing()
+# Keep all headers out of the isolated Hotkey include path. Each check
+# has its own translation unit, Ninja dependencies and inspectable output.
+file(GLOB headers "${corpus}/*_interface.h")
+foreach(header IN LISTS headers)
+    get_filename_component(name "${header}" NAME)
+    add_custom_command(OUTPUT "${name}.deps"
+        COMMAND "${CMAKE_C_COMPILER}" -std=c11 "-I${corpus}/.." -x c -fsyntax-only
+            -MD -MT "${name}.deps" -MF "${name}.d" "${header}"
+        COMMAND "${CMAKE_COMMAND}" -E copy "${name}.d" "${name}.deps"
+        DEPENDS "${header}" DEPFILE "${name}.d" VERBATIM)
+    list(APPEND closures "${name}.deps")
+endforeach()
+add_custom_target(header-checks DEPENDS ${closures})
 set(IBMPC_PRODUCT_BUILD_COMMAND OFF)
 add_subdirectory(ibmpc-product)
 add_executable(chords "${driver}")
@@ -88,15 +89,30 @@ if(TARGET ibmpc-product-command OR TARGET ibmpc-product-entry OR TARGET ibmpc-pr
     message(FATAL_ERROR "Hotkey must configure independently")
 endif()
 ]=])
-include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/consumer.cmake")
+file(GLOB_RECURSE public_headers "${CORPUS_ROOT}/*.h" "${CORPUS_ROOT}/../x86-debug/*.h")
 lib_test_consumer_build("${probe}" "${compiler}" "${CMAKE_MAKE_PROGRAM}"
-    "${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c")
-execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
-    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-    -B "${bin}" "-DCMAKE_C_COMPILER=${compiler}"
-    "-Ddriver=${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${bin}" --target chords actual --parallel 2
+    "${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" ${public_headers})
+if(configure_consumer)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
+        "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
+        -B "${bin}" "-DCMAKE_C_COMPILER=${compiler}"
+        "-Dcorpus=${CORPUS_ROOT}" "-Ddriver=${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" COMMAND_ERROR_IS_FATAL ANY)
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${bin}" --target chords actual header-checks --parallel 2
     COMMAND_ERROR_IS_FATAL ANY)
+# Inspect each compiler dependency closure even on a cache hit.
+file(GLOB headers "${CORPUS_ROOT}/*_interface.h")
+foreach(header IN LISTS headers)
+    get_filename_component(name "${header}" NAME)
+    file(READ "${bin}/${name}.deps" deps)
+    string(FIND "${deps}" "${name}.deps:" start)
+    if(NOT start EQUAL 0 OR (name MATCHES "^(hotkey|floppy|extensions|command_extensions|ui)" AND deps MATCHES "x86-debug/|ibmpc-product/command_interface") OR
+       (name MATCHES "^(command|floppy|ui)" AND deps MATCHES "ibmpc-product/hotkey") OR
+       (name MATCHES "^hotkey" AND deps MATCHES "ibmpc-product/(command_extensions|extensions|entry|floppy)"))
+        message(FATAL_ERROR "Unexpected PC header closure: ${deps}")
+    endif()
+endforeach()
+
 # Check build dependencies as well as members extracted by the linker.
 file(GLOB_RECURSE built RELATIVE "${bin}" "${bin}/*.obj" "${bin}/*.o")
 foreach(object IN LISTS built)

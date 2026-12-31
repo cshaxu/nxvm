@@ -114,7 +114,10 @@ function priority(row) {
     if (row.group === 'checks') return 4;
     // Release both widths before the long profile and guest chains queue up.
     if (row.group === 'unit' && ['mypc110', 'myob300', 'my5160', 'my5170', 'runos'].includes(row.owner)) return 5;
-    if (row.group === 'unit' && consumers.has(row.expected[0])) return 3;
+    if (row.group === 'unit' && (row.expected.includes('ibmpc-product.consumer-link') ||
+        row.expected.includes('lib.test-registration') || row.expected.includes('kvm.corpus-selftest'))) return 4;
+    if (row.group === 'unit' && (consumers.has(row.expected[0]) || row.locks.includes('desktop') ||
+        row.expected.includes('emulator.corpus') || row.expected.includes('x86-debug.corpus'))) return 3;
     if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'ibmpc-hardware' ? 2 : 1;
     const name = row.expected[0];
     if (name.endsWith('/desktop') || row.locks.includes('pc110-firmware')) return 7;

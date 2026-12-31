@@ -1,3 +1,11 @@
+# Recreate the exact import but preserve unchanged generated file times.
+# Ninja can then check its own regeneration edge without a second configure.
+function(lib_test_consumer_file source name content)
+    set(path "${source}.inputs/${name}")
+    file(CONFIGURE OUTPUT "${path}" CONTENT "${content}" @ONLY)
+    file(COPY "${path}" DESTINATION "${source}")
+endfunction()
+
 # The isolated source import is always fresh. A Ninja tree may outlive
 # that import, including when a copied file retains an older timestamp.
 function(lib_test_consumer_build source compiler)
@@ -9,6 +17,7 @@ function(lib_test_consumer_build source compiler)
         set(binary "$ENV{LIB_TEST_CONSUMER_CACHE}/build")
     endif()
     set(bin "${binary}" PARENT_SCOPE)
+    set(configure_consumer TRUE PARENT_SCOPE)
     file(GLOB_RECURSE inputs "${source}/*")
     list(APPEND inputs "${compiler}" "${CMAKE_COMMAND}" "${CMAKE_SCRIPT_MODE_FILE}"
         "${CMAKE_CURRENT_FUNCTION_LIST_FILE}" ${ARGN})
@@ -41,7 +50,8 @@ function(lib_test_consumer_build source compiler)
     endif()
     if(EXISTS "${stamp}")
         file(READ "${stamp}" prior)
-        if(prior STREQUAL key)
+        if(prior STREQUAL key AND EXISTS "${binary}/build.ninja" AND EXISTS "${binary}/CMakeCache.txt")
+            set(configure_consumer FALSE PARENT_SCOPE)
             return()
         endif()
     endif()

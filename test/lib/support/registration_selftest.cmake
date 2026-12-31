@@ -152,7 +152,11 @@ lib_test_probe(both "unit;integration;lib" "exactly one execution class")
 lib_test_probe(neither "lib" "exactly one execution class")
 lib_test_probe(desktop "unit;lib;desktop" "requires native session")
 lib_test_probe(audio "unit;lib;native_audio" "requires native session")
-execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}" -B "${root}/build"
+find_program(ninja ninja)
+if(ninja)
+    set(generator -G Ninja)
+endif()
+execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}" -B "${root}/configure" ${generator}
     COMMAND_ERROR_IS_FATAL ANY OUTPUT_QUIET)
 
 # Retain a real configure failure after CMake expands a link variable.
@@ -162,7 +166,7 @@ set(dep app-softpc)
 target_link_libraries(probe INTERFACE ${dep})
 lib_test_verify_registration(lib)
 ]=])
-execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}" -B "${root}/build"
+execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}" -B "${root}/configure" ${generator}
     RESULT_VARIABLE result OUTPUT_QUIET ERROR_VARIABLE error)
 if(result EQUAL 0 OR NOT error MATCHES "Outward test link")
     message(FATAL_ERROR "Expected configured link rejection: ${error}")

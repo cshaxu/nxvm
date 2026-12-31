@@ -39,7 +39,7 @@ function purpose(group, name) {
 // These scripts construct disposable probes. They do not consume ABI,
 // binaries or preset state. No normalization for product or compiled tests.
 const probes = new Set(['lib.test-registration', 'lib.types-layout-selftest', 'lib.test-boundaries-selftest',
-    'lib.test-types-boundary-selftest']);
+    'lib.test-types-boundary-selftest', 'kvm.corpus-selftest', 'kvm.test-boundaries-selftest']);
 
 // The following source checks read absolute inputs. Their only graph-local
 // state is a disposable verifier sandbox. Never fold executable tests.
@@ -54,7 +54,7 @@ const sources = new Set([
     ...packages.flatMap(p => [p + '.manifest', p + '.test-manifest']),
     'x86-core-base.src-manifest', 'x86-core-soft.source-manifest',
     'lib.linux-build-contract', 'lib.component-dag', 'kvm.naming',
-    'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
+    'kvm.test-boundaries', 'kvm.corpus', 'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
     'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'ibmpc-machine.corpus', 'ibmpc-hardware.corpus', 'x86-core-soft.corpus',
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
     'ibmpc-machine.test-ownership',
@@ -125,7 +125,7 @@ function equivalence({ name, command, properties }, target) {
             }).sort();
     } else if (!checks.has(name)) {
         if (!command.includes('-P')) return;
-        if (target === 'lib' && probes.has(name)) work = '-DTEST_WORK_DIR=' + base;
+        if (probes.has(name) && name.startsWith(target + '.')) work = '-DTEST_WORK_DIR=' + base;
         else if (probeDirs.has(name)) {
             work = '-DPROBE_ROOT=' + base + '/' + probeDirs.get(name);
         } else if (workDirs.has(name)) work = '-DWORK=' + (graph || cwd) + '/' + workDirs.get(name);

@@ -38,6 +38,20 @@ function checkEquivalence() {
 }
 
 function checkGenerated() {
+    for (const name of ['kvm.corpus', 'kvm.test-boundaries', 'kvm.corpus-selftest', 'kvm.test-boundaries-selftest']) {
+        const selected = ['x64-default.kvm', 'x86-default.kvm'].map(id => ({ id, name, group: 'unit' }));
+        const graphs = new Map(selected.map(({ id }) => {
+            const cwd = root + '/' + id;
+            const command = ['cmake', '-DKVM_ROOT=' + root];
+            if (name.endsWith('-selftest')) command.push('-DTEST_WORK_DIR=' + cwd);
+            command.push('-P', root + '/verify.cmake');
+            const properties = [{ name: 'LABELS', value: ['kvm', 'unit'] }, { name: 'WORKING_DIRECTORY', value: cwd }];
+            return [id, new Map([[name, { name, properties, command }]])];
+        }));
+        assert.deepEqual(partition(selected, graphs)[0].covers, selected.slice(1));
+        graphs.get(selected[1].id).get(name).command[1] += '/different';
+        assert.equal(partition(selected, graphs).length, 2);
+    }
     const name = 'lib.component-dag-relative-include';
     const selected = ['x64-default.lib', 'x86-default.lib'].map(id => ({ id, name, group: 'unit' }));
     const files = [];
