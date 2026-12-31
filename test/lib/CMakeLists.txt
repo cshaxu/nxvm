@@ -184,7 +184,7 @@ set_tests_properties(
 set_tests_properties(lib.test-boundaries-selftest lib.test-types-boundary-selftest
     PROPERTIES TIMEOUT 60)
 
-set_tests_properties(lib.types-layout-selftest PROPERTIES TIMEOUT 180 PROCESSORS 2 COST 30)
+set_tests_properties(lib.types-layout-selftest PROPERTIES TIMEOUT 180 COST 30)
 include("${CMAKE_CURRENT_LIST_DIR}/support/verify_links.cmake")
 lib_test_verify_registration(lib)
 
