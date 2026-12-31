@@ -110,6 +110,8 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ### M5 T623 S5 Four-slot Windows qualification
 
+Windows delivery passed through P6. Only [temporary cleanup](../history/M5-T623-desktop.md) remains.
+
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Next S after the presentation follow-up. |
