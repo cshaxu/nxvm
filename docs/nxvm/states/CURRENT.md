@@ -112,12 +112,18 @@ No active NXVM product task.
 
 ### M5 Td S222 Test ownership by layer
 
-Governance after S221 at 54f34a2812. Owner requests nested L0 units,
-lean user journeys at L1 through L5 and regression at the earliest
-broken contract. P1 admission, Shared P2 architecture, NXVM P3 audit.
-Inspect S31 selections, implementations and failure evidence. Check
-four guides, links, diff and remote. No runner, test or product edits.
-Keep T623 open. Stop on conflicting authority or unverified scope.
+Closed after b4a0e7a3c5 and d2c69836c1 at owner request.
+[Layer ownership](../../rules/ARCHITECTURE.md#test-ownership-from-l0-through-l5)
+requires nested units, lean user journeys and regression at the first
+broken contract. S31 receipt 37f7dac4 recorded selected obligations
+and equivalent coverage within them as Common 1188 (74), L1 228 (3),
+L2 163 (0), Checks 41 (15). Common spans ten owners. L3 through L5
+have no separate runnable suites. Registration cannot prove assertion
+ownership. Sampled config, NES debug, native and WHP paths. First prove
+diagnostic details and active debug rejection at L1 before thinning L2.
+Keep real loader, native focus and WHP recovery evidence. S30 native
+failures did not establish an inner product defect. Four documentation
+gates, links, scope, identifier order and diff reviewed. T623 stays open.
 
 ### M5 Td S221 Local budget authority
 
