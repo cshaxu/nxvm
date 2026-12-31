@@ -9,10 +9,6 @@ typedef struct dll_runos_product_controls {
     emulator_product_monitor_provider monitor;
     const nxvm_backend_product *product;
     ibmpc_product_hotkey_context keys;
-    char window_help[EMULATOR_SESSION_TEXT_CAPACITY];
-    char running_title[128];
-    char paused_title[128];
-    lib_bool initial_full_screen, console_control;
 } dll_runos_product_controls;
 
 lib_status dll_runos_product_configure(void *context, emulator_machine *machine,

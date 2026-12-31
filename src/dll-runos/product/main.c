@@ -196,9 +196,7 @@ static lib_i32 dll_runos_product_launch(const nxvm_backend_request *request, lib
         return 2;
     }
     dll_runos_product_controls controls = {
-        .product = request->product,
-        .initial_full_screen = request->initial_full_screen == 1,
-        .console_control = request->console_control == 1
+        .product = request->product
     };
     status = dll_runos_product_start(path, &config, &controls, native);
     if (status == LIB_STATUS_OK) return 0;

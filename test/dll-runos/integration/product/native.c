@@ -310,26 +310,30 @@ static DWORD dll_runos_test_integration_product_window_mode(HANDLE process, BOOL
     return ERROR_TIMEOUT;
 }
 
+static DWORD dll_runos_test_integration_product_monitor(HANDLE process)
+{
+    const char *status[] = {"Neko's x86 Virtual Machine [0.5.623.4]",
+        "Copyright (c) 2012-2026 Xu Ha.", "Built on ", "Current Machine: RunOS (x64, WHP)",
+        "Type 'help' to view available commands and hotkeys.", ">", NULL};
+    DWORD error = dll_runos_test_integration_product_expect(process, status);
+    if (error) return error;
+    const char *screen = dll_runos_test_integration_product_screen;
+    const char *banner = lib_text_find_substring(screen, "Machine [0.5.623.4]");
+    if (lib_text_find_substring(screen, "Machine ") != banner ||
+        lib_text_find_substring(banner + 1, "Machine ") ||
+        lib_text_find_substring(screen, "While the machine is running:") ||
+        lib_text_find_substring(screen, "VHD"))
+        return ERROR_INVALID_DATA;
+    return ERROR_SUCCESS;
+}
+
 static DWORD dll_runos_test_integration_product_switch_view(HANDLE input, HANDLE process)
 {
     const COORD prompt_end = dll_runos_test_integration_product_cursor;
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
-    const char *status[] = {"Neko's x86 Virtual Machine [0.5.620.7]",
-        "Copyright (c) 2012-2026 Xu Ha.", "Built on ", "Current Machine: RunOS (x64, WHP)",
-        "Neko's x86 Virtual Machine is running in the window.",
-        "While the machine is running:", "Ctrl+Alt+I", "Ctrl+Alt+F",
-        "Ctrl+Alt+M", "Ctrl+Alt+P", "Ctrl+Alt+D", "Ctrl+Alt+T", NULL};
     DWORD error = dll_runos_test_integration_product_tap(input, 'I', 0x17, 0, chord);
-    if (!error) error = dll_runos_test_integration_product_expect(process, status);
+    if (!error) error = dll_runos_test_integration_product_monitor(process);
     if (error) return error;
-    /* The banner and window status each contain "Machine ". Reject extra lifecycle output. */
-    const char *screen = dll_runos_test_integration_product_screen;
-    const char *banner = lib_text_find_substring(screen, "Machine [0.5.620.7]");
-    const char *window = lib_text_find_substring(screen, "Machine is running in the window.");
-    if (lib_text_find_substring(screen, "Machine ") != banner ||
-        lib_text_find_substring(banner + 1, "Machine ") != window ||
-        lib_text_find_substring(window + 1, "Machine ") || lib_text_find_substring(screen, "VHD"))
-        return ERROR_INVALID_DATA;
 
     error = dll_runos_test_integration_product_window_mode(process, FALSE);
     if (!error) error = dll_runos_test_integration_product_window_chord('F', 0x21);
@@ -430,6 +434,11 @@ static DWORD dll_runos_test_integration_product_wait_bands(HANDLE process, doubl
         }
         if (dll_runos_test_integration_product_painted_bands(dll_runos_test_integration_product_guest_window)) {
             if (!dll_runos_test_integration_product_linear) lib_c_printf("Mode 13h RGB verified in %.3f ms after release\n", dll_runos_test_integration_product_paint_time_ms() - released);
+            const char *help[] = {"Neko's x86 Virtual Machine is running in the window.",
+                "While the machine is running:", "Ctrl+Alt+I", "Ctrl+Alt+F",
+                "Ctrl+Alt+M", "Ctrl+Alt+P", "Ctrl+Alt+D", "Ctrl+Alt+T", NULL};
+            DWORD error = dll_runos_test_integration_product_expect(process, help);
+            if (error) return error;
             if (!PostMessageW(dll_runos_test_integration_product_guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
                 !PostMessageW(dll_runos_test_integration_product_guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
                 return GetLastError();
@@ -609,11 +618,7 @@ static DWORD dll_runos_test_integration_product_interact(HANDLE input, HANDLE pr
         if (dll_runos_test_integration_product_sp2)
             error = dll_runos_test_integration_product_boot_sp2(input, process);
         else {
-            const char *status[] = {"Neko's x86 Virtual Machine [0.5.620.7]",
-                "Copyright (c) 2012-2026 Xu Ha.", "Built on ", "Current Machine: RunOS (x64, WHP)",
-                "Neko's x86 Virtual Machine is running in the window.",
-                "While the machine is running:", "Ctrl+Alt+I", NULL};
-            error = dll_runos_test_integration_product_expect(process, status);
+            error = dll_runos_test_integration_product_monitor(process);
             if (!error) error = dll_runos_test_integration_product_window_mode(process, TRUE);
             if (!error) error = dll_runos_test_integration_product_window_chord('I', 0x17);
             if (!error) error = dll_runos_test_integration_product_expect(process, prompts[0]);
