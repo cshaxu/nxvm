@@ -619,7 +619,7 @@ layout or required services needs an explicit revision and a coordinated
 release. Verify the proposed index before pushing any image change.
 Never expose mixed incompatible images on the release branch.
 Identifiers are never reused or allocated out of queue order.
-Standalone documentation creates no EXE. For a five-step delivery,
+Standalone documentation creates no EXE. For either suite,
 an unchanged destination still requires current candidate verification.
 
 Before S closure verify the expected file set, PE architecture, source
@@ -801,7 +801,7 @@ boundary becomes necessary.
 
 ## Verification tiers
 
-Ordinary builds, Small, Medium, Large and formal publication use the
+Ordinary builds, Small and Full suites and formal publication use the
 same non-PGO compiler policy. Retain supported Release IPO/LTO. Never
 train, import counters, reuse profiled candidates or publish experiment
 outputs on those paths. Run profile-guided comparisons only with the
@@ -816,7 +816,7 @@ profile caches as stale and regenerate affected outputs before delivery.
   requirements. No routine benchmark, complexity report or eight-item
   checklist per P, helper or development round.
 - **S verifies functionality.** Demonstrate the stage outcome, correctness
-  and integration with Large under the exit rules below. Record failures,
+  and integration with the full suite under the exit rules below. Record failures,
   fixes and residual obligations. Do not require a separate quality or
   performance audit. Timing needed to prove a feature such as a bounded
   stop, or to diagnose a concrete failure, remains part of that proof.
@@ -832,7 +832,7 @@ through all direct and indirect consumers. Record impact by product, host,
 backend and machine profile, expected lanes, deadlines and exclusions.
 The five PC Apps remain separate verification targets. Record expected
 coverage and escalation triggers, then reconcile against the actual diff.
-Use this analysis for implementation checks, Medium selection and extra
+Use this analysis for implementation checks, target selection and extra
 acceptance. Uncertain impact requires full integration. Preserve independent
 package, firmware, real guest, storage, ROM, native desktop, input, audio,
 MIDI and hardware requirements. Document unsupported combinations with
@@ -920,10 +920,22 @@ whole run. Never silently turn a targeted recovery into a full run.
 
 Task headings do not restrict other Apps. Select by actual inputs and
 consumers. Keep resource leases for shared workspaces, desktops and
-publication. A selected RunOS full or medium requires its complete guest
+publication. A selected RunOS full suite requires its complete guest
 suite. A historical restricted receipt cannot qualify another owner.
 
 ### Verification depth
+
+Use two suites, small and full. Common owns public units and integrations
+across the ten shared packages. L1 owns frontend and DLL units. L2 owns
+frontend and DLL integrations. Checks owns all gate registrations,
+repository units and specialized audits. Keep existing package proofs,
+ABI checks and service inspections. Independent layer requests are
+diagnostic and cannot stand in for delivery. Report selection, results
+and measured times separately without adding overlapping wall times.
+L1, L2 and either suite accept one or more product targets or the whole
+product set. A full repository request includes every layer. An explicit
+delivery must cover the entire known change impact or fail before writes.
+Keep cross-owner parallelism and resource leases.
 
 Fix the affected set before choosing a tier. For this same set only the
 integration selection varies. Local diagnostic subsets never count as a
@@ -932,9 +944,8 @@ and [test contract](CODING.md#windows-qualification) apply to every tier.
 
 | Delivery | Integration selection |
 | --- | --- |
-| Small | None. |
-| Medium | Executor records the reason and exact registered integration names for the affected paths. Reject empty sets, duplicates, unknown or non-integration names. Include every applicable occurrence across trees. RunOS Medium includes all RunOS integration paths. |
-| Large (full, default) | Every supported integration, including owner-managed media and hardware checks. |
+| Small suite (small) | None. |
+| Full suite (full, default) | Every supported integration, including owner-managed media and hardware checks. |
 
 1. Build the complete cached Release graph for affected products, widths,
    backends, profiles, independent components, tests and helpers. Reuse
@@ -979,8 +990,8 @@ receipts and current inputs. Changed reviewed content requires new review.
 Only identical final inputs can reuse coincident evidence. Follow
 [build hygiene](#build-tree-hygiene) after compact evidence transfer.
 
-P checks may be focused. S closes with Large functional proof. Numeric T
-closure requires Large on the cumulative final candidate and the audit
+P checks may be focused. S closes with full-suite functional proof. Numeric T
+closure requires the full suite on the cumulative final candidate and the audit
 below. Standalone Td requires governance and actual-change review only.
 Existing owner-approved exceptions stay scoped to their recorded work.
 
@@ -992,7 +1003,7 @@ of the [eight gates](CODING.md#eight-review-gates) its own verdict, evidence
 location, finding and correction or justified inapplicability. Reconcile
 planned and executed counts, failed or skipped cases, timing and remaining
 risk. A blanket pass, missing evidence or unresolved violation blocks
-closure. After a correction re-establish Large coverage on final inputs
+closure. After a correction re-establish full-suite coverage on final inputs
 and update the audit. Self-review complements coordinator review.
 Explicitly address performance, cyclomatic complexity, component and file
 boundaries, simplification, internal and external dependencies, source/test
