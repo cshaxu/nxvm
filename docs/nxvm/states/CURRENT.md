@@ -108,7 +108,24 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S4 Frontend presentation follow-up
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Owner-directed continuation after S4 P4, numbering from P5. |
+| Admission And Approval | Owner approved the ABI change and a single Shared publication for all 16 Windows images. |
+| Objective | Give the host ownership of interactive presentation for RunOS, NES and RaidenII. |
+| Non-goals | No common component changes, PC framework redesign, Linux build or local INI change. |
+| Reference Baseline | ef5a9347e7. |
+| Candidate Proposal | [Presentation](../history/M5-T623-presentation-proposal.md). |
+| Files And ABI Surface | Host, backend contract 0.5.623.4, three DLL families and their tests. |
+| Applicable Rules | Product reading sets, execution, architecture, coding, documentation and source policy. |
+| Verification | Host presentation regression, native RunOS, full all and release hashes. |
+| Expected Markers | One cooked prompt without injected status, raw window help retained, matching ABI. |
+| Asset Needs | Existing Windows inputs only. |
+| Reporting Requirements | Eight gates, measurements, limitations and remote. |
+| Stop Conditions | Mixed ABI, lost product policy or common changes. |
+| Exit Criteria | Windows suite passes and matched images delivered. |
 
 ### M5 Td S215 Public unit policy
 
@@ -173,7 +190,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 | [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 S4 | [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
