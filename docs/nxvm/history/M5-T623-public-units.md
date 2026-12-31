@@ -222,3 +222,67 @@ Windows assets d86753a3ff. P5 closes S3. No production or ABI change.
    Archived 22 receipts and cleared current scratch. Unrelated rc232-m0
    remains flagged. Local NES INI preserved outside commits, preventing
    automatic scope baseline advancement. Remote checked after each push.
+
+### M5 T623 S4 CD corpus coverage
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective public unit coverage after closed T623 S3. |
+| Admission And Approval | Owner requested CD parity at 48aafd0e55 and approved internal layout and WHP adaptation with full rebuild. |
+| Objective | Enforce C and D production and test boundaries in independent and joint unit runs. |
+| Non-goals | No AB edits, guest behavior change, Linux build or general scheduling overhaul. |
+| Reference Baseline | 48aafd0e55. Preserve the local NES INI. |
+| Candidate Proposal | [CD corpus](M5-T623-cd-corpus-proposal.md). |
+| Files And ABI Surface | Base internal attachment and query callers rebuilt together. WHP SDK and white-box test scope reviewed. EXE/DLL ABI fixed. |
+| Applicable Rules | NXVM reading set, execution, architecture, coding, documentation and source policy. |
+| Verification | Independent Windows corpus probes, rejection cases, full all and inventory comparison. |
+| Expected Markers | Five production corpus checks, test ownership, unchanged prior cases and verified release hashes. |
+| Asset Needs | Existing Windows inputs only. |
+| Reporting Requirements | Coverage delta, measured cost, eight gates, limitations and remote. |
+| Stop Conditions | Lost tests, weakened platform boundary or undeclared dependency. |
+| Exit Criteria | All five owners covered and reviewed, delivered and archived. |
+| Original Owner Request | Bring CD public components to corpus standard. |
+| Similar-Issue Sweep | Compare Base, Soft, WHP, Hardware and Machine against AB registration patterns. |
+
+## S4 CD corpus evidence and eight checks
+
+Admission e3d70085f1, Shared 31cf39c537, verified Windows images 586c725131.
+Owner approved moving the internal attachment context behind callbacks,
+adapting WHP and rebuilding consumers. No external EXE/DLL contract change.
+Internal consumers must rebuild together for layout and physical query order.
+
+1. Performance. Full Windows rebuild 8f28d80a took 407.435 s in build.
+   Automation rejected the initial helper prefix. Corrected it to the
+   Base owner and retested automation. Fresh full all run-9c4b0cee-fe7e-452c-a20f-5096b4326001
+   passed in 233.647 s including 16.109 s incremental build and 195.196 s
+   tests. S3 took 218.099 s. No speedup claimed. Base and WHP production
+   scan cases took 0.927 and 0.588 s. Both rejection cases took 0.13 s each.
+2. Complexity. No C decision, loop or short-circuit expression changed
+   in the query, routes, WHP entry and callbacks or tests. Added decisions
+   in CMake validate package, file role, allowed includes and owner links.
+   The source scanner has the most branches due to native SDK boundaries.
+3. Ownership. Base owns common CPU validation. WHP imports it inward.
+   Soft and both D packages keep their existing source checks. The store
+   unit alone consumes private scalar.h and winerror.h for WHv substitution.
+4. Simplicity. No new runtime state. Reuse Lib token, vocabulary, graph
+   and diagnostic helpers. Negative cases run in-process. P2 adds 221
+   and removes 49 lines across 27 files including tests and manifests.
+5. Dependencies. Prevent CPU to Machine, cross-backend, App and private
+   header leakage. WHP uses Lib lookup and calling-convention interfaces.
+   Native VP deadline thread-pool timers remain in executor.c because Lib
+   lacks an equivalent adapter. SDK result and count types are private.
+6. Correspondence. S3 inventory retained by id, name and group, plus nine
+   unit registrations. Common 1196, L1 226, L2 163, Checks 41, all 1626
+   passed. Five packages, nine standalone Windows graphs, 29 selected
+   corpus and test boundary checks passed. Direct Machine probe first
+   omitted its host fixture declaration. Registered host list passed.
+7. Execution. Base dual-width pure source checks share identical commands
+   under existing equivalence rules. No verifier history reused. Compared
+   all sixteen receiver SHA-256 digests. Archived ten receipts. Unrelated
+   rc232-m0 and local NES INI retained. No Linux build or sibling changes.
+8. Consistency. Frozen AB trees unchanged. Base and WHP use the historical
+   vocabulary mode used by Debug. It still checks interface ordering but
+   permits legacy bare output parameter names. Broad renaming was rejected
+   by automatic review. This scope establishes corpus checks, not complete
+   naming parity or proof of every possible CMake expression. All four
+   documentation checks and line endings required at closure.
