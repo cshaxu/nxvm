@@ -2031,6 +2031,13 @@ int dll_runos_test_machine_gpu(void)
     if (engine.gpu.ready) {
         lib_test_assert(lib_win32_wait_for_single_object(engine.gpu.ready, 3000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(control->queued && !control->pending && engine.gpu.submitted);
+        /* Restore the auto-reset wake consumed by the bounded wait. */
+        engine.halted = LIB_TRUE;
+        dll_runos_machine_gpu_resume(&engine);
+        lib_test_assert(engine.halted && control->queued && !control->pending);
+        lib_test_assert(lib_win32_set_event(engine.gpu.ready));
+        dll_runos_machine_gpu_resume(&engine);
+        lib_test_assert(!engine.halted);
     }
     dll_runos_test_machine_gpu_finish(&engine, 1);
     control->render.operand = 80;

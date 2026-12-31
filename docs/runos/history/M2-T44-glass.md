@@ -3319,3 +3319,60 @@ diagnostic tag also carries GPU durations with a nonzero high
 byte. All 4658 records across the session have a nonzero high
 byte, hence no such raster read. Do not change the raster clock
 on this evidence. No production or test source changes in P10.
+
+### S28 completed GPU wake before VP entry
+
+An auto-reset signal can already be present when Machine registers
+the next threadpool wait. A callback then cancels the new VP slice,
+sometimes before entry. During that turn another RTC edge can meet a
+pending periodic flag. Consume an already signalled wake once on the
+Machine thread before selecting halted wait or execution. A later
+signal still reaches the listener. Query, Map, guest publication,
+interrupt, reset and ordered promotion retain their existing owner.
+A stale wake alone cannot complete a query. No added timer, polling
+loop, shared changes, worker, persisted state or guest policy.
+
+Native 1080p, overlapping motion, Glass, Overlay, WDDM 1.16.
+Win7 SP1 drain28w exercised the inline candidate before extraction
+to the Machine GPU helper. 659 immediate consumes. Central 60 s,
+3483 Flips, 3481 paints and 3481 ROI changes (58.02/s), interval
+p50/p95/p99/max 16.687/18.625/33.599/66.967 ms, 46 over 33.3
+and three over 50. Process CPU 48.359 s. Issue to Flip 7.992/8.746
+median/p95. All 117 intervals without Flip also lack first issue.
+DWM 3599/3599. QPC -0.156 percent, not within tolerance. VP
+counters end at 59.749 s. No FRAME_REMAINING read. S5 exit.
+
+In yield28w, 315 coalesced RTC edges at 1024 Hz represent 307.62
+ms. Central movement endpoints trailed their nominal schedule by
+307.40 ms. In drain28w the values were 134, 130.86 and 131.05 ms.
+QPC led by 105.62 ms then lagged by 93.34 ms relative to TSC.
+Motion uses multimedia time. Clock calibration and delivery jitter
+are distinct. The earlier sample is retained evidence, not a paired
+estimate of savings. No rerun of an old image.
+
+Vista SP2 resume28v used the extracted helper. 466 immediate
+consumes, 112 RTC overlaps (109.375 ms), motion excess 108.083 ms.
+3385 Flips, 3374 paints, 3375 changes (56.25/s), visible gaps
+16.721/18.594/49.663/199.345 ms, 91 above 33.3 and 28 above 50.
+CPU 55.547 s. Issue to Flip p50/p95 7.665/8.999 ms. DWM
+3599/3599. QPC -0.00139 percent. 209 intervals without first
+issue, five with issue but no Flip. No raster register reads.
+Both guests completed 4560 moves without DWM timing errors.
+Neither establishes stable 60 Hz. Normal shutdown.
+
+During a 200.36 ms Flip gap, twelve scans and one first issue.
+Move 3922 spent 192.34 ms in Sleep calls before entry, 3.07 ms
+inside. The surrounding 200.26 ms VP counter span recorded
+151.39 ms residence, 86.21 ms runtime including 48.17 ms
+hypervisor, 12639 PM reads and 13304 IO intercepts. Compare
+12649 in the S27 gap. No exclusive PM attribution. Win7 move
+1684 spent 51.19 ms in Sleep calls, zero PM reads in the
+surrounding 65.10 ms. Keep the worst samples.
+
+Production +14 lines and GPU test +7. One Machine helper, one
+existing event and no guest ABI, new allocation or parallel policy.
+The bounded real-device test consumes the initial signal, checks
+that an absent wake preserves halt and pending work, then restores
+the wake and checks resume plus the existing completion contract.
+Targeted GPU checks, RunOS structure and diff passed. No installed
+media writes. S28 remains open before joint qualification.

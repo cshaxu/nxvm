@@ -1680,6 +1680,18 @@ static void dll_runos_machine_issue_second(dll_runos_machine_gpu *gpu, dll_runos
     if (!control->prepared.bytes) control->strip.count = vertices;
 }
 
+/* Consume an already signalled wake before arming another VP slice.
+ * Only the normal query and readback may publish a completion. */
+void dll_runos_machine_gpu_resume(dll_runos_machine_engine *engine)
+{
+    dll_runos_machine_gpu *gpu = &engine->gpu;
+    if (gpu->submitted && gpu->ready &&
+        lib_win32_wait_for_single_object(gpu->ready, 0) == LIB_WIN32_WAIT_OBJECT_0) {
+        dll_runos_machine_gpu_service(engine);
+        engine->halted = LIB_FALSE;
+    }
+}
+
 void dll_runos_machine_gpu_service(dll_runos_machine_engine *engine)
 {
     dll_runos_machine_gpu *gpu = &engine->gpu;

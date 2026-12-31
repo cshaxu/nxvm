@@ -194,6 +194,7 @@ static lib_bool dll_runos_machine_run(void *context)
         dll_runos_board_display_viewport(&engine->display, size);
         engine->halted = LIB_FALSE;
     }
+    dll_runos_machine_gpu_resume(engine);
     /* Both the halted and busy VP must wake for the next display edge. */
     lib_u32 delay = dll_runos_machine_frame_wait_us(&engine->clock,
         (engine->display.control.mask & DLL_RUNOS_BOARD_VSYNC) != 0);

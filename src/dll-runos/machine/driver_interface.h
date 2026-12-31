@@ -149,6 +149,7 @@ lib_bool dll_runos_machine_request_power_button(dll_runos_machine_engine *engine
 void dll_runos_machine_request_viewport(dll_runos_machine_engine *engine, lib_u32 size);
 lib_status dll_runos_machine_wake_create(dll_runos_machine_engine *engine);
 void dll_runos_machine_gpu_destroy(dll_runos_machine_gpu *gpu);
+void dll_runos_machine_gpu_resume(dll_runos_machine_engine *engine);
 void dll_runos_machine_gpu_service(dll_runos_machine_engine *engine);
 void dll_runos_machine_wake_destroy(dll_runos_machine_engine *engine);
 lib_status dll_runos_machine_speed(const dll_runos_machine_engine *engine, char *text, lib_size capacity);
