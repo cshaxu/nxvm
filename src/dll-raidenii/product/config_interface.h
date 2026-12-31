@@ -1,7 +1,7 @@
 #ifndef DLL_RAIDENII_PRODUCT_CONFIG_INTERFACE_H
 #define DLL_RAIDENII_PRODUCT_CONFIG_INTERFACE_H
 
-#include "nxvm_backend_interface.h"
+#include "exe-nxvm/nxvm_backend_interface.h"
 #include "dll-raidenii/machine/configuration_interface.h"
 
 typedef struct dll_raidenii_product_config {

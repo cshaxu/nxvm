@@ -1,4 +1,4 @@
-#include "nxvm_storage_interface.h"
+#include "exe-nxvm/nxvm_storage_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "dll-raidenii/machine/configuration_interface.h"
