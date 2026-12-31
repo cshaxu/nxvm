@@ -108,11 +108,11 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T624 S1 Portable AB probes
+### M5 T623 S2 Portable AB probes
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New after T623. |
+| Identifier Mode | Owner-Reopen. Owner directed T623 S2 after withdrawal of T624 S1 (534ae62285) before implementation. |
 | Admission And Approval | Owner requested further P commits for AB test efficiency. |
 | Objective | Reduce repeated setup in portable AB verification. |
 | Non-goals | No Linux, sibling edits, production change or reduced coverage. |
@@ -192,7 +192,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 | [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 S1 | [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
