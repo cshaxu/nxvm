@@ -3554,3 +3554,48 @@ entry exceeded nominal spacing by 110.747/166.073 ms. No outer
 Machine halted wait in either trace. The wait gaps cannot be
 removed by shortening that wait. No change to application pacing,
 clock, hardware, product or tests. S28 open.
+
+### S28 P17 Low disturbance capture
+
+Temporary DLL probe. Removed forced VP counter reads on each
+ACK, Flip and B/P (68774 such events in cost28w). Poll counters
+at most once per 25 ms, retaining per-command timestamps. Keep
+RTC merge events. Cap stage at 600000 records. Captured 4523648
+and 4341680 bytes, below the 9600000 byte ceiling. No motion,
+driver or refresh change. Both Overlay guests at native 1920 by
+1080 with the overlapping windows, composition on, 4560 moves,
+zero DWM timing errors, S5 and exit 0. Same central 60 s and
+120 Hz region sampling, not physical panel measurements.
+
+| Measure | Win7 SP1 lite28w | Vista SP2 lite28v |
+| --- | ---: | ---: |
+| VP samples | 2365 | 2378 |
+| DWM frames / refreshes | 3599 / 3599 | 3599 / 3599 |
+| Move returns / scans | 3593 / 3600 | 3590 / 3600 |
+| RTC merges / movement excess ms | 121 / 117.271 | 170 / 164.778 |
+| QPC rate error percent | +0.11025 | +0.00025 |
+| Staging / Flip / paint | 17294 / 3458 / 3445 | 16769 / 3351 / 3342 |
+| Issue to Flip p50/p95/max ms | 7.749/8.474/18.519 | 6.933/7.806/12.733 |
+| Distinct region changes per s | 57.43 | 55.72 |
+| Gaps p50/p95/p99/max ms | 16.682/18.815/34.164/66.397 | 16.736/26.287/49.719/208.058 |
+| Over 33.3 / 50 ms | 80 / 10 | 117 / 27 |
+| Motion CPU s | 43.078 | 56.031 |
+
+No scan contained two Flips. 13/9 scans following a Flip produced
+no pixel change. Win7 all 13 occurred with the next move index
+modulo 20 equal to 2 or 3, just after direction reversal. The three
+longest Win7 gaps each included four scans, four move entries, two
+Flips and one paint return. The symmetric trajectory can revisit
+the same position if DWM coalesces the turning point. Retain the
+unchanged image as a miss.
+
+Vista at 58.435 s had a 208.058 ms ROI gap. Before move 3873,
+193.89 ms in Sleep calls. Gap between Flips 198.911 ms. No HLT
+increment over seven complete VP sample intervals inside the
+movement gap. PM reads by interval 1288, 1549, 2029, 1932, 1925,
+1858, 1856. Hardware kept scanning. This includes scheduled
+guest work. P12 caller sampling is separate, no per-read caller
+claim here. The reduced probe still sees both long tails.
+
+No sustained half-rate episode. Both guests miss pacing. Win7
+also misses QPC. No release claim, no new product or test LOC.
