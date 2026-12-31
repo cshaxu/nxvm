@@ -118,7 +118,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Non-goals | No unrelated optimization, upstream edits, Linux builds or INI changes. |
 | Reference Baseline | 02a2b3b610. |
 | Candidate Proposal | [Verification I/O](../history/M5-T623-io.md). |
-| Files And ABI Surface | Five public src/test pairs, receiving gates, consumers and Windows artifacts. Preserve S6 host ownership. |
+| Files And ABI Surface | Five public src/test pairs, receiving gates, consumers and Windows artifacts. Preserve S6 host ownership and retire tool preflights per Td S217. |
 | Applicable Rules | Product reading sets, execution, architecture, coding, documentation and source policy. |
 | Verification | Compare Git trees and bytes, audit production consumers, four-slot private Windows full all. |
 | Expected Markers | Exact public files, retained coverage and verified receiver hashes. |
@@ -131,11 +131,9 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ### M5 Td S217 Environment tools
 
-Owner directs scripts to use Node, CMake and CTest without preflight or
-binary verification. After Td S216, review Windows routes against 53ad7397f8.
-P1 records scope, P2 sets policy. S7 implements and verifies under its own
-number. Four documentation gates, diff and remote required. Preserve all
-product tests and third-party helper validation. No product change in Td.
+Closed after P2. Owner requires direct invocation without Node, CMake or
+CTest executable checks. Four documentation gates, diff and remote passed.
+S7 implements under the [coding rule](../../rules/CODING.md).
 
 ### M5 Td S216 Four-slot private Windows execution
 
