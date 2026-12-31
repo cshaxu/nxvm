@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task.
+### M5 T623 S20 Window retirement fixture import
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S19 P2. |
+| Admission And Approval | Owner requested latest SoftPC AB ten-tree refresh. |
+| Objective | Verify blocked retirement at the actual worker join. |
+| Non-goals | No S6 host ownership, ABI, local INI, CD implementation or Linux changes. |
+| Reference Baseline | NXVM 2e591fddaf and SoftPC 7fa3049b6c66235ae9d0da5ccfcf14e0615fc564. |
+| Candidate Proposal | Direct owner request after S19. |
+| Files And ABI Surface | Shared Lib and KVM test fixtures and manifests, all product receivers. No ABI change. |
+| Applicable Rules | NXVM reading set, source policy, execution, coding, architecture and documentation. |
+| Verification | Compare ten trees, inspect join and lifecycle assertions, eight-slot isolated Windows full all. |
+| Expected Markers | Dual-width KVM window retirement, all four layers and installed hashes. |
+| Asset Needs | Existing authorized Windows inputs for host and all DLL profiles. |
+| Reporting Requirements | Ownership, probe replacement, time, failures and remote. |
+| Stop Conditions | Lost coverage, unsafe release, peer drift or ambiguous ownership. |
+| Exit Criteria | Verified import, consumer acceptance and reviewed delivery. |
+| Original Owner Request | Import latest SoftPC public ten directories. |
+| Similar-Issue Sweep | Audit the Win32 wait, test macro lifetime, scenario driver and all ten directories. |
 
 ### M5 Td S219 Eight private slots
 
