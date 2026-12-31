@@ -148,34 +148,19 @@ lib_status dll_raidenii_machine_driver_get(dll_raidenii_machine_context *machine
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_product_monitor_format_window_titles(const char *name,
-    char *running, lib_size running_capacity, char *paused, lib_size paused_capacity)
+static lib_status dll_raidenii_test_product_present(const nxvm_backend_product *product,
+    emulator_session_options *session, const kvm_base_hotkey_registry *registry,
+    nxvm_backend_policy policy)
 {
-    if (name == LIB_NULL || running == LIB_NULL || paused == LIB_NULL ||
-        running_capacity == 0u || paused_capacity == 0u)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    lib_test_assert(lib_text_compare(name, "NXVM test") == 0);
-    running[0] = '\0';
-    paused[0] = '\0';
-    return LIB_STATUS_OK;
-}
-
-lib_status emulator_product_monitor_format_window_status(const char *name,
-    emulator_product_help_map hotkeys, char *text, lib_size capacity)
-{
-    if (name == LIB_NULL || text == LIB_NULL || capacity == 0u) return LIB_STATUS_INVALID_ARGUMENT;
+    const emulator_product_monitor_provider *monitor = session->command.context;
+    const emulator_product_help_map hotkeys = monitor->hotkeys;
+    lib_test_assert(lib_text_compare(product->name, "NXVM test") == 0);
+    lib_test_assert(policy.default_console_control && !policy.whp && !policy.auto_start);
+    lib_test_assert(registry->count == 1u && registry->entries[0].key == LIB_KEY_ESCAPE);
     lib_test_assert(hotkeys.count == 8u && hotkeys.rows != LIB_NULL);
     lib_test_assert(lib_text_compare(hotkeys.rows[2].key, "W / A / S / D") == 0);
     lib_test_assert(lib_text_compare(hotkeys.rows[3].key, "J / K") == 0);
-    text[0] = '\0';
     return LIB_STATUS_OK;
-}
-
-void emulator_product_monitor_provider_open(void *context,
-    emulator_session_command_result *out_result)
-{
-    (void)context;
-    if (out_result != LIB_NULL) *out_result = (emulator_session_command_result){0};
 }
 
 void emulator_product_monitor_provider_reject_line(void *context,
@@ -217,6 +202,7 @@ lib_status kvm_base_hotkey_registry_register(kvm_base_hotkey_registry *registry,
     if (!registry || !binding || binding->key != LIB_KEY_ESCAPE || binding->on_release ||
         binding->modifiers != 0u || lib_text_compare((const char *)binding->identifier, "pause-toggle") != 0)
         return LIB_STATUS_INVALID_ARGUMENT;
+    registry->entries[0] = *binding;
     registry->count = 1u;
     return LIB_STATUS_OK;
 }
@@ -271,8 +257,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
         lib_test_assert(definition->machine.destroy(definition->machine.machine) == LIB_STATUS_OK);
         return 1;
     }
-    lib_test_assert(control.command.open == emulator_product_monitor_provider_open &&
-        control.command.submit_line == emulator_product_monitor_provider_submit_line &&
+    lib_test_assert(control.command.submit_line == emulator_product_monitor_provider_submit_line &&
         control.command.handle_hotkey != LIB_NULL);
     lib_test_assert(control.command.handle_window_close(control.command.context) ==
         EMULATOR_SESSION_REQUEST_PAUSE);
@@ -304,10 +289,6 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
             lib_text_compare(result.text, "Input reset failed; stopping machine.\r\n") == 0);
         dll_raidenii_test_product_release_inputs_ok = LIB_TRUE;
     }
-    lib_test_assert(control.console_control && control.presentation.kvm.window.full_screen &&
-        control.presentation.kvm.display == KVM_TYPES_SESSION_WINDOW);
-    lib_test_assert(control.presentation.kvm.window.component.hotkeys.count == 1u &&
-        control.presentation.kvm.console.hotkeys.count == 1u);
     lib_test_assert(definition->machine.bind(definition->machine.machine, LIB_NULL) == LIB_STATUS_OK);
     ++dll_raidenii_test_product_bind_count;
     if (dll_raidenii_test_product_destroy_fails || dll_raidenii_test_product_release_fails) {
@@ -326,21 +307,14 @@ static dll_raidenii_product_config dll_raidenii_test_product_composition_config(
     config.ini_path = "C:\\raiden\\nxvm.ini";
     for (lib_size index = 0u; index < DLL_RAIDENII_MACHINE_IMAGE_COUNT; ++index)
         config.image_paths[index] = "image.bin";
-    config.console_control = LIB_TRUE;
-    config.initial_full_screen = LIB_TRUE;
     return config;
-}
-
-static void dll_raidenii_test_product_machine(const char *name, lib_bool whp)
-{
-    lib_test_assert(*name && !whp);
 }
 
 int main(void)
 {
     const nxvm_backend_product product = {
         .name = "NXVM test", .banner = "Test banner", .build_timestamp = "stamp",
-        .machine = "fixture", .show_machine = dll_raidenii_test_product_machine
+        .machine = "fixture", .present = dll_raidenii_test_product_present
     };
     dll_raidenii_product_config config = dll_raidenii_test_product_composition_config();
 

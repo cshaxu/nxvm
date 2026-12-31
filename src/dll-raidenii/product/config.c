@@ -39,11 +39,7 @@ lib_bool dll_raidenii_product_config_parse(const nxvm_backend_request *request,
     dll_raidenii_product_config *out_config)
 {
     if (request->argc != 1) return LIB_FALSE;
-    dll_raidenii_product_config config = {
-        .ini_path = request->ini_path,
-        .console_control = request->console_control != 0,
-        .initial_full_screen = request->initial_full_screen == 1
-    };
+    dll_raidenii_product_config config = {.ini_path = request->ini_path};
     lib_size images = 0;
     for (lib_size i = 0; i < request->count; ++i) {
         const nxvm_backend_pair *pair = &request->pairs[i];

@@ -8,8 +8,6 @@ typedef struct dll_raidenii_product_config {
     /* Borrowed from the host only until image construction completes. */
     const char *ini_path;
     const char *image_paths[DLL_RAIDENII_MACHINE_IMAGE_COUNT];
-    lib_bool console_control;
-    lib_bool initial_full_screen;
 } dll_raidenii_product_config;
 
 lib_bool dll_raidenii_product_config_parse(const nxvm_backend_request *request,

@@ -29,13 +29,13 @@ int main(void)
         request.ini_path = names[i];
         lib_test_assert(dll_raidenii_product_config_parse(&request, &config));
         lib_test_assert(config.ini_path == names[i]);
-        lib_test_assert(config.console_control && !config.initial_full_screen);
+        lib_test_assert(request.console_control == -1 && request.initial_full_screen == -1);
         lib_test_assert(config.image_paths[DLL_RAIDENII_MACHINE_IMAGE_SPRITES_4] == pairs[10].value);
     }
     request.console_control = 0;
     request.initial_full_screen = 1;
     lib_test_assert(dll_raidenii_product_config_parse(&request, &config));
-    lib_test_assert(!config.console_control && config.initial_full_screen);
+    lib_test_assert(!request.console_control && request.initial_full_screen);
     request.argc = 2;
     lib_test_assert(!dll_raidenii_product_config_parse(&request, &config));
     request.argc = 1;
