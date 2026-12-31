@@ -108,15 +108,27 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+No active NXVM product task.
+
 ### M5 Td S227 Build foundation and private desktop policy
 
-Governance after S226 at owner request against f52ee4df8d. P1 admits
-review across NXVM, MyNES, MyRaidenII and RunOS. Shared P2 aligns
-execution and architecture for all levels, independent tests and retries.
-NXVM P3 records the audit. Preserve package independence, eight slots,
-all proofs and direct user control of the interactive desktop. Review
-actual commands and S63 receipts, four documentation gates, links,
-whitespace and remote. No implementation, artifact or ABI changes.
+Closed after S226 at owner request. Reviewed f52ee4df8d, four guides,
+links and whitespace. Shared 6a9b61ae7a sets [execution](../../rules/EXECUTION.md#isolated-windows-tests)
+and [ownership](../../rules/ARCHITECTURE.md#test-ownership-within-l0-through-l3).
+P3 00292284d0 removes conflicting idle desktop guidance. P4 records audit.
+
+S63 run-090dab0c-2693-45a5-9e4e-d260329903a2 recorded private launchers
+for 22 L0, 27 L1, 32 L2, 88 L3 and 15 gate batches. All 38 inventories
+were reused. Launch commands do not establish the desktop of every child.
+The supervisor probe checks actual distinct desktop names.
+
+The current inventory includes 18 L0 registration and verifier self-test
+registrations, 15 L1 verifier negatives and 30 L2 repository units.
+Review embedded checks separately, including shared boundaries, deferred
+ownership and scalar negatives. Keep real component gates, App data checks
+and all L3 product scenarios at their owners. No standalone L3 self-test
+identified. Follow up in implementation on selection, accounting and direct
+diagnostic entry coverage. Governance only. No test or artifact changes.
 
 ### M5 Td S226 App path ownership
 
