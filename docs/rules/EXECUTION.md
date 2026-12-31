@@ -925,17 +925,17 @@ suite. A historical restricted receipt cannot qualify another owner.
 
 ### Verification depth
 
-Use two suites, small and full. Common owns only unit tests of the
-ten public packages. Each package must support standalone and joint
-unit execution with its declared dependencies. Keep integration sources
-and registrations outside public packages. L1 owns frontend and DLL units.
-L2 owns frontend, DLL and repository integration scenarios, including real
-host interaction and backend composition. Checks owns all gate registrations,
-repository units and specialized audits. Keep existing package proofs,
+Use two suites, small and full. Prepare only required fixtures
+and environment self-tests. L0 owns shared AB units including the host.
+L1 owns CD units. Public packages support independent and joint execution
+with declared dependencies. L2 owns private DLL and tooling units.
+L3 owns integrations outside public packages, including actual host
+interaction and backend composition. Run package gates with their owners
+and repository governance once per applicable delivery. Keep existing package proofs,
 ABI checks and service inspections. Independent layer requests are
 diagnostic and cannot stand in for delivery. Report selection, results
 and measured times separately without adding overlapping wall times.
-L1, L2 and either suite accept one or more product targets or the whole
+L2, L3 and either suite accept one or more product targets or the whole
 product set. A full repository request includes every layer. An explicit
 delivery must cover the entire known change impact or fail before writes.
 Keep cross-owner parallelism and resource leases.
@@ -955,8 +955,8 @@ and [test contract](CODING.md#windows-qualification) apply to every tier.
    Ninja and repository ccache. One writer per tree, eight total slots.
    Default to eight for build, test and delivery. Smaller diagnostic budgets
    are allowed. Share the ceiling across widths. Launch every Windows
-   qualification batch on a private desktop, including Common, L1, L2 and
-   Checks. Keep process-tree deadlines and resource locks. Fail on desktop
+   qualification batch on a private desktop, including L0 through L3 and
+   applicable repository gates. Keep process-tree deadlines and resource locks. Fail on desktop
    creation or launch errors without switching to the interactive desktop.
    Never touch sources or flush caches to force freshness. Each release
    requires a fresh App entry object, a timestamp within that build,

@@ -46,26 +46,34 @@ symmetric for construction, publication, failure outputs and teardown.
 Apply these boundaries to public and internal includes, build visibility,
 fixtures, checks and documentation as well as production calls.
 
-## Test ownership within L0, L1 and L2
+## Test ownership within L0 through L3
 
-There are exactly three functional test levels. Subdivide responsibility
+There are exactly four functional test levels. Subdivide responsibility
 within each level by the production dependency graph. These distinctions
 do not create additional levels, suite entry points or execution barriers.
-Checks is a separate gate. See [verification depth](EXECUTION.md#verification-depth).
+Test foundation prepares selected resources and necessary self-tests
+once per invocation. Assign gates to their owner. Report repository-wide
+delivery constraints separately from test counts. See [verification depth](EXECUTION.md#verification-depth).
 Product evidence grades and timing model levels have separate meanings.
 
-- L0 (Common) owns public component units. Test leaf logic, state
+- L0 runs independent Class A (lib, kvm, emulator, exe-nxvm) and
+  Class B (x86-debug, ibmpc-product) tests and gates. Keep these twelve
+  source and test directories byte-identical with the accepted SoftPC
+  revision and runnable locally without downstream packages.
+- L1 owns public Class C (x86-core-base, x86-core-soft, x86-core-whp)
+  and D (ibmpc-hardware, ibmpc-machine) units. In both public tiers,
+  test leaf logic, state
   transitions, limits and failure outputs at their source. Test a
   composed unit for the decisions and connections it adds. Keep
   packages independently runnable with their declared dependencies.
-- L1 owns non-public units. Within each EXE or DLL, test private
+- L2 owns non-public units. Within each private tool or DLL, test private
   operations first at their owner, including parsing, transitions,
   boundaries and error details. Test the enclosing module for its
   own coordination and product policy. For example, test option
   rejection and the diagnostic at the configuration unit, then test
   how the startup policy handles that failure. Do not repeat the
   option matrix or the public component's tests.
-- L2 owns integration. Within L2, use the narrowest real interaction
+- L3 owns integration. Within L3, use the narrowest real interaction
   for contracts between components, then cover product assembly and
   host or guest interaction where each introduces a distinct risk.
   At the widest scope exercise representative user workflows and
