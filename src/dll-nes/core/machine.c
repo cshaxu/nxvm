@@ -412,33 +412,34 @@ lib_status dll_nes_core_machine_clear_transient_buttons(dll_nes_core_machine *ma
 lib_status dll_nes_core_machine_battery_capture(const dll_nes_core_machine *machine,
     dll_nes_core_machine_battery *out_battery)
 {
-    lib_size byte_count;
-
+    _Static_assert(DLL_NES_CORE_CARTRIDGE_PRG_RAM_BYTES <= DLL_NES_CORE_MACHINE_BATTERY_BYTE_CAPACITY,
+        "Cartridge battery RAM must fit the machine image");
     if (machine == LIB_NULL || out_battery == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_battery = (dll_nes_core_machine_battery) { 0 };
-    if (machine->cartridge == LIB_NULL) return LIB_STATUS_OK;
-    byte_count = dll_nes_core_cartridge_battery_ram_byte_count(machine->cartridge);
-    if (byte_count > DLL_NES_CORE_MACHINE_BATTERY_BYTE_CAPACITY) return LIB_STATUS_LIMIT_EXCEEDED;
-    out_battery->mapper = machine->cartridge->mapper;
-    out_battery->identity = dll_nes_core_cartridge_battery_identity(machine->cartridge);
-    out_battery->byte_count = byte_count;
-    out_battery->dirty = machine->cartridge->prg_ram_dirty;
-    return byte_count == 0u ? LIB_STATUS_OK : dll_nes_core_cartridge_export_battery_ram(
-        machine->cartridge, out_battery->bytes, byte_count);
+    const dll_nes_core_cartridge *cartridge = machine->cartridge;
+    if (cartridge == LIB_NULL) return LIB_STATUS_OK;
+    out_battery->mapper = cartridge->mapper;
+    out_battery->dirty = cartridge->prg_ram_dirty;
+    if (cartridge->battery_backed) {
+        out_battery->identity = cartridge->content_identity;
+        out_battery->byte_count = DLL_NES_CORE_CARTRIDGE_PRG_RAM_BYTES;
+        lib_memory_copy(out_battery->bytes, cartridge->prg_ram, out_battery->byte_count);
+    }
+    return LIB_STATUS_OK;
 }
 
 lib_status dll_nes_core_machine_battery_restore(dll_nes_core_machine *machine,
     const dll_nes_core_machine_battery *battery)
 {
-    if (machine == LIB_NULL || battery == LIB_NULL || machine->cartridge == LIB_NULL)
+    if (machine == LIB_NULL || battery == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    dll_nes_core_cartridge *cartridge = machine->cartridge;
+    if (cartridge == LIB_NULL || !cartridge->battery_backed ||
+        battery->byte_count != DLL_NES_CORE_CARTRIDGE_PRG_RAM_BYTES ||
+        battery->mapper != cartridge->mapper || battery->identity != cartridge->content_identity)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (battery->byte_count == 0u ||
-        battery->byte_count != dll_nes_core_cartridge_battery_ram_byte_count(machine->cartridge) ||
-        battery->mapper != machine->cartridge->mapper ||
-        battery->identity != dll_nes_core_cartridge_battery_identity(machine->cartridge))
-        return LIB_STATUS_INVALID_ARGUMENT;
-    return dll_nes_core_cartridge_import_battery_ram(machine->cartridge, battery->bytes,
-        battery->byte_count);
+    lib_memory_copy(cartridge->prg_ram, battery->bytes, battery->byte_count);
+    cartridge->prg_ram_dirty = LIB_FALSE;
+    return LIB_STATUS_OK;
 }
 
 lib_status dll_nes_core_machine_battery_mark_clean(dll_nes_core_machine *machine)

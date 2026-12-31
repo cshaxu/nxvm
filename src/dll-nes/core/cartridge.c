@@ -42,17 +42,16 @@ static lib_bool dll_nes_core_cartridge_profile_select(const lib_u8 *bytes,
 {
     dll_nes_core_cartridge_profile profile;
 
-    if (out_descriptor == LIB_NULL) return LIB_FALSE;
     if (mapper == DLL_NES_CORE_CARTRIDGE_MAPPER_NROM) {
         if ((bytes[4] != 1u && bytes[4] != 2u) || bytes[5] > 1u) return LIB_FALSE;
         profile = DLL_NES_CORE_CARTRIDGE_PROFILE_NROM;
     } else if (mapper == DLL_NES_CORE_CARTRIDGE_MAPPER_MMC1) {
         if (bytes[4] != 2u || bytes[5] != 4u) return LIB_FALSE;
         profile = DLL_NES_CORE_CARTRIDGE_PROFILE_MMC1;
-    } else if (mapper == 2u) {
+    } else if (mapper == DLL_NES_CORE_CARTRIDGE_MAPPER_UXROM) {
         if (bytes[4] != 8u || bytes[5] != 0u) return LIB_FALSE;
         profile = DLL_NES_CORE_CARTRIDGE_PROFILE_UXROM;
-    } else if (mapper == 3u) {
+    } else if (mapper == DLL_NES_CORE_CARTRIDGE_MAPPER_CNROM) {
         if (bytes[4] != 2u || bytes[5] == 0u || bytes[5] > 4u) return LIB_FALSE;
         profile = DLL_NES_CORE_CARTRIDGE_PROFILE_CNROM;
     } else if (mapper == DLL_NES_CORE_CARTRIDGE_MAPPER_MMC3) {
@@ -76,24 +75,22 @@ static lib_bool dll_nes_core_cartridge_descriptor_create(const lib_u8 *bytes,
     lib_size payload;
     lib_size index;
 
-    if (bytes == LIB_NULL || out_descriptor == LIB_NULL ||
-        byte_count < DLL_NES_CORE_CARTRIDGE_HEADER_BYTES) return LIB_FALSE;
+    /* Both bank counts are single bytes, even before profile selection. */
+    _Static_assert(LIB_SIZE_MAX >= DLL_NES_CORE_CARTRIDGE_HEADER_BYTES +
+        255u * (DLL_NES_CORE_CARTRIDGE_PRG_BANK_BYTES + DLL_NES_CORE_CARTRIDGE_CHR_BANK_BYTES) +
+        DLL_NES_CORE_CARTRIDGE_LEGACY_SUFFIX_BYTES, "iNES image size must fit");
+
+    if (bytes == LIB_NULL || byte_count < DLL_NES_CORE_CARTRIDGE_HEADER_BYTES) return LIB_FALSE;
     if (bytes[0] != 0x4eu || bytes[1] != 0x45u ||
         bytes[2] != 0x53u || bytes[3] != 0x1au) return LIB_FALSE;
-    if ((bytes[7] & 0x0cu) == 0x08u || (bytes[6] & 0x0cu) != 0u ||
-        (bytes[7] & 0x0fu) != 0u) return LIB_FALSE;
+    if ((bytes[6] & 0x0cu) != 0u || (bytes[7] & 0x0fu) != 0u) return LIB_FALSE;
     for (index = 9u; index < DLL_NES_CORE_CARTRIDGE_HEADER_BYTES; ++index)
         if (bytes[index] != 0u) return LIB_FALSE;
     mapper = (lib_u8)((bytes[6] >> 4u) | (bytes[7] & 0xf0u));
-    if (bytes[8] != 0u && (mapper != DLL_NES_CORE_CARTRIDGE_MAPPER_MMC3 ||
-        bytes[8] != 1u)) return LIB_FALSE;
     if (!dll_nes_core_cartridge_profile_select(bytes, mapper, out_descriptor)) return LIB_FALSE;
-    if ((bytes[6] & 2u) != 0u && (mapper != DLL_NES_CORE_CARTRIDGE_MAPPER_MMC3 ||
-        bytes[8] != 1u)) return LIB_FALSE;
     out_descriptor->battery_backed = (bytes[6] & 2u) != 0u;
-    if (out_descriptor->prg_bytes > LIB_SIZE_MAX - DLL_NES_CORE_CARTRIDGE_HEADER_BYTES ||
-        out_descriptor->chr_bytes > LIB_SIZE_MAX - DLL_NES_CORE_CARTRIDGE_HEADER_BYTES -
-            out_descriptor->prg_bytes) return LIB_FALSE;
+    if ((bytes[8] != 0u || out_descriptor->battery_backed) &&
+        (mapper != DLL_NES_CORE_CARTRIDGE_MAPPER_MMC3 || bytes[8] != 1u)) return LIB_FALSE;
     payload = DLL_NES_CORE_CARTRIDGE_HEADER_BYTES + out_descriptor->prg_bytes +
         out_descriptor->chr_bytes;
     return payload == byte_count;
@@ -176,7 +173,7 @@ lib_status dll_nes_core_cartridge_create(dll_nes_core_cartridge **out_cartridge,
         lib_allocate_zero(1u, DLL_NES_CORE_CARTRIDGE_CHR_BANK_BYTES) :
         lib_allocate(descriptor.chr_bytes);
     cartridge->prg_ram = descriptor.profile == DLL_NES_CORE_CARTRIDGE_PROFILE_MMC3 ?
-        lib_allocate_zero(1u, 8192u) : LIB_NULL;
+        lib_allocate_zero(1u, DLL_NES_CORE_CARTRIDGE_PRG_RAM_BYTES) : LIB_NULL;
     if (cartridge->prg == LIB_NULL || cartridge->chr == LIB_NULL ||
         (descriptor.profile == DLL_NES_CORE_CARTRIDGE_PROFILE_MMC3 && cartridge->prg_ram == LIB_NULL)) {
         dll_nes_core_cartridge_destroy(cartridge);
@@ -408,30 +405,4 @@ void dll_nes_core_cartridge_ppu_a12_tick(dll_nes_core_cartridge *cartridge, lib_
 lib_bool dll_nes_core_cartridge_irq_asserted(const dll_nes_core_cartridge *cartridge)
 {
     return cartridge != LIB_NULL && cartridge->mmc3_irq_asserted;
-}
-
-lib_size dll_nes_core_cartridge_battery_ram_byte_count(const dll_nes_core_cartridge *cartridge)
-{ return cartridge != LIB_NULL && cartridge->battery_backed ? 8192u : 0u; }
-
-lib_u64 dll_nes_core_cartridge_battery_identity(const dll_nes_core_cartridge *cartridge)
-{ return dll_nes_core_cartridge_battery_ram_byte_count(cartridge) == 0u ? 0u :
-    cartridge->content_identity; }
-
-lib_status dll_nes_core_cartridge_export_battery_ram(const dll_nes_core_cartridge *cartridge,
-    void *bytes, lib_size byte_count)
-{
-    if (bytes == LIB_NULL || byte_count != dll_nes_core_cartridge_battery_ram_byte_count(cartridge))
-        return LIB_STATUS_INVALID_ARGUMENT;
-    lib_memory_copy(bytes, cartridge->prg_ram, byte_count);
-    return LIB_STATUS_OK;
-}
-
-lib_status dll_nes_core_cartridge_import_battery_ram(dll_nes_core_cartridge *cartridge,
-    const void *bytes, lib_size byte_count)
-{
-    if (bytes == LIB_NULL || byte_count != dll_nes_core_cartridge_battery_ram_byte_count(cartridge))
-        return LIB_STATUS_INVALID_ARGUMENT;
-    lib_memory_copy(cartridge->prg_ram, bytes, byte_count);
-    cartridge->prg_ram_dirty = LIB_FALSE;
-    return LIB_STATUS_OK;
 }

@@ -30,11 +30,14 @@ static inline void dll_nes_test_integration_run_frame(dll_nes_machine_driver *dr
 
 static inline void dll_nes_test_integration_run_fresh_frames(dll_nes_machine_driver *driver, lib_u32 count)
 {
-    lib_u32 revision = dll_nes_test_core_read_counters(dll_nes_test_machine_driver_core(driver)).frames + count;
-    lib_u32 limit;
-    for (limit = 0u; dll_nes_test_core_read_counters(dll_nes_test_machine_driver_core(driver)).frames < revision && limit < 256u; ++limit)
+    const dll_nes_core_machine *machine = dll_nes_test_machine_driver_core(driver);
+    lib_u32 frames = dll_nes_test_core_read_counters(machine).frames;
+    const lib_u32 revision = frames + count;
+    for (lib_u32 limit = 0u; frames < revision && limit < 256u; ++limit) {
         lib_test_assert(dll_nes_machine_driver_run(driver));
-    lib_test_assert(dll_nes_test_core_read_counters(dll_nes_test_machine_driver_core(driver)).frames >= revision);
+        frames = dll_nes_test_core_read_counters(machine).frames;
+    }
+    lib_test_assert(frames >= revision);
 }
 
 static inline lib_u32 dll_nes_test_integration_rgb_at(const kvm_types_window_frame_storage *frame, lib_u32 x, lib_u32 y)

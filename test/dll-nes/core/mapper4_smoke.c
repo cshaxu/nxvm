@@ -64,7 +64,7 @@ int main(void)
 {
     lib_u8 image[DLL_NES_TEST_CORE_MAPPER4_IMAGE_BYTES];
     lib_u8 chr_ram_image[DLL_NES_TEST_CORE_MAPPER4_CHR_RAM_IMAGE_BYTES];
-    lib_u8 saved_ram[8192];
+    dll_nes_core_machine_battery battery;
     dll_nes_core_machine *machine = LIB_NULL;
     dll_nes_core_machine_options options = { 0 };
     lib_u32 index;
@@ -107,12 +107,15 @@ int main(void)
     dll_nes_test_core_mapper_write(machine, 0x6000u, 0x5au);
     lib_test_assert(dll_nes_test_core_bus_read(machine, 0x6000u) == 0x5au);
     lib_test_assert(machine->cartridge->battery_backed && machine->cartridge->prg_ram_dirty);
-    lib_test_assert(dll_nes_core_cartridge_battery_ram_byte_count(machine->cartridge) == sizeof(saved_ram));
-    lib_test_assert(dll_nes_core_cartridge_export_battery_ram(machine->cartridge, saved_ram,
-        sizeof(saved_ram)) == LIB_STATUS_OK && saved_ram[0] == 0x5au);
-    saved_ram[0] = 0x3cu;
-    lib_test_assert(dll_nes_core_cartridge_import_battery_ram(machine->cartridge, saved_ram,
-        sizeof(saved_ram)) == LIB_STATUS_OK && !machine->cartridge->prg_ram_dirty);
+    lib_test_assert(dll_nes_core_machine_battery_capture(machine, &battery) == LIB_STATUS_OK);
+    lib_test_assert(battery.byte_count == 8192u && battery.dirty && battery.bytes[0] == 0x5au);
+    battery.bytes[0] = 0x3cu;
+    battery.byte_count = 0u;
+    lib_test_assert(dll_nes_core_machine_battery_restore(machine, &battery) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(machine->cartridge->prg_ram_dirty && dll_nes_test_core_bus_read(machine, 0x6000u) == 0x5au);
+    battery.byte_count = 8192u;
+    lib_test_assert(dll_nes_core_machine_battery_restore(machine, &battery) == LIB_STATUS_OK &&
+        !machine->cartridge->prg_ram_dirty);
     lib_test_assert(dll_nes_test_core_bus_read(machine, 0x6000u) == 0x3cu);
     dll_nes_test_core_mapper_write(machine, 0xa001u, 0xc0u);
     dll_nes_test_core_mapper_write(machine, 0x6000u, 0xa5u);

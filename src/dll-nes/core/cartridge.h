@@ -3,6 +3,8 @@
 
 #include "lib/types/scalar_interface.h"
 
+#define DLL_NES_CORE_CARTRIDGE_PRG_RAM_BYTES 8192u
+
 typedef struct dll_nes_core_cartridge {
     lib_u8 *prg;
     lib_u8 *chr;
@@ -60,11 +62,5 @@ lib_u16 dll_nes_core_cartridge_ciram_address(const dll_nes_core_cartridge *cartr
     lib_u16 address);
 void dll_nes_core_cartridge_ppu_a12_tick(dll_nes_core_cartridge *cartridge, lib_bool high);
 lib_bool dll_nes_core_cartridge_irq_asserted(const dll_nes_core_cartridge *cartridge);
-lib_size dll_nes_core_cartridge_battery_ram_byte_count(const dll_nes_core_cartridge *cartridge);
-lib_u64 dll_nes_core_cartridge_battery_identity(const dll_nes_core_cartridge *cartridge);
-lib_status dll_nes_core_cartridge_export_battery_ram(const dll_nes_core_cartridge *cartridge,
-    void *bytes, lib_size byte_count);
-lib_status dll_nes_core_cartridge_import_battery_ram(dll_nes_core_cartridge *cartridge,
-    const void *bytes, lib_size byte_count);
 
 #endif

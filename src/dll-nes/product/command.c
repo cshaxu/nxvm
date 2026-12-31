@@ -202,7 +202,6 @@ static void dll_nes_product_command_set_debug_prompt(emulator_session_command_re
 {
     lib_size length;
 
-    if (out_result == LIB_NULL) return;
     length = lib_text_length(out_result->text);
     while (length != 0u && (out_result->text[length - 1u] == '\r' ||
                             out_result->text[length - 1u] == '\n'))
@@ -254,8 +253,6 @@ static void dll_nes_product_command_message(char *target, lib_size target_capaci
 {
     lib_size length = text == LIB_NULL ? 0u : lib_text_length(text);
 
-    if (target == LIB_NULL || target_capacity == 0u)
-        return;
     if (length >= target_capacity)
         length = target_capacity - 1u;
     while (length != 0u && (text[length - 1u] == '\r' || text[length - 1u] == '\n'))
@@ -822,7 +819,6 @@ static lib_bool dll_nes_product_command_submit_fixed(void *opaque,
         else dll_nes_product_command_load_snapshot(context, media_path, out_result);
         return LIB_TRUE;
     }
-    (void)state;
     return LIB_FALSE;
 }
 
