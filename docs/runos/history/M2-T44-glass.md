@@ -5319,3 +5319,48 @@ Win7 longest movement entry interval 35.383 ms, sleep calls
 counter sample inside it. Inspect individual VP calls and
 service times around dense PM activity before more timer
 changes. No production, test, release or guest change.
+
+### S28 P59 Time the Vista PM path during the long stall
+
+timer59v, single VP Vista SP2 1.18 Overlay, native 1080p
+overlapping Glass, normal shutdown. Temporary host counters
+only. Same 4560 moves, no DWM timing errors. Accumulate QPC
+around RunVP, scalar transfer and register set. Bin at VP
+return every approximately 25 ms. Charge return-to-entry
+gaps to the next call. Scalar totals can include an operation
+straddling either boundary. Timing overhead included. All
+2376 complete central bins agree with existing PM counts.
+405807 native PM exits, all at 819edda0 in this boot. Common
+instruction address does not identify the upstream caller.
+
+ROI gap 33984.007 to 34202.193 ms overlaps move 2467 to 2468
+at 33952.152 to 34164.539 ms. Of 212.388 ms between entries,
+0.509 ms was in the prior call, 211.786 ms in Sleep calls
+including descheduling. 217 PF reads, 13 VSync ACKs, one
+Flip. Seven full counter bins inside that gap follow.
+
+| Scope | Count | Wall ms |
+| --- | ---: | ---: |
+| Full bins | 7 | 175.028 |
+| All RunVP | 12041 | 131.785 |
+| RunVP ending in PM | 11439 | 121.832 |
+| Adjacent PM same RIP, second RunVP | 11228 | 117.351 |
+| Between those adjacent calls | 11228 | 14.419 |
+| PM exit to next entry, any reason | | 30.009 |
+| Scalar transfer including preparation of result | | 1.870 |
+| Register set | | 1.916 |
+
+Nested values. The scalar scopes overlap return-to-entry
+time. The last two rows together are about 2.2 percent
+of these bins. VP runtime 75.893 ms includes hypervisor
+44.967 ms, zero HLT. No attribution of all VP time to I/O
+or of remaining time to host scheduling. Keep the real PM
+and register paths. More promising is identifying which
+guest work drives the burst and why it runs at that point.
+
+Central 60 s, DWM frame/refresh 3599/3599, 3449 Flips,
+issue to Flip median/p95/max 7.297/8.929/13.813 ms.
+ROI 57.37/s, p95/p99/max 18.925/34.236/218.186 ms,
+72 above 33.3 and 16 above 50. Process CPU 49.938 s.
+QPC +0.000006 percent. Diagnostic only. No production,
+test LOC, installed disk, release or clock change. S28 open.
