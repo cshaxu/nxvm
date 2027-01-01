@@ -516,3 +516,64 @@ Shared production +6/-4 lines and shared tests +36, excluding hashes.
 No private App code or ABI delta. Keep the measured suffix saving,
 preserve the open CPU and tail differences. Current Win2000 and XP
 cold lifecycle checks remain in S8. Next cover time sources in S4.
+
+## S4 P2 Clock rate versus application issue cadence
+
+Reused the eight S2 and S3 diagnostic motion records. All have
+composition enabled, 4560 movements and zero DWM timing query errors.
+No new VM or control. Use movement indices 480 through 4079 inclusive,
+not the separately aligned host observation window. Convert the
+stored TSC deltas in units of 256 cycles using the T44 host calibration
+of 1996214 cycles/ms. This is an estimate on the same machine, not
+a fresh independent host calibration. The last column compares the
+entire record's TSC span with timeGetTime elapsed.
+
+| Record | QPF Hz | QPC Hz estimated | Refresh delta | Adjacent same refresh | TSC minus multimedia ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| vista45 | 3579545 | 3579545.9 | 3605 | 284 | 188.6 |
+| vista46 | 3579545 | 3579546.1 | 3619 | 387 | 632.5 |
+| win47 | 1949814 | 1949427.7 | 3612 | 186 | 318.6 |
+| win53 | 1949863 | 1949427.7 | 3609 | 174 | 231.7 |
+| win54 | 1950107 | 1949427.7 | 3608 | 239 | 256.2 |
+| win55 | 1949873 | 1949427.8 | 3604 | 127 | 101.6 |
+| vista56 | 3579545 | 3579546.2 | 3607 | 281 | 165.1 |
+| vista57 | 3579545 | 3579546.4 | 3609 | 341 | 356.4 |
+
+Divide unsigned QPC delta by the elapsed TSC at SetWindowPos return.
+For each of six successive 600-entry groups, bracket the first and
+last QPC reads between return and post-query TSC, choosing endpoints
+with brackets below 150 us. Allowing one stored TSC unit per endpoint,
+all segment estimates lie within 1949401 to 1949453 Hz on Win7 and
+3579500 to 3579599 Hz on Vista. Consistent with TSC/1024 and PM
+respectively. Worst full interval error against QPF here is 0.035%.
+The older T44 P67 boot still exceeds 0.1%. Common TSC dependence
+cannot establish absolute host accuracy. QPF does not set the probe's
+multimedia schedule. The latter trails elapsed time even on Vista.
+
+### Timing limit before composition
+
+For an ideal fixed 60 Hz grid, partition the recorded call entry
+times into refresh periods. Sweep every possible phase by sorting
+entry residues modulo one period and processing ties together.
+Count successive entries in one cell. Each such pair consumes just
+one distinct issue period. The minimum across phases was 40 for
+win55 and 166/178 for vista56/57 out of 3599 intervals. Even the best
+constant phase misses the 59.5/s issue density target for those
+traces. This model tests the issue schedule only. A delayed call can
+complete in a different period. Neither these pairs nor identical
+DWM refresh observations count physical frame drops.
+
+| Trace | Entry gaps over two periods | Prior SetWindowPos alone over two | After prior query until entry alone over two | Max call ms | Max after query ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| win55 | 4 | 0 | 4 | 11.878 | 49.859 |
+| vista56 | 57 | 48 | 5 | 60.282 | 252.609 |
+| vista57 | 56 | 47 | 3 | 207.500 | 58.024 |
+
+The last interval includes Sleep, message processing and scheduling.
+The call itself can also be descheduled. In win55, 105 of 127 repeated
+refresh observations followed entry intervals under 16 ms. On Vista
+the longest gap moved between the two phases across boots. Preserve
+the workload. A fixed clock offset or faster GPU alone cannot make
+these recorded issue times uniform. Track interrupt delivery and
+sleep return separately from the S7 ready-thread stalls. No release,
+code or ABI change.
