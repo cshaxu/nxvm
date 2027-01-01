@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.23)
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_includes.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_vocabulary.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_graph.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_system_links.cmake")
 
 function(x86_core_base_check_source path source)
     lib_c_tokens(code "${source}" KEEP_LITERALS)
