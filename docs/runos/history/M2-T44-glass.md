@@ -4592,8 +4592,8 @@ central 60 seconds, region sampled at 120 Hz. Normal shutdown.
 
 | Metric | Win7 | Vista |
 | --- | ---: | ---: |
-| Head / posted / separate count writes | 21447/9556/0 | 16106/7824/0 |
-| Count writes avoided on same lists | 31003 | 23930 |
+| Head / posted writes | 21447/9556 | 16106/7824 |
+| Payload with nonzero low two bits | 20783 | 20656 |
 | Snapshot reads / ACK difference | 34604/0 | 27527/0 |
 | Frames / refreshes | 3599/3599 | 3599/3599 |
 | Groups / Flips | 17324/3464 | 17220/3441 |
@@ -4604,6 +4604,12 @@ central 60 seconds, region sampled at 120 Hz. Normal shutdown.
 | Gap p99/max ms | 33.846/67.863 | 34.025/200.202 |
 | Above 33.3/50 ms | 61/4 | 68/14 |
 | QPC rate error percent | -0.02486 | -0.000024 |
+
+P45 evidence correction. The temporary mark filter omitted
+the separate count marker. Its absence cannot prove zero.
+The B/P payload was recorded before decoding. Words with nonzero low two bits are consistent with packed
+counts for four-byte aligned lists. The trace does not prove
+every original offset. Do not infer an exact total.
 
 All four Win7 gaps above 50 ms straddle motion reversals.
 At each, moves at the turn and one step back saw the same
@@ -4619,3 +4625,44 @@ legacy negotiation, no extra lifecycle or dependencies, queue
 ordering, measured work and distinct driver and board tests.
 C and headers +34/-5, INF +1/-1, tests +30/-1. No installed
 disk or release change. S28 remains open.
+
+### S28 P45 Motion outside the sampler
+
+P44 archives. Count 3598 interior scan intervals per guest.
+136 Win7 and 159 Vista intervals lack Flip. Only 1 and 2
+respectively have a first issue without Flip. For the rest
+the preceding interval intersects no move in 74 and 44 cases.
+Next entry after a VSync ACK with no prior movement overlap
+has median offset 0.099/0.303 ms. Changed scans occupy median
+0.619/0.599 ms, scan to ACK 1.265/1.190 ms. The latter includes
+publication and guest service. These are adjacent observations,
+not proof of a specific scheduling dependency.
+
+The host region recorder requests a 1 ms timer period during
+its central 60 seconds. It also wakes periodically and reads
+pixels. Compare the five seconds from -6 to -1 and +61 to
++66 relative to recorder start, within the same 76 s motion.
+Every outside interval has 300 VSync acknowledgements.
+
+| Guest | Before / during / after periodic merges | Before / after Flips |
+| --- | --- | --- |
+| Win7 pack44w | 96/51/159 | 176/278 |
+| Vista pack44v | 328/58/228 | 258/273 |
+| Win7 clock45w | 10/50/10 | 186/295 |
+
+Temporary Win7 Machine wake lifetime request. The probe filter
+did not preserve its API status. Across the first and last
+six seconds outside sampling, 82 Win7 gaps over 2.9 ms between
+stage markers in P44 became zero. This is an observation bin,
+not a runtime threshold. Fewer merges did not resolve the
+initial slow Flips. Keep examining them separately.
+
+Central clock45w. 1.18 Overlay Win7 SP1 single VP native
+1080p overlapping motion, both WDK builds passed, DWM on,
+4560 moves, zero timing errors, normal shutdown. 3599 frames
+and refreshes. 57.78 region changes/s, gaps p95/p99/max
+18.373/34.051/67.571 ms, 72 above 33.3 and ten above 50.
+Issue to Flip p50/p95 7.578/9.038 ms. QPC error -0.02585
+percent. Process CPU 39.328 s. Probe only. No permanent
+code or release changes in this step. Verify the running
+lifetime, both marker filters and both guests next.
