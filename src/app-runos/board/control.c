@@ -41,6 +41,11 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
     case APP_RUNOS_BOARD_CONTROL: value = APP_RUNOS_BOARD_PROTOCOL | (control->active ? APP_RUNOS_BOARD_ACTIVE : 0u); break;
     case APP_RUNOS_BOARD_MASK: value = control->mask; break;
     case APP_RUNOS_BOARD_PENDING: value = control->pending; break;
+    case APP_RUNOS_BOARD_IRQ_SNAPSHOT:
+        value = APP_RUNOS_BOARD_SNAPSHOT_VALID | (control->pending & control->mask);
+        if ((value & APP_RUNOS_BOARD_COMPLETE) && control->completed <= APP_RUNOS_BOARD_SERIAL_MAX)
+            value |= control->completed << APP_RUNOS_BOARD_SERIAL_SHIFT;
+        break;
     case APP_RUNOS_BOARD_SUBMIT: value = control->queued; break;
     case APP_RUNOS_BOARD_SCANOUT: value = control->scanout; break;
     case APP_RUNOS_BOARD_FRAME_REMAINING: {
@@ -127,7 +132,7 @@ static lib_status app_runos_board_control_write(void *owner, lib_u32 address, li
         app_runos_board_gamma(control, value);
         break;
     case APP_RUNOS_BOARD_MASK:
-        control->mask = value & (APP_RUNOS_BOARD_VIEWPORT | APP_RUNOS_BOARD_COMPLETE | APP_RUNOS_BOARD_FAULT | APP_RUNOS_BOARD_VSYNC);
+        control->mask = value & APP_RUNOS_BOARD_IRQ_CAUSES;
         if (!(control->mask & APP_RUNOS_BOARD_VSYNC)) control->pending &= ~(lib_u32)APP_RUNOS_BOARD_VSYNC;
         break;
     case APP_RUNOS_BOARD_PENDING:

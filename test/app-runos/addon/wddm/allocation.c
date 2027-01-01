@@ -1,4 +1,4 @@
-/* User-mode x86 DDI test. Only the pool boundary is substituted. */
+/* User-mode x86 DDI test with local pool and register storage. */
 #include <ntddk.h>
 #include <dispmprt.h>
 
@@ -32,6 +32,8 @@ static VOID app_runos_test_addon_wddm_release(PVOID block)
 #define ExFreePoolWithTag(block,tag) app_runos_test_addon_wddm_release(block)
 #include "contract.h"
 #include "allocation.h"
+#undef READ_REGISTER_ULONG
+#define READ_REGISTER_ULONG(address) (*(address))
 #include "queue.h"
 #include "paging.h"
 #include "device.h"
@@ -435,6 +437,23 @@ static VOID app_runos_test_addon_wddm_check_queue(VOID)
     static app_runos_addon_wddm_queue queue;
     app_runos_addon_wddm_submission item = {PAGE_SIZE, MAXULONG, 1};
     UINT i;
+    ULONG regs[APP_RUNOS_BOARD_IRQ_SNAPSHOT + 1] = {0};
+    ULONG serial;
+    regs[APP_RUNOS_BOARD_PENDING] = APP_RUNOS_BOARD_COMPLETE | APP_RUNOS_BOARD_VIEWPORT;
+    regs[APP_RUNOS_BOARD_MASK] = APP_RUNOS_BOARD_COMPLETE;
+    regs[APP_RUNOS_BOARD_FENCE] = APP_RUNOS_BOARD_SERIAL_MAX + 2u;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_read_irq(regs, FALSE, &serial) ==
+        APP_RUNOS_BOARD_COMPLETE && serial == APP_RUNOS_BOARD_SERIAL_MAX + 2u);
+    regs[APP_RUNOS_BOARD_IRQ_SNAPSHOT] = APP_RUNOS_BOARD_SNAPSHOT_VALID;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_read_irq(regs, TRUE, &serial) && !serial);
+    regs[APP_RUNOS_BOARD_IRQ_SNAPSHOT] |= APP_RUNOS_BOARD_COMPLETE | APP_RUNOS_BOARD_VSYNC;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_read_irq(regs, TRUE, &serial) ==
+        (APP_RUNOS_BOARD_COMPLETE | APP_RUNOS_BOARD_VSYNC) && serial == APP_RUNOS_BOARD_SERIAL_MAX + 2u);
+    regs[APP_RUNOS_BOARD_FENCE] = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_read_irq(regs, TRUE, &serial) && !serial);
+    regs[APP_RUNOS_BOARD_IRQ_SNAPSHOT] |= APP_RUNOS_BOARD_SERIAL_MAX << APP_RUNOS_BOARD_SERIAL_SHIFT;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_read_irq(regs, TRUE, &serial) &&
+        serial == APP_RUNOS_BOARD_SERIAL_MAX);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_reserve(&queue, 0) == STATUS_INVALID_PARAMETER);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_reserve(&queue, MAXULONG) == STATUS_INVALID_PARAMETER);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_reserve(&queue, 16) == STATUS_SUCCESS);

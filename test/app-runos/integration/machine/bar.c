@@ -600,6 +600,15 @@ static void app_runos_test_integration_machine_rgb565(x86_core_base_machine_cont
     lib_test_assert(app_runos_board_display_retrace(display) && display->control.scanout == last);
 }
 
+static void app_runos_test_integration_machine_snapshot(x86_core_base_machine_context *core,
+    lib_u32 causes, lib_u32 serial)
+{
+    const lib_u32 address = 0xf0000000u + APP_RUNOS_BOARD_IRQ_SNAPSHOT * 4u;
+    lib_u32 result;
+    lib_test_assert(x86_core_base_machine_memory_read(core, address, &result, 4) == LIB_STATUS_OK);
+    lib_test_assert(result == (APP_RUNOS_BOARD_SNAPSHOT_VALID | causes | (serial << APP_RUNOS_BOARD_SERIAL_SHIFT)));
+}
+
 static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus, app_runos_board_display *display)
 {
     x86_core_base_machine_context *core = bus->core;
@@ -691,6 +700,17 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000010u, &result, 4) == LIB_STATUS_OK && result == 1);
     app_runos_board_display_viewport(display, 0x82890500u);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000008u, &result, 4) == LIB_STATUS_OK && result == 7);
+    app_runos_test_integration_machine_snapshot(core, 7, 1);
+    app_runos_test_integration_machine_gpu_write(core, 4, APP_RUNOS_BOARD_VIEWPORT);
+    app_runos_test_integration_machine_snapshot(core, APP_RUNOS_BOARD_VIEWPORT, 0);
+    app_runos_test_integration_machine_gpu_write(core, 4, 7);
+    display->control.completed = APP_RUNOS_BOARD_SERIAL_MAX;
+    app_runos_test_integration_machine_snapshot(core, 7, APP_RUNOS_BOARD_SERIAL_MAX);
+    display->control.completed += 2u;
+    app_runos_test_integration_machine_snapshot(core, 7, 0);
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000010u, &result, 4) == LIB_STATUS_OK &&
+        result == APP_RUNOS_BOARD_SERIAL_MAX + 2u);
+    display->control.completed = 1;
     app_runos_test_integration_machine_gpu_write(core, 8, 6);
     lib_test_assert(ibmpc_hardware_board_base_pic_irq_source_is_asserted(irq));
     app_runos_test_integration_machine_gpu_write(core, 8, 1);
@@ -728,6 +748,8 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_gpu_write(core, APP_RUNOS_BOARD_NEXT_COUNT * 4, 1);
     app_runos_test_integration_machine_gpu_write(core, APP_RUNOS_BOARD_NEXT_SUBMIT * 4, 0x20000);
     lib_test_assert(display->control.posted && display->control.completed == 20);
+    app_runos_test_integration_machine_snapshot(core, APP_RUNOS_BOARD_COMPLETE, 20);
+    lib_test_assert(display->control.posted && ibmpc_hardware_board_base_pic_irq_source_is_asserted(irq));
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     app_runos_board_display_service(display);
     lib_test_assert(!display->control.posted && display->control.completed == 21);

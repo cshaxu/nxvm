@@ -1,5 +1,23 @@
 C_ASSERT(sizeof(app_runos_board_packet) == 36);
 
+/* Read the transfer serial before ACK can promote a posted submission. */
+static ULONG app_runos_addon_wddm_read_irq(PULONG control, BOOLEAN snapshot, PULONG serial)
+{
+    ULONG causes;
+    if (snapshot) {
+        ULONG value = READ_REGISTER_ULONG(control + APP_RUNOS_BOARD_IRQ_SNAPSHOT);
+        causes = value & APP_RUNOS_BOARD_IRQ_CAUSES;
+        *serial = (value >> APP_RUNOS_BOARD_SERIAL_SHIFT) & APP_RUNOS_BOARD_SERIAL_MAX;
+    } else {
+        causes = READ_REGISTER_ULONG(control + APP_RUNOS_BOARD_PENDING) &
+            READ_REGISTER_ULONG(control + APP_RUNOS_BOARD_MASK);
+        *serial = 0;
+    }
+    if ((causes & APP_RUNOS_BOARD_COMPLETE) && !*serial)
+        *serial = READ_REGISTER_ULONG(control + APP_RUNOS_BOARD_FENCE);
+    return causes;
+}
+
 /* Serialized with the adapter ISR. Each slot names a KMD-owned DMA
  * buffer. Only issued slots are owned by hardware. */
 typedef struct app_runos_addon_wddm_submission {

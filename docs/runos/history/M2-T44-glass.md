@@ -3873,3 +3873,54 @@ inside the gap contain 12196 PM reads in 12729 I/O exits and
 zero HLT. No attribution of all waiting to PM. No priority,
 frequency, workload, frozen presentation or production changes.
 Both verified sessions exited normally. Pacing remains open.
+
+### S28 P28 Interrupt snapshot
+
+RunWDM 1.17 and the optional protocol 1 [snapshot](../design/WDDM.md).
+Keep the legacy path after a negative probe. No read acknowledges an
+interrupt. Use the live mask even in D3. Preserve VSync address reads,
+fault precedence, exact serial checks, posting and reset. Zero and
+out-of-range serials use the original full read. No change to the UMD
+command format, CPU clocks, frame source, services or shared components.
+Production C and headers +38/-8, INF +1/-1, tests +42/-1.
+
+Win7 SP1 irq28w and Vista SP2 irq28v, single VP, separate Overlays,
+native overlapping 1080p, 60 Hz, hardware Glass. Both driver versions
+checked after reboot. 4560 moves, no timing errors, normal shutdown.
+Central 60 seconds. Counts from BAR3 reads and acknowledgements.
+
+| Metric | Win7 | Vista |
+| --- | ---: | ---: |
+| Snapshots / matching ACK | 34568 / 34568 | 26869 / 26869 |
+| Completions / simultaneous VSync | 30982 / 14 | 23272 / 3 |
+| Scanout register / full serial reads | 3600 / 0 | 3600 / 0 |
+| Reads avoided for same interrupt sequence | 65550 | 50141 |
+| Snapshot to ACK median / p95 ms | 0.021 / 0.076 | 0.020 / 0.092 |
+| DWM frame / refresh | 3599 / 3599 | 3600 / 3600 |
+| Staging groups / Flip | 17312 / 3461 | 16749 / 3348 |
+| First board issue to Flip median / p95 ms | 8.091 / 10.473 | 6.562 / 8.186 |
+| Motion region changes/s | 57.60 | 55.73 |
+| Gap median / p95 / p99 / max ms | 16.698 / 18.813 / 34.073 / 67.201 | 16.737 / 32.043 / 48.785 / 232.751 |
+| Over 33.3 / 50 ms | 71 / 5 | 89 / 19 |
+| Process CPU seconds | 50.672 | 54.750 |
+| QPC error vs calibrated TSC percent | +0.45156 | +0.00085 |
+
+No serial discontinuity observed. Old ISR would read pending and mask
+per snapshot and FENCE per completion. These are register transactions,
+not a measured reduction in native exits. No paired speed claim.
+
+Of 139 / 251 interior scan intervals without Flip, 86 / 217 had no
+first issue or prior movement entry. For 9 / 46 adjacent movement
+entry gaps above 30 ms, total 379.3 / 2351.0 ms, the previous move
+call took 7.1 / 1846.3 ms, observation 0.4 / 41.5, Sleep calls
+including rescheduling 371.8 / 410.3, remainder 0.1 / 52.9.
+Same DWM refresh at adjacent moves 142 / 281 times. The longest
+Vista gap preceded a burst of moves. Keep investigating scheduling,
+calibration and pacing. The region probe cannot measure panel output.
+
+WDK x86 verification builds passed on both targets, including old
+register layout, masked completion, zero and large serial tests.
+Focused WHP BAR integration passed, including a posted transfer
+with an outstanding ACK. Review covered dependency direction,
+private wire fields, complexity, one queue owner, reuse, correctness,
+measured cost and matching tests. No S29 release or installation.

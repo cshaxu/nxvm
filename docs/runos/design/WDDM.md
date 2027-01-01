@@ -253,6 +253,17 @@ Require an explicit negotiated version, capability intersection and
 disabled reset state. No reinterpreted legacy registers or forced BAR
 growth. Preserve boot devices if resources are unavailable.
 
+RunWDM 1.17 probes read-only BAR3 word 17 after protocol 1 activation.
+Bit 31 advertises the interrupt snapshot. Older boards return zero and
+retain separate pending, mask and fence reads. Bits 0 through 3 report
+pending causes enabled by the hardware mask at the instant of the read.
+Bits 4 through 30 carry the completed board transfer serial only when
+completion is enabled and pending and the entire serial fits. On completion
+with a zero field, read the full fence register before acknowledgement,
+including on wrap to zero. No read consumes a cause. Keep the scanout read
+for VSync, acknowledge only reported causes and retire only the next exact
+transfer in queue order. The Windows submission fence remains KMD-owned.
+
 ## From a draw to a frame
 
 1. Keep guest DDI code under addon/wddm with its own x86 SYS, DLL,
