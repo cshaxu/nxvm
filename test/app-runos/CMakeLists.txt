@@ -122,7 +122,7 @@ if(TARGET app-runos)
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
     x86_core_select_machine(app-runos-test-memory-check x86-core-whp)
     target_link_libraries(app-runos-test-memory-check PRIVATE x86-core-machine-api ibmpc-hardware-board-base
-        ibmpc-hardware-chip-uart16550 lib-storage exe-nxvm-storage)
+        ibmpc-hardware-chip-uart16550 lib-storage lib-base exe-nxvm-storage)
     add_test(NAME runos.memory COMMAND app-runos-test-memory-check)
     add_test(NAME runos.acpi COMMAND app-runos-test-memory-check acpi)
     add_test(NAME runos.acpi-4g COMMAND app-runos-test-memory-check acpi 4096)
