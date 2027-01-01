@@ -36,8 +36,11 @@ static lib_status app_runos_board_extended_write(void *owner, lib_u16 port, lib_
      * replace its geometry underneath an active allocation. */
     if (display->control.active) return LIB_STATUS_OK;
     ibmpc_hardware_chips_svga_extended_write(&display->chip, port, bytes, value);
-    if (display->chip.bank != bank && display->pci.bars[0].enabled)
+    if (display->chip.bank != bank && display->pci.bars[0].enabled) {
+        /* A bank can write the same pixels between two linear samples. */
+        display->control.sampled = LIB_FALSE;
         ibmpc_hardware_board_base_set_vga_window(display->board, ibmpc_hardware_chips_svga_window(&display->chip));
+    }
     return LIB_STATUS_OK;
 }
 

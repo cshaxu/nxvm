@@ -5807,3 +5807,60 @@ counters all absolute errors were under 0.042%. New sample
 indicates a boot-specific frequency mismatch, not progressively
 changing rate. No clock compensation. Both Overlay exits zero.
 Keep cadence, clock and CPU open. No joint acceptance.
+
+### S28 P68 - avoid unchanged boot surface sweeps
+
+Use the last Win7 startup run of 25 ms bins with over 500 PM
+reads and equal VP returns. Estimate the recent guest TSC zero
+from the second such bin using 1996213 counts/ms. P67 vp67w had
+an unchanged 1024x768 scan at +125.039 through +125.171 ms,
+bracketing the vicinity of the P18 125.073 ms observation.
+Reported QPF relative to 1949427.4 over 125 ms corresponds to
++189 us. No scan crossing +125.073 in the other 23 P29-P65
+traces with counters. Possible interference, not proof of HAL
+endpoints. QPC and animation supply remain separate questions.
+
+Use existing WHP dirty observation for unbanked linear RGB32
+without a gamma ramp even before BAR3 activation. Pair history
+still requires an active enhanced primary. Changing the bank
+revokes the observation even if the window is gone by the next
+sample. Mode, decode, pending origin, direct CPU, DMA and failed
+observations retain existing invalidation and comparison rules.
+No dependency on guest time, boot phase or OS. +14/-3 including
+test. No Shared or guest changes.
+
+First temporary script targeted the wrong source for a format
+marker. First added BAR fixture test failed 0xc0000005 calling
+the VGA window setter without a wired VGA board. Corrected the
+marker and moved bank exclusion to the capture fixture. No
+production null fallback. Scanout, GPU and original BAR passed.
+Full bank routing remains in the linear guest integration gate.
+
+Single VP 1.18 Overlay Glass 1920x1080 overlapping pair. Win7
+boot68w and Vista SP2 boot68v both exited normally. Of 979 / 184
+non-enhanced linear samples all were 32-bit. Skipped 808 / 154
+unchanged sweeps. Median query 60 / 57 us. Changed images still
+compared, 129 / 24. On Win7, eight checks within the first 125 ms
+after estimated TSC zero skipped comparison in 29-47 us. P67
+unchanged 1024x768 scan median 140 us. No overlap at 125.073 this
+time. First 60000 PM reads exhausted at 1.154 s on initial boot.
+No direct calibration endpoints. QPF 1949970, error -0.02785%.
+Vista QPF 3579545, +0.000003%. Repeatability remains open.
+
+| Central 60 s | Win7 | Vista |
+| --- | ---: | ---: |
+| DWM frame / refresh | 3599/3599 | 3598/3598 |
+| Flip / changed scan / paint | 3481/3474/3474 | 3481/3473/3473 |
+| No Flip / with first submission in interior intervals | 119/9 | 118/4 |
+| Issue to Flip p50 / p95 ms | 7.803/9.762 | 7.492/9.157 |
+| Paint p95 / p99 ms | 17.601/33.771 | 17.514/33.538 |
+| ROI/s including opening | 57.90 | 57.90 |
+| ROI p95 / p99 / max ms | 18.814/33.708/51.016 | 18.605/34.073/234.475 |
+| ROI above 33.3 / 50 ms | 59/5 | 57/10 |
+| Process CPU s | 47.344 | 44.734 |
+
+Vista move 2063 at 27162.947 to 27355.477 ms overlaps the
+27192.4 to 27426.8 ms ROI gap. Maximum Flip interval 232.946 ms.
+Win7 maximum Flip interval 38.750 ms. ROI is a 120 Hz window
+region sample, not panel timing. No sustained motion improvement
+claimed. Keep cadence, input, idle and clock gates open.

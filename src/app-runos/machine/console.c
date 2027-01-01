@@ -41,7 +41,8 @@ static lib_bool app_runos_machine_clean_primary(app_runos_machine_engine *engine
     const lib_u8 *base = (const lib_u8 *)display->chip.pixels;
     const lib_u32 offset = (lib_u32)((const lib_u8 *)view->pixels - base);
     const lib_u32 bytes = view->height * view->stride * 4u;
-    const lib_bool pair = view->stride == view->width && bytes <= display->chip.bytes / 2u &&
+    const lib_bool pair = display->control.active && view->stride == view->width &&
+        bytes <= display->chip.bytes / 2u &&
         (!offset || offset == bytes) &&
         (display->control.queued || !app_runos_machine_gpu_cold(&engine->gpu));
     const lib_u32 start = pair ? 0 : offset & ~4095u;
@@ -83,7 +84,7 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
         }
         const lib_u32 *ramp = app_runos_board_display_gamma(&engine->display);
         app_runos_board_control *control = &engine->display.control;
-        const lib_bool track = control->active && !engine->display.chip.bank && raster.format == 32u && !ramp;
+        const lib_bool track = !engine->display.chip.bank && raster.format == 32u && !ramp;
         if (!track) control->damage.bytes = 0;
         else if (app_runos_machine_clean_primary(engine, &raster)) return LIB_STATUS_OK;
         lib_status status = app_runos_machine_scanout(&engine->history, window, &raster, ramp,

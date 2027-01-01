@@ -38,6 +38,13 @@ void app_runos_test_machine_window_roundtrip(lib_u32 *pixels)
     app_runos_test_machine_resize(&engine, &writer, 664, 521);
     app_runos_test_machine_resize(&engine, &writer, 1280, 649);
     app_runos_test_machine_resize(&engine, &writer, 664, 521);
+    lib_test_assert(engine.display.control.sampled && !engine.display.control.damage.bytes);
+    engine.display.chip.bank = 1;
+    lib_bool bank_frame;
+    engine.clock.target_ticks = engine.clock.next_video;
+    lib_test_assert(app_runos_machine_capture(&engine, &writer, &bank_frame) == LIB_STATUS_OK);
+    lib_test_assert(!bank_frame && !engine.display.control.sampled);
+    engine.display.chip.bank = 0;
     engine.display.control.active = LIB_TRUE;
     app_runos_test_machine_resize(&engine, &writer, 1280, 649);
     app_runos_test_machine_resize(&engine, &writer, 664, 521);
