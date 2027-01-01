@@ -5749,3 +5749,61 @@ Only one due column reaches 3570. This is sensitivity to the final
 delivery with fixed later events, not predicted FPS. It cannot
 model subsequent scheduling, DWM retention or coalescing. Do not
 retime VSync or spin on the last edge. No code or acceptance change.
+
+### S28 P67 - sampled Machine thread cycles and clock outlier
+
+Win7 P65 had 26.031 s Machine CPU in 59.952 s, with 57.453 s in
+RunVP and 1.161 s VP runtime. Vista had 4.969 s in 59.991 s with
+57.033 s in RunVP and 2.013 s VP runtime. The elapsed time outside
+RunVP is too short to explain the Win7 charge alone. Do not treat
+that charge as a measure of software emulation. 15.625 ms accounting
+steps, individual bins can report more CPU than wall.
+
+P67 adds 64-bit thread kernel and user times and QueryThreadCycleTime
+to the existing roughly 25 ms samples. Also bracket only the first
+following RunVP call, including QPC and immediate exit bookkeeping.
+This is a biased sample of the call stream. Report raw cycles, not
+elapsed time. Use complete same-thread intervals in the central
+minute. The following idle minute starts after closing the result
+window. Keep Vista sidebar activity. Serial single VP 1.18 Overlay
+Glass, 1920x1080 overlapping windows, no production change.
+
+| Central measure | vp67w | vp67v |
+| --- | ---: | ---: |
+| ROI changes/s | 58.12 | 56.98 |
+| p95 / p99 / max ms | 18.634 / 33.819 / 66.250 | 19.082 / 34.501 / 215.533 |
+| Above 33.3 / 50 ms | 60 / 3 | 78 / 17 |
+| Flip count | 3493 | 3428 |
+| First submission to Flip p50 / p95 ms | 7.798 / 9.338 | 7.556 / 9.203 |
+| Motion process CPU s | 39.844 | 49.891 |
+| Idle process CPU s | 7.922 | 3.734 |
+| Idle thread kernel / user s | 3.531 / 2.938 | 2.250 / 0.844 |
+| Idle Machine million cycles | 7938 | 10477 |
+| Idle RunVP wall / VP runtime s | 57.731 / 1.697 | 57.127 / 1.954 |
+
+For idle bins with under 1 ms VP runtime and sampled call over
+2 ms, 761 / 703 such calls total 3339 / 3118 ms and 70.58 / 70.69
+million cycles. Thread CPU ordering reverses relative to cycles.
+Cycles do not establish frequency or actual on-core duration.
+No evidence for sustained spinning across these waits. P65 high
+charge not reproduced or cleared. Both above idle target.
+
+Vista move 2449 occupied 32691.524 to 32906.021 ms, overlapping
+the ROI gap 32726.883 to 32942.416. Eight complete bins in that
+call span 200.05 ms with 13209 RunVP calls, 12524 PM reads, 248
+IDE port exits, no HLT. VP runtime 85.22 ms includes hypervisor
+48.65 ms. Machine 385.81 million cycles. Consistent with the P61
+burst, no new service attribution. A second ROI gap 49893.308 to
+50059.567 spans parts of moves 3479 to 3484, two Flips, six full
+bins with 2631 IDE exits and 2633 PM reads in 5593 calls. Keep
+both tails. Do not charge whole gaps to either port.
+
+Vista QPC error +0.000007%. Win7 QPF 1952382, measured effective
+rate about 1949428 Hz. Six successive 588-move spans spaced 590
+indices apart around -0.15133% (absolute
+range 0.151324 to 0.151329%). Outside the gate. In 23 archived
+Win7 P29-P65 samples with binary movement, host log and VP
+counters all absolute errors were under 0.042%. New sample
+indicates a boot-specific frequency mismatch, not progressively
+changing rate. No clock compensation. Both Overlay exits zero.
+Keep cadence, clock and CPU open. No joint acceptance.
