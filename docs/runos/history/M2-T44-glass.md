@@ -5364,3 +5364,54 @@ ROI 57.37/s, p95/p99/max 18.925/34.236/218.186 ms,
 72 above 33.3 and 16 above 50. Process CPU 49.938 s.
 QPC +0.000006 percent. Diagnostic only. No production,
 test LOC, installed disk, release or clock change. S28 open.
+
+### S28 P60 Vista metadata and motion opportunity
+
+info60v used P57 production code with one temporary alteration
+to the P43 diagnostic. Count x86 [query classes and keys](https://learn.microsoft.com/en-us/windows/win32/etw/fileio-info)
+and match [operation ends](https://learn.microsoft.com/en-us/windows/win32/etw/fileio-opend)
+to the most recent outstanding query by IRP. Count nonzero
+keys and objects separately within each interval. No filenames
+or raw keys exported. Process the trace after motion. The ETL
+itself adds load. Single VP Vista SP2 1.18 Overlay, hardware
+1080p overlapping Glass. Normal shutdown. 4560 moves, 66419
+mover switch-outs. No trace start, stop, processing, lost event
+or DWM timing errors. No key overflow or unmatched layout in
+the slow central intervals.
+
+* Before movement 2094 the traced interval lasted 249.11 ms,
+  with System thread 56 scheduled for 224.46 ms. All 1557
+  queries occurred with System scheduled. All were class 9
+  [FileNameInformation](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/ne-wdm-_file_information_class)
+  across 345 distinct object values and 345 distinct file
+  keys. All 1557 matched status zero. One disk read and 17
+  disk writes initiated. Repeated name queries, not proof
+  of 345 unique paths or of the initiating kernel component.
+  Nine complete host bins inside the 249.882 ms entry gap
+  had 15566 PM exits in 16308 calls and no HLT. Fifteen
+  VSync ACKs and one Flip over the gap.
+* Eleven slow calls led by svchost thread 3320 each had
+  one nonzero read key, together 2992 file reads and zero
+  disk reads initiated. In five led by thread 3468 there
+  were 15 to 25 distinct read keys per call, 257 reads and
+  257 disk reads initiated. Different service groups, PID
+  920 and 992 respectively. Counts include other threads.
+  No service-level claim or policy change.
+
+Central minute 3599 DWM frames and refreshes, 3358 Flips.
+Issue to Flip median/p95/max 7.360/8.713/12.846 ms.
+ROI 55.88/s, p95/p99/max 32.779/34.511/249.396 ms,
+116 above 33.3 and 13 above 50. Process CPU 51.781 s.
+QPC -0.000013 percent. Not formal performance evidence.
+
+Offline P57. Use the 3598 interior VSync ACKs with both
+neighbours in the minute. Of the 138/213 Win7/Vista ACKs
+with no issue before their successor, 83/78 have no movement
+call overlapping the preceding ACK interval. Expand both
+ends by 1 ms for sensitivity only and 5/12 remain. Greedily
+matching distinct calls in order to these 3598 predecessor
+intervals as in P38 gives 3496/3469 matches, expanding by
+1 ms gives 3566/3527. Neither sensitivity nor coincidence
+establishes that delaying an interrupt would help. Keep
+the real deadlines. No production, permanent test, installed
+disk or release change. S28 open.
