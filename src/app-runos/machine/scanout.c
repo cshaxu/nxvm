@@ -149,11 +149,11 @@ static lib_bool app_runos_machine_same_row(const ibmpc_hardware_chips_svga_raste
     }
     if (view->format == 16u) return app_runos_machine_packed_row(view, start, row, LIB_NULL);
     const lib_u32 *source = (const lib_u32 *)view->pixels + start;
-    lib_size x = 0;
-    while (x + 64u <= view->width && app_runos_machine_equal_block(source + x, row + x)) x += 64u;
-    if (x + 64u > view->width) {
-        while (x < view->width && !((source[x] ^ row[x]) & 0xffffffu)) ++x;
-        if (x == view->width) return LIB_TRUE;
+    lib_size x = *left;
+    while (x + 64u <= *right && app_runos_machine_equal_block(source + x, row + x)) x += 64u;
+    if (x + 64u > *right) {
+        while (x < *right && !((source[x] ^ row[x]) & 0xffffffu)) ++x;
+        if (x == *right) return LIB_TRUE;
     }
     *left = x;
     while (*right > x + 64u && app_runos_machine_equal_block(source + *right - 64u,
@@ -207,7 +207,8 @@ lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_typ
     const lib_size first = damage && !resize ? damage->first[page] / pitch : 0;
     const lib_size end = damage && !resize ? (damage->end[page] + pitch - 1u) / pitch : view->height;
     for (lib_size y = first; y < end; ++y) {
-        lib_size left = 0, right = view->width;
+        lib_size left = damage && !resize ? damage->left[page] / 4u : 0;
+        lib_size right = damage && !resize ? (damage->right[page] + 3u) / 4u : view->width;
         if (!resize && app_runos_machine_same_row(view, y, ramp, image->pixels + y * image->stride,
             &left, &right)) continue;
         if (!*produced) {
@@ -246,9 +247,11 @@ lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_typ
          * invalidates the other surface relative to the new history. */
         damage->first[page] = damage->bytes;
         damage->end[page] = 0;
+        damage->left[page] = damage->pitch;
+        damage->right[page] = 0;
         if (*produced) app_runos_board_written(damage,
-            (lib_u32)((1u - page) * damage->bytes + area.first * pitch),
-            (lib_u32)((area.end - area.first) * pitch));
+            (lib_u32)((1u - page) * damage->bytes + area.first * pitch + area.left * 4u),
+            damage->pitch, (lib_u32)((area.right - area.left) * 4u), (lib_u32)(area.end - area.first));
     }
     if (*produced) app_runos_machine_copy_rows(history, writer, &area);
     return LIB_STATUS_OK;

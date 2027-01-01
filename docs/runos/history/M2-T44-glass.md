@@ -5219,3 +5219,58 @@ phases. No owner contract change, magic wait floor, guest
 policy, production or test LOC delta, installed disk update
 or release. Did not take either trial to Vista. Keep the
 original WHP and heartbeat code and S28 open.
+
+### S28 P57 Bound packed primary columns
+
+Only track columns for the P51 pair. Use the destination
+byte span for one row or a matching pitch with no wrap.
+Round outwards to whole pixels. Mismatched multirow pitch
+or row wrap uses the full width. Rebuild both records on
+pitch changes even at equal surface byte count. Propagate
+actual changed bounds to the peer. Other formats, untracked
+writers, gamma and direct access retain existing checks.
+
+Scanout and GPU selectors passed including unaligned writes,
+page crossings, pitch mismatch, alternating output buffers,
+nonzero origins with 64/65/129 pixels and alpha-only edits.
+Review covered validated transfer bounds, GPU colour and
+depth destinations, upload failure, peer invalidation and
+buffer reuse. No driver ABI, frozen, timer, installed disk
+or workload change. Production +36/-22, tests +53/-3.
+
+Single VP 1080p overlapping Glass, 1.18 Overlay, central
+minute. S to G is elapsed time including scheduling. Compare
+archived P53 1.342/1.278 s, not a new control. Width estimates
+round the byte span up. Scan positions exclude repeated X.
+ROI includes opening sample and host sampling jitter.
+
+| cols57 | Win7 | Vista SP2 |
+| --- | ---: | ---: |
+| Width median/p95 px | 378/406 | 357/389 |
+| Scan total s | 0.965 | 0.899 |
+| Scan median/p95 ms | 0.254/0.365 | 0.239/0.334 |
+| DWM frame / refresh | 3599/3599 | 3599/3599 |
+| Flip / scan positions | 3462/3451 | 3387/3383 |
+| Issue to Flip median/p95 ms | 7.837/9.289 | 7.467/8.914 |
+| Scan p95/p99/max ms | 17.242/33.645/66.599 | 33.038/33.635/200.295 |
+| ROI/s | 57.53 | 56.40 |
+| ROI p95/p99/max ms | 25.498/40.879/67.261 | 32.410/35.467/199.841 |
+| ROI above 33.3/50 ms | 80/9 | 109/11 |
+| Process CPU s | 46.641 | 43.141 |
+| QPC error percent | -0.02286 | +0.000009 |
+
+All distinct scan positions reached KVM in order. Interior
+ROI sequences matched after trimming boundary samples.
+Keep the narrower scan for lower scan cost. No evidence of
+an overall CPU or rate gain. Of 138/213 full ACK intervals
+without issue, the last position inferred by matching the
+latest possible movement before the prior issue was already
+the latest returned move at ACK in 126/166 cases. Next entry
+median 0.123/0.199 ms later, within 1 ms for 102/135.
+In Vista 47 more had an active call. Win7 had four more
+equal positions at different indices and eight other cases.
+Repeated positions and clock alignment limit attribution.
+Vista had 17 movement entry gaps over 30 ms, 985 ms total
+including 721 in the preceding call. No single issue to
+Flip exceeded 14.366 ms there. Continue investigating
+supply and scheduling. S28 remains open.

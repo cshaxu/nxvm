@@ -50,8 +50,10 @@ static lib_bool app_runos_machine_clean_primary(app_runos_machine_engine *engine
         damage->bytes = 0;
         return clean && display->control.sampled;
     }
-    if (!clean || damage->bytes != bytes)
-        *damage = (app_runos_board_damage){.bytes = bytes, .end = {bytes, bytes}};
+    const lib_u32 pitch = view->stride * 4u;
+    if (!clean || damage->bytes != bytes || damage->pitch != pitch)
+        *damage = (app_runos_board_damage){.bytes = bytes, .pitch = pitch,
+            .end = {bytes, bytes}, .right = {pitch, pitch}};
     damage->current = offset != 0;
     return LIB_FALSE;
 }

@@ -435,18 +435,18 @@ static lib_bool app_runos_board_transfer_pixels(app_runos_board_control *control
     case APP_RUNOS_BOARD_CLEAR_D16:
     case APP_RUNOS_BOARD_COLOR:
         if (!app_runos_board_present(&display->chip, &packet)) return LIB_FALSE;
-        app_runos_board_written(&control->damage, packet.offset, (packet.rows - 1u) * packet.pitch + packet.bytes);
+        app_runos_board_written(&control->damage, packet.offset, packet.pitch, packet.bytes, packet.rows);
         break;
     case APP_RUNOS_BOARD_FILL:
         if ((packet.offset | packet.bytes) & 3u) return LIB_FALSE;
-        app_runos_board_written(&control->damage, packet.offset, packet.bytes);
+        app_runos_board_written(&control->damage, packet.offset, 0, packet.bytes, 1);
         for (lib_u32 i = 0; i < packet.bytes; i += 4)
             lib_memory_copy(surface + i, &packet.source, sizeof(packet.source));
         break;
     case APP_RUNOS_BOARD_UPLOAD:
     case APP_RUNOS_BOARD_READBACK:
         if (packet.operation == APP_RUNOS_BOARD_UPLOAD)
-            app_runos_board_written(&control->damage, packet.offset, packet.bytes);
+            app_runos_board_written(&control->damage, packet.offset, 0, packet.bytes, 1);
         if (app_runos_board_pci_transfer(control->bus, &display->pci, packet.source,
                 surface, packet.bytes, packet.operation == APP_RUNOS_BOARD_UPLOAD
                     ? X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ

@@ -1636,8 +1636,8 @@ static void app_runos_machine_collect_rows(const app_runos_machine_gpu *gpu,
     UINT pitch, UINT pixel_bytes, UINT origin)
 {
     lib_u8 *dest = (lib_u8 *)display->chip.pixels + offset;
-    app_runos_board_written(&display->control.damage, offset,
-        (gpu->front.read_rows - 1u) * pitch + gpu->front.read_width * pixel_bytes);
+    app_runos_board_written(&display->control.damage, offset, pitch,
+        gpu->front.read_width * pixel_bytes, gpu->front.read_rows);
     const lib_u8 *source = (const lib_u8 *)map->pData + origin;
     for (lib_u32 row = 0; row < gpu->front.read_rows; ++row)
         lib_memory_copy(dest + row * pitch, source + row * map->RowPitch, gpu->front.read_width * pixel_bytes);
