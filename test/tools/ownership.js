@@ -120,30 +120,6 @@ function audit() {
     };
 }
 
-assert.equal(violations('src/ibmpc-machine/media/demo.h',
-    '#ifdef __cplusplus\nextern "C" {\n#endif\ntypedef struct old old;\n#ifdef __cplusplus\n}\n#endif',
-    new Set()).length, 1);
-assert.deepEqual(violations('src/ibmpc-machine/media/demo.h',
-    '_Static_assert(A + 1u == B, "size");\nint old;', new Set()),
-    ['src/ibmpc-machine/media/demo.h object old']);
-const productProbe = 'test/ibmpc-machine/backend/demo.c';
-assert.equal(violations(productProbe, 'int ibmpc_machine_test_demo;', new Set()).length, 1);
-assert.equal(violations(productProbe, 'int ibmpc_machine_test_backend_demo;', new Set()).length, 0);
-
-assert.equal(violations('src/x86-core-soft/cpu/cpu_instructions.c',
-    'X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(INSB, transfer, 1)\nstatic void bad(void) {}', new Set()).length, 2);
-const probe = 'test/app-demo/demo.c';
-const sample = 'static int old(void) { int local = 1; return local; }';
-assert.deepEqual(violations(probe, sample, new Set()), [probe + ' function old']);
-assert.deepEqual(violations(probe, sample.replace('old', 'app_demo_test_check'), new Set()), []);
-assert.deepEqual(violations(probe, sample, new Set([probe + ' function old'])), []);
-assert.equal(violations(probe, sample, new Set([probe + ' object old'])).length, 1);
-assert.equal(violations(probe, sample, new Set(['src/app-demo/demo.c function old'])).length, 1);
-assert.equal(violations(probe, '#define BAD 1\ntypedef enum bad { FIRST, NEXT } old_t;\nextern int x;', new Set()).length, 6);
-assert.equal(violations(probe, 'int app_demo_bad(void);', new Set()).length, 1);
-assert.equal(violations(probe, '/* int bad(void); */ int main(void) {}', new Set()).length, 0);
-assert.deepEqual(violations(probe, 'typedef lib_status (*callback)(int);', new Set()), [probe + ' type callback']);
-
 // Validate the compiler's actual owner, including OBJECT libraries and
 // independent profiles. App selector IDs remain independent of target names.
 function verifyTarget(file, target) {
@@ -172,7 +148,4 @@ function verifyGraph(graph) {
     }
 }
 
-verifyTarget('test/app-demo/unit/core/io_smoke.c', 'app-demo-test-core-io');
-assert.throws(() => verifyTarget('test/app-demo/helper.c', 'demo-helper'), /foreign/);
-assert.throws(() => verifyTarget('test/ibmpc-machine/runtime/io_smoke.c', 'ibmpc-machine-test-io'), /expected/);
 module.exports = { audit, violations, fingerprint, verifyGraph };

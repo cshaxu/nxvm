@@ -155,7 +155,7 @@ ctest --test-dir build/emulator --output-on-failure
 Production sources/verification and the external test suite have separate
 LF-normalized MANIFEST.sha256 files. Verification rejects missing, extra,
 changed or duplicate entries. The source/build DAG gate rejects platform
-bypasses and sibling private includes; its negative tests live in test/emulator.
+bypasses and sibling private includes.
 The source-only build still accepts an explicit EMULATOR_LIB_ROOT when configured
 directly. It does not register or carry test code.
 Emulator synchronization tests run against actual Base primitives without sleeps.

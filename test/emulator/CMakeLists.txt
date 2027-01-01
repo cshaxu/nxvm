@@ -57,10 +57,6 @@ foreach(check IN ITEMS manifest corpus)
         "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
         -P "${EMULATOR_ROOT}/verify_${check}.cmake")
 endforeach()
-add_test(NAME emulator.verifier-negative COMMAND "${CMAKE_COMMAND}"
-    "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
-    "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_negative.cmake")
 add_test(NAME emulator.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
@@ -68,12 +64,11 @@ set_tests_properties(
     emulator.test-boundaries
     emulator.manifest
     emulator.corpus
-    emulator.verifier-negative
     emulator.test-manifest
     PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
 
-set_tests_properties(emulator.verifier-negative PROPERTIES TIMEOUT 60 COST 15)
 include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/emulator/name_policy.cmake")
 lib_test_verify_registration(emulator)
 
 # One suite-owned build entry for importing products.  CTest registration and

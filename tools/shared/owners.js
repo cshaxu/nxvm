@@ -22,26 +22,9 @@ function owner(id, name, labels) {
     return owners[0];
 }
 
-// Frozen suites generate disposable mutations using only CMake and
-// the pinned component inputs. Source checks always remain separate.
-const mutations = new Set(['lib.types-layout-selftest', 'lib.test-boundaries-selftest',
-    'lib.test-types-boundary-selftest', 'emulator.verifier-negative',
-    'x86-debug.corpus-negative', 'ibmpc-product.corpus-negative']);
-
-function purpose(group, name) {
-    if (name === 'lib.test-registration' || /-(selftest|negative)$/.test(name)) return 'verifier';
-    return group;
-}
-
-
-// These scripts construct disposable probes. They do not consume ABI,
-// binaries or preset state. No normalization for product or compiled tests.
-const probes = new Set(['lib.test-registration', 'lib.types-layout-selftest', 'lib.test-boundaries-selftest',
-    'lib.test-types-boundary-selftest', 'kvm.corpus-selftest', 'kvm.test-boundaries-selftest']);
-
 // The following source checks read absolute inputs. Their only graph-local
 // state is a disposable verifier sandbox. Never fold executable tests.
-const scripts = new Set(['repository.windows-receipts', 'repository.registration-formats',
+const scripts = new Set(['repository.windows-receipts', 'repository.shared-boundaries', 'repository.cpu-timing-manifest',
     'mynes.core.snapshot-fields', 'lib.types-layout', 'lib.test-boundaries',
     ...['line-endings', 'component-headers', 'decoder-80186-ledger',
     'decoder-protected-ledger', 'myob300-desktop-data', 'build-cleanup', 'coverage',
@@ -50,37 +33,20 @@ const scripts = new Set(['repository.windows-receipts', 'repository.registration
 // property except the CTest working directory and these private scratch roots.
 const sources = new Set([
     ...[...packages, 'exe-nxvm'].flatMap(p => [p + '.manifest', p + '.test-manifest']),
-    'lib.component-dag-forbidden-include', 'lib.component-dag-relative-include', 'lib.component-dag-unknown-include',
     'x86-core-base.src-manifest', 'x86-core-soft.source-manifest',
     'lib.linux-build-contract',
     'kvm.test-boundaries', 'kvm.corpus', 'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
     'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'ibmpc-machine.corpus', 'ibmpc-hardware.corpus', 'x86-core-soft.corpus',
-    'x86-core-base.corpus', 'x86-core-base.corpus-negative',
+    'x86-core-base.corpus',
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
     'ibmpc-machine.test-ownership',
     'ibmpc-hardware.test-ownership', 'repository.app-test-support-boundary', 'repository.test-route-partition',
     'x86-core-soft.cpu/instructions-boundary',
-    'x86-core-soft.cpu/host-arithmetic-verifier-negative', 'x86-core-soft.cpu/stack-frame-verifier-negative',
-    'ibmpc-hardware.cpu-bus-boundary-negative', 'unit.fdc-boundary-negative',
     'x86-core-soft.machine/chip-boundary'
 ]);
 const scratch = new Map([
-    ['repository.cpu-timing-manifest', ''],
     ['repository.headless-run-behavior', ''],
     ['myraidenii.unit.tools.rom-inventory', '/rom-inventory']
-]);
-
-const workDirs = new Map([
-    ['unit.nxvm-firmware-embedding', 'test/nxvm-firmware-embedding'],
-    ['repository.test-route-partition-negative', 'route-partition-probe'],
-    ['repository.dependency-dag-negative', 'dependency-dag-negative']
-]);
-const probeDirs = new Map([
-    ['ibmpc-product.corpus-negative', 'corpus-negative'],
-    ['emulator.verifier-negative', 'verifier-probe'],
-    ['x86-debug.corpus-negative', 'corpus-negative'],
-    ['ibmpc-hardware.verifier-negative', 'verifier-probe'],
-    ['x86-core-soft.verifier-negative', 'verifier-probe']
 ]);
 
 function graphScratch(cwd) {
@@ -92,20 +58,14 @@ function graphScratch(cwd) {
 
 function equivalence({ name, command, properties }, target) {
     const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
-    const graph = graphScratch(cwd);
-    const base = graph ? graph + '/' + target : cwd;
     let work;
     if (scratch.has(name)) {
         work = cwd + scratch.get(name);
         if (command.at(-1) !== work) return;
     } else if (!scripts.has(name)) {
         if (!command.includes('-P')) return;
-        if (probes.has(name) && name.startsWith(target + '.')) work = '-DTEST_WORK_DIR=' + base;
-        else if (name === 'repository.shared-boundaries') work = '-DTEST_WORK_DIR=' + (graph || cwd) + '/shared-boundaries';
-        else if (probeDirs.has(name)) {
-            work = '-DPROBE_ROOT=' + base + '/' + probeDirs.get(name);
-        } else if (workDirs.has(name)) work = '-DWORK=' + (graph || cwd) + '/' + workDirs.get(name);
-        else if (!sources.has(name) && name !== target + '.test-types-boundary') return;
+        if (name === 'unit.nxvm-firmware-embedding') work = '-DWORK=' + (graphScratch(cwd) || cwd) + '/test/nxvm-firmware-embedding';
+        else if (!sources.has(name)) return;
         if (work && !command.includes(work)) return;
     }
     return JSON.stringify([target, name, command.map(arg => arg === work ? null : arg),
@@ -135,11 +95,10 @@ function partition(chosen, registrations) {
             continue;
         }
         const task = id + '-' + target + '-' + group + lane(target, name);
-        if (!requests.has(task)) requests.set(task, { id, group, task, owner: target, expected: [], covers: [], purposes: {} });
+        if (!requests.has(task)) requests.set(task, { id, group, task, owner: target, expected: [], covers: [] });
         const request = requests.get(task);
         if (key) proofs.set(key, request);
         request.expected.push(name);
-        request.purposes[name] = purpose(group, name);
     }
     return [...requests.values()];
 }
@@ -152,4 +111,4 @@ function independent(row, tests) {
             /^(DEPENDS|FIXTURES_|RESOURCE_|PROCESSORS|RUN_SERIAL)/.test(p.name)));
 }
 
-module.exports = { independent, partition, owner, purpose, mutations, packages, profiles, ab, cd };
+module.exports = { independent, partition, owner, packages, profiles, ab, cd };

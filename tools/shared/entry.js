@@ -197,8 +197,8 @@ async function build(cmake, supervisor, targets, from, selection) {
 
 function scopeOf([name = 'full', ...extra], independent = false) {
     if (!delivery && name === 'unit') name = 'small';
-    if (extra.length || (!independent && ['l2', 'l3'].includes(name)) || !(delivery ? ['small', 'full'] :
-        ['small', 'integration', 'full', 'l2', 'l3']).includes(name))
+    if (extra.length || (!independent && ['foundation', 'l2', 'l3'].includes(name)) || !(delivery ? ['small', 'full'] :
+        ['small', 'integration', 'full', 'foundation', 'l2', 'l3']).includes(name))
         throw Error('Invalid suite or layer: ' + name);
     return { name };
 }
@@ -258,6 +258,10 @@ async function main() {
         });
     }
     receipt.tools.desktop = require('./desktop.js').desktop();
+    const identity = require('node:child_process').execFileSync(receipt.tools.desktop,
+        ['--desktop-name'], { windowsHide: true, encoding: 'utf8' }).trim();
+    if (!/^nxvm-probe-\d+-\d+$/.test(identity)) throw Error('Run through the private desktop entry');
+    receipt.coordinatorDesktop = identity;
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
         '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();
     mark('foundation');
@@ -305,7 +309,11 @@ async function main() {
     let targets;
     let options = rest;
     if (app) targets = [app];
-    else if (action === 'l2' || action === 'l3') {
+    else if (action === 'foundation') {
+        if (rest.length && !whole) throw Error('Expected foundation [all]');
+        targets = 'all';
+        options = [];
+    } else if (action === 'l2' || action === 'l3') {
         targets = whole || !rest.length ? 'all' : products(rest);
         if (action === 'l2' && targets.includes('host')) throw Error('Use L0 for exe-nxvm units');
         options = [];

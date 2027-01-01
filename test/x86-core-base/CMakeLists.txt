@@ -15,10 +15,6 @@ shared_test_suite(x86-core-base machine LINK x86-core-base CASES
     machine/ram_context machine/memory_routes machine/memory_span)
 shared_register_core_manifests(x86-core-base)
 shared_register_core_corpus(x86-core-base)
-add_test(NAME x86-core-base.test-types-boundary COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_ROOTS=${CMAKE_CURRENT_LIST_DIR}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../verify_types_boundary.cmake")
-set_tests_properties(x86-core-base.test-types-boundary PROPERTIES LABELS "unit;x86-core-base" TIMEOUT 30)
 
 foreach(root IN ITEMS src test)
     set(directory "${CMAKE_CURRENT_LIST_DIR}/../../${root}/x86-core-base")
@@ -28,4 +24,4 @@ foreach(root IN ITEMS src test)
     set_tests_properties(x86-core-base.${root}-ownership
         PROPERTIES LABELS "unit;x86-core-base" TIMEOUT 30)
 endforeach()
-shared_verify_test_registration(x86-core-base)
+lib_test_verify_registration(x86-core-base)

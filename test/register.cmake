@@ -4,12 +4,11 @@ include("${CMAKE_CURRENT_LIST_DIR}/lib/support/register.cmake")
 
 # Both the source check (inactive configurations) and the configured targets
 # (expanded variables and registration helpers) use this dependency policy.
-function(shared_check_test_links corpus links)
+function(lib_test_check_consumer_links corpus links)
     if(corpus STREQUAL "exe-nxvm")
         list(REMOVE_ITEM links exe-nxvm-config exe-nxvm-product)
         set(outer "x86-|core-|ibmpc-|product-")
     elseif(corpus MATCHES "^(lib|kvm|emulator|x86-debug|ibmpc-product)$")
-        lib_test_check_links("${corpus}" "${links}")
         set(outer "x86-core-|core-")
         if(corpus MATCHES "^(lib|kvm|emulator)$")
             string(APPEND outer "|ibmpc-|product-")
@@ -45,9 +44,7 @@ function(shared_register_core_corpus corpus)
     set(source "${CMAKE_CURRENT_LIST_DIR}/../../src/${corpus}")
     add_test(NAME ${corpus}.corpus COMMAND "${CMAKE_COMMAND}"
         "-DCORPUS_ROOT=${source}" -P "${source}/verify_corpus.cmake")
-    add_test(NAME ${corpus}.corpus-negative COMMAND "${CMAKE_COMMAND}"
-        "-Dcore=${corpus}" -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/core_corpus_negative.cmake")
-    set_tests_properties(${corpus}.corpus ${corpus}.corpus-negative
+    set_tests_properties(${corpus}.corpus
         PROPERTIES LABELS "unit;${corpus}" TIMEOUT 30)
 endfunction()
 
@@ -57,46 +54,6 @@ function(shared_register_core_manifests corpus)
         add_test(NAME ${corpus}.${root}-manifest COMMAND "${CMAKE_COMMAND}"
             "-DTEST_ROOT=${directory}" -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
         set_tests_properties(${corpus}.${root}-manifest PROPERTIES LABELS "unit;${corpus}" TIMEOUT 30)
-    endforeach()
-endfunction()
-
-# Extend the portable verifier to the host, CPU and board suites.
-function(shared_verify_test_registration corpus)
-    if(ARGC EQUAL 1)
-        set(directory "${CMAKE_CURRENT_SOURCE_DIR}")
-        if(corpus MATCHES "^(lib|kvm|emulator|x86-debug|ibmpc-product)$")
-            lib_test_verify_registration("${corpus}")
-        endif()
-    else()
-        set(directory "${ARGV1}")
-    endif()
-    get_property(cases DIRECTORY "${directory}" PROPERTY TESTS)
-    shared_verify_test_links("${corpus}" "${directory}")
-    foreach(name IN LISTS cases)
-        get_property(labels TEST "${name}" DIRECTORY "${directory}" PROPERTY LABELS)
-        set(owners ${labels})
-        list(FILTER owners INCLUDE REGEX "^(lib|kvm|emulator|x86-debug|ibmpc-product|ibmpc-hardware|ibmpc-machine|x86-core-(base|soft|whp)|(app|dll|exe)-.+)$")
-        set(kinds ${labels})
-        list(FILTER kinds INCLUDE REGEX "^(unit|integration|gate)$")
-        if(NOT name MATCHES "^${corpus}[.]" OR name MATCHES "[.]integration/" OR
-           NOT "${owners}" STREQUAL "${corpus}" OR NOT "${kinds}" STREQUAL "unit" OR
-           "desktop" IN_LIST labels OR "native_audio" IN_LIST labels)
-            lib_reject("Shared ${corpus} test needs exactly one execution class and owner: ${name}")
-        endif()
-    endforeach()
-endfunction()
-
-function(shared_verify_test_links corpus)
-    get_property(targets DIRECTORY ${ARGN} PROPERTY BUILDSYSTEM_TARGETS)
-    foreach(target IN LISTS targets)
-        if(COMMAND ${corpus}_check_unit_links)
-            cmake_language(CALL ${corpus}_check_unit_links "${target}")
-        endif()
-        foreach(property IN ITEMS LINK_LIBRARIES INTERFACE_LINK_LIBRARIES LINK_OPTIONS INTERFACE_LINK_OPTIONS)
-            get_property(links TARGET "${target}" PROPERTY "${property}")
-            lib_reject_native_links("${target}" "${links}")
-            shared_check_test_links("${corpus}" "${links}" "${target}")
-        endforeach()
     endforeach()
 endfunction()
 
@@ -159,7 +116,7 @@ endfunction()
 # CTest starts a fresh process for each name. Only the link is shared.
 function(shared_test_suite corpus group)
     cmake_parse_arguments(S "DEFAULT_WORK" "" "CASES;LINK" ${ARGN})
-    shared_check_test_links("${corpus}" "${S_LINK}")
+    lib_test_check_consumer_links("${corpus}" "${S_LINK}")
     string(TOUPPER "${corpus}" upper)
     string(REPLACE "-" "_" upper "${upper}")
     set(targets "SHARED_${upper}_TEST_TARGETS")

@@ -23,7 +23,7 @@ Session presentation initialization cleanup and monitor/control status propagati
 value copy and run identity; session FIFO/wake, derived presentation/state matrix, input admission
 and retirement, source-local physical-key identity, machine input FIFO,
 machine/executor/debug byte-transport lease contracts with a fake driver,
-and independent source manifest/DAG negative probes. Emulator sync
+source manifests and dependency graphs. Emulator sync
 tests use Base. The fake driver checks executor identity with C11 thread-local
 storage. Windows runs provide no Linux execution evidence.
 

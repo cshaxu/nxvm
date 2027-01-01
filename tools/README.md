@@ -164,9 +164,10 @@ libraries without a product, test execution or publication. Build foundation
 owns infrastructure self-tests across all layers. L0 runs the independent AB packages including
 exe-nxvm. L1 runs the CD packages. Each accepts all or one package.
 Component NAME full and component NAME unit run that package's units.
-L2 covers private App units for all or selected DLLs. Current reports
-still include repository self-tests in L2 and package verifier self-tests
-under their registered owners. Count each obligation only once.
+L2 covers private App units for all or selected DLLs. Run infrastructure
+units with `tools\test.cmd foundation all`. Inspect foundation.json.
+Use portable checks on real inputs. Run artificial checker violations
+only when validating a rule change, outside ordinary qualification.
 L3 all includes product scenarios and platform integrations (native
 audio, desktop, WHP and machine binding). Named products select their
 own integrations. Delivery includes applicable repository gates outside
@@ -273,7 +274,7 @@ and record missing objects or changed flags before interpreting timing.
 ### Qualification owners and continuation
 
 Each CTest batch has one owner, graph, ABI and group. See owners.json
-for the exact partition and verifier purposes. The graph ID identifies
+for the exact partition. The graph ID identifies
 the binary tree only. Each invocation writes its own CTest state under the run. Group compatible probes and independent units in queues of up to 48.
 Isolated App delivery pools independent integrations per owner lane.
 CTest uses spare slots within the total budget. Retain linked timing

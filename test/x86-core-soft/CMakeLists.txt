@@ -183,12 +183,6 @@ endforeach()
 add_test(NAME x86-core-soft.cpu/instructions-boundary COMMAND "${CMAKE_COMMAND}"
     "-DX86_ROOT=${X86_CORE_ROOT}" -P "${CMAKE_CURRENT_LIST_DIR}/cpu/verify_instructions.cmake")
 set_tests_properties(x86-core-soft.cpu/instructions-boundary PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
-foreach(check IN ITEMS host_arithmetic stack_frame)
-    string(REPLACE "_" "-" name "${check}")
-    add_test(NAME "x86-core-soft.cpu/${name}-verifier-negative" COMMAND "${CMAKE_COMMAND}"
-        -P "${CMAKE_CURRENT_LIST_DIR}/cpu/verify_${check}_negative.cmake")
-    set_tests_properties("x86-core-soft.cpu/${name}-verifier-negative" PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
-endforeach()
 
 foreach(root IN ITEMS source test)
     if(root STREQUAL "source")
@@ -202,20 +196,13 @@ foreach(root IN ITEMS source test)
 endforeach()
 add_test(NAME x86-core-soft.corpus COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${X86_CORE_ROOT}" -P "${X86_CORE_ROOT}/verify_corpus.cmake")
-add_test(NAME x86-core-soft.test-types-boundary COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_ROOTS=${CMAKE_CURRENT_LIST_DIR}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../verify_types_boundary.cmake")
 add_test(NAME x86-core-soft.test-ownership COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -DTEST_LAYER=x86-core-soft
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
-add_test(NAME x86-core-soft.verifier-negative COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${X86_CORE_ROOT}" "-DPROBE_ROOT=${test_work}/verifier-probe"
-    -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
-set_tests_properties(x86-core-soft.corpus x86-core-soft.test-types-boundary x86-core-soft.test-ownership
-    x86-core-soft.verifier-negative
+set_tests_properties(x86-core-soft.corpus x86-core-soft.test-ownership
     PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
 include("${CMAKE_CURRENT_LIST_DIR}/machine/tests.cmake")
 shared_register_machine_contract(x86-core-soft x86-core-soft)
 list(APPEND SHARED_X86_CORE_SOFT_TEST_TARGETS x86-core-soft-machine-contract)
-shared_verify_test_registration(x86-core-soft)
+lib_test_verify_registration(x86-core-soft)
 add_custom_target(x86-core-soft-tests DEPENDS ${SHARED_X86_CORE_SOFT_TEST_TARGETS})

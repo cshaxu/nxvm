@@ -11,7 +11,13 @@ const root = require('../../tools/shared/workspace.js').fixture('partial');
 const row = { id: 'x64-default', task: 'unit-sample', group: 'unit',
     owner: 'x86-core-soft', expected: ['a', 'b', 'c'], locks: [] };
 const tests = new Map(row.expected.map(name => [name, { name, command: ['probe'], properties: [] }]));
-const start = (dir, source) => session(dir, source, 'publication', [row], new Map([[row.id, tests]]), 4, []);
+const lease = process.env.NXVM_QUALIFICATION_DIR;
+function start(dir, source, jobs = 4) {
+    process.env.NXVM_QUALIFICATION_DIR = dir;
+    const result = session(dir, source, 'publication', [row], new Map([[row.id, tests]]), jobs, []);
+    assert.equal(process.env.NXVM_QUALIFICATION_DIR, dir);
+    return result;
+}
 let attempt = 0;
 function fresh() {
     const dir = path.join(root, 'run-' + attempt++);
@@ -46,6 +52,7 @@ function fail(source, expected, failures) {
 
 try {
     const first = fail(undefined, row.expected, ['b', 'c']);
+    assert.throws(() => start(fresh(), first, 8), /job count changed/);
     // Another worker stopped the round before the retry was dispatched.
     const interrupted = fresh();
     start(interrupted, first).save();
@@ -73,5 +80,7 @@ try {
     const linked = fail(undefined, row.expected, ['b']);
     assert.equal(start(fresh(), linked).retry(row), row);
 } finally {
+    if (lease === undefined) delete process.env.NXVM_QUALIFICATION_DIR;
+    else process.env.NXVM_QUALIFICATION_DIR = lease;
     fs.rmSync(root, { recursive: true });
 }

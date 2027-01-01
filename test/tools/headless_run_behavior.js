@@ -20,7 +20,7 @@ if (mode === 'args') {
   setInterval(() => {}, 1000);
 } else if (mode === 'child') {
   const marker = process.argv[3];
-  const child = cp.spawn(process.execPath, [self, 'grandchild', marker], {stdio: 'ignore'});
+  const child = cp.spawn(process.execPath, [self, 'grandchild', marker], {windowsHide:true,stdio: 'ignore'});
   child.unref();
   const timer = setInterval(() => {
     if (fs.existsSync(marker)) {
@@ -49,17 +49,21 @@ if (mode === 'args') {
   const collect = p => new Promise((resolve,reject)=>{let out='',err='';p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>err+=x);p.on('error',reject);p.on('close',(code,signal)=>resolve({code,signal,out,err}));});
   (async()=>{
     const expected=['', 'a b', 'quote"inside', 'trail\\', '混合'];
-    const p=cp.spawn(supervisor,['--tray=false','--cwd',work,'--timeout','10s','--',launcher,process.execPath,self,'args',launcher,...expected],{stdio:['pipe','pipe','pipe']});
+    const p=cp.spawn(supervisor,['--tray=false','--cwd',work,'--timeout','10s','--',launcher,process.execPath,self,'args',launcher,...expected],{windowsHide:true,stdio:['pipe','pipe','pipe']});
     p.stdin.end('stdin-marker');
     const result=await collect(p); assert.equal(result.code,77); assert.equal(result.err,'stderr-marker'); const record=JSON.parse(result.out); assert.equal(path.resolve(record.cwd),work); assert.deepEqual(record.args,expected); assert.equal(record.input,'stdin-marker'); console.log('argument/cwd/streams/exit: OK');
     const parent = name(launcher);
     if (process.env.NXVM_DESKTOP_LAUNCHER) assert.match(parent, /^nxvm-probe-/);
     assert.match(record.desktop, /^nxvm-probe-/);
     assert.notEqual(parent, record.desktop);
+    const inherited = cp.execFileSync(supervisor, ['--tray=false','--timeout','10s','--',launcher,'--desktop-name'],
+      {windowsHide:true,encoding:'utf8'}).trim();
+    assert.equal(inherited, parent);
+    console.log('supervised desktop', inherited, 'nested desktop', record.desktop);
     for(const test of ['timeout','direct-exit','supervisor-killed']) {
       const marker=path.join(work,test+'.pid');
       const args=['--tray=false','--timeout',test==='timeout'?'2s':'20s','--',launcher,process.execPath,self,'child',marker,test==='direct-exit'?'exit':'wait'];
-      const run=cp.spawn(supervisor,args,{stdio:['ignore','pipe','pipe']});
+      const run=cp.spawn(supervisor,args,{windowsHide:true,stdio:['ignore','pipe','pipe']});
       const done=collect(run); let pid;
       try {pid=await waitPid(marker); if(test==='supervisor-killed') run.kill(); const outcome=await done; if(test==='timeout') assert.equal(outcome.code,124); if(test==='direct-exit') assert.equal(outcome.code,0); await waitDead(pid); console.log(test+': OK');}
       finally {if(run.exitCode===null)run.kill(); await done; if(pid && alive(pid))try{process.kill(pid);}catch{}}

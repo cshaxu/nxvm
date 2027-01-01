@@ -81,10 +81,6 @@ add_custom_target(shared-ibmpc-machine-tests DEPENDS ${IBMPC_MACHINE_CASES} ${SH
 
 # Host harnesses launch Windows products or select the binding.
 set(host_sources backend/setup/session_ini.c)
-add_test(NAME ibmpc-machine.test-types-boundary COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_ROOTS=${CMAKE_CURRENT_LIST_DIR}"
-    "-DTEST_HOST_SOURCES=${host_sources}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../verify_types_boundary.cmake")
 add_test(NAME ibmpc-machine.test-ownership COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" "-DTEST_LAYER=ibmpc-machine"
     "-DTEST_HOST_SOURCES=${host_sources}"
@@ -96,11 +92,10 @@ add_test(NAME ibmpc-machine.corpus COMMAND "${CMAKE_COMMAND}"
 add_test(NAME ibmpc-machine.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
 set_tests_properties(
-    ibmpc-machine.test-types-boundary
     ibmpc-machine.test-ownership
     ibmpc-machine.manifest
     ibmpc-machine.corpus
     ibmpc-machine.test-manifest
     PROPERTIES LABELS "unit;ibmpc-machine" TIMEOUT 30)
 
-shared_verify_test_links(ibmpc-machine)
+lib_test_verify_registration(ibmpc-machine)

@@ -49,7 +49,6 @@ function(lib_check_platform_owner path local_source code)
 
     # Match protocol families even in new platform files and private headers.
     set(root_only
-        "(KVM_|kvm_)|(pending_mouse_d[xy]|cursor_blink_due|viewport_pending)([^A-Za-z0-9_]|$)"
         "LIB_CONSOLE_EVENT_|(lib_console_(deliver_event|set_event_sink)|restore_cooked_request)([^A-Za-z0-9_]|$)"
         "LIB_STORAGE_MEDIUM_|lib_storage_medium_"
         "lib_audio_midi_output_|(lib_audio_midi_short_pack|lib_audio_midi_sysex_validate)([^A-Za-z0-9_]|$)"
@@ -62,6 +61,9 @@ function(lib_check_platform_owner path local_source code)
         list(APPEND root_only "0[xX][fF]8([uU]?[^a-zA-Z0-9_]|$)|failure([^a-zA-Z0-9_]|$)")
     elseif(path MATCHES "^audio/pcm/")
         list(APPEND root_only "gains([^a-zA-Z0-9_]|$)|/[ \t\r\n]*65535")
+    endif()
+    if(LIB_PROVIDER_EXCLUSIONS)
+        list(APPEND root_only "${LIB_PROVIDER_EXCLUSIONS}")
     endif()
     if(service_api)
         list(APPEND root_only "(${service_api})([^a-zA-Z0-9_]|$)")

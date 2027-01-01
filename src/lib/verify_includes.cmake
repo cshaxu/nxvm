@@ -9,7 +9,8 @@ function(lib_includes file output)
     endif()
     # Include address-taking and aliases, not only direct calls.
     string(REGEX REPLACE "\\\\\r?\n" "" source "${source}")
-    if(ARGC GREATER 3 OR source MATCHES "lib_console_write_text_frame|kvm_base_frame_exchange_publish")
+    if(ARGC GREATER 3 OR source MATCHES "lib_console_write_text_frame|_base_frame_exchange_publish" OR
+       (DEFINED shared_publish_symbol AND source MATCHES "${shared_publish_symbol}"))
         lib_c_tokens(tokens "${source}")
         if(ARGC GREATER 3)
             set(${ARGV3} "${tokens}" PARENT_SCOPE)
@@ -20,7 +21,11 @@ function(lib_includes file output)
            NOT file MATCHES "^test/lib/(console|console-broker)/.+[.]c$")
             lib_reject("Unauthorized Console frame writer: ${file}")
         endif()
-        if(tokens MATCHES "(^|[^A-Za-z0-9_])kvm_base_frame_exchange_publish([^A-Za-z0-9_]|$)" AND
+        if(NOT DEFINED shared_publish_symbol AND tokens MATCHES "_base_frame_exchange_publish([^A-Za-z0-9_]|$)")
+            lib_reject("Untyped frame publication: ${file}")
+        endif()
+        if(DEFINED shared_publish_symbol AND
+           tokens MATCHES "(^|[^A-Za-z0-9_])${shared_publish_symbol}([^A-Za-z0-9_]|$)" AND
            (NOT DEFINED shared_publisher OR NOT file MATCHES "${shared_publisher}") AND
            (NOT DEFINED shared_publication_test OR NOT file MATCHES "${shared_publication_test}"))
             lib_reject("Untyped frame publication: ${file}")

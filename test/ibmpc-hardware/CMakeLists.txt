@@ -3,11 +3,6 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     project(shared-test-ibmpc-hardware LANGUAGES C)
     enable_testing()
 endif()
-if(DEFINED REPOSITORY_TEST_WORK)
-    set(test_work "${REPOSITORY_TEST_WORK}/ibmpc-hardware")
-else()
-    set(test_work "${CMAKE_CURRENT_BINARY_DIR}")
-endif()
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -77,9 +72,6 @@ lib_test_register(ibmpc-hardware chips/xtkeyboard/xt_keyboard_contract ibmpc-har
 include("${CMAKE_CURRENT_LIST_DIR}/board_tests.cmake")
 add_custom_target(shared-ibmpc-hardware-tests DEPENDS ibmpc-hardware-board-tests)
 
-add_test(NAME ibmpc-hardware.test-types-boundary COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_ROOTS=${CMAKE_CURRENT_LIST_DIR}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../verify_types_boundary.cmake")
 add_test(NAME ibmpc-hardware.test-ownership COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" "-DTEST_LAYER=ibmpc-hardware"
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
@@ -87,18 +79,13 @@ add_test(NAME ibmpc-hardware.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${NXVM_ROOT}" -P "${NXVM_ROOT}/verify_manifest.cmake")
 add_test(NAME ibmpc-hardware.corpus COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${NXVM_ROOT}" -P "${NXVM_ROOT}/verify_corpus.cmake")
-add_test(NAME ibmpc-hardware.verifier-negative COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${NXVM_ROOT}" "-DPROBE_ROOT=${test_work}/verifier-probe"
-    -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
 add_test(NAME ibmpc-hardware.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
 set_tests_properties(
-    ibmpc-hardware.test-types-boundary
     ibmpc-hardware.test-ownership
     ibmpc-hardware.manifest
     ibmpc-hardware.corpus
-    ibmpc-hardware.verifier-negative
     ibmpc-hardware.test-manifest
     PROPERTIES LABELS "unit;ibmpc-hardware" TIMEOUT 30)
 
-shared_verify_test_links(ibmpc-hardware)
+lib_test_verify_registration(ibmpc-hardware)

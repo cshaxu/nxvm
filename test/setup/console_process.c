@@ -1,3 +1,4 @@
+#include "test/setup/private_console_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "test/setup/console_process_interface.h"
@@ -111,15 +112,10 @@ lib_bool test_console_close(test_console_child *child)
 lib_bool test_console_open(test_console_child *child,
     const char *executable, const char *directory)
 {
-    STARTUPINFOA startup = {0};
     DWORD begin;
 
-    startup.cb = sizeof(startup);
-    startup.dwFlags = STARTF_USESHOWWINDOW;
-    startup.wShowWindow = SW_HIDE;
     child->input = child->output = INVALID_HANDLE_VALUE;
-    if (!CreateProcessA(executable, LIB_NULL, LIB_NULL, LIB_NULL, FALSE,
-            CREATE_NEW_CONSOLE, LIB_NULL, directory, &startup, &child->process))
+    if (!test_private_console_child(executable, directory, &child->process))
         return LIB_FALSE;
     for (lib_size index = 0u; index < 3u; ++index) {
         DWORD mode;

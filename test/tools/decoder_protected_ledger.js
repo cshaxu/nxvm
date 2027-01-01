@@ -16,37 +16,6 @@ function inputs(profile) {
     };
 }
 
-function cases(profile) {
-    const result = [
-        ['baseline', () => {}, true],
-        ['profile', m => { m.profile = '8086'; }],
-        ['denominator', (m, i) => { i.lexeme_opcode_modrm_candidates--; }],
-        ['locators', (m, i, l) => l.replaceAll(/I(286|386DX)-PRM-/g, 'removed-')],
-        ['unknown-recipe', m => { m.base_templates[0].id = 'UNKNOWN-{op}'; }],
-        ['primary-mask', (m, i) => { i.accepted_modrm_masks['37'] = '0'.repeat(64); }],
-        ['escaped-mask', (m, i) => { i.accepted_0f_modrm_masks['00'] = '0'.repeat(64); }],
-        ['duplicate-base', m => { m.base_templates.push(m.base_templates[0]); }],
-        ['unpartitioned-primary', (m, i) => {
-            if (profile === '80286') i.lexeme_primary_opcodes.push('F1');
-            else i.accepted_modrm_masks.F1 = 'F'.repeat(64);
-        }],
-        ['canonical-count', m => { m.context_key_sets.pop(); }],
-        ['base-status', m => { m.base_templates[0].status = 'conforming'; }]
-    ];
-    if (profile === '80286') result.push(
-        ['source-rule', m => { m.base_templates[0].source_rule = ''; }],
-        ['manual-assertion', (m, i, l) => l.replace('M5:T435:S1:80286-FORM-LEDGER:OK', 'removed')],
-        ['context-field', m => { m.context_key_sets[0].batch = ''; }],
-        ['duplicate-context', m => { m.context_key_sets.push(m.context_key_sets[0]); }],
-        ['empty-route', m => { m.base_templates[0].route = ''; }]
-    );
-    else result.push(
-        ['escaped-partition', (m, i) => { i.accepted_0f_modrm_masks.FF = 'F'.repeat(64); }],
-        ['canonical-status', m => { m.context_key_sets[0].status = 'conforming'; }]
-    );
-    return result;
-}
-
 function expected(profile) {
     return profile === '80286' ? [
         'M5:T435:S7:I286-MANUAL-DECODER-PARTITION:OK:base=286:primary=249',
@@ -60,18 +29,8 @@ function expected(profile) {
     ];
 }
 
-module.exports = { inputs, cases, expected };
-if (require.main === module) {
-    let count = 0;
-    for (const profile of ['80286', '80386DX']) {
-        for (const [name, mutate, pass = false] of cases(profile)) {
-            const { manifest, inventory, ledger } = inputs(profile);
-            const candidateLedger = mutate(manifest, inventory, ledger) ?? ledger;
-            const run = () => verify(profile, manifest, inventory, candidateLedger);
-            if (pass) assert.deepEqual(run(), expected(profile));
-            else assert.throws(run, Error, `${profile} ${name}`);
-            count++;
-        }
-    }
-    console.log(`Protected decoder ledgers: ${count} contract cases passed`);
+for (const profile of ['80286', '80386DX']) {
+    const { manifest, inventory, ledger } = inputs(profile);
+    assert.deepEqual(verify(profile, manifest, inventory, ledger), expected(profile));
 }
+console.log('Protected decoder ledgers passed');

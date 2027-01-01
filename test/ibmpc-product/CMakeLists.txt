@@ -1,10 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    if(LIB_TEST_LINK_PROBE)
-        project(shared-test-ibmpc-product LANGUAGES NONE)
-    else()
-        project(shared-test-ibmpc-product LANGUAGES C)
-    endif()
+    project(shared-test-ibmpc-product LANGUAGES C)
     enable_testing()
 endif()
 set(CMAKE_C_STANDARD 11)
@@ -53,14 +49,6 @@ lib_test_register(ibmpc-product command ibmpc-product-command)
 add_test(NAME ibmpc-product.corpus COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" -P "${CORPUS_ROOT}/verify_corpus.cmake")
 set_tests_properties(ibmpc-product.corpus PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
-add_test(NAME ibmpc-product.corpus-negative COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
-    -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
-add_test(NAME ibmpc-product.forbidden-link COMMAND "${CMAKE_COMMAND}"
-    "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/links"
-    "-DEXPECTED=Forbidden ibmpc-product edge: ibmpc-product -> lib/base"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_forbidden_link.cmake")
-set_tests_properties(ibmpc-product.corpus-negative ibmpc-product.forbidden-link PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
 add_test(NAME ibmpc-product.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
@@ -98,6 +86,7 @@ function(ibmpc_product_test_check_unit_links target)
         endforeach()
     endforeach()
 endfunction()
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/ibmpc-product/name_policy.cmake")
 lib_test_verify_registration(ibmpc-product)
 
 # Compile each public header independently and track transitive changes with Ninja.

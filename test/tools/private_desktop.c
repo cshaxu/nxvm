@@ -1,13 +1,12 @@
 /* Run a real console/window probe off the interactive desktop. The outer
  * headless-run job owns the deadline and process tree. No desktop switch. */
-#include <windows.h>
+#include "../setup/private_console_interface.h"
 #include <stdio.h>
 #include <wchar.h>
 
 int wmain(int argc, wchar_t **argv)
 {
     wchar_t name[96];
-    STARTUPINFOW startup = {0};
     PROCESS_INFORMATION child;
     DWORD status = 1;
     HDESK desktop;
@@ -31,20 +30,13 @@ int wmain(int argc, wchar_t **argv)
         command += wcscspn(command, L" \t");
     }
     command += wcsspn(command, L" \t");
-    swprintf(name, 96, L"nxvm-probe-%lu-%llu", GetCurrentProcessId(), GetTickCount64());
-    desktop = CreateDesktopW(name, NULL, NULL, 0, GENERIC_ALL, NULL);
+    desktop = test_private_desktop(name);
     if (!desktop) {
         fprintf(stderr, "CreateDesktop failed (%lu)\n", GetLastError());
         return 1;
     }
-    startup.cb = sizeof(startup);
-    startup.lpDesktop = name;
-    startup.dwFlags = STARTF_USESTDHANDLES;
-    startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
-    startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
-    startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
-    if (CreateProcessW(NULL, command, NULL, NULL, TRUE, CREATE_NO_WINDOW,
-            NULL, NULL, &startup, &child)) {
+    BOOL console = argc == 3 && !wcscmp(argv[2], L"--private-console");
+    if (test_private_launch(name, NULL, command, NULL, 0, console, &child)) {
         CloseHandle(child.hThread);
         if (WaitForSingleObject(child.hProcess, INFINITE) != WAIT_OBJECT_0 ||
                 !GetExitCodeProcess(child.hProcess, &status)) status = 1;

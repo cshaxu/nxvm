@@ -14,7 +14,13 @@ function(repository_host_test owner probe name resource lock)
     target_link_libraries(${target} PRIVATE ${ARGN})
     repository_host_test_options(${target})
     add_dependencies(build-platform-integrations ${target})
-    owner_test(platform ${case} ${target})
+    if(resource STREQUAL "console")
+        set(resource desktop)
+        nxvm_private_console_command(command ${target})
+        owner_test(platform ${case} ${command})
+    else()
+        owner_test(platform ${case} ${target})
+    endif()
     owner_properties(${case} PROPERTIES LABELS "integration;platform;${owner};${resource}"
         RESOURCE_LOCK "${lock};interactive" TIMEOUT 30 WORKING_DIRECTORY "${REPOSITORY_TEST_WORK}/host/${target}")
 endfunction()
@@ -24,11 +30,11 @@ add_library(integration-shared-test-broker-display OBJECT
 repository_host_test_options(integration-shared-test-broker-display)
 target_link_libraries(integration-shared-test-broker-display PRIVATE lib-console)
 repository_host_test(lib native_midi_output lib_native_midi_output native_audio native_midi lib-audio-midi)
-repository_host_test(lib console_broker_display lib_console_broker_display desktop native_desktop
+repository_host_test(lib console_broker_display lib_console_broker_display console native_desktop
     integration-shared-test-broker-display lib-console)
-repository_host_test(kvm console_broker_display kvm_console_broker_display desktop native_desktop
+repository_host_test(kvm console_broker_display kvm_console_broker_display console native_desktop
     integration-shared-test-broker-display lib-console-broker kvm-console)
-repository_host_test(kvm kvm_frontend kvm_frontend desktop native_desktop kvm-session lib-console-broker)
+repository_host_test(kvm kvm_frontend kvm_frontend console native_desktop kvm-session lib-console-broker)
 repository_host_test(kvm kvm_window_modal kvm_window_modal desktop native_desktop kvm-window)
 repository_host_test(kvm kvm_window_retirement kvm_window_retirement desktop native_desktop kvm-window)
 lib_window_test_fixture(integration-shared-test-kvm-frontend-smoke desktop)

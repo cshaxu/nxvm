@@ -17,24 +17,21 @@ const requests = partition(names.map(name => ({ name, id, group: 'unit' })), reg
 
 function checkEquivalence() {
     const source = 'ibmpc-product.corpus';
-    const probe = 'ibmpc-product.corpus-negative';
     const selected = [];
     const graphs = new Map(['x64-default', 'x86-default', 'x64-ibmpc-product'].map(id => {
         const cwd = root + '/' + id;
         const properties = [{ name: 'LABELS', value: ['ibmpc-product', 'unit'] },
             { name: 'WORKING_DIRECTORY', value: cwd }];
         const input = '-DCORPUS_ROOT=' + root + (id === 'x64-ibmpc-product' ? '/package' : '/src');
-        selected.push({ id, group: 'unit', name: source }, { id, group: 'unit', name: probe });
+        selected.push({ id, group: 'unit', name: source });
         return [id, new Map([
-            [source, { name: source, properties, command: ['cmake', input, '-P', root + '/verify.cmake'] }],
-            [probe, { name: probe, properties, command: ['cmake', input,
-                '-DPROBE_ROOT=' + cwd + '/corpus-negative', '-P', root + '/negative.cmake'] }]
+            [source, { name: source, properties, command: ['cmake', input, '-P', root + '/verify.cmake'] }]
         ])];
     }));
     const plan = partition(selected, graphs);
     assert.deepEqual(plan.map(t => t.id), ['x64-default', 'x64-ibmpc-product']);
-    assert.deepEqual(plan[0].covers, selected.slice(2, 4));
-    assert.deepEqual(plan[1].expected, [source, probe]);
+    assert.deepEqual(plan[0].covers, selected.slice(1, 2));
+    assert.deepEqual(plan[1].expected, [source]);
 }
 
 function checkSharedBoundaries() {
@@ -44,7 +41,7 @@ function checkSharedBoundaries() {
         const cwd = root + '/' + id;
         const properties = [{ name: 'LABELS', value: ['gate', 'repository'] },
             { name: 'WORKING_DIRECTORY', value: cwd }];
-        const command = ['cmake', '-DTEST_WORK_DIR=' + cwd + '/shared-boundaries', '-P', 'shared_boundaries.cmake'];
+        const command = ['cmake', '-P', 'shared_boundaries.cmake'];
         return [id, new Map([[name, { name, properties, command }]])];
     }));
     assert.deepEqual(partition(selected, plans)[0].covers, selected.slice(1));
@@ -53,12 +50,11 @@ function checkSharedBoundaries() {
 }
 
 function checkGenerated() {
-    for (const name of ['kvm.corpus', 'kvm.test-boundaries', 'kvm.corpus-selftest', 'kvm.test-boundaries-selftest']) {
+    for (const name of ['kvm.corpus', 'kvm.test-boundaries']) {
         const selected = ['x64-default.kvm', 'x86-default.kvm'].map(id => ({ id, name, group: 'unit' }));
         const graphs = new Map(selected.map(({ id }) => {
             const cwd = root + '/' + id;
             const command = ['cmake', '-DKVM_ROOT=' + root];
-            if (name.endsWith('-selftest')) command.push('-DTEST_WORK_DIR=' + cwd);
             command.push('-P', root + '/verify.cmake');
             const properties = [{ name: 'LABELS', value: ['kvm', 'unit'] }, { name: 'WORKING_DIRECTORY', value: cwd }];
             return [id, new Map([[name, { name, properties, command }]])];
@@ -112,7 +108,7 @@ async function check() {
         const id = 'x64-common.' + owner;
         const expected = Array.from({ length: 31 }, (_, i) => owner + '.case-' + i);
         const entries = new Map(expected.map(name => [name, { name, properties: [] }]));
-        const row = { id, owner, group: 'unit', task: id, expected, covers: [], purposes: {} };
+        const row = { id, owner, group: 'unit', task: id, expected, covers: [] };
         const lanes = () => split([row], new Map([[id, entries]])).map(x => x.expected);
         assert.deepEqual(lanes().map(x => x.length), [16, 15]);
         assert.deepEqual(lanes().flat().sort(), [...expected].sort());
@@ -148,7 +144,7 @@ async function check() {
     });
     assert.deepEqual(events, [gate.task, work[0].task, component.task]);
     const desktop = { ...work[0], owner: 'platform', task: 'display', expected: ['kvm.integration/kvm_frontend'] };
-    const suppliers = ['kvm', 'kvm', 'repository'].map((owner, i) => ({ ...gate, owner, task: 'gate-' + i }));
+    const suppliers = ['kvm', 'kvm', 'repository'].map((owner, i) => ({ ...gate, owner, task: 'gate-' + i, expected: [owner === 'repository' ? 'repository.headless-run-behavior' : 'kvm.base'] }));
     let remaining = suppliers.length;
     await schedule([desktop, ...suppliers], 8, async row => {
         if (row.task === desktop.task) assert.equal(remaining, 0);
@@ -158,11 +154,11 @@ async function check() {
         }
     });
     for (const owner of ['x86-core-soft', 'ibmpc-hardware']) {
-        const scan = owner + '.test-types-boundary';
+        const scan = owner + '.test-ownership';
         const vectors = Array.from({ length: 97 }, (_, i) => owner + '.vector-' + i);
         const expected = [...vectors, scan];
         const cases = new Map(expected.map(name => [name, { name, properties: [] }]));
-        const chunks = () => split([{ id, owner, expected, group: 'unit', covers: [], purposes: {}, task: owner }],
+        const chunks = () => split([{ id, owner, expected, group: 'unit', covers: [], task: owner }],
             new Map([[id, cases]])).map(row => row.expected);
         assert.deepEqual(chunks().map(part => part.length), [33, 32, 32, 1]);
         assert.deepEqual(chunks().flat().sort(), [...expected].sort());
@@ -171,7 +167,7 @@ async function check() {
         assert(chunks().some(part => part.includes(scan) && part.includes(vectors[0])));
     }
     const probes = ['x86-core-whp.integration/executor', 'x86-core-whp.integration/machine'];
-    const rows = [{ id, expected: probes, group: 'integration', covers: [], purposes: {}, task: 'whp' }];
+    const rows = [{ id, expected: probes, group: 'integration', covers: [], task: 'whp' }];
     const cases = new Map(probes.map(name => [name, { name, properties: [] }]));
     const slices = () => split(rows, new Map([[id, cases]]));
     assert.deepEqual(slices().map(t => t.expected), [probes]);
@@ -211,18 +207,6 @@ async function check() {
     const ini = 'integration.session-ini-status-smoke';
     assert.deepEqual(resource('my5170', ini), ['my5170:profile']);
     assert.deepEqual(resource('nxvm', ini), [id + ':ini']);
-    const mutations = ['lib.types-layout-selftest', 'emulator.verifier-negative'];
-    const probesByOwner = mutations.map(n => ({ ...rows[0], expected: [n], group: 'unit', owner: n.split('.')[0], task: n }));
-    for (const name of mutations) cases.set(name, { name, properties: [] });
-    const heavy = split(probesByOwner, new Map([[id, cases]]));
-    assert(heavy.every(row => row.locks.includes('cmake-mutations')));
-    let mutating = false;
-    await schedule(heavy, 4, async () => {
-        assert(!mutating);
-        mutating = true;
-        await new Promise(resolve => setImmediate(resolve));
-        mutating = false;
-    });
     const occupied = new Set();
     let active = 0, peak = 0;
     await schedule(work, 4, async row => {

@@ -112,7 +112,7 @@ function spent(file) {
     return require('./publication.js').hash(output) === fs.readFileSync(output + '.sha256', 'utf8');
 }
 
-// Inspect generated negative corpora after their producers exit. Only
+// Inspect graph scratch files after their producers exit. Only
 // the reviewed set of paths and bytes can be removed at S completion.
 function graphs(review, dir = path.join(current, 'graphs')) {
     const entries = [];

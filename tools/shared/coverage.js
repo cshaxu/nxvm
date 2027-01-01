@@ -13,11 +13,6 @@ function check(condition, message) {
 }
 
 const boundaryMarkers = new Map([
-    ['ibmpc-hardware.cpu-bus-boundary-negative', [
-        'CPU/PIC lifecycle and chip boundary: OK', 'baseline and eight orthogonal controls pass',
-        'five negative controls pass', 'four dependency-class controls pass']],
-    ['unit.fdc-boundary-negative', [
-        'FDC-STATE-MACHINE-BOUNDARY:OK', 'DMA-FDC-BOUNDARY:OK', 'baseline and seven negative controls pass']],
     ['x86-core-soft.cpu/instructions-boundary', [
         'CPU host arithmetic boundary: OK', 'CPU decode admission boundary: OK',
         'CPU address/span owner boundary: OK', 'CPU stack frame owner boundary: OK']]
@@ -187,12 +182,13 @@ function layer(id, group) {
     if (target === 'platform') check(group === 'integration', 'Expected platform integration');
     if (group === 'gate') return 'gates';
     if (group === 'integration') return 'L3';
+    if (target === 'repository') return 'foundation';
     if (ab.includes(target)) return 'L0';
     return packages.includes(target) ? 'L1' : 'L2';
 }
 
 function select(graphs, scope) {
-    check(['small', 'integration', 'full', 'l0', 'l1', 'l2', 'l3'].includes(scope), 'Invalid scope');
+    check(['small', 'integration', 'full', 'foundation', 'l0', 'l1', 'l2', 'l3'].includes(scope), 'Invalid scope');
     const selected = [];
     for (const [id, plan] of graphs) {
         for (const [name, group] of plan) {

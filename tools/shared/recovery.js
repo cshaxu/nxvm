@@ -90,8 +90,13 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
     // The launcher changes its invocation ID for every command. Do not
     // expose it to workers or let it invalidate independent invocations.
     delete process.env.CODEX_TOOL_CALL_ID;
+    // This run owns a new receipt directory. Keep the live lease intact for
+    // temp.js, but compare its workspace root across continuations.
+    const environment = { ...process.env };
+    if (environment.NXVM_QUALIFICATION_DIR)
+        environment.NXVM_QUALIFICATION_DIR = path.dirname(environment.NXVM_QUALIFICATION_DIR);
     const system = digest([os.hostname(), os.release(), os.arch(), process.execPath, jobs,
-        Object.entries(process.env).sort(), tools.map(file => [file, hash(file)])]);
+        Object.entries(environment).sort(), tools.map(file => [file, hash(file)])]);
     const ledger = { publication, system, tasks: {} };
     const prior = source && JSON.parse(fs.readFileSync(path.join(source, 'progress.json')));
     if (prior && prior.publication !== publication) throw Error('Different release for continuation');

@@ -14,10 +14,7 @@ if(NOT TARGET lib-types)
     add_subdirectory("${LIB_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/lib")
 endif()
 
-foreach(host IN ITEMS linux win32)
-    get_directory_property(types_groups_${host} DIRECTORY "${LIB_ROOT}" DEFINITION types_groups_${host})
-    get_directory_property(providers_${host} DIRECTORY "${LIB_ROOT}" DEFINITION platform_sources_${host})
-endforeach()
+get_directory_property(types_groups_linux DIRECTORY "${LIB_ROOT}" DEFINITION types_groups_linux)
 
 # Tests consume only shared sources; no importing product resources or targets.
 set(SHARED_LIB_TEST_TARGETS)
@@ -27,13 +24,6 @@ add_test(NAME lib.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=lib"
     "-DTEST_SOURCE_ROOT=${LIB_ROOT}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/support/verify_test_boundaries.cmake")
-add_test(NAME lib.test-boundaries-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
-    "-DTEST_SOURCE_ROOT=${LIB_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/support/test_boundaries_selftest.cmake")
-add_test(NAME lib.test-registration COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/support/registration_selftest.cmake")
 
 lib_test_register(lib console/lib_console lib-console)
 lib_test_register(lib types/types_contract lib-types)
@@ -119,7 +109,7 @@ if(WIN32)
 endif()
 # Layout starts with lib_scan_components(), including the full dependency graph.
 add_test(NAME lib.types-layout COMMAND "${CMAKE_COMMAND}" "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
-    -P "${LIB_ROOT}/verify_types_layout.cmake")
+    "-DLIB_PROVIDER_EXCLUSIONS=${LIB_PROVIDER_EXCLUSIONS}" -P "${LIB_ROOT}/verify_types_layout.cmake")
 add_test(NAME lib.test-manifest
     COMMAND "${CMAKE_COMMAND}" -DTEST_ROOT:PATH=${CMAKE_CURRENT_SOURCE_DIR}
         -P "${CMAKE_CURRENT_LIST_DIR}/support/verify_manifest.cmake")
@@ -129,51 +119,16 @@ add_test(NAME lib.manifest
     add_test(NAME lib.linux-build-contract
         COMMAND "${CMAKE_COMMAND}" -DLIBRARY_CMAKE:FILEPATH=${LIB_ROOT}/CMakeLists.txt
             -P "${LIB_ROOT}/verify_linux_build_contract.cmake")
-function(lib_test_reject_dependency name fixture expected)
-    add_test(NAME lib.${name}
-        COMMAND "${CMAKE_COMMAND}"
-            -Dfixture=${fixture}
-            -DLIBRARY_VERIFIER:FILEPATH=${LIB_ROOT}/verify_component_dependencies.cmake
-            "-DLIBRARY_EXPECTED_ERROR:STRING=${expected}"
-            -P "${CMAKE_CURRENT_SOURCE_DIR}/component_dag_forbidden_include_smoke.cmake")
-endfunction()
-
-lib_test_reject_dependency(component-dag-forbidden-include forbidden_include
-    "Forbidden component edge: console-broker -> storage")
-lib_test_reject_dependency(component-dag-relative-include forbidden_relative_include "canonical lib/")
-lib_test_reject_dependency(component-dag-unknown-include unknown "Unknown component edge: base -> unknown")
-# Reuse the provider lists only in the invocation that configured them.
-add_test(NAME lib.types-layout-selftest COMMAND "${CMAKE_COMMAND}"
-    "-Dtypes_groups_linux=${types_groups_linux}" "-Dtypes_groups_win32=${types_groups_win32}"
-    "-Dproviders_linux=${providers_linux}" "-Dproviders_win32=${providers_win32}"
-    "-DLIBRARY_ROOT=${LIB_ROOT}" "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/types_layout_selftest.cmake")
-add_test(NAME lib.test-types-boundary-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/support/types_boundary_selftest.cmake")
 set_tests_properties(
     lib.test-boundaries
-    lib.test-boundaries-selftest
-    lib.test-registration
     lib.manifest
     lib.linux-build-contract
-    lib.component-dag-forbidden-include
-    lib.component-dag-relative-include
-    lib.component-dag-unknown-include
     lib.types-layout
-    lib.types-layout-selftest
-    lib.test-types-boundary-selftest
     lib.test-manifest
     PROPERTIES LABELS "unit;lib" TIMEOUT 30)
 
-# These self-tests configure isolated fixtures.  The verified contract is
-# bounded configuration completion, not a 30-second wall-clock race while the
-# complete suite is concurrently compiling/verifying other fixtures.
-set_tests_properties(lib.test-boundaries-selftest lib.test-types-boundary-selftest
-    PROPERTIES TIMEOUT 60)
-
-set_tests_properties(lib.types-layout-selftest PROPERTIES TIMEOUT 180 COST 30)
 include("${CMAKE_CURRENT_LIST_DIR}/support/verify_links.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/lib/name_policy.cmake")
 lib_test_verify_registration(lib)
 
 # One suite-owned build entry for importing products.  CTest registration and

@@ -99,9 +99,9 @@ try {
     if (process.env.NXVM_TEST_OUTPUT) {
         const policy = require.resolve('../../tools/shared/temp.js');
         const { execFileSync } = require('node:child_process');
-        assert.equal(execFileSync(process.execPath, [policy], { encoding: 'utf8' }).trim(),
+        assert.equal(execFileSync(process.execPath, [policy], { windowsHide: true, encoding: 'utf8' }).trim(),
             temp.root.replaceAll('\\', '/'));
-        assert.throws(() => execFileSync(process.execPath, [policy], {
+        assert.throws(() => execFileSync(process.execPath, [policy], { windowsHide: true,
             env: { ...process.env, NXVM_TEST_OUTPUT: scratch }, stdio: 'pipe'
         }), /Unowned test output/);
     }

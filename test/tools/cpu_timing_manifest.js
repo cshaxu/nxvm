@@ -1,10 +1,8 @@
 'use strict';
 
-const fs = require('node:fs');
-const path = require('node:path');
 const assert = require('node:assert/strict');
-const { build, catalog, defaultFiles } = require('../../tools/nxvm/cpu_timing_manifest');
-const inputs = () => defaultFiles.map(file => JSON.parse(fs.readFileSync(file, 'utf8')));
+const { build, buildManifests, catalog, defaultFiles, load } = require('../../tools/nxvm/cpu_timing_manifest');
+const inputs = defaultFiles.map(load);
 const cases = [
     ['baseline', () => {}, true],
     ['schema', values => { values[0].schema = 'unknown'; }],
@@ -24,42 +22,29 @@ const cases = [
     ['derived-explicit-override', values => { values[1].status_overrides = [{key_pattern:'.*',status:'missing-test'}]; }, true]
 ];
 
-module.exports = { inputs, cases };
-if (require.main === module) {
-    const scratch = require('../../tools/shared/workspace.js').fixture('timing-contract');
-    try {
-        for (const [name, mutate, pass = false] of cases) {
-            const manifests = inputs();
-            mutate(manifests);
-            const files = manifests.map((manifest, index) => {
-                const file = path.join(scratch, `${index}.json`);
-                fs.writeFileSync(file, JSON.stringify(manifest));
-                return file;
-            });
-            if (!pass) { assert.throws(() => build(files), Error, name); continue; }
-            const records = build(files);
-            assert.equal(records.length, 4906);
-            assert.equal(new Set(records.map(record => record.key_id.toLowerCase())).size, 4906);
-            const output = catalog(records);
-            assert.equal(output, catalog(build(files)), 'Repeated output must be byte stable');
-            const rows = output.split('\r\n').slice(1, -1).map(line =>
-                JSON.parse(line.trim().replace(/^\{/, '[').replace(/\},$/, ']')));
-            assert.deepEqual(rows, records.map(record =>
-                [record.key_id, record.profile, record.level, record.source_rule, record.context]));
-            if (name === 'derived-empty-overrides') {
-                const parentByKey = new Map(records.map(record => [record.key_id, record]));
-                for (const record of records.filter(record => record.profile === '8088')) {
-                    const key = manifests[1].key_prefix_from + record.key_id.slice(manifests[1].key_prefix_to.length);
-                    assert.equal(record.status, parentByKey.get(key).status);
-                }
-            } else if (name === 'derived-explicit-override') {
-                assert(records.filter(record => record.profile === '8088').every(record => record.status === 'missing-test'));
-            } else {
-                assert(records.filter(record => record.profile === '8088').every(record => record.status === ''));
-            }
+for (const [name, mutate, pass = false] of cases) {
+    const manifests = structuredClone(inputs);
+    mutate(manifests);
+    if (!pass) { assert.throws(() => buildManifests(manifests), Error, name); continue; }
+    const records = buildManifests(manifests);
+    assert.equal(records.length, 4906);
+    assert.equal(new Set(records.map(record => record.key_id.toLowerCase())).size, 4906);
+    const output = catalog(records);
+    assert.equal(output, catalog(name === 'baseline' ? build() : buildManifests(manifests)), 'Repeated output must be byte stable');
+    const rows = output.split('\r\n').slice(1, -1).map(line =>
+        JSON.parse(line.trim().replace(/^\{/, '[').replace(/\},$/, ']')));
+    assert.deepEqual(rows, records.map(record =>
+        [record.key_id, record.profile, record.level, record.source_rule, record.context]));
+    if (name === 'derived-empty-overrides') {
+        const parentByKey = new Map(records.map(record => [record.key_id, record]));
+        for (const record of records.filter(record => record.profile === '8088')) {
+            const key = manifests[1].key_prefix_from + record.key_id.slice(manifests[1].key_prefix_to.length);
+            assert.equal(record.status, parentByKey.get(key).status);
         }
-        console.log(`CPU timing manifest: ${cases.length} contract cases passed`);
-    } finally {
-        fs.rmSync(scratch, {recursive:true});
+    } else if (name === 'derived-explicit-override') {
+        assert(records.filter(record => record.profile === '8088').every(record => record.status === 'missing-test'));
+    } else {
+        assert(records.filter(record => record.profile === '8088').every(record => record.status === ''));
     }
 }
+console.log(`CPU timing manifest: ${cases.length} contract cases passed`);

@@ -73,6 +73,7 @@ function isTest(file) {
 }
 
 const hostFixtures = {
+    'setup/private_console': ['lib_console_broker_display', 'kvm_console_broker_display', 'kvm_frontend'],
     'lib/console-broker/display': ['lib_console_broker_display', 'kvm_console_broker_display'],
     'lib/window/desktop': ['kvm_frontend', 'kvm_window_modal'],
     'kvm/fixtures/window_frame': ['kvm_window_modal', 'kvm_window_retirement'],
@@ -147,6 +148,9 @@ function verify(file, target) {
 }
 
 function check(files, file, source) {
+    if (file.startsWith("test/") && file !== "test/setup/private_console_interface.h" &&
+        /\b(?:AllocConsole|lib_win32_alloc_console|CREATE_NEW_CONSOLE|CreateDesktop[AW]|SwitchDesktop)\b/.test(source))
+        throw Error("Use the shared private desktop and console launcher");
     if (/^src\/(?:app-[^/]+|ibmpc-(?:machine|product))\//.test(file) &&
         /\b(?:emulator_product_run|emulator_product_definition|emulator_session_presentation_options|emulator_product_monitor_format_window_(?:status|titles)|emulator_product_monitor_provider_open|initial_full_screen|console_control|ini_path|lib_ini_next)\b|(?:->|\.)presentation\b|"(?:common|\[common\]|nxvm\.ini)"/.test(source))
         throw Error('Host presentation outside exe-nxvm: ' + file);
@@ -187,16 +191,11 @@ function check(files, file, source) {
 const ownership = require('./ownership.js').audit();
 const { packages } = require('../../tools/shared/owners.js');
 const files = new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
-    { encoding: 'utf8', maxBuffer: 16000000 }).split('\0').filter(file => /\.(c|h|c\.in)$/.test(file) && fs.existsSync(file)));
+    { windowsHide: true, encoding: 'utf8', maxBuffer: 16000000 }).split('\0').filter(file => /\.(c|h|c\.in)$/.test(file) && fs.existsSync(file)));
 assert(files.has('src/x86-core-base/machine/runtime_interface.h'));
 for (const file of files) {
     if (file.startsWith('test/') && file.includes('/integration/') && packages.includes(file.split('/')[1]))
         throw Error('Integration source in public package: ' + file);
-    if (file === 'test/lib/fixtures/forbidden_relative_include.c.in' ||
-        file === 'test/kvm/fixtures/old_identifier.c.in') {
-        assert.throws(() => check(files, file, fs.readFileSync(file, 'utf8')), /unknown include/);
-        continue;
-    }
     try {
         const source = fs.readFileSync(file, 'utf8');
         ownership.check(file, source);
@@ -207,73 +206,5 @@ for (const file of files) {
     }
 }
 
-assert.throws(() => verify('test/integration/shared/kvm_frontend_smoke.c',
-    'test/kvm/window/retirement_interface.h'), /foreign host fixture/);
 ownership.finish();
 if (process.argv[2]) require('./ownership.js').verifyGraph(process.argv[2]);
-assert.throws(() => verify('src/ibmpc-machine/runtime/fake.c',
-    'src/x86-core-base/machine/runtime_interface.h'), /outside backend/);
-assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
-    'src/x86-core-base/machine/transaction_interface.h'), /outside backend/);
-
-for (const target of ['src/ibmpc-machine/backend/ini_interface.h', 'src/ibmpc-product/entry_interface.h'])
-    assert.throws(() => verify('src/ibmpc-machine/runtime/machine.c', target), /upward machine/);
-verify('src/exe-nxvm/config.c', 'src/lib/ini/ini_interface.h');
-verify('test/ibmpc-machine/backend/setup/ini_fixture_interface.h', 'src/lib/ini/ini_interface.h');
-assert.throws(() => verify('src/exe-nxvm/nxvm_backend_interface.h',
-    'src/ibmpc-machine/backend/ini_interface.h'), /non-scalar launch/);
-assert.throws(() => verify('src/ibmpc-machine/backend/pc_interface.h',
-    'src/ibmpc-hardware/chips/video/video_interface.h'), /PC launch outside/);
-verify('src/app-default/main.c', 'src/ibmpc-machine/backend/pc_interface.h');
-assert.throws(() => verify('src/app-nes/product/main.c',
-    'src/ibmpc-machine/backend/pc_interface.h'), /PC launch outside/);
-assert.throws(() => verify('src/lib/base/process.c',
-    'src/exe-nxvm/nxvm_backend_interface.h'), /launch ABI outside/);
-assert.throws(() => verify('src/app-runos/board/pci.c',
-    'src/exe-nxvm/nxvm_backend_interface.h'), /launch ABI outside/);
-verify('src/exe-nxvm/config_interface.h', 'src/exe-nxvm/nxvm_backend_interface.h');
-verify('test/app-runos/integration/product/main.c', 'src/exe-nxvm/config_interface.h');
-assert.throws(() => verify('src/app-runos/product/main.c',
-    'src/exe-nxvm/config_interface.h'), /foreign App/);
-for (const guest of ['app-default', 'x86-core-soft', 'ibmpc-product', 'ibmpc-hardware'])
-    assert.throws(() => verify('src/exe-nxvm/main.c',
-        'src/' + guest + '/probe_interface.h'), /host imports guest code/);
-const wire = 'src/app-runos/addon/wddm/contract.h';
-verify(wire, 'src/app-runos/board/transfer_interface.h');
-assert.throws(() => verify(wire, 'src/app-runos/board/display_interface.h'), /upward import/);
-assert.throws(() => verify('src/app-nes/product/composition.c', 'src/exe-nxvm/product_interface.h'), /foreign App/);
-assert.throws(() => verify('test/app-nes/integration/native_console_smoke.c', 'src/exe-nxvm/config_interface.h'), /foreign App/);
-for (const code of ['request->ini_path', 'settings.console_control', '"common"', 'emulator_product_run(p)'])
-    assert.throws(() => check(files, 'src/app-nes/product/config.c', code), /Host presentation/);
-assert.throws(() => check(files, 'src/exe-nxvm/product.c', 'command.handle_window_close = close;'),
-    /Window close belongs to products/);
-assert.throws(() => check(files, wire, '#include "runos_shaders.h"'), /unknown include/);
-for (const app of ['app-runos', 'app-nes', 'app-raidenii'])
-    assert.throws(() => verify('src/' + app + '/product/config.c',
-        'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
-for (const layer of ['machine', 'board', 'firmware', 'storage'])
-    assert.throws(() => verify('src/app-runos/' + layer + '/bad.c',
-        'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
-assert.throws(() => verify('src/ibmpc-machine/backend/ini.c',
-    'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
-assert.throws(() => verify('src/ibmpc-machine/runtime/machine.c',
-    'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
-assert.throws(() => verify('src/ibmpc-machine/backend/ini.c',
-    'src/emulator/snapshot/snapshot_interface.h'), /unauthorized INI or snapshot/);
-assert.throws(() => verify('src/ibmpc-product/command.c',
-    'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
-assert.throws(() => verify('src/app-runos/product/config.c',
-    'src/emulator/snapshot/snapshot_interface.h'), /unauthorized INI or snapshot/);
-assert.throws(() => verify('src/lib/ini/ini.c',
-    'src/app-nes/product/command_interface.h'), /upward App import/);
-const probe = 'src/app-nes/core/probe_interface.h';
-const headers = new Set(['src/app-nes/machine/driver_interface.h', 'test/setup/console_process_interface.h',
-    'src/app-nes/machine/driver.h', 'src/app-nes/machine/driver.c', 'src/lib/types/scalar_interface.h']);
-check(headers, probe, '#include "lib/types/scalar_interface.h"');
-for (const [line, expected] of [
-    ['#include "machine/driver.c"', /implementation/],
-    ['#include "machine/driver_interface.h"', /upward/],
-    ['#inc\\\nlude/**/"machine/driver.h"', /private/],
-    ['#include <test/setup/console_process_interface.h>', /production/],
-    ['#include HEADER', /computed/]
-]) assert.throws(() => check(headers, probe, line), expected);

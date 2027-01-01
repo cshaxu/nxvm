@@ -16,7 +16,9 @@ function desktop() {
 
 module.exports = { desktop };
 if (require.main === module) {
-    const child = spawnSync(desktop(), process.argv.slice(2), { stdio: 'inherit', windowsHide: true });
+    const args = process.argv.slice(2);
+    if (args[0] === 'node') args[0] = process.execPath;
+    const child = spawnSync(desktop(), args, { stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true });
     if (child.error) throw child.error;
     process.exitCode = child.status ?? 1;
 }

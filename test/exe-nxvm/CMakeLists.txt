@@ -40,3 +40,6 @@ set_tests_properties(exe-nxvm.services PROPERTIES LABELS "exe-nxvm;unit" TIMEOUT
 
 add_custom_target(shared-exe-nxvm-tests DEPENDS
     exe-nxvm exe-nxvm-test-config exe-nxvm-test-presentation)
+
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
+lib_test_verify_registration(exe-nxvm)

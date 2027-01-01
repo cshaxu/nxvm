@@ -1,5 +1,16 @@
 cmake_minimum_required(VERSION 3.23)
 
+macro(kvm_test_fixtures)
+    lib_test_fixture(../lib/window/capture_interface.h lib/window "window/kvm_window_capture_contract_smoke[.]c$")
+    lib_test_fixture(../lib/window/keyboard_interface.h lib/window "window/(window_keyboard_lifetime|kvm_input_admission)_smoke[.]c$")
+    lib_test_fixture(../lib/window/retirement_interface.h lib/window "window/retirement[.]c$")
+    lib_test_fixture(fixtures/keyboard_capture_interface.h base "(console/console|window/window)_keyboard_lifetime_smoke[.]c$")
+    lib_test_fixture(fixtures/window_frame_interface.h window "window/")
+    lib_test_fixture(fixtures/console_frame_interface.h console "console/")
+    lib_test_fixture(window/retirement_interface.h window "window/retirement[.]c$")
+    lib_test_fixture(../lib/fixtures/lifetime_interface.h lib/types "console/kvm_shutdown_failure_smoke[.]c$")
+endmacro()
+
 function(kvm_test_check_assertions relative includes tokens)
     if(relative MATCHES "^(console|window)/")
         set(leaf "${CMAKE_MATCH_1}")

@@ -22,9 +22,8 @@ add_test(NAME repository.decoder-protected-ledger
     COMMAND node "${CMAKE_CURRENT_SOURCE_DIR}/decoder_protected_ledger.js")
 set_tests_properties(repository.decoder-protected-ledger PROPERTIES LABELS "gate;repository" TIMEOUT 30)
 add_test(NAME repository.cpu-timing-manifest
-    COMMAND node "${CMAKE_CURRENT_SOURCE_DIR}/cpu_timing_manifest.js"
-        "${CMAKE_CURRENT_BINARY_DIR}")
-set_tests_properties(repository.cpu-timing-manifest PROPERTIES LABELS "gate;repository" TIMEOUT 30)
+    COMMAND node "${CMAKE_CURRENT_SOURCE_DIR}/cpu_timing_manifest.js")
+set_tests_properties(repository.cpu-timing-manifest PROPERTIES LABELS "unit;repository" TIMEOUT 30)
 if(REPOSITORY_BUILD_MYOB300)
     owner_test(myob300 repository.myob300-desktop-data node "${CMAKE_CURRENT_SOURCE_DIR}/myob300_desktop_data.js")
     owner_properties(repository.myob300-desktop-data PROPERTIES LABELS "unit;myob300" TIMEOUT 30)
@@ -49,7 +48,7 @@ if(WIN32 AND PROJECT_ARTIFACT_ARCHITECTURE STREQUAL "x64" AND CMAKE_GENERATOR ST
             "-DCC=${CMAKE_C_COMPILER}" "-DNINJA=${CMAKE_MAKE_PROGRAM}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/machine_provider.cmake")
     set_tests_properties(repository.machine-provider-conflict PROPERTIES
-        LABELS "gate;repository" TIMEOUT 90)
+        LABELS "unit;repository" TIMEOUT 90)
 endif()
 
 if(WIN32)
@@ -75,9 +74,8 @@ if(WIN32 AND REPOSITORY_ENABLE_HEADLESS_RUN_TESTS)
 endif()
 
 add_test(NAME repository.shared-boundaries COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${REPOSITORY_TEST_WORK}/shared-boundaries"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/shared_boundaries.cmake")
-set_tests_properties(repository.shared-boundaries PROPERTIES LABELS "unit;repository" TIMEOUT 90)
+set_tests_properties(repository.shared-boundaries PROPERTIES LABELS "gate;repository" TIMEOUT 90)
 
 if(WIN32)
     foreach(gate IN ITEMS coverage publication handoff impact application owners)

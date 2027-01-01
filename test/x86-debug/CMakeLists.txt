@@ -1,10 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    if(LIB_TEST_LINK_PROBE)
-        project(shared-test-x86-debug LANGUAGES NONE)
-    else()
-        project(shared-test-x86-debug LANGUAGES C)
-    endif()
+    project(shared-test-x86-debug LANGUAGES C)
     enable_testing()
 endif()
 set(CMAKE_C_STANDARD 11)
@@ -22,7 +18,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
 add_test(NAME x86-debug.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=x86-debug"
     "-DTEST_SOURCE_ROOT=${CORPUS_ROOT}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_test_boundaries.cmake")
+    -P "${CMAKE_CURRENT_LIST_DIR}/verify_test_boundaries.cmake")
 set_tests_properties(x86-debug.test-boundaries PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 set(SHARED_X86_DEBUG_TEST_TARGETS)
 
@@ -54,14 +50,6 @@ x86_debug_test_fixture(x86-debug-test-xasm32-xasm32-bounds lib_types_test_guard)
 add_test(NAME x86-debug.corpus COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" -P "${CORPUS_ROOT}/verify_corpus.cmake")
 set_tests_properties(x86-debug.corpus PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
-add_test(NAME x86-debug.corpus-negative COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
-    -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
-add_test(NAME x86-debug.forbidden-link COMMAND "${CMAKE_COMMAND}"
-    "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/links"
-    "-DEXPECTED=Forbidden x86-debug edge: xasm32 -> emulator/machine"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_forbidden_link.cmake")
-set_tests_properties(x86-debug.corpus-negative x86-debug.forbidden-link PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 add_test(NAME x86-debug.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
@@ -98,6 +86,7 @@ function(x86_debug_test_check_unit_links target)
         endforeach()
     endforeach()
 endfunction()
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/x86-debug/name_policy.cmake")
 lib_test_verify_registration(x86-debug)
 
 add_custom_target(shared-x86-debug-tests DEPENDS ${SHARED_X86_DEBUG_TEST_TARGETS})

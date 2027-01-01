@@ -6,7 +6,6 @@
 #include "lib/types/os_sync_interface.h"
 #include "lib/types/os_window_interface.h"
 #include "lib/types/os_process_interface.h"
-#include "lib/types/os_console_interface.h"
 static lib_win32_handle lib_window_win32_test_entered, lib_window_win32_test_exited, lib_window_win32_test_done, lib_window_win32_test_guard;
 static lib_win32_hwnd lib_window_win32_test_captured;
 static lib_win32_wndproc lib_window_win32_test_original;
@@ -40,14 +39,6 @@ static void lib_window_win32_test_send_checked(lib_win32_uint message, lib_win32
     lib_win32_dword_ptr result;
     lib_test_assert(lib_win32_send_message_timeout_w(lib_window_win32_test_target,message,value,0,
         LIB_WIN32_SMTO_ABORT_IF_HUNG,3000,&result));
-}
-
-void lib_window_test_desktop_console(lib_bool create)
-{
-    if (create) {
-        (void)lib_win32_free_console();
-        lib_test_assert(lib_win32_alloc_console());
-    } else lib_test_assert(lib_win32_free_console());
 }
 
 void lib_window_test_desktop_locate(void)

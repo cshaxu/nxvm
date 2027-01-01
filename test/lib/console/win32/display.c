@@ -72,8 +72,6 @@ static lib_win32_handle LIB_WIN32_WINAPI lib_console_win32_test_start_reader(lib
     if (lib_console_test_display_probe.fail_reader) { lib_console_test_display_probe.fail_reader = 0; return LIB_NULL; }
     return lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_TRUE, LIB_NULL);
 }
-static void lib_console_win32_test_hide_owned_console(void)
-{ lib_win32_show_window(lib_win32_get_console_window(), LIB_WIN32_SW_HIDE); }
 #undef lib_win32_create_console_screen_buffer
 #define lib_win32_create_console_screen_buffer lib_console_win32_test_allocate_screen
 #undef lib_win32_set_console_active_screen_buffer
@@ -391,14 +389,6 @@ void lib_console_test_display_end_input(lib_console_backend *backend, lib_consol
 {
     lib_console_set_event_sink(old, LIB_NULL, LIB_NULL);
     lib_console_win32_test_expect_clean_input(backend->input);
-}
-
-void lib_console_test_display_open(void)
-{
-    /* FreeConsole only detaches this test process, never its parent. */
-    (void)lib_win32_free_console(); /* An attached pseudoconsole need not have an lib_win32_hwnd. */
-    lib_test_assert(lib_win32_alloc_console());
-    lib_console_win32_test_hide_owned_console();
 }
 
 lib_u32 lib_console_test_display_handle_count(void)

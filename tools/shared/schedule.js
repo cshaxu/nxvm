@@ -1,16 +1,12 @@
 'use strict';
 
-const { independent, mutations } = require('./owners.js');
+const { independent } = require('./owners.js');
 
 // CTest owns ordering within a suite. Keep consumers and producers of
 // generated timing results in the same invocation.
 function resources(row, test) {
     const name = test.name;
     const locks = new Set();
-    // These two child-process loops overlapped almost to the Emulator
-    // deadline in S12. Start them early and avoid stacking them.
-    if (name === 'lib.types-layout-selftest' || name === 'emulator.verifier-negative')
-        locks.add('cmake-mutations');
     for (const key of test.properties.find(p => p.name === 'RESOURCE_LOCK')?.value || [])
         locks.add(key === 'native_desktop' ? 'desktop' : key);
     // Portable probes address their own child on a per-process desktop.
@@ -44,8 +40,7 @@ function resources(row, test) {
 // group a native interaction, a ROM session or a linked fixture here.
 function laneKey(row, name, locks) {
     if (row.group === 'unit' && row.owner !== 'repository') {
-        if (mutations.has(name)) return name;
-        if (name === 'x86-core-soft.test-types-boundary' || name === 'ibmpc-hardware.test-types-boundary')
+        if (name === 'x86-core-soft.test-ownership' || name === 'ibmpc-hardware.test-ownership')
             return name;
         return 'unit:' + locks.join(',');
     }
@@ -98,9 +93,8 @@ function split(requests, registrations, isolated = false) {
             for (const expected of batches) {
                 const locks = [...new Set(expected.flatMap(n => resources(row, tests.get(n))))];
                 const covers = row.covers.filter(c => expected.includes(c.name));
-                const purposes = Object.fromEntries(expected.map(n => [n, row.purposes[n]]));
                 const task = row.task + '-' + parts.length;
-                const part = { ...row, expected, covers, purposes, locks, task };
+                const part = { ...row, expected, covers, locks, task };
                 if (independent(part, tests)) part.capacity = expected.length;
                 parts.push(part);
             }
@@ -120,7 +114,6 @@ function priority(row, suppliers) {
         if (row.expected[0].endsWith('/desktop')) return 10;
     }
     if (row.budget) return 8;
-    if (row.locks.includes('cmake-mutations')) return 6;
     if (row.group === 'gate') return 4;
     if (row.group === 'unit') {
         if (row.owner === 'repository') return 7;
@@ -142,10 +135,10 @@ async function schedule(requests, slots, execute) {
     const suppliers = new Set();
     const queue = requests.map(row => {
         const needs = [];
-        // These Git simulations operate solely inside disposable repositories.
-        // They still block acceptance, but supply no runtime fixture.
-        const prerequisite = row.group === 'unit' && !(row.owner === 'repository' &&
-            row.expected.every(name => name === 'repository.handoff' || name === 'repository.impact'));
+        // Foundation simulations have private inputs. Only isolation and
+        // supervisor checks must finish before starting integration work.
+        const prerequisite = row.group === 'unit' && (row.owner !== 'repository' ||
+            row.expected.some(name => name === 'repository.coverage' || name === 'repository.headless-run-behavior'));
         if (prerequisite) pending.set(row.owner, (pending.get(row.owner) || 0) + 1);
         if (row.group === 'integration') {
             needs.push('repository', row.owner);

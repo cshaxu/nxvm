@@ -3,7 +3,6 @@
 
 #include "lib/window/window_interface.h"
 
-void lib_window_test_desktop_console(lib_bool create);
 void lib_window_test_desktop_locate(void);
 void lib_window_test_desktop_sample_capture(void);
 lib_bool lib_window_test_desktop_captured(void);

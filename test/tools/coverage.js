@@ -40,9 +40,12 @@ for (const ids of [['unknown'], ['mynes', 'app-nes'], ['all', 'exe-nxvm']])
     assert.throws(() => products(ids));
 assert.throws(() => select(new Map([['x64-default.lib', plan]]), 'full'), /requires unit/);
 const layers = new Map([['x64-default.lib', parse(unit)], ['x64-default.x86-core-base', parse(unit)], ['x64-default.platform', parse(real)], ['x64-default.host', plan],
-    ['x64-default.repository', new Map([[unit.name, 'unit']])]]);
-const separate = ['l0', 'l1', 'l2', 'l3'].map(scope => select(layers, scope));
-assert.deepEqual(separate.map(rows => rows.length), [2, 1, 1, 2]);
+    ['x64-default.repository', parse(entry('repository.handoff', 'unit'))],
+    ['x64-default.mynes', parse(unit)]]);
+const separate = ['foundation', 'l0', 'l1', 'l2', 'l3'].map(scope => select(layers, scope));
+assert.deepEqual(separate.map(rows => rows.length), [1, 2, 1, 1, 2]);
+assert.equal(separate[0][0].name, 'repository.handoff');
+assert.equal(separate[3][0].id, 'x64-default.mynes');
 assert.deepEqual(separate.flat().map(row => JSON.stringify(row)).sort(),
     select(layers, 'full').filter(row => row.group !== 'gate').map(row => JSON.stringify(row)).sort());
 const { times } = require('../../tools/shared/report.js');
@@ -97,7 +100,7 @@ async function slots(dir) {
     } finally {
         fs.unlinkSync(file);
     }
-    const child = require('node:child_process').spawnSync(process.execPath, ['-e', '']);
+    const child = require('node:child_process').spawnSync(process.execPath, ['-e', ''], { windowsHide: true });
     assert.equal(child.status, 0);
     const pid = String(child.pid);
     fs.writeFileSync(path.join(first, '.lease'), pid, { flag: 'wx' });
@@ -173,11 +176,9 @@ async function isolatedWriters() {
         const original = fs.readFileSync(path.join(dir, 'top.xml'));
         const { readCases } = require('../../tools/shared/coverage.js');
         const log = fs.readFileSync(path.join(dir, 'top.log'), 'utf8');
-        for (const name of ['unit.fdc-boundary-negative', 'ibmpc-hardware.cpu-bus-boundary-negative',
-            'x86-core-soft.cpu/instructions-boundary']) {
-            assert.throws(() => readCases(original.toString().replaceAll('top', name),
-                log.replaceAll('top', name)), /missing (DMA|FDC|CPU)/);
-        }
+        const name = 'x86-core-soft.cpu/instructions-boundary';
+        assert.throws(() => readCases(original.toString().replaceAll('top', name),
+            log.replaceAll('top', name)), /missing CPU/);
         assert.equal(await run('other', 0, other), results[0].value);
         assert.deepEqual(fs.readFileSync(path.join(dir, 'top.xml')), original);
         for (const tree of [graph, other]) assert(!fs.existsSync(path.join(tree, 'Testing')));

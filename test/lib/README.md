@@ -19,9 +19,7 @@ by CMake; Linux fakes test algorithms, not native Linux runtime availability.
 Assertions remain enabled in Release. Scratch files stay in the build directory.
 The shared file cleanup helper belongs to this suite's storage probes.
 
-The two negative source fixtures are flat files in fixtures/. Configure copies
-each into its required source-owner layout under the build directory. Each
-negative test must still match its intended diagnostic, not merely fail.
+The suite checks the actual source graph, test ownership and registered targets.
 Test targets use the complete relative test path; equal Win32/Linux leaf names
 therefore remain distinct targets and working directories.
 
@@ -60,14 +58,15 @@ every terminal host or interactive product scenario.
 
 ## Complete shared suite
 
-Copy only `lib`, `kvm`, `emulator`, `x86-debug` and `ibmpc-product` under both
-`src/` and `test/`. Run from the new repository root without a desktop or audio device.
+The importing repository supplies the comma-separated package names in
+dependency order. Copy both `src/` and `test/` for every selected package.
+For example, with a dependency list in the shell variable `packages`:
 
 ```text
-cmake -G Ninja -S test/lib/support -B build/shared -DCMAKE_BUILD_TYPE=Release
+cmake -G Ninja -S test/lib/support -B build/shared -DCMAKE_BUILD_TYPE=Release -DLIB_TEST_PACKAGES="${packages}"
 cmake --build build/shared --parallel 8
 ctest --test-dir build/shared --parallel 8 --no-tests=error --output-on-failure
 ```
 
 The support directory owns registration and verification scripts. Its
-standalone project composes the five suites without an application target.
+standalone project defaults to Lib alone. Missing selected packages fail configuration.

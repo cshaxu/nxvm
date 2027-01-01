@@ -1,3 +1,4 @@
+#include "../../setup/private_console_interface.h"
 #include "../../lib/window/desktop_interface.h"
 #include "kvm/session/session_interface.h"
 #include "lib/console-broker/console_interface.h"
@@ -70,15 +71,15 @@ static void shared_integration_test_publish(kvm_session *kvm, kvm_base_publisher
     shared_integration_test_barrier(kvm, *kvm_session_get_selection(kvm));
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (!test_private_console(argc, argv)) return 125;
     kvm_session_options options = { .delivery = { .input_sink = shared_integration_test_receive, .failure_sink = shared_integration_test_failure } };
     kvm_session *kvm;
     lib_console_broker *broker;
     kvm_base_publisher text, graphics;
     lib_bool handled;
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &shared_integration_test_ack) == LIB_STATUS_OK);
-    lib_window_test_desktop_console(LIB_TRUE);
     lib_test_assert(kvm_session_create(&options, &kvm) == LIB_STATUS_OK);
     lib_test_assert(*kvm_session_get_selection(kvm) == KVM_TYPES_SESSION_CONSOLE);
     lib_test_assert(kvm_base_publisher_initialize(&text) == LIB_STATUS_OK);
@@ -160,6 +161,5 @@ int main(void)
     lib_test_assert(kvm_session_destroy(kvm) == LIB_STATUS_OK && shared_integration_test_retired == 3);
     kvm_base_publisher_dispose(&graphics);
     lib_base_sync_event_destroy(shared_integration_test_ack);
-    lib_window_test_desktop_console(LIB_FALSE);
     return 0;
 }

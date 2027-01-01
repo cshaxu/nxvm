@@ -333,11 +333,6 @@ function privateRoot(dir, slot, tree) {
 function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations, graph) {
     const root = privateRoot(work, slot, tree);
     const env = { ...process.env, NXVM_DESKTOP_LAUNCHER: desktop(), NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work };
-    // Lib's configure step already scanned real Types and Base providers.
-    // Cached or staged graphs still need the full in-place self-test.
-    delete env.LIB_TEST_CONFIGURED_ROOT;
-    if (expected.includes('lib.types-layout-selftest') && graph.configured)
-        env.LIB_TEST_CONFIGURED_ROOT = path.resolve('src/lib').replaceAll('\\', '/');
     delete env.NXVM_COMMON_BOUNDARIES;
     if (expected.includes('repository.shared-boundaries') && graph.commonBoundaries)
         env.NXVM_COMMON_BOUNDARIES = '1';
@@ -363,11 +358,6 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations, 
     fs.writeFileSync(path.join(dir, 'owners.json'), JSON.stringify(requests));
     const widths = ['x64', 'x86'].filter(width =>
         !app && !layers.length && chosen.some(row => row.id === width + '-default.repository' && row.group === 'gate'));
-    const configured = path.join(dir, 'configured.txt');
-    if (fs.existsSync(configured)) {
-        const roots = new Set(fs.readFileSync(configured, 'utf8').trim().split(/\r?\n/));
-        for (const graph of trees.values()) graph.configured = roots.has(graph.root);
-    }
     for (const row of requests.filter(r => r.expected.includes('repository.shared-boundaries'))) {
         const profile = row.id.split('.')[0];
         trees.get(row.id).commonBoundaries = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product'].every(owner =>
@@ -377,7 +367,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations, 
     let session;
     try {
         const audits = widths.length === 2 ?
-            require('../nxvm/verification_pair.js').joint(trees, requests, registrations) : null;
+            require('../nxvm/verification_pair.js').joint(trees) : null;
         if (audits) fs.writeFileSync(path.join(dir, 'specialized.json'), JSON.stringify(audits));
         async function specialized(request) {
             const { width, i } = request;
@@ -392,7 +382,8 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations, 
                     undefined, { ...process.env, NXVM_JOBS: budget, NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work });
                 const markers = [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
                     /Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred/];
-                if (!i) markers.push(/Verified [1-9]\d* code and script files, 29 scalar probes/);
+                if (!i) markers.push(/Verified [1-9]\d* code and script files/,
+                    /CPU\/PIC lifecycle and chip boundary: OK/, /FDC-STATE-MACHINE-BOUNDARY:OK/, /DMA-FDC-BOUNDARY:OK/);
                 for (const marker of markers)
                     if (!marker.test(log)) throw new Error('Missing audit marker: ' + marker);
             });
