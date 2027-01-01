@@ -24,6 +24,12 @@ with all RunOS integrations and required real guest checks.
 3. Documentation alone requires governance and actual-change review.
   Preserve failure evidence, attributed commits, push and remote checks.
 
+For T44 S29 the owner superseded the earlier RunOS-only limit.
+Use the current shared integration boundary for the cumulative delivery.
+Qualify every selected consumer including integrations. Isolate Shared
+checks and other Apps on private desktops. Keep interactive guest tests
+limited to the RunOS instances owned by this task.
+
 For T12 from S6 the owner explicitly limits integration runs to
 all RunOS integrations even for shared changes. Keep Windows shared
 builds, delivery, units and mandatory checks. Do not claim other

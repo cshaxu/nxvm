@@ -169,7 +169,7 @@ Closed with this planning delivery. T44 remains active.
 | Candidate Proposal | [Graphics qualification](../proposals/m2-glass.md) and [single VP](../proposals/m2-single-vp-performance.md). |
 | Files And ABI Surface | RunOS GPU, display, Machine, addon, diagnostics, tests and evidence. No new public ABI. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
-| Verification | Serial installed disk Overlays. One affected Windows qualification after code completion, RunOS integration only. Publish, verify, commit and check remote. |
+| Verification | Serial installed disk Overlays. Owner approved one Windows qualification after code completion by actual impact. Include every selected integration. Isolate other Apps and Shared checks on private desktops. Publish, verify, commit and check remote. |
 | Expected Markers | Hardware composition, pixels, cadence, input, complete redraw, idle, recovery, resource and fence ledger. |
 | Asset Needs | Authorized media, temp.ini, second physical GPU and distinct RTM evidence. |
 | Reporting Requirements | Per guest, build, driver and adapter timings, misses, limits, eight gates, code size and handoff. |
