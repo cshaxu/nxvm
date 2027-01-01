@@ -145,3 +145,61 @@ Independent 60 s host sample, 7199 observations, 3112 changes
 pairing or speed improvement inferred. Preserve P2 release data.
 Next isolate thread readiness, actual VP runtime and controller
 work from charged slice wall time. No service suppression.
+
+## S1 P5 Ready intervals and disk overlap
+
+priority45v. Same P4 release, one VP, Vista SP2 Overlay, 1.18,
+hardware Glass at 1920 by 1080. Rebuilt the guest addon and checks.
+Combined P34 execution sampling with per-call scheduler accounting
+and a set of pending disk reads. No scheduling or storage changes.
+The temporary probe used Microsoft Win32 ETW documentation for
+[CSwitch](https://learn.microsoft.com/en-us/windows/win32/etw/cswitch),
+[ReadInit](https://learn.microsoft.com/en-us/windows/win32/etw/diskio-typegroup2)
+and [Read](https://learn.microsoft.com/en-us/windows/win32/etw/diskio-typegroup1)
+x86 fields only. No external code imported.
+
+Uptime at start 40.546 s. All 4560 moves recorded in 76.002 s,
+no DWM query or trace errors, lost events or out-of-order switch
+and read times. 21824 ReadInit and Read pairs by IRP, maximum
+17 outstanding. No collisions, missing pairs or outstanding at end.
+Intersect each interval between events with SetWindowPos calls
+above 30 ms by guest QPC. Count overlaps once regardless of depth.
+Track switched-out mover state until switch-in. No standalone
+mover ReadyThread events. Waiting here includes possible subsequent
+ready time until resumption. Priorities are switch snapshots.
+
+| ms except counts | Full trace | Indices 481 to 4079 |
+| --- | ---: | ---: |
+| Slow calls | 70 | 66 |
+| Total | 3706.344 | 3513.660 |
+| Mover scheduled | 61.432 | 55.707 |
+| Off after switching out Ready | 3623.873 | 3457.953 |
+| Off after switching out Waiting | 21.039 | 0 |
+| Ready with equal priority successor slices | 2949.023 | 2829.116 |
+| Ready with higher priority slices | 674.849 | 628.837 |
+| Any pending read | 1958.355 | 1933.104 |
+| Ready intersecting pending reads | 1944.974 | 1919.722 |
+
+All 70 state sums reconcile to the tick. 505 mover switch-outs
+inside these calls. 61 calls had seven each. Every call spent
+over half its time off after Ready. Equal priority accounted for
+81.38 percent of Ready time. No lower priority slices observed.
+Read overlap leaves 1678.899 ms Ready with no pending disk read.
+Do not charge all overlap to storage or all Ready time to DWM.
+
+TID 2796 in the ten-service PID 992 led at 2339.468 scheduled ms
+and initiated 3352 of 3567 reads inside these calls. Its 20729
+read initiations across the trace agreed with the scheduled thread.
+1919 of its 2339 profile samples in slow calls mapped to HAL and
+four to sysmain.dll. All threads together had 2561 HAL samples
+out of 3689. This corroborates the P34 pattern. An interrupted
+instruction in HAL cannot identify a specific port or assign
+exclusive CPU cost. Use T44 S28 P12 and the VP counter evidence
+to prioritize exit handling over delaying read completion.
+Retain real read visibility, device timing and service policy.
+
+Independent 60 s ROI, 7200 samples, 3244 changes, 54.07/s.
+Gap p95/p99/max 32.964/65.936/200.769 ms. 145 above 33.3 and
+55 above 50 ms. Process CPU 60.469 s. Profile interrupts and trace
+writes included. No acceptance or throughput claim. Normal S5 and
+process exit zero. No change to the installed image.
