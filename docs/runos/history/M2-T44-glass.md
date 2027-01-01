@@ -4892,3 +4892,54 @@ and 42 ms. Neither timing alone proves why a given call missed
 composition. No motion, frequency, phase or policy adjustment.
 Reviewed alignment, sample ownership and inference limits.
 Zero code, test or release delta. S28 remains open.
+
+### S28 P50 Follow the moving pixels
+
+Diagnostic only. P48 code, 1.18, one VP, isolated network,
+2 GiB, 256 MiB, native 1080p 60 Hz, Glass confirmed on both
+serial Overlays. Both completed all 4560 moves and exited normally.
+In the central 60 seconds extract the longest same-RGB run in
+540 pixels from (12,200) at scan completion, KVM entry and
+120 Hz window sampling. Retain position and length only.
+This row crosses the moving client. The run was always 244
+pixels long. After removing consecutive duplicates and the
+host's one extra starting position, all three ordered sequences
+agree exactly on each guest. A repeated position at reversal
+cannot identify a particular call. No claim about physical scan
+timing, other rows or input from this test.
+
+| Metric | Win7 SP1 pos50w | Vista SP2 pos50v |
+| --- | ---: | ---: |
+| DWM frames / refreshes | 3600/3600 | 3599/3599 |
+| Flips / scan changes | 3484/3477 | 3422/3413 |
+| Scan position gap p95/p99/max ms | 17.209/33.599/66.941 | 17.461/33.617/216.371 |
+| KVM position gap p95/p99/max ms | 17.240/33.605/66.949 | 17.515/33.627/216.373 |
+| Scan to KVM entry p50/p95 ms | 0.472/0.583 | 0.474/0.566 |
+| KVM entry to sampled position p50/p95 ms | 3.022/11.234 | 3.123/11.127 |
+| Sample changes/s including initial | 57.97 | 56.90 |
+| Sample gap p95/p99/max ms | 25.612/41.021/67.690 | 25.798/34.961/218.482 |
+| Above 33.3 / 50 ms | 60/7 | 93/14 |
+| Issue to Flip p50/p95 ms | 7.837/9.148 | 7.355/8.719 |
+| CPU s / QPC error % | 43.531/-0.02687 | 51.531/+0.0000001 |
+
+Win7 had 102 double steps and one triple. Vista had 131
+double, nine triple, one quadruple and two quintuple steps.
+30/103 and 57/143 were within 22 ms of the prior scan change.
+40/113 and 70/156 intervals above 22 ms advanced only one step.
+Both spatial and temporal gaps are already present by scan.
+Sampling adds quantization without losing additional positions.
+
+Both front buffers alternate at offsets 0 and 8294400. On
+invalidated captures query the combined 16588800 bytes between
+VP runs, still compare all pixels. WHP clean 3373/3486 and
+3268/3422. This excludes tracked guest writes only. Investigate
+a bounded comparison covering host writes and previous damage
+with full fallback on lost identity, reset or uncertainty.
+
+Separately after shutdown, tested the high resolution waitable
+timer with timeBeginPeriod(1), direct blocking waits and no
+thread pool. For 1000 requests each at 100/300/500/700/900 us
+the medians were 518/516/1015/1016/1007 us. A dedicated
+thread alone cannot remove this quantization. No clock changes.
+Reviewed identity, observer effect, layer scope and evidence
+retention. No product or test delta. S28 remains open.
