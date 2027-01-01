@@ -90,3 +90,58 @@ those three observed clusters. Release move 3270 ended near 102.20 s,
 consistent with the separate T44 P63 rundown window, with no direct
 thread proof in this release. Collect earlier switch evidence for
 the 55 to 90 s interval before targeting a service or disk path.
+
+## S1 P4 Early Vista guest scheduling
+
+Rebuilt the Vista 1.18 addon and allocation, runtime, mode and
+transfer checks. Reused the P63 logger with the published P12
+host on one VP, 2 GiB, isolated networking and 256 MiB VRAM.
+Vista SP2 Overlay, driver and composition checked after restart.
+Normal exit zero. No services, policy, installation or host settings
+persisted. Both 1920 by 1080 diagnostic runs returned 4560 movement
+samples, zero DWM query errors and zero reported kernel events lost.
+Logger and file activity add work. Do not replace release results.
+
+early45v began at uptime 75.546 s after the elevation prompt.
+The host sampler included the prompt. Reject that FPS window.
+Four calls at 76.73 to 77.46 s were led by SearchProtocolHost,
+SearchFilterHost and SearchIndexer. The 295.966 ms interval before
+move 1579 had System thread 52 scheduled for 275.406 ms.
+
+second45v started automatically after another restart at uptime
+40.359 s to include the missing early phase. No reboot comparison.
+Of 76 recorded intervals over 30 ms, eight preceded a call and
+68 covered SetWindowPos. ETW switch accounting includes time
+preempted by the host and interrupt work within each slice.
+
+| Largest scheduled share during calls | Calls | Charged ms | Leader ms |
+| --- | ---: | ---: | ---: |
+| svchost 1004 thread 2800 | 53 | 2842.93 | 2314.08 |
+| Same process thread 212 | 6 | 269.23 | 213.15 |
+| System 72 | 3 | 232.09 | 193.75 |
+| Search processes | 5 | 201.18 | 141.76 |
+| DWM 1668 | 1 | 32.22 | 15.03 |
+
+Thread 2800 led calls from 56.40 to 102.00 s. Its intervals
+include 2538 file reads and 2981 disk read initiations across
+all threads. PID 1004 hosted the UxSms group of ten including
+SysMain. Neither service is individually identified. P3's later
+cluster does not bound earlier activity of this group. Separate
+thread activity and storage service time before changing RunOS.
+
+Before move 3741 the 327.972 ms interval included 297.658 ms
+charged to System 72. In the two captures peak intervals at
+approximately 102 and 103 s uptime included 1559 and 1506 successful
+name queries with System scheduled. BootCKCL reported 1676 and
+1623 image rundown events in the corresponding 600 ms windows.
+This reproduces P63's phase without proving exact attribution
+of the uninstrumented S29 pause.
+
+Second guest central movement indices 480 through 4079 had
+3454 frame and 3608 refresh increments in 60.099 QPC seconds.
+Independent 60 s host sample, 7199 observations, 3112 changes
+(51.87/s), p95/p99/max 33.705/51.079/350.880 ms, 212 above
+33.3 and 48 above 50 ms. Process CPU 61.172 s. No single-frame
+pairing or speed improvement inferred. Preserve P2 release data.
+Next isolate thread readiness, actual VP runtime and controller
+work from charged slice wall time. No service suppression.
