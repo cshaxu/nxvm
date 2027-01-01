@@ -4247,3 +4247,38 @@ inside Sleep calls. Eight complete counter bins there included
 including 49 ms hypervisor. The long gap persists without the
 scheduler trace. Do not transfer P34 thread identities to this
 boot. Keep S28 open. No release or joint qualification.
+
+### S28 P36 Vista PM burst accounting and rejected clock trial
+
+Recomputed rect35v from the previous observation through entry of
+move 3171. Eight complete counter bins cover 200.269 of 207.179 ms.
+13418 RunVP intervals total 151.390 ms including the diagnostic
+exit classification. Remaining wall time 48.879 ms includes other
+Machine work, timing and scheduling. 12728 PM reads, 13227 I/O
+intercepts, 106 cancellations and two HLT. VP runtime 86.649 ms
+includes 48.997 ms hypervisor. Do not add these counters to the
+wall times, assign their difference to descheduling or count all
+151.390 ms as exit overhead. Even removing all outside work in
+these bins alone cannot restore a refresh interval.
+
+Reviewed the Microsoft [Vista QPC policy](https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps),
+[partition timers](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/tlfs/timers)
+and [hypercall interface](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/tlfs/hypercall-interface).
+Used public declarations from Windows SDK 10.0.22621 and the local
+MinGW headers. No imported code. WHP reported synthetic processor
+bank 6fff448fff. In a disposable single VP partition, setting
+HypervisorPresent, Hv1, AccessPartitionReferenceCounter and
+AccessPartitionReferenceTsc returned bank 20b. WHP CPUID output
+for 40000001 and 40000003 gave EAX 31237648 and 202 respectively.
+This exposes clock access but omits the hypercall register pair.
+Neither the capabilities nor this omission prove Vista HAL behavior.
+
+Diagnostic only. Both WDK targets built. Preserved the ACPI clock
+and oscillator rates. With that synthetic bank Vista SP2 Overlay
+reached Windows Error Recovery. Two CF9 activity bins near 3.36
+and 31.57 s from the first sample. Stopped at the menu and exited
+from pause, host exit zero. No desktop, no guest QPF and no motion
+result. Stop this candidate on guest error. Reject the additional
+hardware identity. No retry, installed disk change, service change,
+product or test LOC, new dependency, shared delivery or release.
+Keep the existing clock and S28 open.
