@@ -4527,3 +4527,43 @@ Reviewed separate wake ownership, existing guard conditions,
 timing and sample bounds. No retained production or test lines,
 ABI, dependency, release or installed disk change. Keep P40.
 S28 open.
+
+### S28 P43 Vista file activity during lost motion
+
+io43v on 632fcb86eb with P40 production timing. Temporary
+x86 motion probe added guest kernel ETW FileIo and DiskIo
+initiation to P34 context switches. Count by operation and
+current thread inside each interval over 30 ms. No paths
+exported. Vista SP2 Overlay, both 1.17 components, hardware
+Glass, single VP, 1920x1080 60 Hz, two overlapping windows.
+4560 moves. Trace start, stop, processing and lost counts zero.
+Normal shutdown. The diagnostic itself writes ETL and changes
+load. Do not substitute its rates for production acceptance.
+
+Central 60 s, 120 Hz region sampling. 3599 frames and refreshes,
+3295 Flips, 3285 changes (54.75/s), p50/p95/p99/max gaps
+16.718/32.881/65.735/249.992 ms, 139 above 33.3 ms and 50 above
+50 ms. Issue to Flip 7.408/8.789 ms p50/p95. Process CPU 57.625 s.
+34 periodic merges. QPC rate error -0.0000052 percent.
+
+* The 249.992 ms gap ending at 44.360 s overlaps the interval
+  before move 3027 at 44.082 to 44.331 s. System thread 72 held
+  229.74 ms of 249.10 ms by switch accounting. During the gap
+  1558 [file information queries](https://learn.microsoft.com/en-us/windows/win32/etw/fileio)
+  (opcode 74), 17 file writes and 1574 operation ends occurred
+  with System scheduled. Only one disk read and 17 disk writes
+  initiated. Nine complete host bins contain 15113 PM reads,
+  158 IDE exits, zero HLT and 100 ms VP runtime including 58 ms
+  hypervisor. Counts overlap. Neither disk bandwidth nor GPU
+  completion alone explains this loss of application progress.
+* Of 69 long intervals ending within the sample, 58 (57 inside
+  SetWindowPos) had the largest scheduled share in svchost PID
+  992. Those intervals total 3100 ms, leading threads account
+  for 2611 ms. 2835 file reads and 3333 disk read initiations
+  across all threads in them. Ten services include SysMain and
+  UxSms. No per-service attribution from a PID, no proof of the
+  caller of each PM read and no disabling guest functionality.
+
+Reviewed trace boundaries, event types, thread ownership and
+measurement overhead. Diagnostic only. No production, permanent
+test, interface, driver, installed disk or release delta. S28 open.
