@@ -12,7 +12,7 @@ exclusion before closing each applicable guest and transition.
 | --- | --- | --- |
 | 1 Time | Win7 SP1 and Vista SP2 motion to visible change | S1 P2-P6 measured. WHP owns exit timing next |
 | 2 Exits | All four, active work to re-entry | S2 P2-P4. S3 owns transfer pricing, S6 waits |
-| 3 Continuation | All four, PIO and MMIO to resume | WHP compare useful steps and native cost |
+| 3 Continuation | All four, PIO and MMIO to resume | S3 P2-P6. S8 retains four-guest lifecycle checks |
 | 4 Clocks | All four, boot, busy, idle, pause and resume | Board and WHP reconcile drift and deadlines |
 | 5 IRQ | PIC and APIC guests, pending to service and reset | Board and Machine trace masking and delivery |
 | 6 Halt | All four, quiet desktop to control input | Machine and devices attribute wakes and CPU |
@@ -487,3 +487,32 @@ evidence that skipping this productive group helps the desktop.
 Initial local smoke ran directly and does not qualify. Repeated on
 the private launcher, then verified the guarded version there with
 the losing grant regression. Canonical delivery remains required.
+
+## S3 disposition
+
+Admission 28cde3e7ac, origin evidence 2b7f1a0ad3 and candidate
+accounting ff7cba079e. Shared e80f1a7075 delivered the pricing and
+regressions. NXVM ed17222828 published default, OB300 and PC110 WHP
+modules. RunOS 075a0e69fd published runoswhp.dll and established
+the accepted baseline. The other twelve receivers stayed unchanged.
+
+From 03e73fb599, build run-aa7d32ce-4ed5-46f5-8e9c-cebfb8ea9ed5
+38.989 s including 29.823 s build. Publication
+run-5b888954-73a9-46dd-b53e-2202b5dfd699 6.356 s. Full test
+run-bde200e7-1cb1-414e-b07a-4dd2431244ac 166.149 s failed in
+guest-pci after two PCI CHECKED lines at host reset. Execution 5,
+VP 7, FFFFFFF0 before Reset. Similar reset failures predate this
+change. The DOS real-mode path is outside the modified protected
+scalar predicate. Root cause remains open for S5 and S8. Same
+publication run-c945cabd-2884-4c18-8035-97b2786137d7 24.509 s
+retained passes and completed L1 9/9, L2 8/8, L3 41/41 and gate
+1/1. No timeout change. No second build. Full Windows tests used
+private desktops. The first commit command split the message and
+the next owner first referenced the stale test parent. Both failed
+before commit. Exact argument passing and chained push receipts
+restored handoff without repeating qualification.
+
+Shared production +6/-4 lines and shared tests +36, excluding hashes.
+No private App code or ABI delta. Keep the measured suffix saving,
+preserve the open CPU and tail differences. Current Win2000 and XP
+cold lifecycle checks remain in S8. Next cover time sources in S4.
