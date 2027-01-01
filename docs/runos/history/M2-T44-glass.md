@@ -4174,3 +4174,42 @@ changing scheduling. Preserve real reads and interrupts.
 Evidence only. Reviewed timing domains, ownership, overlap and
 trace bias. No source, test, ABI, workload or release change.
 S28 remains open.
+
+### S28 P34 Per-interval scheduled threads
+
+Vista SP2 owner34v. Same single VP native 1080p double window,
+Glass enabled, Overlay 1.17. Separate each observation-to-entry
+gap from the following SetWindowPos. Intersect each span above
+30 ms with guest context switches and rank by thread within
+that span. Include only complete central spans. The outgoing
+thread owns the preceding interval, including any interruptions
+and VP descheduling. This measures scheduled wall time, not
+thread CPU. Process snapshot names cannot identify service work
+or rule out thread ID reuse. No event loss reported, 62041
+mover switch-outs over the probe. No change to pacing or priority.
+
+Of 38 slow calls, 28 had TID 2728 of PID 992 as largest occupant,
+1234 ms of 1477 ms in those calls. Three preceding observation
+gaps also had that thread first, 140 of 149 ms. PID 992 hosted
+ten services including SysMain and UxSms. Earlier S25 P34 tied a
+read issuer to SysMain samples on that boot only. Of 26 visible
+gaps above 50 ms, 20 overlapped slow calls, 18 overlapped calls
+led by TID 2728.
+
+The longest visible gap spanned 36901.128 to 37102.254 ms.
+Before move 2671, System TID 68 occupied 172.60 of 186.14 ms.
+Seven complete host bins inside that wait cover 175.145 ms,
+12145 PM reads, 33 IDE port exits, zero HLT, 77 ms VP runtime
+including 45 ms hypervisor. The overlap identifies a different
+scheduling context. It does not identify the owner of every PM
+read or imply that the mover was runnable.
+
+Both WDK builds passed. 4560 moves, zero DWM timing errors, S5
+and host exit zero. Central 60 s, DWM 3599/3599, 3330 Flips,
+3319 visible ROI changes (55.32/s), intervals p50/p95/p99/max
+16.729/32.920/49.380/201.126 ms. 139 above 33.3 ms. First issue
+to Flip 6.816/7.707/8.505/12.729 ms. QPC +0.000002 percent.
+181 RTC merges and 55.953 process CPU seconds. Instrumented
+timing only. Reviewed boundaries, observer cost and existing
+coverage. No retained source or test LOC, product, ABI, service,
+disk or release change. Keep S28 open.
