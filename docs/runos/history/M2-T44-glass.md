@@ -4850,3 +4850,45 @@ including cancellation, delayed ownership return despite a
 signalled GPU and normal completion. No installed changes or
 old build. Motion, tail, interaction, recovery, external host
 coverage and joint qualification stay open.
+
+### S28 P49 Motion and damage across refresh boundaries
+
+Offline cold48w/v only. Partition by guest display VSync ACK
+in the central minute. For each complete interval after the
+first, count movement entries in its predecessor. Early means
+one entry within the first 2 ms, a reporting bin only. Compare
+intervals without a Flip. Count first submissions separately.
+
+| Predecessor | Win7 missing / total | Vista missing / total |
+| --- | ---: | ---: |
+| No entry | 119 / 132 | 62 / 70 |
+| One early | 69 / 300 | 36 / 97 |
+| One later | 6 / 3041 | 11 / 3383 |
+| Multiple | 1 / 125 | 0 / 48 |
+
+Only three Win7 and one Vista missing intervals had a first
+submission. In all 69 and 36 early misses the preceding interval
+had both submission and Flip. The next had neither. In 46 and
+16 cases the early call even returned before the first issue
+within 16 ms of the earlier ACK. Do not assume this identifies
+the call whose pixels were composed.
+
+The symmetric movement step is 14 pixels. In each guest, take
+the modal last staging width per Flip (364 and 322). For each
+miss, inspect the nearest previous and next Flip. A width exactly
+one step above that mode occurred on either side of 90/119 and
+27/62 no-entry misses, 55/69 and 33/36 early misses. Across all
+adjacent Flips one ACK apart, that wider trailing pass occurred
+65/3210 and 27/3404 times. Two ACKs apart it occurred 92/193 and
+40/74 times. Repeated gaps can share neighbours. Width includes
+decoration, clipping and other damage. This supports coalescing
+but cannot establish pixel identity or causality.
+
+The corresponding scan partitions contain only five and four
+periodic merges in intervals without Flip out of 90 and 48
+merges overall. Across the middle 60 seconds, first to last
+movement entry drift from the nominal schedule was about 93
+and 42 ms. Neither timing alone proves why a given call missed
+composition. No motion, frequency, phase or policy adjustment.
+Reviewed alignment, sample ownership and inference limits.
+Zero code, test or release delta. S28 remains open.
