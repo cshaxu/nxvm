@@ -1186,3 +1186,34 @@ rate while status reads merged periods. The boundaries differ
 from timeBeginPeriod and timeEndPeriod. Do not infer a precise
 HAL rule or compensate the clock. Retain native motion, timing,
 idle and lifecycle obligations. No performance pass.
+
+## S7 P5 Outstanding interrupts and pre-draw gaps
+
+Reuse P4 3ffcf6a3fc, local verified compressed evidence
+t45-s7-3ffcf6a3fc. No launch. Between adjacent board next scanout
+writes wholly inside the host minute, mark the first queued
+GPU service ready to decode or submit after any collection. This
+is a Machine boundary, not the app or DWM call. Separately count
+periodic events whose PF was already set and acknowledgements
+whose mask contained the VSync bit.
+
+| Next scanout intervals | Win7 | Vista |
+| --- | ---: | ---: |
+| Total | 3493 | 3360 |
+| Over 33.3 ms | 31 | 101 |
+| Of these, any PF merge inside | 5 | 4 |
+| Including one preceding refresh period in merge search | 5 | 5 |
+| First queued service later than 16.667 ms | 29 | 101 |
+| Worst interval / first service offset ms | 49.94 / 42.00 | 200.61 / 192.83 |
+| Worst interval PF reads / VSync acknowledgements | 51 / 3 | 206 / 12 |
+| GPU service wall ms in worst interval | 4.60 | 3.97 |
+
+Neither worst interval contained a periodic merge. The guest
+continued servicing interrupts, ruling out a continuous VP stop
+or a stalled GPU call spanning the entire gap. On Win7 a separate
+38.15 ms interval did include a 10.43 ms GPU service call. No
+inference that interrupts guarantee an application thread ran.
+These records cannot distinguish the guest's thread waits from
+runnable delays on individual frames. Keep both the application
+and compositor scheduling questions open. The data argue against
+treating PF correction alone as a solution to steady long frames.
