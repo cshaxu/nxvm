@@ -434,3 +434,56 @@ to a failed search at the best committed prefix. No guest IP, port,
 opcode or length special case. Keep cheap stops, retry, credit, IRQ,
 translation and completed device effects. Check PIO and MMIO paths,
 both paging modes and real-mode exclusions.
+
+## S3 Candidate measurements
+
+Shared WHP now prices a failed search only when it directly follows
+the best committed prefix and the whole grant still pays for itself.
+No transfer or register write occurs on a predicted cut. The original
+IP and remaining count must match. Ordinary expiry retries. Real-mode
+DX, strings, blocked entries and fault paths keep their old behavior.
+
+The first candidate admitted losing grants. Across the initial 49 s
+of each Win7 motion sample, 70h uncompleted suffix time fell from
+646.98 to 27.13 ms, but 71h first completions grew from 122 to 15546.
+New cooldown could protect an otherwise losing grant against backoff.
+The candidate trace ended at 49.814 s. Its independent 60 s ROI gave
+56.55/s, p95/p99/max 32.283/34.154/67.305 ms. Reject that change.
+
+With the budget guard, 71h first completions were 128 in 49 s and
+70h uncompleted suffix time 28.35 ms. Later 70h successes per first
+were 67271/33875 versus 68473/34491 at P2. In 60 s, after three
+successes 38827 attempts took no new steps or walks and 1252 searched.
+All origins together spent 50.73 ms on 40667 uncompleted tails,
+including hint hits, against P2 808.09 ms on 40774. No inference
+that all time saved becomes additional frame capacity.
+
+Instrumented single-VP 1920 by 1080 overlapping Glass, Overlay,
+4560 movements each and normal exits. Separate index and host windows.
+
+| Diagnostic | Win7 SP1 | Vista SP2 | Vista ring |
+| --- | ---: | ---: | ---: |
+| Frame / refresh increments | 3604/3604 | 3607/3607 | 3609/3609 |
+| Distinct central frame readings | 3473 | 3320 | 3259 |
+| Host samples / changes | 7200/3487 | 5492/3366 | 7199/3311 |
+| Changes/s | 58.12 | 56.10 | 55.18 |
+| p95 / p99 ms | 24.771/33.774 | 31.145/47.213 | 32.463/49.514 |
+| Maximum ms | 51.393 | 251.506 | 207.520 |
+| Above 33.3 / 50 ms | 49/4 | 88/21 | 127/28 |
+| Process CPU s | 51.484 | 54.563 | 53.094 |
+
+Win7 P2 CPU was 44.438 s and p95 was 22.680 ms. Preserve both
+worsenings despite fewer long intervals. No attribution of whole
+process CPU to store_next and no overall performance pass. Vista
+sampling lost slots but the 251.506 ms gap includes 29 unchanged
+readings. The first attempt trace filled 43.316 s before motion.
+A ring of identical capacity recovered the missing coverage without
+changing the candidate. In the ring, 40573 probes after three 70h
+successes took no further steps, 1308 retried. An origin at C064h
+spent 2088 ms across 25186 first successes with 35 steps and nine
+walks on average. Preserve 155362 subsequent successes there. No
+evidence that skipping this productive group helps the desktop.
+
+Initial local smoke ran directly and does not qualify. Repeated on
+the private launcher, then verified the guarded version there with
+the losing grant regression. Canonical delivery remains required.
