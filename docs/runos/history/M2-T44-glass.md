@@ -4430,3 +4430,65 @@ Test whether the existing overdue device opportunity can proceed
 without a competing render wake. Preserve queries, timers, time
 source and delivery order. No production or test line delta,
 guest policy, release or ABI change. S28 open.
+
+### S28 P40 Render wake during a protected device budget
+
+Temporary single VP diagnostics. Reuse the armed Machine timer.
+Do not register the competing render wake for one running VP
+slice when the device deadline is already due at the heartbeat
+sample. Halted waits, normal query and collection, DMA, priority,
+timers and guest clock unchanged.
+
+Win7 due40w. 327 such turns, all with the existing 100 us arm.
+Run wall p50/p95 0.233/0.630 ms. Two next saw a periodic merge
+before a periodic register C acknowledgement. Across the full
+minute there were 162 merges, 117 near a render wake with a
+nonzero most recent rendering budget return and 23 with zero
+ticks by the P39 rule. The overdue predicate misses those cases.
+Reject it. No Vista adoption or evidence claimed for due40w.
+
+P40 8974a1b1b3 instead protects the existing extension when
+the VP budget exceeds the armed host delay. This also covers
+the interval before the host deadline is crossed. Leave the
+auto-reset event untouched for the normal service boundary.
+No IRQ acknowledgement, query, readback or fence is inferred
+from a wake. No change to halted waits, ordinary equal or
+shorter budgets, timer arming, DMA write slices or stop.
+
+Both WDK targets built. One VP, native 1920x1080 Glass,
+overlapping motion, 1.17 verified in disposable Overlays.
+Central 60 s of 4560 moves, 120 Hz region sampling. Normal
+exits. Diagnostic builds before extracting the private event
+selector. The early overdue trial is retained as failed evidence.
+
+| Metric | due40w | Win7 budget40w | Vista SP2 budget40v |
+| --- | ---: | ---: | ---: |
+| Frames / refreshes | 3599/3599 | 3598/3598 | 3599/3599 |
+| Flips | 3405 | 3485 | 3386 |
+| Region changes/s | 56.65 | 58.00 | 56.25 |
+| Interval p95/p99/max ms | 32.350/34.018/66.954 | 18.399/33.831/51.158 | 31.279/49.313/199.747 |
+| Above 33.3 / 50 ms | 99/5 | 60/5 | 92/21 |
+| Issue to Flip p50/p95 ms | 7.372/8.221 | 7.842/9.065 | 7.414/8.859 |
+| Process CPU s | 48.281 | 47.406 | 54.391 |
+| QPC error percent | -0.02583 | -0.03087 | -0.000002 |
+| Merged periodic events | 162 | 50 | 63 |
+
+Of 8223/6114 protected turns none returned zero ticks. In
+0/5 the next observed merge preceded the next periodic C
+read. Wall p50/p95 0.401/1.271 and 0.557/1.339 ms. Against
+P37, merges fell from 152/217 and visible changes rose from
+57.30/55.17 per second. Issue p95 rose from 8.302/7.598.
+These separate boots cannot isolate all scheduling variation.
+In interior scan intervals without Flip, 75/184 lacked both
+a first issue and preceding movement start. Only 0/1 had
+a first issue during the interval. Tail gates remain open.
+
+The initial temporary compiler script referenced a missing log
+helper. Corrected the script and compiled seven current Machine
+and test units with the Ninja release flags. Scanout and GPU
+checks passed, including the real event branch where available,
+extended, equal and shorter budgets and signal preservation.
+Reviewed deadline ownership and lifetime, one private selector,
+no duplicate scheduler, new state, thread, API or clock rule.
+Production +13/-3, tests +5 lines. No disk changes or release.
+Retain the timing improvement. S28 and S29 remain open.
