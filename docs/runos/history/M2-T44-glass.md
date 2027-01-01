@@ -4395,3 +4395,38 @@ another miss. These associations cannot identify service CPU
 time. Review scope, timing assumptions and evidence reuse only.
 No source, test LOC, ownership, ABI or release change. Keep
 S28 open and the original motion workload intact.
+
+### S28 P39 RGB scan and interrupt opportunities
+
+Rejected a temporary GCC unroll directive in the RGB block
+comparison. The inner loop back edge disappeared, but text grew
+from 4968 to 6592 bytes. For scans producing a frame, median
+scan time versus P37 changed from 0.551 to 0.551 ms on Win7
+and 0.605 to 0.602 on Vista. Totals 1937 and 2033 ms versus
+1944 and 2019. No retained change. WDK builds, 1.17 files and
+composition verified, single VP 1080p double window Overlay.
+Both 4560 moves and normal exits. Central 60 s, region at 120 Hz.
+
+| Metric | Win7 rgb39w | Vista SP2 rgb39v |
+| --- | ---: | ---: |
+| DWM frames / refreshes | 3598/3598 | 3600/3600 |
+| Flips / region changes per second | 3424 / 57.07 | 3369 / 55.95 |
+| Interval p95/p99/max ms | 26.838/34.259/43.403 | 32.324/49.213/200.405 |
+| Above 33.3 / 50 ms | 92/0 | 112/22 |
+| Issue to Flip p50/p95 ms | 7.381/8.137 | 6.847/7.771 |
+| QPC error percent | -0.03235 | +0.000016 |
+| CPU seconds | 45.109 | 53.656 |
+| P38 maximum matched | 3558 | 3483 |
+
+From first to last central entry minus nominal integer movement
+offsets, drift 135.236/218.936 ms. The 139/225 merged periodic
+flags correspond to 135.742/219.727 ms at 1024 Hz. Inspect up to
+50 prior records since the last observed periodic C read. For
+81/137 merges both a render wake and a nonzero last rendering
+budget return occur there, versus 18/34 with zero ticks.
+Median nonzero ticks correspond to 64.3/62.5 us. Temporal
+proximity cannot prove cancellation or guest acknowledgement.
+Test whether the existing overdue device opportunity can proceed
+without a competing render wake. Preserve queries, timers, time
+source and delivery order. No production or test line delta,
+guest policy, release or ABI change. S28 open.
