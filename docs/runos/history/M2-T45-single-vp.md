@@ -14,7 +14,7 @@ exclusion before closing each applicable guest and transition.
 | 2 Exits | All four, active work to re-entry | S2 P2-P4. S3 owns transfer pricing, S6 waits |
 | 3 Continuation | All four, PIO and MMIO to resume | S3 P2-P6. S8 retains four-guest lifecycle checks |
 | 4 Clocks | All four, boot, busy, idle, pause and resume | S4 P2 and P10. S5 owns IRQ delivery, S8 retains QPF checks |
-| 5 IRQ | PIC and APIC guests, pending to service and reset | Board and Machine trace masking and delivery |
+| 5 IRQ | PIC and APIC guests, pending to service and reset | S5 P2 through P5 measured. S8 retains reset failures |
 | 6 Halt | All four, quiet desktop to control input | Machine and devices attribute wakes and CPU |
 | 7 Stalls | Vista SP2 overlap, resize and background activity | RunOS identify long gaps including S29 300.792 ms |
 | 8 Qualification | Win2000, XP, Vista SP2, Win7 SP1 cold start through shutdown | Product acceptance and T46 handoff |
@@ -841,3 +841,75 @@ worst intervals. Host timers and the display interrupt continued.
 Do not defer all GPU work on a pending RTC edge or change IRQ priority.
 S6 owns halted wake timing and S7 owns the long Vista application
 calls. Both need to distinguish runnable delay from missing delivery.
+
+## S5 P5 Display completion, PIC masking and reset
+
+Use P4 event windows only. Each completed board operation has an
+APIC vector 146 request and guest ACK. Four Win7 and six Vista
+ACKs also included VSync. No overlapping unacknowledged completion
+or fault marker. Measure wall time before the WHP call, at the
+guest register write and at the APIC EOI exit.
+
+| Metric | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Completion samples | 30676 | 20422 |
+| Completion to ACK median / p95 / max ms | 0.120/0.250/3.896 | 0.143/0.278/1.660 |
+| ACK to EOI median / p95 / max ms | 0.016/0.156/2.028 | 0.036/1.078/6.460 |
+| ACK to EOI above 0.5 ms | 32 | 6069 |
+| These intervals, cumulative ms / nested GPU service ms | 28.52/6.79 | 5011.32/4120.93 |
+| Machine returns between completion and ACK | 1127 | 1039 |
+| Return to next core call total in that interval ms | 14.67 | 20.78 |
+
+The board promotes posted work at ACK and yields to Machine.
+GPU service before EOI can therefore advance the next operation.
+Do not charge its entire span to IRQ overhead. The last two rows
+include other returns, not just writes to the second slot. No
+evidence to postpone completed work or bypass the guest ACK.
+
+### Reset boundaries
+
+Private measurement objects on the candidate sources and existing
+isolated DOS integration fixtures. Sample QPC in memory and emit
+after work. The two PCI modes use the same disposable test disk.
+All three PCI checkpoints in each mode, CF9, host reset and disk
+assertions passed. No installed disk change.
+
+| Host reset ms | Processor quiesce and reset | RAM clear | New mapping refresh |
+| --- | ---: | ---: | ---: |
+| 2 GiB qualify | 73.563 | 43.353 | 319.259 |
+| 4 GiB PCI Overlay | 112.897 | 82.299 | 572.813 |
+| 4 GiB PCI Direct fixture | 116.868 | 71.677 | 525.837 |
+
+The 2 GiB command took 440.329 ms. The new VP ran before reporting
+Reset. With separate mapping markers another 505.364 ms reset spent
+46.962 ms mapping the 2046 MiB region and 315.588 ms populating it.
+The advisory call cannot directly return execution status 5 to the
+caller. Core requires relinquishing mappings before reusing RAM.
+Retain that boundary and the [T35 first-touch gain](M2-T35-throughput.md).
+All recorded creation results succeeded. Neither the earlier S3
+execution failure nor S4 timeout reproduced. Do not infer the
+failing WHP call from a stale reset-vector snapshot or attribute
+the S4 outlier to one step from a different run. S8 must preserve
+the one-second gate and isolate the failing call on recurrence.
+
+A separate PIC trace of the masked DOS workload saw 31 timer and
+43 keyboard vectors. All 74 acknowledged vectors were installed.
+First observed pending to acknowledgement p95 4.434 ms, then
+register installation p95 0.014 ms. The trailing masked request
+remained pending 1020.034 ms up to reset, excluded from paired
+statistics. Both pause snapshots showed halted CS:IP 0F29:0217.
+There were 144 VP entries and 144 window arms in this interval,
+without a WHP halt exit or a Machine halted wait. Do not infer
+the guest was computing from the entry count. Reset passed in
+390.307 ms. Preserve PIC filtering at reset.
+
+### S5 disposition
+
+P1 34273293ed, P2 ae136a188c, P3 0a9f853a14 and P4 25acf8c54c.
+Retain the one-line test simplification and scaled diagnostic policy.
+No new production state, interface, dependency, duplicate path,
+timing policy or relaxed assertion. S6 owns redundant wakes and
+the distinction between internal halt and active VP. S7 owns long
+guest stalls. S8 retains the S3, S4 and P3 failures, four-system
+lifecycle and native display qualification. Keep the traces for
+these analyses through S8. No 60 Hz acceptance claim.
