@@ -12,8 +12,8 @@ Use its final evidence to select remaining work on one VP before
 Reduce the cost of running the guest and the time runnable work waits.
 Separate missing guest submissions from delayed completion, scan and
 host presentation. A cycle without a new submission alone cannot identify
-the cause. Preserve hardware timing, guest services, workloads, native
-resolution, clock progress and the shared Soft and WHP Machine contract.
+the cause. Preserve hardware timing, guest services, workloads, ambient
+DPI, clock progress and the shared Soft and WHP Machine contract.
 Exclude SMP, guest-specific shortcuts and changes to frozen components.
 
 ## Candidate stages
@@ -58,8 +58,10 @@ RAM, random RAM and paged access. Report pure VP and HLT overhead separately.
 Target static desktop CPU at most 2 percent of one core and absolute QPC
 error at most 0.1 percent. Record host load and guest background activity.
 
-For both Glass desktops keep native 1920 by 1080 at 60 Hz with overlapping
-moving windows. Target at least 59.5 distinct visible updates per second,
+At S8 P2 the owner removed the native 1080p requirement. Test both Glass
+desktops at 60 Hz with overlapping moving windows at the actual client
+size. Record host DPI, visible area and guest mode separately.
+Keep historical measurements tied to their original modes. Target at least 59.5 distinct visible updates per second,
 p95 and p99 intervals at most 18 and 22 ms, fewer than 0.1 percent above
 33.3 ms and no steady interval above 50 ms. Target visible input p95 at most 30 ms and complete resize redraw
 p95 at most 200 ms. Preserve T44 input, resize,

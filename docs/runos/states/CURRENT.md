@@ -161,8 +161,8 @@ Closed with this planning delivery. T44 remains active.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation after [S7 disposition](../history/M2-T45-single-vp.md#s7-p7-timer-dispatch-and-disposition) c3a8406584. |
-| Admission And Approval | Owner approved single VP work with ambient DPI on every path. |
-| Original Owner Request | Stable 60 Hz overlapping hardware Glass on Win7 SP1 and Vista SP2 at native 1080p. |
+| Admission And Approval | Owner approved single VP work with ambient DPI on every path and removed native 1080p qualification at S8 P2. |
+| Original Owner Request | Stable 60 Hz overlapping hardware Glass on Win7 SP1 and Vista SP2 at the actual client resolution. |
 | Objective | Verify four installed lifecycles, clocks, idle and input. Resolve outstanding startup and reset errors. Verify motion and redraw on both NT6 systems. |
 | Non-goals | No change to guest policy, installed disks, priorities, DPI, clock speed, frozen components or number of processors. No historical runs. |
 | Reference Baseline | T44 and the [T45 ledger](../history/M2-T45-single-vp.md#s1-measurement-ledger). |
@@ -173,7 +173,7 @@ Closed with this planning delivery. T44 remains active.
 | Expected Markers | Interactive Start, normal exit, real mode reset, clock progress, idle CPU, input, full redraw, unique changes and interval tails. |
 | Asset Needs | One installed disk Overlay at a time. No optical media, one NAT adapter for lifecycle. Interactive desktop for visible samples. Private checks and temp.ini. |
 | Reporting Requirements | P1 admission, per-guest records and disposition. Preserve failed runs. Separate technical work by owner. |
-| Stop Conditions | Uncertain guest or process identity, interference, lost evidence, unsupported timing or unapproved scope. Hold native-only claims when ambient dimensions are insufficient. |
+| Stop Conditions | Uncertain guest or process identity, interference, lost evidence, unsupported timing or unapproved scope. Record guest size, visible area and host scale. |
 | Exit Criteria | Reconcile all eight ledger rows and original targets. No silent waiver or extrapolation from smaller desktops. |
 | Similar-Issue Sweep | Pause, CF9 reset, resume, alert and normal power down. Distinguish host callback delay from guest work. |
 
