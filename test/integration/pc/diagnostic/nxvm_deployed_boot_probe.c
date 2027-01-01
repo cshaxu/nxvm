@@ -40,7 +40,7 @@ static lib_bool pc_test_diagnostic_boot_capture_window(HWND window, const char *
     FILE *file = LIB_NULL;
     lib_bool result = LIB_FALSE;
 
-    ShowWindow(window, SW_SHOWNOACTIVATE);
+    if (!IsWindowVisible(window)) goto done;
     RedrawWindow(window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW);
     if (!source || !memory || !GetClientRect(window, &size)) goto done;
     info.bmiHeader.biSize = sizeof(info.bmiHeader);
@@ -351,9 +351,6 @@ lib_i32 main(lib_i32 argc, char **argv)
                 fprintf(log, "\n[process exit console]\n%s\n", text);
             break;
         }
-        /* STARTF_USESHOWWINDOW hides the first native Window as well as the
-         * Console. Let an existing guest Window paint normally, without
-         * moving keyboard focus to the diagnostic run. */
         window.window = NULL;
         EnumWindows(pc_test_diagnostic_boot_find_window, (LPARAM)&window);
         {
@@ -367,8 +364,6 @@ lib_i32 main(lib_i32 argc, char **argv)
                 fflush(log);
             }
         }
-        if (window.window && !IsWindowVisible(window.window))
-            ShowWindow(window.window, SW_SHOWNOACTIVATE);
         pc_test_diagnostic_boot_refresh_output(&child.output);
         if (pc_test_diagnostic_boot_read_console(child.output, text, sizeof(text))) {
             if (lib_text_compare(text, previous)) {

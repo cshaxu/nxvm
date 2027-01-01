@@ -1,4 +1,4 @@
-#include "test/setup/private_console_interface.h"
+#include "../../../tools/test-launcher/private_console_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 #include "test/ibmpc-machine/backend/setup/ini_fixture_interface.h"

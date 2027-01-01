@@ -1,4 +1,4 @@
-#include "../../../setup/private_console_interface.h"
+#include "../../../../tools/test-launcher/private_console_interface.h"
 #include <tlhelp32.h>
 #include <psapi.h>
 #include "lib/types/file_interface.h"
@@ -336,20 +336,14 @@ static BOOL pc_test_desktop_sample_thread(pc_test_desktop_probe *probe)
 static BOOL pc_test_desktop_start(pc_test_desktop_probe *probe, const wchar_t *executable, DWORD priority)
 {
     wchar_t name[96], directory[32768], *separator;
-    double deadline;
     if (wcslen(executable) >= sizeof(directory) / sizeof(directory[0])) return FALSE;
     wcscpy(directory, executable);
     separator = wcsrchr(directory, L'\\');
     if (!separator) return FALSE;
     *separator = L'\0';
     probe->desktop = test_private_desktop(name);
-    if (!probe->desktop || !test_private_launch(name, executable, NULL, directory, priority, TRUE, &probe->child)) return FALSE;
-    FreeConsole();
-    deadline = pc_test_desktop_clock_seconds() + 10.0;
-    while (!AttachConsole(probe->child.dwProcessId)) {
-        if (pc_test_desktop_clock_seconds() >= deadline || WaitForSingleObject(probe->child.hProcess, 0u) == WAIT_OBJECT_0) return FALSE;
-        Sleep(20u);
-    }
+    if (!probe->desktop || !test_private_launch(name, executable, NULL, directory, priority, FALSE, &probe->child)) return FALSE;
+    if (test_private_attach(&probe->child, 10000u)) return FALSE;
     probe->input = CreateFileW(L"CONIN$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, LIB_NULL, OPEN_EXISTING, 0u, LIB_NULL);
     probe->output = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, LIB_NULL, OPEN_EXISTING, 0u, LIB_NULL);
     return probe->input != INVALID_HANDLE_VALUE && probe->output != INVALID_HANDLE_VALUE;

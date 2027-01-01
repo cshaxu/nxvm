@@ -119,10 +119,10 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Non-goals | No user settings, interactive fallback, sibling changes, product ABI changes or Linux builds. |
 | Reference Baseline | [S77](../history/M5-T623-S77-archive.md), existing Windows launcher and console probes. |
 | Candidate Proposal | Standalone CMake and native interface, repository wiring and independent window observation. |
-| Files And ABI | Shared test foundation, native consumers, build wiring, test gates and NXVM evidence. |
+| Files And ABI | Shared owns the launcher, broker and setup, gates and common wiring. NXVM owns PC probes, registration, host error exit without a console window and evidence. MyNES and runos own their native consumers. MyRaidenII and all other products own their rebuilt receivers. Separate P commits under one Windows full all. |
 | Applicable Rules | Product guide, execution, architecture, coding, source layout and documentation. |
 | Exact Verification | Isolated compiler matrix, console I/O, nested paths, window events, Windows delivery full all and remote review. |
-| Expected Markers | Private identities, console prompt and window assertions, successful qualification. |
+| Expected Markers | Private identities, console prompt and window assertions, no foreground leaks or lingering workers, hosts and desktops after cancellation or exit. |
 | Asset Needs | Existing Windows tools, local media and approved product receivers. |
 | Reporting Requirements | Eight checks, observations, limits, delivery and remote. |
 | Stop Conditions | No desktop fallback or weakened product expectations. |

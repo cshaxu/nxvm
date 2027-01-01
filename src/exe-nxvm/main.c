@@ -60,7 +60,7 @@ int main(int argc, char **argv)
         GetStartupInfoW(&startup);
         DWORD pid, mode, count;
         HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
-        if (!((startup.dwFlags & STARTF_USESHOWWINDOW) && startup.wShowWindow == SW_HIDE) &&
+        if (GetConsoleWindow() && !((startup.dwFlags & STARTF_USESHOWWINDOW) && startup.wShowWindow == SW_HIDE) &&
             GetConsoleProcessList(&pid, 1) == 1 && pid == GetCurrentProcessId() &&
             GetConsoleMode(input, &mode) && (mode & ENABLE_LINE_INPUT) &&
             GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode) &&

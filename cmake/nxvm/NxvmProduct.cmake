@@ -192,7 +192,7 @@ if(WIN32)
 
     # Keep the deployed console and window probes off the user's desktop.
     add_executable(pc-test-private-desktop EXCLUDE_FROM_ALL
-        test/tools/private_desktop.c)
+        tools/test-launcher/launcher.c)
     target_link_libraries(pc-test-private-desktop PRIVATE user32)
     if(MINGW)
         target_link_options(pc-test-private-desktop PRIVATE -municode)
