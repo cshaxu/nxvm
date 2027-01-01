@@ -156,6 +156,27 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T45 S5 Interrupt delivery and reset
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S4 disposition](../history/M2-T45-single-vp.md#s4-disposition) b8f3fae743. |
+| Admission And Approval | Owner approved the single VP clock and scheduling investigation in T45. |
+| Original Owner Request | Stable native 1080p overlapping hardware Glass at 60 Hz on Win7 SP1 and Vista SP2. |
+| Objective | Trace IRQ assertion, wake, acceptance, acknowledgement and service. Identify avoidable missed opportunities. Diagnose the distinct S3 PCI failure and S4 late reset. |
+| Non-goals | No synthetic ticks or replay, policy or workload changes, SMP, frozen edits or weakened gates. |
+| Reference Baseline | S4 P2/P10, S3 and S4 failure records, T44 S28 timing. No old build reruns. |
+| Candidate Proposal | [Single VP](../proposals/m2-single-vp-performance.md). |
+| Files And ABI Surface | RunOS board, Machine and diagnostics, Shared WHP, Core Base and IBM PC hardware plus matching tests if justified. Preserve ABI. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, documentation, architecture, coding, UI, performance, WDDM and source policy. |
+| Verification | Targeted deterministic checks and guest diagnostics. One affected Windows qualification for retained code. Use physical native dimensions for frame claims. |
+| Expected Markers | Pending time, merges, wakes and acknowledgement, reset site and status, movement and display gaps. |
+| Asset Needs | Serial Overlay on existing media and temp.ini only. |
+| Reporting Requirements | P1 admission, measurements and disposition, changes by owner. |
+| Stop Conditions | Lost measurement provenance, unsafe timing or lifecycle semantics, overlapping ownership. |
+| Exit Criteria | Bound delivery cost and loss, protect reset, pending and masking semantics, retain explicit unresolved evidence for S8. |
+| Similar-Issue Sweep | RTC, PIT, SCI, GPU, DMA, PIC/APIC, masked HLT, cancellation, reset and stop. |
+
 ### M2 T45 S4 Clock sources and calibration
 
 | Field | Required record |
