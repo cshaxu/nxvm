@@ -146,6 +146,10 @@ function verifyBindings(files) {
 }
 
 function check(files, file, source) {
+    if (file.startsWith('test/') && /\bCreateProcess[AW]?\s*\(/.test(source) &&
+        file !== 'test/app-runos/addon/wddm/shared_process.h' &&
+        !(file === 'test/app-nes/diagnostic/performance_process.c' && /\bCREATE_NO_WINDOW\b/.test(source)))
+        throw Error('Use the shared private process launcher');
     if (file.startsWith("test/") &&
         /\b(?:AllocConsole|lib_win32_alloc_console|CREATE_NEW_CONSOLE|CreateDesktop[AW]|SwitchDesktop)\b/.test(source))
         throw Error("Use the shared private desktop and console launcher");

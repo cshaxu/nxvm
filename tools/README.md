@@ -151,6 +151,17 @@ links need a common volume. Receivers can temporarily expose a partial set.
 Resolve conflicting external writes before retrying. Retain the original
 backups and all evidence until reconciliation.
 
+For an interrupted test run, first confirm the entire worker tree has
+exited. Then use `tools\delivery.cmd recover RUN_ID --tasks-exited`.
+This requires the original coordinator and launcher to be gone. Matching
+leased slots move intact into the run's interrupted-slots directory.
+Resume only against the original publication. Missing or incomplete
+batch receipts cannot satisfy a test.
+
+Discovery checks the actual launcher path and mode for the two geometry
+probes, private console probes, PC boot probes and host error matrix.
+The PC graphs use the shared host launcher regardless of guest width.
+
 CMD selects the entry, CMake owns target assembly. The shared Node modules
 bind tools, inspect PE bytes, reconcile graph-specific plans and JUnit,
 journal publication, and bind Git review to a tree. Owner test drivers

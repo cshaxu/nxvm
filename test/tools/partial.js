@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { session } = require('../../tools/shared/recovery.js');
+const { session, restore } = require('../../tools/shared/recovery.js');
 const { hash } = require('../../tools/shared/publication.js');
 
 const root = require('../../tools/shared/workspace.js').fixture('partial');
@@ -51,6 +51,30 @@ function fail(source, expected, failures) {
 }
 
 try {
+    // Kill between batches, including an incomplete trailing journal write.
+    const binary = path.join(root, 'process.exe');
+    fs.writeFileSync(binary, 'original');
+    tests.get('a').command.push('-DERROR_PROCESS=' + binary);
+    const stopped = fresh(), active = start(stopped);
+    fixture(stopped, row.expected);
+    active.done(row);
+    fs.appendFileSync(path.join(stopped, 'progress.jsonl'), '["torn"');
+    const staging = path.join(stopped, 'progress.json.' + require('node:crypto').randomUUID() + '.tmp');
+    fs.writeFileSync(staging, 'incomplete');
+    assert.equal(restore(stopped), 'publication');
+    assert.equal(fs.readFileSync(staging, 'utf8'), 'incomplete');
+    assert(!start(fresh(), stopped).needs(row));
+    fs.writeFileSync(binary, 'updated');
+    assert(start(fresh(), stopped).needs(row));
+    fs.writeFileSync(binary, 'original');
+    fs.appendFileSync(path.join(stopped, row.task + '.log'), 'tampered');
+    assert(start(fresh(), stopped).needs(row));
+    const pending = fresh();
+    start(pending);
+    fixture(pending, row.expected);
+    restore(pending);
+    assert(start(fresh(), pending).needs(row));
+
     const first = fail(undefined, row.expected, ['b', 'c']);
     assert.throws(() => start(fresh(), first, 8), /job count changed/);
     // Another worker stopped the round before the retry was dispatched.
@@ -62,7 +86,7 @@ try {
     assert.deepEqual(retry.retry(row).expected, ['c']);
     fixture(last, ['c']);
     retry.done(row);
-    retry.save();
+    assert.equal(restore(last), 'publication');
 
     // Another shard failed. Keep all three independently proven results.
     const resumed = fresh(), next = start(resumed, last);

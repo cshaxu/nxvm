@@ -25,6 +25,35 @@ function run(args, expected) {
 }
 
 try {
+    const { recover } = require('../../tools/shared/workspace.js');
+    const stopped = require('node:child_process').spawnSync(process.execPath, ['-e', ''], { windowsHide: true });
+    assert.equal(stopped.status, 0);
+    const pid = stopped.pid;
+    const id = 'run-' + crypto.randomUUID();
+    const dir = path.join(scratch, id);
+    fs.mkdirSync(dir);
+    const owner = launcher => fs.writeFileSync(path.join(dir, 'coordinator.json'), JSON.stringify({ id, pid, launcher }));
+    const slot = path.join('repository', 'x64', 'slot-0');
+    const leased = path.join(scratch, 'current', slot);
+    const other = path.join(leased, '..', 'slot-1');
+    fs.mkdirSync(leased, { recursive: true });
+    fs.mkdirSync(other);
+    fs.writeFileSync(path.join(leased, '.lease'), temp.lease(pid, dir));
+    fs.writeFileSync(path.join(other, '.lease'), temp.lease(pid, 'run-' + crypto.randomUUID()));
+    fs.writeFileSync(path.join(leased, 'unknown.dat'), 'preserve');
+    owner(process.pid);
+    assert.throws(() => recover(dir), /Active workspace/);
+    owner(pid);
+    fs.writeFileSync(path.join(leased, 'probe.busy'), String(process.pid));
+    assert.throws(() => recover(dir), /Active workspace/);
+    fs.writeFileSync(path.join(leased, 'probe.busy'), String(pid));
+    assert.deepEqual(recover(dir), [slot]);
+    assert.deepEqual(recover(dir), []);
+    assert(fs.existsSync(other) && !fs.existsSync(leased));
+    assert.equal(fs.readFileSync(path.join(dir, 'interrupted-slots', slot, 'unknown.dat'), 'utf8'), 'preserve');
+    fs.rmSync(dir, { recursive: true });
+    fs.rmSync(path.join(scratch, 'current'), { recursive: true });
+
     const full = { head: 'full', layers: [] };
     const nes = { head: 'nes', baseline: 'full', layers: ['mynes'] };
     const pc = { head: 'pc', baseline: 'nes', layers: ['mypc110'] };

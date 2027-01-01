@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { root: build, current } = require('./temp.js');
+const { root: build, current, lease } = require('./temp.js');
 const active = new Set();
 
 function directory(parent, name) {
@@ -43,15 +43,61 @@ function inspectSlot(root, clear) {
     }
 }
 
+function requireExited(pid, root) {
+    if (!Number.isSafeInteger(pid) || pid < 1) throw Error('Invalid lease: ' + root);
+    try { process.kill(pid, 0); throw Error('Active workspace: ' + root); }
+    catch (e) { if (e.code !== 'ESRCH') throw e; }
+}
+
+function claim() {
+    return lease(process.pid, process.env.NXVM_QUALIFICATION_DIR);
+}
+
+// Only the coordinator holding the global lock may quarantine a named
+// run, after explicit confirmation that its entire worker tree exited.
+// Keep every file, including unrecognized output and incomplete CTest data.
+function recover(dir) {
+    const id = path.basename(dir);
+    const owner = JSON.parse(fs.readFileSync(path.join(dir, 'coordinator.json')));
+    if (owner.id !== id || !/^run-[a-f0-9-]{36}$/.test(id)) throw Error('Invalid coordinator');
+    requireExited(owner.pid, dir);
+    requireExited(owner.launcher, dir);
+    const token = lease(owner.pid, dir);
+    const currentRoot = path.join(path.dirname(dir), 'current');
+    const slots = [];
+    const directories = parent => fs.readdirSync(parent, { withFileTypes: true })
+        .filter(entry => entry.isDirectory()).map(entry => entry.name);
+    for (const name of directories(currentRoot)) {
+        const parent = path.join(currentRoot, name);
+        for (const graph of directories(parent)) {
+            const base = path.join(parent, graph);
+            for (const slot of directories(base).filter(s => /^slot-\d+$/.test(s))) {
+                const root = path.join(base, slot);
+                const lock = path.join(root, '.lease');
+                if (!fs.existsSync(lock) || fs.readFileSync(lock, 'utf8') !== token) continue;
+                for (const file of fs.readdirSync(root)) {
+                    if (file.endsWith('.busy')) requireExited(Number(fs.readFileSync(path.join(root, file))), root);
+                    if (file === '.closed' && fs.readFileSync(path.join(root, file), 'utf8') !== token)
+                        throw Error('Lost lease: ' + root);
+                }
+                slots.push({ name, graph, slot, root });
+            }
+        }
+    }
+    for (const { name, graph, slot, root } of slots) {
+        const target = directory(directory(directory(dir, 'interrupted-slots'), name), graph);
+        fs.renameSync(root, path.join(target, slot));
+    }
+    return slots.map(item => path.relative(currentRoot, item.root));
+}
+
 function reap(root) {
     const lock = path.join(root, '.lease');
     const closed = path.join(root, '.closed');
     if (!fs.existsSync(closed)) return;
-    const pid = Number(fs.readFileSync(closed, 'utf8'));
-    if (!Number.isSafeInteger(pid) || pid < 1) throw Error('Invalid lease: ' + root);
-    try { process.kill(pid, 0); throw Error('Active workspace: ' + root); }
-    catch (e) { if (e.code !== 'ESRCH') throw e; }
-    if (fs.readFileSync(lock, 'utf8') !== String(pid)) throw Error('Lost lease: ' + root);
+    const token = fs.readFileSync(closed, 'utf8');
+    requireExited(Number(token.split(' ')[0]), root);
+    if (fs.readFileSync(lock, 'utf8') !== token) throw Error('Lost lease: ' + root);
     inspectSlot(root, true);
     fs.unlinkSync(closed);
     fs.unlinkSync(lock);
@@ -80,7 +126,17 @@ function acquire(owner, graph, slot) {
     const root = directory(base, 'slot-' + slot);
     const lock = path.join(root, '.lease');
     reap(root);
-    fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
+    try { fs.writeFileSync(lock, claim(), { flag: 'wx' }); }
+    catch (error) {
+        if (error.code === 'EEXIST') {
+            const [pid, id] = fs.readFileSync(lock, 'utf8').split(' ');
+            if (/^run-[a-f0-9-]{36}$/.test(id) && pid !== String(process.pid)) {
+                requireExited(Number(pid), root);
+                throw Error('Confirm worker exit before delivery.cmd recover ' + id + ' --tasks-exited');
+            }
+        }
+        throw error;
+    }
     try {
         inspectSlot(root, false);
         active.add(root);
@@ -94,7 +150,7 @@ function acquire(owner, graph, slot) {
 function release(root) {
     if (!active.has(root)) throw Error('Unowned workspace: ' + root);
     const lock = path.join(root, '.lease');
-    if (fs.readFileSync(lock, 'utf8') !== String(process.pid)) throw Error('Lost lease: ' + root);
+    if (fs.readFileSync(lock, 'utf8') !== claim()) throw Error('Lost lease: ' + root);
     fs.unlinkSync(lock);
     active.delete(root);
 }
@@ -145,7 +201,7 @@ async function batch(dir, request, run) {
     }
     const start = performance.now();
     try {
-        fs.writeFileSync(closed, String(process.pid), { flag: 'wx' });
+        fs.writeFileSync(closed, claim(), { flag: 'wx' });
         inspectSlot(root, true);
         fs.unlinkSync(closed);
         release(root);
@@ -160,4 +216,4 @@ async function batch(dir, request, run) {
     if (failure) throw failure;
 }
 
-module.exports = { acquire, release, verify, verifySlot, fixture, batch };
+module.exports = { recover, acquire, release, verify, verifySlot, fixture, batch };

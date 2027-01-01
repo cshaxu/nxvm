@@ -167,6 +167,10 @@ function reportRemaining() {
     console.log('Retained bytes', check());
 }
 
+function lease(pid, dir) {
+    return dir ? pid + ' ' + path.basename(dir) : String(pid);
+}
+
 if (require.main === module) {
     prepare();
     // The coordinator checks the entire quota before and after qualification.
@@ -176,7 +180,7 @@ if (require.main === module) {
         const owner = JSON.parse(fs.readFileSync(path.join(root, '.qualification-lock', 'owner.json')));
         const parts = path.relative(current, slot).split(path.sep);
         if (parts.length !== 3 || parts.includes('..') || !/^slot-\d+$/.test(parts[2]) ||
-            fs.readFileSync(path.join(slot, '.lease'), 'utf8') !== String(owner.pid))
+            fs.readFileSync(path.join(slot, '.lease'), 'utf8') !== lease(owner.pid, owner.dir))
             throw Error('Unowned test output: ' + slot);
     }
     // The coordinator checks the entire workspace on entry and exit.
@@ -193,4 +197,4 @@ if (require.main === module) {
     console.log(root.replaceAll('\\', '/'));
 }
 
-module.exports = { parse, root, archive, current, checkCache, check, prepare, evidence, graphs, finish, reportRemaining, validateRoot };
+module.exports = { lease, parse, root, archive, current, checkCache, check, prepare, evidence, graphs, finish, reportRemaining, validateRoot };

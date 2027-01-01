@@ -4,7 +4,7 @@ if(arch STREQUAL "x86" AND PRODUCT STREQUAL "all" AND NOT LAYERS)
 endif()
 # The selected App owns its test support. Shared units have a separate target.
 if(NOT PC_UNITS_ONLY AND pc AND (key STREQUAL "default" OR arch STREQUAL "x64"))
-    list(APPEND tests pc-test-private-desktop pc-test-deployed-boot)
+    list(APPEND tests pc-test-deployed-boot)
 endif()
 if("mynes" IN_LIST apps)
     list(APPEND tests app-nes-test-diagnostic-owner-rom-probe app-nes-test-diagnostic-controller-input-probe app-nes-test-diagnostic-performance-probe

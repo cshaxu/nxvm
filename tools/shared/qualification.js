@@ -9,7 +9,7 @@ const { schedule, split } = require('./schedule.js');
 const { partition, owner, packages, profiles, ab } = require('./owners.js');
 const { hash } = require('./publication.js');
 
-const { products, policies, nativeTests, boardProfiles, verifyRegistrations } = require('./registrations');
+const { products, policies, nativeTests, boardProfiles, verifyRoute, verifyRegistrations } = require('./registrations');
 
 function graphs(dir, rows, layers) {
     const result = new Map();
@@ -265,6 +265,9 @@ function preflightProofs(rows, chosen, trees, registrations) {
 async function validate(dir, state, scope) {
     const { plans, trees, registrations } = await discover(dir, state.rows, state.build, state.app, state.packages, state.layers, state.pcUnitsOnly);
     const chosen = select(plans, scope.name);
+    const image = desktop();
+    for (const { id, name } of chosen)
+        verifyRoute(name, registrations.get(id).get(name).command, image);
     if (scope.name === 'l2' || scope.name === 'l3') {
         const covered = new Set(chosen.map(row => trees.get(row.id).receiver));
         for (const target of state.layers)

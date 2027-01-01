@@ -203,10 +203,27 @@ function scopeOf([name = 'full', ...extra], independent = false) {
     return { name };
 }
 
-function recover(id) {
+function recover(id, slots) {
     if (!/^run-[a-f0-9-]{36}$/.test(id)) throw new Error('Expected interrupted run ID');
-    const transaction = path.resolve(temp.root, id, 'release');
-    if (['complete', 'rolled-back'].some(file => fs.existsSync(path.join(transaction, file))))
+    const source = path.join(temp.root, id);
+    const transaction = path.join(source, 'release');
+    const settled = ['complete', 'rolled-back'].some(file => fs.existsSync(path.join(transaction, file)));
+    if (slots) {
+        if (!settled && fs.existsSync(path.join(transaction, 'journal.json')))
+            throw Error('Recover publication first: ' + id);
+        const file = path.join(source, 'receipt.json');
+        if (fs.existsSync(file) && read(file).rc !== 1) throw Error('Expected an interrupted run');
+        const moved = require('./workspace.js').recover(source);
+        if (!fs.existsSync(file)) {
+            const old = read(path.join(source, 'coordinator.json'));
+            const publication = require('./recovery.js').restore(source);
+            save(file, { ...old, publication, rc: 1, error: 'Interrupted qualification' });
+            if (publication) console.log('Interrupted publication', publication);
+        }
+        console.log('Preserved interrupted slots', moved);
+        return { phase: 'recovered', id, moved };
+    }
+    if (settled)
         throw new Error('Transaction already settled');
     const targets = receiverFiles();
     rollback(transaction, targets);
@@ -225,7 +242,7 @@ function acquire() {
         const transaction = path.join(owner.dir, 'release');
         if (fs.existsSync(path.join(transaction, 'journal.json')) &&
             !['complete', 'rolled-back'].some(file => fs.existsSync(path.join(transaction, file))) &&
-            !(delivery && action === 'recover' && rest[0] === path.basename(owner.dir)))
+            !(delivery && action === 'recover' && rest.length === 1 && rest[0] === path.basename(owner.dir)))
             throw new Error('Run delivery.cmd recover ' + path.basename(owner.dir));
         fs.renameSync(lock, path.join(dir, 'previous-lock'));
     }
@@ -242,7 +259,11 @@ async function main() {
     receipt.tools = { cmake, ctest, node: process.execPath };
     const [id, ...args] = rest;
     const whole = rest.length === 1 && id === 'all';
-    if (delivery && action === 'recover' && !args.length) return recover(id);
+    if (delivery && action === 'recover') {
+        if (args.length && (args.length !== 1 || args[0] !== '--tasks-exited'))
+            throw Error('Expected recover RUN-ID [--tasks-exited]');
+        return recover(id, args.length);
+    }
     if (delivery && ['review', 'commit', 'commit-push', 'push'].includes(action)) {
         const state = prior(id, ['tested']);
         // handoff verifies checkout, inputs and published hashes once.
@@ -262,6 +283,8 @@ async function main() {
         ['--desktop-name'], { windowsHide: true, encoding: 'utf8' }).trim();
     if (!/^test-probe-\d+-\d+$/.test(identity)) throw Error('Run through the private desktop entry');
     receipt.coordinatorDesktop = identity;
+    save(path.join(dir, 'coordinator.json'), { entry, action, rest, started,
+        id: path.basename(dir), pid: process.pid, launcher: process.ppid });
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
         '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();
     mark('foundation');

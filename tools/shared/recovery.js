@@ -7,7 +7,7 @@ const { independent } = require('./owners.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const { createHash } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const { hash } = require('./publication.js');
 const { reconcile } = require('./coverage.js');
 const digest = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -83,6 +83,34 @@ function recoverCases(source, row, old, readTask) {
     if (sources.length) return { sources, passed: row.expected.filter(n => !retry.includes(n)), retry };
 }
 
+// Persist the input plan once. A torn final append cannot certify a batch.
+// Replay supplies only receipt hashes, never pass names or acceptance status.
+function restore(dir) {
+    const file = path.join(dir, 'progress.json');
+    if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file)).publication;
+    const journal = path.join(dir, 'progress.jsonl');
+    if (!fs.existsSync(journal)) return;
+    const [plan, ...rows] = fs.readFileSync(journal, 'utf8').split('\n').slice(0, -1);
+    if (!plan) return;
+    const ledger = JSON.parse(plan);
+    for (const line of rows) {
+        const [task, receipt] = JSON.parse(line);
+        const key = ledger.tasks[task];
+        if (key.partial) key.partial.retryReceipt = receipt;
+        else key.receipt = receipt;
+    }
+    saveLedger(dir, ledger);
+    return ledger.publication;
+}
+
+function saveLedger(dir, ledger) {
+    const file = path.join(dir, 'progress.json');
+    const staging = file + '.' + randomUUID() + '.tmp';
+    fs.writeFileSync(staging, JSON.stringify(ledger), { flag: 'wx' });
+    fs.renameSync(staging, file);
+    fs.unlinkSync(path.join(dir, 'progress.jsonl'));
+}
+
 function session(dir, source, publication, requests, registrations, jobs, tools, leaves = {}) {
     // The launcher changes its invocation ID for every command. Do not
     // expose it to workers or let it invalidate independent invocations.
@@ -107,10 +135,12 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
         const tests = row.expected.map(n => registrations.get(row.id).get(n));
         const binaries = new Set();
         for (const test of tests) {
-            for (const f of test.command)
+            for (const arg of test.command) {
+                const f = arg.replace(/^-D[\w.-]+(?::\w+)?=/, '');
                 if (path.isAbsolute(f) && !/^(node|cmake|ctest)\.exe$/i.test(path.basename(f)) &&
                     /\.(exe|dll|sys|rom|ini|cmos|img|bin)$/i.test(f) && fs.existsSync(f))
                     binaries.add(f);
+            }
         }
         const extra = row.group === 'integration' ? once(row.owner, () => media(row.owner, once)) : '';
         const audit = row.expected.includes('repository.automation') ?
@@ -149,6 +179,8 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
             current.receipt = old.receipt;
         }
     }
+    const journal = path.join(dir, 'progress.jsonl');
+    fs.writeFileSync(journal, JSON.stringify(ledger) + '\n', { flag: 'wx' });
     return {
         ledger,
         needs(row) {
@@ -173,9 +205,10 @@ function session(dir, source, publication, requests, registrations, jobs, tools,
                     throw Error('Incomplete retry: ' + row.task);
                 key.partial.retryReceipt = receipt;
             } else key.receipt = receipt;
+            fs.appendFileSync(journal, JSON.stringify([row.task, receipt]) + '\n');
         },
-        save: () => fs.writeFileSync(path.join(dir, 'progress.json'), JSON.stringify(ledger))
+        save: () => saveLedger(dir, ledger)
     };
 }
 
-module.exports = { completed, session };
+module.exports = { completed, restore, session };

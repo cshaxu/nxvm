@@ -2,6 +2,7 @@
 
 // CTest supplies actual commands, properties and locks. These declarations
 // describe cross-graph obligations that individual CTest trees cannot see.
+const path = require('node:path');
 const { products, ab: portable, cd } = require('../../../cmake/Products.json');
 const ab = [...portable];
 ab.splice(3, 0, 'host');
@@ -73,5 +74,37 @@ function verifyRegistrations(plans) {
     }
 }
 
-module.exports = { scripts, scratch, ab, cd, packages, products, profiles, policies, assigned, nativeTests,
+// Check the selected CTest argv, including cached discovery and single-App runs.
+const consoleRoutes = new Map([
+    ['lib.integration/console_broker_display', ['integration-shared-test-lib-console-broker-display-smoke.exe', '--private-geometry']],
+    ['kvm.integration/console_broker_display', ['integration-shared-test-kvm-console-broker-display-smoke.exe', '--private-geometry']],
+    ['kvm.integration/kvm_frontend', ['integration-shared-test-kvm-frontend-smoke.exe', '--private-console']],
+    ['mynes.integration.native-console-smoke', ['app-nes-test-integration-native-console.exe', '--private-console']]
+]);
+
+function verifyRoute(name, command, image) {
+    const route = consoleRoutes.get(name);
+    const same = file => file && path.isAbsolute(file) && path.normalize(file) === path.normalize(image);
+    if (route) {
+        if (command.length === 3 && same(command[0]) &&
+            path.basename(command[1]) === route[0] && command[2] === route[1]) return;
+    } else if (!command.some(arg => /^--private-(console|geometry)$/.test(arg))) {
+        if (name === 'host.integration/loader') {
+            const option = key => command.filter(arg => arg.startsWith('-D' + key + '='))
+                .map(arg => arg.slice(key.length + 3));
+            const launch = option('LAUNCHER'), probe = option('ERROR_PROCESS');
+            if (launch.length === 1 && same(launch[0]) && probe.length === 1 &&
+                path.basename(probe[0]) === 'exe-nxvm-test-integration-error-process.exe' &&
+                command.at(-2) === '-P' && path.resolve(command.at(-1)) ===
+                path.resolve(__dirname, '../../../test/integration/exe-nxvm/verify.cmake')) return;
+        } else if (/^(?:nxvm\.integration\/window|nxvm-whp\.integration\/(?:window|dos)|my51[67]0\.integration\/setup)$/.test(name)) {
+            if (command.length === 9 && path.resolve(command[1]) === path.resolve(__dirname, '../../../test/tools/owner_media.js') &&
+                name === command[2] + '.integration/' + command[3] &&
+                path.basename(command[6]) === 'pc-test-deployed-boot.exe' && same(command[7])) return;
+        } else return;
+    }
+    throw Error('Unexpected private launcher route: ' + name);
+}
+
+module.exports = { verifyRoute, scripts, scratch, ab, cd, packages, products, profiles, policies, assigned, nativeTests,
     boardProfiles, defaultApp, verifyRegistrations };
