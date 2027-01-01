@@ -28,7 +28,7 @@ static BOOL app_runos_addon_winnt_configure(DWORD size)
         SDC_FORCE_MODE_ENUMERATION | SDC_NO_OPTIMIZATION) == ERROR_SUCCESS;
 }
 
-static LONG app_runos_addon_winnt_resize(DWORD size)
+static LONG app_runos_addon_winnt_resize(DWORD size, BOOL wddm)
 {
     size = app_runos_addon_common_size(size);
     DEVMODEW mode = {.dmSize = sizeof(mode)};
@@ -48,7 +48,7 @@ static LONG app_runos_addon_winnt_resize(DWORD size)
         /* The end-of-list query releases the previous snapshot. */
     }
     const LONG result = ChangeDisplaySettingsW(&request, 0);
-    if (result == DISP_CHANGE_SUCCESSFUL) {
+    if (!wddm && result == DISP_CHANGE_SUCCESSFUL) {
         /* Windows 2000 may leave the taskbar at its old coordinates even
          * after updating the work area. Ask Explorer to recalculate. */
         HWND tray = FindWindowW(L"Shell_TrayWnd", NULL);
@@ -125,7 +125,7 @@ static DWORD app_runos_addon_winnt_wait_update(const HANDLE events[3], BOOL retr
 
 /* Drain already queued sizes, leaving one read armed across the mode
  * change. The registry remains available to older display drivers. */
-static DWORD app_runos_addon_winnt_follow(HKEY key, HANDLE slot, HANDLE stop)
+static DWORD app_runos_addon_winnt_follow(HKEY key, HANDLE slot, HANDLE stop, BOOL wddm)
 {
     OVERLAPPED input = { .hEvent = CreateEventW(NULL, TRUE, FALSE, NULL) };
     HANDLE changed = CreateEventW(NULL, FALSE, FALSE, NULL);
@@ -148,7 +148,7 @@ static DWORD app_runos_addon_winnt_follow(HKEY key, HANDLE slot, HANDLE stop)
             HWINEVENTHOOK hook = login ? SetWinEventHook(EVENT_SYSTEM_DESKTOPSWITCH,
                 EVENT_SYSTEM_DESKTOPSWITCH, NULL, app_runos_addon_winnt_desktop,
                 0, 0, WINEVENT_OUTOFCONTEXT) : NULL;
-            LONG result = size ? app_runos_addon_winnt_resize(size) : DISP_CHANGE_SUCCESSFUL;
+            LONG result = size ? app_runos_addon_winnt_resize(size, wddm) : DISP_CHANGE_SUCCESSFUL;
             BOOL retry = login && result == DISP_CHANGE_FAILED;
             if (hook && !retry) UnhookWinEvent(hook);
             login = FALSE;
@@ -181,9 +181,10 @@ void WINAPI start(void)
     HKEY key;
     /* The active driver creates its volatile hint before login. */
     LONG rc = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Services\\RunWDM\\Viewport", 0, KEY_READ, &key);
+    const BOOL wddm = rc == ERROR_SUCCESS;
     if (rc == ERROR_FILE_NOT_FOUND || rc == ERROR_PATH_NOT_FOUND)
         rc = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Services\\RunVBE\\Viewport", 0, KEY_READ, &key);
     if (rc) ExitProcess(rc);
     HANDLE slot = app_runos_addon_winnt_open_slot();
-    ExitProcess(slot == INVALID_HANDLE_VALUE ? GetLastError() : app_runos_addon_winnt_follow(key, slot, stop));
+    ExitProcess(slot == INVALID_HANDLE_VALUE ? GetLastError() : app_runos_addon_winnt_follow(key, slot, stop, wddm));
 }

@@ -6174,3 +6174,36 @@ The new workload report confirms one object per fixture source.
 Keep the startup limit failures open for attribution. No change
 to timeouts. Verified remote and accepted baseline 092a74c417.
 Since 580982afd7 RunOS production +357/-82 and tests +311/-36.
+
+### S29 P12 - separate WDDM resize from legacy tray repair
+
+One VP Overlays. Keep the same 658 by 504 to 1920 by 974 four-corner
+test and include the initial switch. The first Win7 diagnostic ended
+before measurement when foreground ownership failed. Launch normally
+windowed for this investigation. Both drivers verified at 1.18 with
+composition active. GetTickCount inside the helper is coarse and not
+aligned with host QPC. Do not subtract independent clock intervals.
+
+Win7 returned success for 18 known reverse changes without forced
+enumeration. Most calls reported 62 to 110 ms, one 438. Host corner
+p95 315.182 ms, first 763.130. First-use delay persists. A new
+session mode cache would duplicate the KMD pair and the gain is not
+isolated. No Win7 cache change. Preserve forced enumeration.
+
+Vista delivered monitor notifications and changed modes successfully.
+The two synchronous Explorer calls after ChangeDisplaySettingsW took
+up to 313 and 500 ms respectively in this sample. These are not
+prerequisites for painting. Dispatch legacy taskbar repair only for
+the RunVBE service. Use the already opened volatile service key to
+identify the binding. No OS guessing or new timeout. Keep mode
+enumeration on Vista. No driver or installed disk change.
+
+New helper on Vista passed all 20 switches, restored the tray and
+opened Start. Resize p50/95/worst 600.101/718.582/1623.477 ms,
+first switch worst. Retain removal of synchronous calls from the
+WDDM worker. No measured tail improvement. Windows mode setting
+alone reached hundreds of ms in the diagnostic. More work needed
+to separate guest scheduling, mode setting and post-change redraw.
+Both WDK builds and add-on checks passed. The two packaged x86
+helpers match the tested executable byte for byte. Production
++6/-5, no new persistent state. Only resize adds one decision.
