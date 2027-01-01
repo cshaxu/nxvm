@@ -5122,3 +5122,43 @@ fell from 27 to 19 but other execution merges grew from 9 to
 improvement. Do not attribute the better visible sample to
 the wake policy. No adoption, Vista trial or product/test
 delta. Keep S28 open and preserve the original timer policy.
+
+### S28 P55 Phase prediction and available calls
+
+Offline only. Reuse P53 traces with the P38 matching rule.
+Sweep the open intervals between residues of call endpoints
+at 60 Hz. The most favourable fixed phase matches 3571/3532
+of 3600 intervals on Win7/Vista. To isolate slow drift, translate
+each complete call interval earlier by one 1024 Hz period for
+each flag merged by entry in the central minute. Intervals
+remain ordered and disjoint. Best matches 3599/3551, worst
+3101/3265. Sensitivity only. The model neither changes a
+running clock nor predicts how DWM would respond to a repair.
+
+For each capture fit only on the first ten seconds of movement
+entries in the central sample. Compute the median entry time
+minus its nominal integer ms target and preceding merged periods.
+For each subsequent interior VSync ACK add merged periods up
+to that ACK to the fitted offset. Classify by distance of ACK
+to the nearest predicted 60 Hz lattice point. Use one twelfth
+period either side as an analysis band, without retuning per
+capture. Count intervals lacking a first board issue.
+
+| Sample | Inside band missing / total | Outside band missing / total |
+| --- | ---: | ---: |
+| rows51w | 92/429 | 19/2570 |
+| pending53w | 54/332 | 15/2667 |
+| wake54w | 59/253 | 4/2746 |
+| rows51v | 85/654 | 48/2345 |
+| pending53v | 37/273 | 62/2726 |
+
+This association survives a separate time window. It does not
+justify shifting retrace or recognizing the workload. In P53
+Vista the 199.993 ms scan position interval spans 12 ACKs,
+with 195.994 ms between movement return and the following
+entry and zero intervening merges between the inferred move
+entries. P52 position ambiguity applies. Keep long guest stalls
+separate. P50 direct wait data also include 9/1000 waits above
+1.5 ms for 900 us requests. A dedicated thread alone has no
+demonstrated benefit. Reviewed phase assumptions, interval
+ordering, evidence reuse and scope. Zero product or test delta.
