@@ -164,15 +164,15 @@ Closed with this planning delivery. T44 remains active.
 | Admission And Approval | Owner authorized single-VP clock and scheduling work in T45. |
 | Original Owner Request | Stable native 1080p overlapping hardware Glass on Win7 SP1 and Vista SP2. |
 | Objective | Consume ledger stage 4. Distinguish calibration, sustained guest clock error, movement scheduling and missed deadlines. |
-| Non-goals | No SMP, frozen edits, clock compensation, guest policy changes or graphic workload shortcuts. |
+| Non-goals | No SMP, other frozen edits, clock compensation, guest policy changes or graphic workload shortcuts. |
 | Reference Baseline | S3 diagnostics and T44 clock, pause and motion traces. No control runs. |
 | Candidate Proposal | [Single VP](../proposals/m2-single-vp-performance.md). |
-| Files And ABI Surface | RunOS heartbeat and board, Shared WHP timing if justified for NXVM, MyPC110, MyOB300 and RunOS, matching tests. No ABI change. |
+| Files And ABI Surface | RunOS heartbeat and board, Shared WHP timing if justified for NXVM, MyPC110, MyOB300 and RunOS, matching tests. Owner amendment after P2 permits removing the process DPI change from the frozen exe-nxvm workspace query, updating its manifest and pin and aligning RunOS native window tests. No ABI change. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, architecture, coding, source policy, performance, WDDM and UI. |
-| Verification | Align archived host and guest records, targeted real guest probes for gaps. One affected qualification for retained changes. |
+| Verification | Align archived host and guest records, targeted real guest probes for gaps. One affected qualification for retained changes. Keep desktop scaling separate from native 1080p performance evidence. |
 | Expected Markers | QPF, rate against host, phase error, delivery delays, unchanged samples, intervals and visible tails. |
 | Asset Needs | temp.ini diagnostics and serial Overlay, existing media only. |
-| Reporting Requirements | P1 admission, evidence, justified changes and disposition by owner. |
+| Reporting Requirements | P1 admission, P2 clock evidence, P3 scope amendment, Shared host, NXVM pin and RunOS consumer delivery, evidence and disposition by owner. |
 | Stop Conditions | Lost measurement provenance, guest failure, interference or unsafe timing semantics. |
 | Exit Criteria | Attribute clock contribution or bound uncertainty by workload. Document unresolved timing and interrupt ownership. |
 | Similar-Issue Sweep | RTC, PIT, PM, TSC, pause, resume, idle, boot, busy and both PIC and APIC configurations. |
