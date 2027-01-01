@@ -108,6 +108,27 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+### M5 T623 S65 Public checker boundaries
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of open T623 after S64. P1 admission, then owner commits and closure. |
+| Admission And Approval | Owner approved parallel implementation and delivery. |
+| Original Owner Request | Remove outer knowledge from all shared checkers. Retain independent tests, all real constraints and Windows full all. |
+| Objective | Adding or removing consumers requires no provider edits. |
+| Non-goals | No product code or ABI changes, Linux builds or sibling edits. |
+| Reference Baseline | be9b68ce0c and [S64 checks](../history/M5-T623-S64-checks.md). |
+| Candidate Proposal | Providers own mechanisms and local rules. Consumers declare grants and exclusions. Repository composes. |
+| Files And ABI | Shared CMake checks, policy declarations, manifests, selection and registered Windows images. ABI frozen. |
+| Applicable Rules | Guide, execution, architecture, coding, source and documentation rules. Enforce one-way edges, real coverage and isolation. |
+| Exact Verification | Probe positive and forbidden cases outside daily suites. Run Windows tools/delivery.cmd full all. Verify hashes, Git and four guides. |
+| Expected Markers | Standalone and joint checks pass. Reconcile 1553 S64 identities, all sixteen images and remote master. |
+| Asset Needs | Existing authorized Windows test media and caches only. |
+| Reporting Requirements | Timings, eight review gates, residual constraints, failures and commit evidence. |
+| Stop Conditions | Any lost constraint, changed production source, desktop exposure or unrelated edit. |
+| Exit Criteria | Passed complete matrix, committed and pushed by owner, clean checkout. Keep T623 open. |
+| Similar Issue Sweep | Lib, other AB including host, CD, integration and independent entry paths. |
+
 ### M5 T623 S64 Portable checks and foundation
 
 Closed after P5 3e0ab07496. [Qualification and eight review gates](../history/M5-T623-S64-checks.md).
