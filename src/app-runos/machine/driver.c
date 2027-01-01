@@ -165,9 +165,9 @@ static void app_runos_machine_set_heartbeat(void *context, lib_bool enabled)
     /* Keep sub-frame timer delivery independent of other active host
      * applications. A guest reset replaces the epoch, not this request. */
     if (enabled && !engine->timer_period)
-        engine->timer_period = timeBeginPeriod(1u) == TIMERR_NOERROR;
+        engine->timer_period = timeBeginPeriod(APP_RUNOS_MACHINE_TIMER_PERIOD_MS) == TIMERR_NOERROR;
     else if (!enabled && engine->timer_period) {
-        (void)timeEndPeriod(1u);
+        (void)timeEndPeriod(APP_RUNOS_MACHINE_TIMER_PERIOD_MS);
         engine->timer_period = LIB_FALSE;
     }
     app_runos_machine_heartbeat_set(&engine->clock, enabled);
@@ -205,8 +205,8 @@ static lib_bool app_runos_machine_run(void *context)
     }
     app_runos_machine_gpu_resume(engine);
     /* Both the halted and busy VP must wake for the next display edge. */
-    lib_u32 delay = app_runos_machine_frame_wait_us(&engine->clock,
-        (engine->display.control.mask & APP_RUNOS_BOARD_VSYNC) != 0);
+    const lib_bool vsync = (engine->display.control.mask & APP_RUNOS_BOARD_VSYNC) != 0;
+    lib_u32 delay = app_runos_machine_frame_wait_us(&engine->clock, vsync);
     if (engine->halted) {
         if (!app_runos_machine_wait_halted(engine, delay))
             return app_runos_machine_failed(engine, "halt wait", (int)GetLastError(), LIB_NULL);
@@ -227,7 +227,8 @@ static lib_bool app_runos_machine_run(void *context)
             .ticks = budget_us * (APP_RUNOS_BOARD_TICKS_PER_SECOND / 1000000u)
         };
         if (armed) {
-            if (!app_runos_machine_arm_deadline(engine, delay))
+            const lib_u32 wake = app_runos_machine_retrace_wake_us(&engine->clock, delay, vsync && !writing);
+            if (!app_runos_machine_arm_deadline(engine, wake))
                 return app_runos_machine_failed(engine, "timer", (int)GetLastError(), LIB_NULL);
             SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
         }

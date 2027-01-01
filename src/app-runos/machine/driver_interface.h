@@ -15,6 +15,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 
 #define APP_RUNOS_MACHINE_MAX_WAIT_MS 10u
+#define APP_RUNOS_MACHINE_TIMER_PERIOD_MS 1u
 
 typedef struct app_runos_machine_heartbeat {
     lib_u64 frequency;
@@ -47,6 +48,20 @@ static inline lib_u32 app_runos_machine_budget_us(const app_runos_machine_heartb
     if (delay == clock->wait_us && delay < clock->device_budget_us)
         delay = clock->device_budget_us;
     return delay > 4000u ? 4000u : delay;
+}
+
+/* When two deadlines share a host timer period, allow a wake within
+ * their separation. Only the running VP's one-shot changes. Settlement
+ * still uses measured time and the VP retains its full device budget. */
+static inline lib_u32 app_runos_machine_retrace_wake_us(const app_runos_machine_heartbeat *clock,
+    lib_u32 delay, lib_bool vsync)
+{
+    if (!vsync || delay != clock->wait_us || delay > APP_RUNOS_MACHINE_TIMER_PERIOD_MS * 1000u ||
+        clock->device_deadline <= clock->target_ticks || clock->next_video <= clock->device_deadline)
+        return delay;
+    const lib_u64 separation = clock->next_video - clock->device_deadline;
+    if (separation >= delay * 1000u) return delay;
+    return (lib_u32)((separation + 999u) / 1000u);
 }
 
 /* A slice can publish an edge before host settlement. Leave its

@@ -94,6 +94,27 @@ static void app_runos_test_machine_deadline(void)
     lib_test_assert(app_runos_machine_budget_us(&clock, 100u, LIB_TRUE, LIB_FALSE) == 100u);
 }
 
+static void app_runos_test_machine_retrace_wake(void)
+{
+    app_runos_machine_heartbeat clock = {.wait_us = 600u, .target_ticks = 1000000u,
+        .device_deadline = 1600000u, .next_video = 1723001u};
+    lib_test_assert(app_runos_machine_retrace_wake_us(&clock, 600u, LIB_TRUE) == 124u);
+    lib_test_assert(app_runos_machine_retrace_wake_us(&clock, 600u, LIB_FALSE) == 600u);
+    lib_test_assert(app_runos_machine_retrace_wake_us(&clock, 200u, LIB_TRUE) == 200u);
+    clock.next_video = clock.device_deadline + 1u;
+    lib_test_assert(app_runos_machine_retrace_wake_us(&clock, 600u, LIB_TRUE) == 1u);
+    clock.next_video = clock.device_deadline;
+    lib_test_assert(app_runos_machine_retrace_wake_us(&clock, 600u, LIB_TRUE) == 600u);
+    clock.next_video += 600000u;
+    lib_test_assert(app_runos_machine_retrace_wake_us(&clock, 600u, LIB_TRUE) == 600u);
+    clock.device_deadline += 500000u;
+    clock.wait_us = 1100u;
+    lib_test_assert(app_runos_machine_retrace_wake_us(&clock, 1100u, LIB_TRUE) == 1100u);
+    clock.target_ticks = clock.device_deadline;
+    clock.wait_us = 600u;
+    lib_test_assert(app_runos_machine_retrace_wake_us(&clock, 600u, LIB_TRUE) == 600u);
+}
+
 static void app_runos_test_machine_pacing(void)
 {
     app_runos_machine_heartbeat clock = {.wait_us = 10000u};
@@ -266,6 +287,7 @@ int main(int argc, char **argv)
     app_runos_test_machine_handoff();
     app_runos_test_machine_viewport();
     app_runos_test_machine_deadline();
+    app_runos_test_machine_retrace_wake();
     app_runos_test_machine_pacing();
     app_runos_test_machine_keyboard_pacing();
     kvm_base_frame_exchange *frames;

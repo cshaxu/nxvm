@@ -5590,3 +5590,85 @@ side of ACK. Neither PF nor ACK proves the thread was ready.
 The archive decoder positions.cjs alongside edge62w reproduced
 the tables' primary counts. Diagnostic only, no production
 or test LOC delta, no new boot, no release. Keep S28 open.
+
+### S28 P64 Separate the last sleep from host wake latency
+
+P32 scheduler evidence, same movement calls. For each central
+entry, count periodic register C reads with PF after its last
+recorded pre-Sleep TSC and through the entry timestamp. All
+3583/3580 Win7/Vista rows had at least two. The interval also
+includes the message pump and time query. When the preceding
+multimedia reading was one ms short and exactly two PF reads
+followed, Win7 entered one ms late in 883/883 cases. No assumption
+that every Sleep(1) lasts two ticks on other hardware.
+
+Among empty first-issue intervals with the next movement entering
+within one ms of ACK, 79/121 Win7 and 66/136 Vista samples met
+both conditions. Of those, 79/61 were one multimedia ms late.
+The first PF read preceded ACK in 79/64 and the second in 52/50.
+Median last sleep marker to entry 2.978/2.915 ms. On Win7 only,
+the 79 had estimated ready-to-switch median 0.071 ms, p95 0.120.
+Do not extrapolate the full trace's long ready delays to this
+subset. No corresponding Vista ReadyThread evidence.
+
+P57, new classification independent of whether coordinates match.
+For each central minute estimate the RTC epoch from the minimum
+of assertion time minus edge index times 1/1024 s, including
+merged periods. Do the same for scans at 60 Hz. Ten-second
+minima varied by less than 0.01 ms on each trace. These are
+lower envelopes of observations, not exact hardware deadlines.
+Associate the last PF read before movement with the last preceding
+assertion. In 34/106 and 43/135 near empty intervals its estimated
+due time preceded the estimated retrace by more than 0.1 ms.
+34/42 of those show a Machine timer callback between the last
+arm and the assertion. Arm to callback minus requested delay
+median 0.468/0.458 ms, compared with 0.346/0.263 ms median from
+requested expiration to estimated retrace. Includes host scheduling.
+
+Running VP only, if a future device deadline is driving the wait
+and precedes a requested retrace, cap the host wake request at
+the separation of the deadlines, rounded up to a microsecond.
+No change to the underlying device or video deadlines, VP budget,
+render wake selection, clock, interrupt delivery, halted path,
+write slices or workload. No new thread, state or retry loop.
+Serial Win7 SP1 and Vista SP2 1.18 diagnostic Overlays, 1080p60
+Glass, standard overlapping pair, 4560 moves each, normal exit.
+Tested inline before extraction. Bound production use to waits
+within the requested host timer period. No adjusted request
+exceeded that period on either motion trace.
+
+| Central 60 s | gap64w | gap64v |
+| --- | ---: | ---: |
+| DWM frame / refresh increments | 3599/3599 | 3598/3598 |
+| Flips / changed scans | 3496/3494 | 3432/3420 |
+| Issue to Flip p50/p95 ms | 7.786/9.059 | 7.272/8.977 |
+| ROI/s including opening | 58.23 | 57.02 |
+| ROI gaps p95/p99/max ms | 24.815/33.710/50.632 | 18.974/34.480/216.528 |
+| Over 33.3/50 ms | 52/1 | 80/15 |
+| Scan change gaps p95/p99 ms | 17.158/33.509 | 17.386/33.855 |
+| CPU seconds / merged periods | 42.641/60 | 45.922/75 |
+| QPC rate error percent | -0.02333 | +0.000011 |
+| Adjustments / affected cycles | 2232/1987 | 2505/2078 |
+| Original / adjusted median us | 596/237 | 611/301 |
+| Callbacks on adjusted arms / before original expiry | 2198/913 | 1908/739 |
+
+Every changed scan position reached KVM in order. Host observer
+had an opening sample on Win7. Vista SetWindowPos reached
+209.721 ms. Retain the stall and 12 consecutive no-Flip cycles.
+
+For each scan after the first take the last nominal RTC edge
+before nominal retrace. Count a timely read if the first PF read
+following the observed assertion preceded nominal retrace. Of
+3599 scans per guest, P57 1699/1789 became 2098/1902. Median
+nominal RTC edge to read 0.740/0.658 became 0.558/0.619 ms.
+Keep the targeted wake for this improvement. Relative phase,
+host scheduling and guest load differ. No isolated FPS claim.
+Vista CPU rose 2.781 s and gaps above 50 ms rose from 11 to 15.
+Review extra arms and idle cost before release. No stable 60 Hz
+claim, S28 open.
+
+Reviewed unsigned deadline order, rounding, timer ownership,
+no changes to DMA or GPU completion and no shared ABI changes.
+Rebuilt scanout and GPU selectors passed after extraction,
+including short, equal, overdue, longer and masked wait cases.
+Production +21/-5, tests +22. No disk or release changes.
