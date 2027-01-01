@@ -3,7 +3,7 @@
 #endif
 #include "lib/types/file_interface.h"
 #include "lib/types/text_interface.h"
-#include "../../../setup/private_console_interface.h"
+#include "../../../../tools/test-launcher/private_console_interface.h"
 #include "lib/base/clock_interface.h"
 #include "lib/base/sha256_interface.h"
 #include <wchar.h>
@@ -684,14 +684,8 @@ static DWORD app_runos_test_integration_product_interact(HANDLE input, HANDLE pr
 
 static DWORD app_runos_test_integration_product_console_test(const PROCESS_INFORMATION *child)
 {
-    /* CreateProcess may return before the child has a console. */
-    const ULONGLONG deadline = GetTickCount64() + 5000u;
-    while (!AttachConsole(child->dwProcessId)) {
-        DWORD error = GetLastError();
-        if (error != ERROR_INVALID_HANDLE || GetTickCount64() >= deadline) return error;
-        if (WaitForSingleObject(child->hProcess, 20u) != WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
-    }
-
+    DWORD attach = test_private_attach(child, 5000u);
+    if (attach) return attach;
     HANDLE input = CreateFileW(L"CONIN$", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
         NULL, OPEN_EXISTING, 0, NULL);
     if (input == INVALID_HANDLE_VALUE) return GetLastError();
@@ -714,12 +708,11 @@ int wmain(int argc, WCHAR **argv)
     if (!desktop || !SetThreadDesktop(desktop)) return 1;
     PROCESS_INFORMATION child;
     const ULONGLONG launched = GetTickCount64();
-    if (!test_private_launch(name, argv[1], NULL, NULL, 0, TRUE, &child)) {
+    if (!test_private_launch(name, argv[1], NULL, NULL, 0, FALSE, &child)) {
         lib_c_fprintf(lib_c_stderr, "CreateProcess failed: %lu\n", GetLastError());
         return 1;
     }
     CloseHandle(child.hThread);
-    FreeConsole();
     DWORD error = app_runos_test_integration_product_console_test(&child);
     FreeConsole();
     if (!error && WaitForSingleObject(child.hProcess, 1000u) != WAIT_OBJECT_0) error = ERROR_TIMEOUT;
@@ -736,7 +729,6 @@ int wmain(int argc, WCHAR **argv)
         lib_c_printf("Client wall %llu ms CPU %llu us\n", GetTickCount64() - launched, cpu / 10);
     } else if (!error) error = GetLastError();
     CloseHandle(child.hProcess);
-    AttachConsole(ATTACH_PARENT_PROCESS);
     if (error || code) {
         lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, app_runos_test_integration_product_screen);
         return 1;
