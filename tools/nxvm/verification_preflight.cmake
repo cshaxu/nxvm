@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.23)
 # Read-only diagnostic batch. Each original checker gets fresh variable scope.
 get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
+include("${repo}/cmake/PublicPackages.cmake")
+include("${repo}/test/lib/support/policies.cmake")
+lib_test_policies("${repository_packages}")
+
 function(invoke_checker script directory)
     if(script STREQUAL "src/lib/verify_manifest")
         set(LIBRARY_ROOT "${repo}/${directory}")

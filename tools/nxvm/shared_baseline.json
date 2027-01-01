@@ -1,19 +1,19 @@
 {
   "softpc_base": "d1b6cec018c722e62841afcd01865c9ecd9e1584",
-  "revision": "NXVM-T623-S64",
+  "revision": "NXVM-T623-S65",
   "trees": {
-    "src/lib": "16fc90e3f703d6a6aa7844a3209bf72a3c054a83",
-    "src/kvm": "5189fc41bad5fda4ce80a6dbed0acc4c10bfdf30",
+    "src/lib": "72309f8cc012618fb16b6b93a15e3495ec0756e4",
+    "src/kvm": "7d40c54737b880bb2d2bf7560aa6494d5f71dad7",
     "src/emulator": "acaeaf32deae2a7d5a94e79d001dca909c7e2082",
     "src/x86-debug": "7c13f892d692f473743a76c99c8f21822566dccd",
-    "src/ibmpc-product": "ad684f468d3c94aed3ddc31521be8a34fecbba82",
-    "test/lib": "3a841cbc698ecd49e2b430b6db80bdd07de37fd0",
-    "test/kvm": "6f719106f01288b15301e2773b58baed6a309342",
-    "test/emulator": "fc8182bdab796bdcaa8b186d164e29dffc8da4f3",
-    "test/x86-debug": "a340dde134e6c3f4cce6b0e048572dbf5c078b62",
-    "test/ibmpc-product": "273a8e9c7592ee27137f4dd4e4d962b7a0c6e094",
+    "src/ibmpc-product": "8a3a6e5eb8b155037b7d09f55d24fc49023a1b9e",
+    "test/lib": "3262b22ff6338a19e37679e6069c733e3cc59502",
+    "test/kvm": "036cc8a54b84feefdc33836b9965ac8b4cd41054",
+    "test/emulator": "7d3889aaff7704c84dca15054f24e0146e1e971e",
+    "test/x86-debug": "c49dc20c3124b7081d07d64fdfcfb2335f23edbf",
+    "test/ibmpc-product": "6c210aa73bb7cc1e461deaedfac694d30267b6be",
     "src/exe-nxvm": "7e53cce06aa03c451b5fd7db03d8c7396e9da733",
     "test/exe-nxvm": "8bc12961b3270579b46c595f575d0920db160456"
   },
-  "snapshot": "NXVM T623 S64 portable checks based on SoftPC T107 S49."
+  "snapshot": "NXVM T623 S65 portable checks based on SoftPC T107 S49."
 }
