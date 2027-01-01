@@ -12,8 +12,12 @@ foreach(variant IN ITEMS backend bad-abi old-layout no-query)
     endif()
     add_dependencies(build-integration-tests ${target})
 endforeach()
-add_dependencies(build-integration-tests exe-nxvm)
+add_executable(exe-nxvm-test-integration-error-process error_process.c)
+add_dependencies(build-integration-tests exe-nxvm exe-nxvm-test-integration-error-process)
+nxvm_private_desktop(image)
 add_test(NAME host.integration/loader COMMAND "${CMAKE_COMMAND}"
+    "-DLAUNCHER=${image}"
+    "-DERROR_PROCESS=$<TARGET_FILE:exe-nxvm-test-integration-error-process>"
     "-DHOST=$<TARGET_FILE:exe-nxvm>"
     "-DBACKEND=$<TARGET_FILE:exe-nxvm-test-integration-backend>"
     "-DBAD_ABI=$<TARGET_FILE:exe-nxvm-test-integration-bad-abi>"

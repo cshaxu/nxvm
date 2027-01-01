@@ -191,12 +191,9 @@ if(WIN32)
     target_link_libraries(pc-test-deployed-boot PRIVATE gdi32 user32)
 
     # Keep the deployed console and window probes off the user's desktop.
-    add_executable(pc-test-private-desktop EXCLUDE_FROM_ALL
-        tools/test-launcher/launcher.c)
-    target_link_libraries(pc-test-private-desktop PRIVATE user32)
-    if(MINGW)
-        target_link_options(pc-test-private-desktop PRIVATE -municode)
-    endif()
+    nxvm_private_desktop(launcher)
+    add_executable(pc-test-private-desktop IMPORTED)
+    set_property(TARGET pc-test-private-desktop PROPERTY IMPORTED_LOCATION "${launcher}")
 endif()
 add_executable(app-default-test-nxvm-machine test/app-default/nxvm_machine_smoke.c)
 target_link_libraries(app-default-test-nxvm-machine PRIVATE nxvm-test-session app-default-machine)

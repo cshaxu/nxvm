@@ -7,6 +7,7 @@
 #include "app-pc110/pc110_firmware_interface.h"
 #include "lib/types/file_interface.h"
 #include "lib/types/test_interface.h"
+#include <windows.h>
 
 static app_pc110_firmware *app_pc110_test_integration_firmware;
 static lib_bool app_pc110_test_integration_resume_boot;
@@ -60,6 +61,14 @@ static lib_bool app_pc110_test_integration_wait(x86_core_base_machine_context *m
     if (result->detail == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
         ibmpc_hardware_chips_vl82c420_suspend_refresh_enabled(app_pc110_test_integration_firmware->configuration_chip))
         return LIB_FALSE;
+    /* Before wake input this fixture supplies no NMI. Advancing IRQ
+     * deadlines cannot wake the firmware's masked POST halt. */
+    x86_core_base_cpu_state cpu;
+    lib_test_assert(x86_core_base_machine_get_cpu_state(machine, &cpu) == LIB_STATUS_OK);
+    if (cpu.halted && !(cpu.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF)) {
+        lib_c_printf("PC110 masked halt cs=%04x ip=%08x flags=%08x\n", cpu.cs, cpu.eip, cpu.eflags);
+        return LIB_FALSE;
+    }
     lib_test_assert(x86_core_base_machine_advance_to_next_deadline(machine, &advanced) == LIB_STATUS_OK);
     if (!advanced)
         lib_test_assert(x86_core_base_machine_advance_l1_compatibility(machine, &advanced) == LIB_STATUS_OK);
@@ -71,6 +80,9 @@ static void app_pc110_test_integration_verify_resume(emulator_machine_driver *dr
     x86_core_base_machine_context *machine = app_pc110_test_integration_firmware->machine;
     x86_core_base_machine_run_result result = {0};
     const x86_core_base_machine_run_budget slice = {.ticks = APP_PC110_CPU_CLOCK_HZ / 1000u};
+    /* Match the desktop probe during refresh-sensitive POST. Keep WHP
+     * service time, poll accounting and the firmware's PIT check live. */
+    lib_test_assert(SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS));
     lib_u32 runs = 0;
     while (runs < 30000u) {
         ++runs;
