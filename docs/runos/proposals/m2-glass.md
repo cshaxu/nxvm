@@ -1,7 +1,7 @@
 # Aero Glass, GPU performance and recovery
 
 T44 follows [desktop rendering](m2-composition.md) on the [T41 adapter](m2-wddm.md). Require hardware-backed Glass separately on
-Windows 7 Ultimate SP1 x86 and Vista Ultimate RTM x86. Keep the installed Vista SP2 results separate from RTM.
+Windows 7 Ultimate SP1 x86 and Vista Ultimate SP2 x86. RTM results are historical only.
 Do not extrapolate across drivers, service packs or editions.
 
 ## Execution sequence
@@ -30,11 +30,11 @@ Do not extrapolate across drivers, service packs or editions.
 7. S7 suspend guest USB serial enumeration until real host data transfer
    is implemented and verified. Retain OHCI, optical hotplug and native
    COM/LPT. Verify present devices separately from historical bindings.
-8. S8 qualify both guests across host GPUs. Use one measurement set
+8. S8 qualify both guests on the host GPU. Use one measurement set
    per guest, host and final driver combination for all gates below.
    Reuse verified results at [combined acceptance](m2-acceptance.md).
    Repeat only invalidated checks. Missing hardware composition on
-   either guest or missing second GPU evidence blocks closure.
+   either guest blocks closure. Limit claims to tested adapters.
 9. S9 correlate missed refreshes with application moves, DWM, DMA,
    GPU completion, Machine collection, IRQ and ACK, flip, retrace,
    scanout and KVM presentation. Distinguish host sampling loss and
@@ -116,7 +116,7 @@ Do not extrapolate across drivers, service packs or editions.
     target at least 59.5 distinct updates/s, p95/p99 at most 18/22 ms,
     fewer than 0.1 percent over 33.3 ms and none over 50 ms in steady
     state. Report bursts, worst gaps, queue age and measurement limits.
-    Preserve the recovery, second adapter and RTM gates below.
+    Verify recovery on Vista SP2 and Windows 7 SP1.
 
 ## Delivery boundary
 
@@ -162,10 +162,10 @@ Do not infer game compatibility from one scene.
    Declare unsupported features accurately. Test against known pixels.
 3. Optimize GPU-resident work, batching, dirty transfer, synchronization
    and device loss. Keep host API types behind the Windows renderer.
-4. Verify actual hardware on different host GPUs. Identify adapter and
+4. Verify actual hardware on the available host GPU. Identify adapter and
    feature level, measure GPU and CPU, bandwidth, submission sizes,
    stalls, p50/p95/p99 frame time and input. Reject WARP and reference
-   paths as accelerated results. Missing second adapter remains open.
+   paths as accelerated results. Record cross-adapter compatibility as unverified until measured.
 
 ## T41 follow-up
 

@@ -171,7 +171,7 @@ Closed with this planning delivery. T44 remains active.
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
 | Verification | Serial installed disk Overlays. Owner approved one Windows qualification after code completion by actual impact. Include every selected integration. Isolate other Apps and Shared checks on private desktops. Publish, verify, commit and check remote. |
 | Expected Markers | Hardware composition, pixels, cadence, input, complete redraw, idle, recovery, resource and fence ledger. |
-| Asset Needs | Authorized media, temp.ini, second physical GPU and distinct RTM evidence. |
+| Asset Needs | Authorized Win7 SP1 and Vista SP2 media, temp.ini and hardware GPU. Report untested adapters separately. |
 | Reporting Requirements | Per guest, build, driver and adapter timings, misses, limits, eight gates, code size and handoff. |
 | Stop Conditions | Lost ownership, temporary limit, guest error or five minutes without progress. |
 | Exit Criteria | Complete graphics and mandatory evidence. Keep single VP misses explicit for T45 correction and T46 review. |

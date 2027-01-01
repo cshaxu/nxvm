@@ -17,6 +17,8 @@
     "test/app-runos/addon/wddm/allocation.c function entry",
     "test/app-runos/addon/wddm/allocation.c macro ExAllocatePoolWithTag",
     "test/app-runos/addon/wddm/allocation.c macro ExFreePoolWithTag",
+    "test/app-runos/addon/wddm/allocation.c macro READ_REGISTER_ULONG",
+    "test/app-runos/addon/wddm/allocation.c macro WRITE_REGISTER_ULONG",
     "test/app-runos/addon/wddm/allocation.c tag app_runos_addon_wddm_adapter",
     "test/app-runos/addon/wddm/allocation.c type app_runos_addon_wddm_adapter",
     "test/app-runos/addon/wddm/entry.c function __security_init_cookie",
