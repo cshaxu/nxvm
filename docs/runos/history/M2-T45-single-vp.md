@@ -1040,3 +1040,86 @@ longest S5 Win7 span at 1130 spent 53.647 of 54.176 ms in Sleep.
 Win7 repeats are typically much closer to a full period. Continue
 separating application timing, scheduling and presentation. Neither
 the ETW probe nor scaled desktop samples replace native acceptance.
+
+## S7 P3 Extended overlapping motion
+
+At 5ec41c7b90 used the published host and RunOS module. Both WDK
+targets and their checks passed. Temporary 1.18 updates inside
+serial Overlay sessions. Verified RunWDM, RunUMD and composition
+after restart. Same overlapping windows and Sleep loop as S5,
+extended to 196 seconds. Sample guest system times once per 60
+movements. Observe the region for 180 seconds at nominal 120 Hz.
+One VP, isolated network, 2 GiB RAM, 256 MiB VRAM. Inherited
+150 percent desktop scaling, 1280 by 720 guest on 1920 by 1080.
+These are diagnostic results only.
+
+Use host elapsed time at capture completion to bin changes. Omit
+the first observation, include intervals crossing minute boundaries.
+CPU from process time, subject to accounting granularity. A change
+between samples can miss intermediate positions. The temporary
+decoder first selected CPU rows by sample index. Recomputed CPU
+and sampler gaps by timestamp on the same logs.
+
+| System and minute | Changes/s | p95 / p99 / worst ms | Over 33.3 / 50 ms | CPU s | Max sampler gap ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vista 1 | 55.75 | 32.285 / 49.827 / 217.292 | 111 / 28 | 52.297 | 31.596 |
+| Vista 2 | 55.08 | 33.042 / 49.374 / 83.612 | 150 / 28 | 46.828 | 11.865 |
+| Vista 3 | 56.77 | 18.748 / 34.081 / 490.051 | 79 / 5 | 46.078 | 481.886 |
+| Vista total | 55.87 | 32.463 / 35.028 / 490.051 | 340 / 61 | 145.234 | 481.886 |
+| Win7 1 | 56.55 | 31.731 / 34.459 / 75.634 | 105 / 11 | 36.500 | 49.234 |
+| Win7 2 | 57.95 | 18.571 / 34.009 / 67.097 | 61 / 7 | 37.375 | 11.937 |
+| Win7 3 | 57.82 | 18.649 / 34.096 / 67.762 | 72 / 7 | 36.188 | 14.107 |
+| Win7 total | 57.44 | 18.971 / 34.132 / 75.634 | 238 / 25 | 110.078 | 49.234 |
+
+Vista returned all 11760 movements, 196001 ms multimedia time and
+no DWM query errors. A small area of the post-run result image was
+obscured. Pixel redundancy first failed at byte 369215, after the
+last central movement ends at byte 361023. Exclude the affected
+tail, additional slow-call table and auxiliary CPU samples without
+verified pixels. In particular the apparent 332600 ms gap near the
+end of the buffer is invalid. Moved the result image upward for
+Win7 after the workload only.
+
+Separately use guest indices 480 to 11280. DWM frames / refreshes
+by 3600 movement steps were 3606/3606, 3458/3603 and 3605/3605.
+Apply the T44 S28 composition transition screen to distinct frame
+advances. One continuous half-rate stretch from 7282 to 7570,
+144 frames for 288 refreshes. In each of four interior seconds
+(indices 7320 to 7560), 60 moves and 60 refreshes, only 30 frames.
+Largest movement entry gap 21.82 ms, largest SetWindowPos 4.85 ms.
+The 71.188 ms entry gap at 7210 included 62.920 ms in Sleep.
+It preceded the transition but does not prove a trigger. The
+largest entry gap at 3591 (estimated uptime 102.736 s) contained
+204.074 ms inside the previous call. No sustained half rate there.
+
+Observed 21540 host samples. At 137.667 s the 490.051 ms region
+gap straddled a 481.886 ms sampling gap. Do not attribute this
+whole span to the guest. At 51.760 s the corresponding 217.292 ms
+gap had at least 208.052 ms between the end of the first changed
+capture and the start of the last unchanged capture before the
+next change. This bounds observation spacing only. Central guest
+completion spans above 33.3 ms numbered 75, 64 dominated by
+SetWindowPos and five by Sleep. No subtraction of startup work.
+
+Win7 completed 11760 moves in 196000 ms, no query errors or
+pixel redundancy mismatches. The first 8 seconds matter. The
+same screen finds 144 frames for 288 refreshes between indices
+120 and 406, before the central observation. Both guests therefore
+showed a similar duration, with different onset. This supports
+a sustained cadence change but cannot establish the DWM rule.
+The central guest observations advanced by 10824 frames in 10824
+refreshes with 450 adjacent repeated refreshes. Seven of ten
+completion spans over 33.3 ms spent over half in Sleep. The two
+largest ended near guest uptime 102.062 and 60.172 s.
+
+The 21596 Win7 host samples showed 10339 changes. Of those, 9971
+advanced the measured horizontal position by one 14 pixel step,
+364 by two and three by three. One change showed no position
+advance. Count absolute distance only. Reversals may hide steps.
+There is no exact start alignment between host sampling and guest
+movement indices, so do not subtract counters across the two.
+Both guests shut down normally with process exit zero.
+
+No performance pass. Keep the early half-rate episode, all sampler
+interruptions and the rejected decoded fields. No change to the
+published image or installed disks. Diagnostic only.
