@@ -19,7 +19,7 @@ const graphs = graphsForApp([row, row], 'mypc110');
 assert.equal(graphs.size, 1);
 assert.deepEqual(graphs.get(row.id).required, ['unit', 'integration']);
 
-const { outward, affected } = require('../../tools/shared/layers.js');
+const { outward, affected, selection } = require('../../tools/shared/layers.js');
 const manifest = 'src/ibmpc-hardware/MANIFEST.sha256';
 for (const [source, consumers] of [
     ['chips/hdc/ata_dma.c', ['runos']],
@@ -44,6 +44,10 @@ for (const app of apps) {
 }
 const soft = outward(['x86-core-soft']);
 const whp = outward(['x86-core-whp']);
+assert(!soft.includes('runos') && whp.includes('runos'));
+assert(!selection(['x86-core-soft']).softOnly.includes('runos'));
+for (const root of ['runos', 'ibmpc-hardware', 'x86-core-base', 'x86-core-whp'])
+    assert(outward(['x86-core-soft', root]).includes('runos'));
 assert(!soft.includes('x86-core-whp') && !whp.includes('x86-core-soft'));
 assert(soft.includes('myraidenii') && !whp.includes('myraidenii'));
 assert(!soft.includes('lib') && !whp.includes('emulator'));

@@ -26,7 +26,7 @@ function products(names) {
     return ids;
 }
 
-function outward(roots) {
+function closure(roots) {
     const selected = new Set(roots);
     for (const owner of selected) {
         if (apps.has(owner)) continue;
@@ -60,14 +60,21 @@ function roots(files) {
 // or board root contributes both variants even in a mixed change.
 function selection(owners) {
     owners = owners.map(owner => backend(owner) || owner);
-    const layers = outward(owners);
-    const unrestricted = outward(owners.filter(k => !['x86-core-soft', 'x86-core-whp'].includes(k)));
-    const dual = consumers['x86-core-whp'].filter(app => !unrestricted.includes(app));
+    const layers = closure(owners);
     const soft = layers.includes('x86-core-soft');
     const whp = layers.includes('x86-core-whp');
-    if (soft === whp || !dual.length) return { layers };
-    return { layers, [whp ? 'whpOnly' : 'softOnly']: dual };
+    if (soft === whp) return { layers };
+    const unrestricted = closure(owners.filter(k => !['x86-core-soft', 'x86-core-whp'].includes(k)));
+    // Hardware's own Soft fixtures do not make WHP-only Apps Soft consumers.
+    const restricted = consumers['x86-core-whp'].filter(app => !unrestricted.includes(app));
+    const selected = layers.filter(app => whp || !restricted.includes(app) ||
+        catalog.products[app].variants.some(variant => variant !== 'whp'));
+    const variants = restricted.filter(app => selected.includes(app));
+    if (!variants.length) return { layers: selected };
+    return { layers: selected, [whp ? 'whpOnly' : 'softOnly']: variants };
 }
+
+const outward = owners => selection(owners).layers;
 
 // An optional implementation participates in the package tests and only
 // reaches products that bind it. Unknown paths retain normal propagation.

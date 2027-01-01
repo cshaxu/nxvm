@@ -36,6 +36,8 @@ assert.deepEqual(selected(['src/app-nes/product/main.c']), ['assets/nes64.dll', 
 assert.deepEqual(selected(whp), native);
 assert.deepEqual(receivers([], roster, false, false, 'x86-core-whp').outputs, native);
 assert.deepEqual(selected(['src/x86-core-soft/core.c']), soft);
+assert.deepEqual(selected(['src/x86-core-soft/core.c', 'src/app-runos/product/main.c']),
+    [products[0], ...soft]);
 assert.deepEqual(selected([...whp, 'src/app-pc110/main.c']), [...native, ...soft.filter(f => f.includes('pc110'))]);
 assert.deepEqual(selected(['src/x86-core-base/machine.h']), [...native, ...soft]);
 assert.deepEqual(receivers(whp, roster, true, false).outputs, roster);

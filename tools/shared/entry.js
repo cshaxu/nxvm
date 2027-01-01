@@ -93,10 +93,6 @@ function graphFiles(root, rows) {
         files.push(machineUnits);
         trees.add(fs.readFileSync(machineUnits, 'utf8').trim());
     }
-    if (fs.existsSync(path.join(root, 'soft-check.txt'))) {
-        files.push(path.join(root, 'soft-check.txt'));
-        trees.add(fs.readFileSync(files.at(-1), 'utf8').trim());
-    }
     if (fs.existsSync(path.join(root, 'packages.txt'))) {
         const packages = path.join(root, 'packages.txt');
         files.push(packages);
@@ -114,7 +110,7 @@ function graphFiles(root, rows) {
 
 function assemble(cmake, supervisor, product, output = dir, component, layers = [], pcUnitsOnly = false, variants = {}) {
     const { whpOnly = [], softOnly = [] } = variants;
-    const parallel = !whpOnly.length && !require('./registrations').policies[product]?.software && (delivery || product === 'all' || product === 'common') && Number(process.env.NXVM_JOBS || 8) > 1;
+    const parallel = !whpOnly.length && product !== 'runos' && (delivery || product === 'all' || product === 'common') && Number(process.env.NXVM_JOBS || 8) > 1;
     const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', receipt.tools.desktop, ...driver,

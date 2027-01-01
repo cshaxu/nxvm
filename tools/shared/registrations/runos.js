@@ -1,13 +1,11 @@
 'use strict';
 
-const softLink = 'x86-core-soft.links/app-runos-test-soft-check';
 module.exports = {
     runos: {
-        accepts: name => name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === softLink,
+        accepts: name => name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos',
         linkProof: 'x86-core-whp.links/app-runos',
         media: ['assets/runos/media/dos.vhd', 'assets/runos/media/win2k_installed.vhd',
             'assets/runos/bios.bin', 'assets/runos/vgabios-isavga.bin'],
-        software: ['runos.soft', softLink],
         guests: ['runos.guest-sp2', 'runos.guest-native', 'runos.guest-graphics',
             'runos.guest-qualify', 'runos.guest-dos'],
         resources: [[/^runos\.guest-(native|sp2)$/, 'window-lifecycle']],
@@ -16,6 +14,6 @@ module.exports = {
         unitPriority: 6,
         priority: /guest-sp2/,
         timeout: 1200,
-        short: /^runos\.(service|bar|memory|acpi|machine|soft|rom|cleanup\.)/
+        short: /^runos\.(service|bar|memory|acpi|machine|rom|cleanup\.)/
     }
 };

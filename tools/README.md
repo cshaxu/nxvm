@@ -345,8 +345,7 @@ across registrations. See covers on the executing request. Independent
 binaries, ABI and package checks remain separate.
 
 A WHP-private change targets x64 NXVM, MyOB300, MyPC110 and RunOS.
-A Soft-private change retains the RunOS test link and capability check
-without producing a RunOS preview. App edits restore that App's variants.
+A Soft-private change skips RunOS entirely. App edits restore that App's variants.
 Unknown inputs widen scope. Other profiles do not inherit the default
 graph's outward test list.
 

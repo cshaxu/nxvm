@@ -21,15 +21,6 @@ function graphs(dir, rows, layers) {
             required: ['unit', 'integration', 'gate'], applies: accepts });
         else result.set(id, { tree, required: id.startsWith('x64-') ? ['unit', 'integration'] : ['unit'] });
     }
-    for (const [profile, app] of Object.entries(profiles)) {
-        const software = policies[app].software;
-        if (!software) continue;
-        const softCheck = path.join(dir, 'soft-check.txt');
-        if (fs.existsSync(softCheck)) result.set('x64-' + profile, {
-            tree: fs.readFileSync(softCheck, 'utf8').trim(), required: ['unit', 'integration'],
-            applies: name => software.includes(name)
-        });
-    }
     const machineUnits = path.join(dir, 'machine-units.txt');
     if (fs.existsSync(machineUnits))
         result.set('x86-default', { tree: fs.readFileSync(machineUnits, 'utf8').trim(), required: ['unit'] });
@@ -206,7 +197,7 @@ async function discover(dir, rows, build, app, units, layers = [], pcUnitsOnly =
         }
         registrations.set(key, selected);
         if (applies && !tests.some(t => applies(t.name, t.properties))) continue;
-        const plan = inventory(source, applies, (pcUnitsOnly && !policies[receiver]?.software) || !!units);
+        const plan = inventory(source, applies, (pcUnitsOnly && receiver !== 'runos') || !!units);
         if (!groups.has(id)) groups.set(id, new Set());
         for (const group of plan.values()) groups.get(id).add(group);
         plans.set(key, plan);
@@ -232,7 +223,7 @@ async function discover(dir, rows, build, app, units, layers = [], pcUnitsOnly =
     if (app || graphsById.size === 1) return { plans, trees, registrations };
     for (const layer of layers.length ? layers : packages) {
         if (apps.has(layer) || layer === 'host') {
-            if (!rows.some(row => row.app === layer) && !(policies[layer]?.software && plans.has('x64-' + products[layer].profile)))
+            if (!rows.some(row => row.app === layer))
                 throw Error('Missing App: ' + layer);
             continue;
         }
