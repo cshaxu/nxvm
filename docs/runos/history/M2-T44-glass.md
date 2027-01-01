@@ -5044,3 +5044,53 @@ an injectable interrupt. Only 54/26 opportunities contained a
 movement entry, all with an RTC read. Delaying an overdue scan
 can admit a later Flip, with no guarantee of prompt VP return.
 No production change, no cadence credit. Keep P51, full gates open.
+
+### S28 P53 Periodic flag service and movement drift
+
+Reused rows51w/v. For each movement entry subtract its nominal
+integer millisecond target. First to last central entry drift
++64.990/+78.541 ms. The 67/78 merged RTC flags at 1024 Hz
+represent 65.430/76.172 ms. Subtracting cumulative merged
+periods offline reduces the median absolute deviation of that
+offset from 14.863/16.335 to 0.951/0.745 ms. This explains a
+phase trend, not how many frames would survive or the long
+Vista stalls. Do not adjust the clock or replay interrupts.
+
+pending53w/v used P51 code, with temporary markers for every
+periodic tick, host settlement scope and running budget return.
+Same single VP 1080p hardware Glass motion, 4560 moves each,
+normal Overlay shutdown. No P52 hold. Sample central 60 seconds.
+
+| Diagnostic | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Frame / refresh | 3599/3599 | 3600/3600 |
+| Flip / scan positions | 3460/3449 | 3467/3460 |
+| Issue to Flip median / p95 ms | 7.867/9.102 | 7.446/8.975 |
+| ROI/s including first | 57.50 | 57.68 |
+| ROI gap p95/p99/max ms | 25.452/40.468/66.609 | 18.694/34.088/198.949 |
+| Above 33.3/50 ms | 78/7 | 69/11 |
+| Process CPU s | 44.109 | 41.875 |
+| QPC error percent | -0.02886 | +0.000003 |
+| Movement drift / merged period sum ms | 47.518/48.828 | 59.336/59.570 |
+| Periodic edges / already pending | 61440/50 | 61440/61 |
+| Merged inside host settlement | 14 | 18 |
+| Outside with intervening arm | 9 | 15 |
+| Outside without intervening arm | 27 | 28 |
+
+In the last row the two periodic updates were adjacent among
+the selected markers excluding USB scan boundaries. No running
+budget return between them. Median separation 4/3 us. The next
+return reported over 1 ms every time, median 2.049/1.984 ms.
+For 25 pairs on each guest the host timer callback appeared
+after arming and less than 0.5 ms before the merge. Across the
+last row median requested delay 0.688/0.530 ms, arm marker to
+callback 1.926/1.823 ms (27 matches per guest). No proof of
+exact timer expiry, individual VP residence or interruptibility.
+A change solely after budget return cannot separate these pairs.
+
+Scan and KVM positions agree. One interior Win7 position absent
+from host sampling. Vista's longest visible gap contains seven
+full bins, 11706 PM reads, 242 IDE accesses and three HLT.
+Preserve as separate from the phase drift. Reviewed provenance,
+phase units, marker limits, CPU and missing work. No product,
+test, installed asset or release delta. Pacing remains open.
