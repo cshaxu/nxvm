@@ -1,0 +1,11 @@
+{
+  "bindings": [
+    "src/x86-core-base/machine/trace_interface.h macro x86_core_base_machine_trace_record",
+    "test/x86-core-base/machine/memory_routes_smoke.c macro lib_allocate_zero",
+    "test/x86-core-base/machine/port_map_smoke.c macro lib_allocate_zero"
+  ],
+  "restricted": [
+    "src/x86-core-base/machine/runtime_interface.h",
+    "src/x86-core-base/machine/transaction_interface.h"
+  ]
+}

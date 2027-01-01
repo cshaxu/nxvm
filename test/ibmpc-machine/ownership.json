@@ -1,0 +1,33 @@
+{
+  "bindings": [
+    "test/ibmpc-machine/media/close_failure_smoke.c macro lib_allocate_zero",
+    "test/ibmpc-machine/media/close_failure_smoke.c macro lib_release",
+    "test/ibmpc-machine/media/close_failure_smoke.c macro lib_storage_medium_destroy",
+    "test/ibmpc-machine/media/close_failure_smoke.c macro lib_storage_medium_fill_at",
+    "test/ibmpc-machine/media/close_failure_smoke.c macro lib_storage_medium_read_at",
+    "test/ibmpc-machine/media/close_failure_smoke.c macro lib_storage_medium_write_at",
+    "test/ibmpc-machine/runtime/support/runner_failure_fixture.c macro x86_core_base_machine_reset",
+    "test/ibmpc-machine/runtime/support/runner_failure_fixture.c macro x86_core_base_machine_run",
+    "test/ibmpc-machine/backend/factory_smoke.c function ibmpc_machine_runtime_bind_emulator_machine",
+    "test/ibmpc-machine/backend/factory_smoke.c function ibmpc_machine_runtime_create",
+    "test/ibmpc-machine/backend/factory_smoke.c function ibmpc_machine_runtime_describe_emulator_driver",
+    "test/ibmpc-machine/backend/factory_smoke.c function ibmpc_machine_runtime_destroy",
+    "test/ibmpc-machine/backend/factory_smoke.c function ibmpc_machine_runtime_get_information",
+    "test/ibmpc-machine/backend/factory_smoke.c function ibmpc_machine_runtime_get_speed",
+    "test/ibmpc-machine/backend/factory_smoke.c function ibmpc_machine_runtime_set_speed",
+    "test/ibmpc-machine/backend/ini_smoke.c function lib_base_process_executable_directory",
+    "test/ibmpc-machine/backend/startup_smoke.c function ibmpc_machine_backend_compose_machine",
+    "test/ibmpc-machine/backend/startup_smoke.c function ibmpc_machine_backend_configure_standard_extensions",
+    "test/ibmpc-machine/backend/setup/session_ini.c object vm_app_machine"
+  ],
+  "subgroups": [],
+  "grants": {
+    "test/ibmpc-machine/backend/setup/ini_fixture_interface.h": [
+      "src/lib/ini/ini_interface.h"
+    ]
+  },
+  "launch": [
+    "src/ibmpc-machine/backend/startup_interface.h",
+    "src/ibmpc-machine/backend/pc_interface.h"
+  ]
+}

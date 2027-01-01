@@ -6,34 +6,31 @@ const path = require('node:path').posix;
 const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 
+const { products, ab } = require('../../cmake/Products.json');
+const { component, backend } = require('../../tools/shared/layers.js');
+const { packages } = require('../../tools/shared/owners.js');
+const { audit, policies, verifyGraph } = require('./ownership.js');
+const portable = new Set(ab);
+const grouped = new Set();
+const restricted = new Set(Object.values(policies).flatMap(policy => policy.restricted || []));
+const headerOwners = new Map();
+
+// Public packages own inward-edge checks. Here identify the endpoints of
+// repository edges, including test-only and host-specific exceptions.
 function owner(file) {
     const [root, layer, part, sub] = file.split('/');
-    if (layer === 'app-runos')
-        return 'app-runos/' + (part === 'integration' ? part + '/' + sub : part);
     if (root === 'tools') return 'tools';
-    switch (layer) {
-    case 'app-nes':
-    case 'app-raidenii':
-        return layer + '/' + (part === 'unit' ? sub : part);
-    case 'ibmpc-machine':
-    case 'ibmpc-hardware':
-        return layer + '/' + (part === 'chips' ? sub : part);
-    case 'x86-core-soft':
-    case 'kvm':
-    case 'emulator':
-    case 'x86-debug':
-        return layer + '/' + part;
-    case 'ibmpc-product':
-        return layer;
-    case 'lib':
+    if (portable.has(layer)) {
+        if (!grouped.has(layer)) return layer;
         return layer + '/' + (part === 'audio' ? sub : part);
-    default:
-        return /^app-/.test(layer) && /^(integration|support|diagnostic|firmware)$/.test(part)
-            ? layer + '/' + part : layer;
     }
+    const groups = policies[layer]?.subgroups;
+    if (groups) return layer + '/' + (groups.includes(part) ? sub : part);
+    return /^app-/.test(layer) && /^(integration|support|diagnostic|firmware)$/.test(part)
+        ? layer + '/' + part : layer;
 }
 
-function resolve(files, file, name) {
+function resolve(files, file, name, policy) {
     // Lib configures os_* aliases from the selected platform declarations.
     const native = /^lib\/types\/os_(\w+_interface\.h)$/.exec(name);
     if (native) {
@@ -43,8 +40,7 @@ function resolve(files, file, name) {
     }
     const roots = [path.dirname(file), '.', 'src', 'test'];
     roots.push('src/' + file.split('/')[1], 'src/x86-core-base/machine');
-    if (/^test\/app-runos\/addon\/wddm\/(allocation|mode|runtime|transfer)\.c$/.test(file))
-        roots.push('src/app-runos/addon/wddm');
+    if (policy?.includeRoots?.[file]) roots.push(policy.includeRoots[file]);
     for (const root of roots) {
         const candidate = path.join(root, name);
         if (files.has(candidate)) return candidate;
@@ -56,17 +52,6 @@ function includes(source) {
         part => part.startsWith('/') ? ' ' : part);
     return flat.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*(.*)$/gm);
 }
-
-const dependencies = {
-    'app-nes/product': ['core', 'machine'],
-    'app-nes/machine': ['core'],
-    'app-raidenii/product': ['core', 'machine'],
-    'app-raidenii/machine': ['core'],
-    'app-runos/product': ['machine', 'board', 'network'],
-    'app-runos/machine': ['board', 'firmware'],
-    'app-runos/firmware': ['board'],
-    'app-runos/board': ['storage', 'network']
-};
 
 function isTest(file) {
     return file.startsWith('test/');
@@ -82,7 +67,26 @@ const hostFixtures = {
 
 const isApp = owner => /^(app-|exe-)/.test(owner);
 
-function verify(file, target) {
+function launchEdge(file, from, target, policy) {
+    if (target === 'src/exe-nxvm/nxvm_backend_interface.h') {
+        if (policy?.launch?.includes(file) || /^src\/app-[^/]+\/(?:product\/|main[.]c$)/.test(file) ||
+            file === 'test/integration/exe-nxvm/backend.c') return true;
+        throw Error('launch ABI outside App composition');
+    }
+    if (target === 'src/exe-nxvm/nxvm_storage_interface.h' &&
+        (file.startsWith('src/app-') || file === 'test/integration/exe-nxvm/backend.c')) return true;
+    if (file === 'src/ibmpc-machine/backend/pc_interface.h' &&
+        !target.startsWith('src/ibmpc-machine/backend/') && !target.startsWith('src/lib/types/'))
+        throw Error('PC launch outside composition');
+    if (target === 'src/ibmpc-machine/backend/pc_interface.h') {
+        const app = products[backend(from)];
+        if (!app?.uses.includes('ibmpc-machine') || file !== 'src/' + from + '/' + app.entry)
+            throw Error('PC launch outside PC entry');
+    }
+    return false;
+}
+
+function verify(file, from, target, policy) {
     if (file.startsWith('test/integration/shared/') && isTest(target)) {
         const allowed = Object.entries(hostFixtures).some(([fixture, consumers]) =>
             target === 'test/' + fixture + '_interface.h' &&
@@ -90,61 +94,49 @@ function verify(file, target) {
         if (!allowed) throw Error('foreign host fixture');
         return;
     }
-    const from = owner(file);
-    const to = owner(target);
+    if (!headerOwners.has(target)) headerOwners.set(target, owner(target));
+    const to = headerOwners.get(target);
     const test = isTest(target);
     if (test && !isTest(file)) throw Error('production uses test code');
     // Owner-local unit probes may compile the implementation with fault injection.
     if (from === to && file.startsWith('test/') && file.endsWith('.c') &&
-        !file.includes('/integration/') && (target.startsWith('src/') || target.startsWith('test/'))) return;
+        !file.includes('/integration/') && (target.startsWith('src/') || test)) return;
     if (!target.endsWith('.h')) throw Error('implementation import');
     if (file === 'src/exe-nxvm/nxvm_backend_interface.h' && target !== 'src/lib/types/scalar_interface.h')
         throw Error('non-scalar launch ABI dependency');
     if (from === to) return;
     if (!target.endsWith('_interface.h')) throw Error('private import');
-    if (target === 'src/exe-nxvm/nxvm_backend_interface.h') {
-        if (file === 'src/ibmpc-machine/backend/startup_interface.h' ||
-            file === 'src/ibmpc-machine/backend/pc_interface.h' ||
-            /^src\/app-[^/]+\/(?:product\/|main[.]c$)/.test(file) ||
-            file === 'test/integration/exe-nxvm/backend.c') return;
-        throw Error('launch ABI outside App composition');
-    }
-    if (target === 'src/exe-nxvm/nxvm_storage_interface.h' &&
-        (file.startsWith('src/app-') || file === 'test/integration/exe-nxvm/backend.c')) return;
-    if (file === 'src/ibmpc-machine/backend/pc_interface.h' &&
-        !target.startsWith('src/ibmpc-machine/backend/') && !target.startsWith('src/lib/types/'))
-        throw Error('PC launch outside composition');
-    if (target === 'src/ibmpc-machine/backend/pc_interface.h' &&
-        !/^src\/app-(?:default|5160|5170|ob300|pc110)\/main[.]c$/.test(file))
-        throw Error('PC launch outside PC entry');
-    if ((file === 'src/exe-nxvm/config.c' || file === 'test/ibmpc-machine/backend/setup/ini_fixture_interface.h') && target === 'src/lib/ini/ini_interface.h') return;
-    if (file === 'test/app-nes/integration/native_host.c' &&
-        target === 'src/exe-nxvm/product_interface.h') return;
-    if (file === 'test/app-runos/integration/product/main.c' &&
-        ['src/exe-nxvm/config_interface.h', 'src/exe-nxvm/product_interface.h'].includes(target)) return;
+    if (launchEdge(file, from, target, policy)) return;
+    if (restricted.has(target) && !policy?.imports?.[file]?.includes(target))
+        throw Error('restricted interface outside backend');
+    const granted = policy?.grants?.[file]?.includes(target);
+    if (granted && (target.startsWith('src/exe-nxvm/') || target === 'src/lib/ini/ini_interface.h')) return;
+    if (file === 'src/exe-nxvm/config.c' && target === 'src/lib/ini/ini_interface.h') return;
     if (from === 'exe-nxvm' &&
         !target.startsWith('src/lib/') && !target.startsWith('src/kvm/') && !target.startsWith('src/emulator/'))
         throw Error('host imports guest code');
+    const [consumer, unit] = from.split('/');
     if (to === 'lib/ini' || to === 'emulator/snapshot') {
-        if (target === 'src/emulator/snapshot/snapshot_interface.h' && from === 'app-nes/product') return;
+        if (target === 'src/emulator/snapshot/snapshot_interface.h' && unit && unit === policy?.snapshot) return;
         throw Error('unauthorized INI or snapshot');
     }
     if (from.startsWith('ibmpc-machine/') && from !== 'ibmpc-machine/backend' &&
         (to === 'ibmpc-machine/backend' || to === 'ibmpc-product')) throw Error('upward machine import');
-    if (isApp(from) && isApp(to) &&
-        from.split('/')[0] !== to.split('/')[0]) throw Error('foreign App');
-    if (!isApp(from) && isApp(to)) throw Error('upward App import');
-    // The guest driver consumes the Board wire protocol, never the device implementation.
-    if (file === 'src/app-runos/addon/wddm/contract.h' &&
-        target === 'src/app-runos/board/transfer_interface.h') return;
-    if (!test && !isTest(file) && /^(app-(nes|raidenii|runos))\//.test(from) &&
-        to.split('/')[0] === from.split('/')[0] &&
-        !dependencies[from]?.includes(to.split('/')[1])) throw Error('upward import');
-    if (target === 'src/x86-core-base/machine/runtime_interface.h' &&
-        !['src/x86-core-soft/machine/machine.h', 'src/x86-core-whp/machine.c'].includes(file))
-        throw Error('runtime access outside backend');
-    if (target === 'src/x86-core-base/machine/transaction_interface.h' &&
-        file !== 'src/x86-core-whp/management.c') throw Error('transaction access outside backend');
+    const [provider, dependency] = to.split('/');
+    if (isApp(to) && consumer !== provider) throw Error('foreign App');
+    if (!granted && !test && !isTest(file) && policy?.edges && provider === consumer &&
+        !policy.edges[unit]?.includes(dependency)) throw Error('upward import');
+}
+
+function verifyBindings(files) {
+    for (const [id, app] of Object.entries(products)) {
+        if (!app.binding) continue;
+        const name = component(id);
+        const binding = name + '/product_binding_interface.h';
+        const build = fs.readFileSync('src/' + name + '/CMakeLists.txt', 'utf8');
+        assert(build.includes('set(NXVM_PRODUCT_BINDING_HEADER ' + binding + ')'));
+        assert(files.has('src/' + binding));
+    }
 }
 
 function check(files, file, source) {
@@ -156,43 +148,40 @@ function check(files, file, source) {
         throw Error('Host presentation outside exe-nxvm: ' + file);
     if (file.startsWith('src/exe-nxvm/') && /(?:->|\.)handle_window_close\s*=[^=]/.test(source))
         throw Error('Window close belongs to products: ' + file);
+    const from = owner(file);
+    const policy = policies[file.split('/')[1]];
     for (const [, raw] of includes(source)) {
         const match = /^(?:"([^"]+)"|<([^>]+)>)\s*$/.exec(raw);
-        if (raw === 'VM_PRODUCT_BINDING_HEADER' &&
-            file === 'test/app-5170/integration/ini_cmos_seed_smoke.c') {
-            for (const app of ['default', '5160', '5170']) {
-                const dir = 'src/app-' + app;
-                const binding = 'app-' + app + '/product_binding_interface.h';
-                assert(fs.readFileSync(dir + '/CMakeLists.txt', 'utf8').includes('set(NXVM_PRODUCT_BINDING_HEADER ' + binding + ')'));
-                assert(files.has('src/' + binding));
-            }
+        if (raw === 'VM_PRODUCT_BINDING_HEADER' && file === policy?.bindingProbe) {
+            verifyBindings(files);
             continue;
         }
         if (!match) throw Error('computed include ' + raw);
         const name = match[1] || match[2];
         if (name.includes('\\')) throw Error('backslash include ' + name);
-        const target = resolve(files, file, name);
+        const target = resolve(files, file, name, policy);
         if (!target) {
-            if (match[2] && !name.startsWith('.') && !/^(src|test|app-|exe-|lib|emulator|x86-)/.test(name)) continue;
-            if (file === 'src/app-runos/machine/gpu.c' && name === 'runos_shaders.h') continue;
-            if (file === 'test/app-runos/integration/firmware/check.c' && name === 'memory_rom.h') continue;
-            if (/^test\/ibmpc-hardware\/board-base\/qualification\/machine_(8086|80186|80286|80386)_timing_manifest_runner\.c$/.test(file) &&
-                name === 'cpu_timing_manifest_metadata_catalog.inc') continue;
+            if (match[2] && !name.startsWith('.') && !/^(src|test|app-|exe-|lib|emulator|x86-)/.test(name) &&
+                !packages.includes(name.split('/')[0])) continue;
+            if (policy?.generated?.[file] === name) continue;
             throw Error('unknown include ' + name);
         }
         try {
-            verify(file, target);
+            verify(file, from, target, policy);
         } catch (error) {
             throw Error(target + ' ' + error.message);
         }
     }
 }
 
-const ownership = require('./ownership.js').audit();
-const { packages } = require('../../tools/shared/owners.js');
+const ownership = audit();
 const files = new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
     { windowsHide: true, encoding: 'utf8', maxBuffer: 16000000 }).split('\0').filter(file => /\.(c|h|c\.in)$/.test(file) && fs.existsSync(file)));
-assert(files.has('src/x86-core-base/machine/runtime_interface.h'));
+for (const target of restricted) assert(files.has(target), 'Missing restricted interface: ' + target);
+for (const file of files) {
+    const match = /^src\/([^/]+)\/[^/]+\//.exec(file);
+    if (match && portable.has(match[1])) grouped.add(match[1]);
+}
 for (const file of files) {
     if (file.startsWith('test/') && file.includes('/integration/') && packages.includes(file.split('/')[1]))
         throw Error('Integration source in public package: ' + file);
@@ -207,4 +196,4 @@ for (const file of files) {
 }
 
 ownership.finish();
-if (process.argv[2]) require('./ownership.js').verifyGraph(process.argv[2]);
+if (process.argv[2]) verifyGraph(process.argv[2]);

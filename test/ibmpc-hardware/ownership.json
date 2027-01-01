@@ -1,0 +1,55 @@
+{
+  "bindings": [
+    "src/ibmpc-hardware/board-base/vadp.h type x86_core_base_machine_context",
+    "test/ibmpc-hardware/board-at/controller_fixture.c macro x86_core_base_machine_install_port_routes",
+    "test/ibmpc-hardware/board-at/parity_smoke.c macro x86_core_base_machine_install_memory_device_routes",
+    "test/ibmpc-hardware/board-at/support/parity_registration_fixture.c macro x86_core_base_machine_install_port_routes",
+    "test/ibmpc-hardware/board-base/absent_memory_fixture.c macro x86_core_base_machine_install_memory_device_routes",
+    "test/ibmpc-hardware/board-base/board_binding_fixture.c macro ibmpc_hardware_board_at_kbc_create",
+    "test/ibmpc-hardware/board-base/board_binding_fixture.c macro ibmpc_hardware_board_base_dma_initialize",
+    "test/ibmpc-hardware/board-base/board_binding_fixture.c macro ibmpc_hardware_board_base_pic_initialize",
+    "test/ibmpc-hardware/board-base/board_binding_fixture.c macro ibmpc_hardware_board_base_pit_install_ports",
+    "test/ibmpc-hardware/board-base/board_binding_fixture.c macro ibmpc_hardware_board_base_vadp_create",
+    "test/ibmpc-hardware/board-base/board_binding_fixture.c macro x86_core_base_machine_bind_attachment",
+    "test/ibmpc-hardware/board-base/board_binding_fixture.c macro x86_core_base_machine_destroy",
+    "test/ibmpc-hardware/board-base/board_binding_fixture.c macro x86_core_base_machine_install_port_routes",
+    "test/ibmpc-hardware/board-base/board_binding_fixture.c macro x86_core_base_machine_neutral_create",
+    "test/ibmpc-hardware/board-base/board_cli_sti_profiles_smoke.c macro main",
+    "test/ibmpc-hardware/board-base/board_dma_channel_smoke.c macro lib_allocate_zero",
+    "test/ibmpc-hardware/board-base/board_hlt_profiles_smoke.c macro main",
+    "test/ibmpc-hardware/board-base/board_interrupt_return_composition_smoke.c macro main",
+    "test/ibmpc-hardware/board-base/board_iret_profiles_smoke.c macro main",
+    "test/ibmpc-hardware/board-base/board_pic_lifecycle_smoke.c macro lib_allocate_zero",
+    "test/ibmpc-hardware/board-base/board_software_int_profiles_smoke.c macro main",
+    "test/ibmpc-hardware/board-base/composition/board_ega_registration_transaction_smoke.c function ibmpc_hardware_test_board_base_video_registration_routes",
+    "test/ibmpc-hardware/board-base/composition/dma_route_rollback_smoke.c macro x86_core_base_machine_install_port_routes",
+    "test/ibmpc-hardware/board-base/machine_hardware_delivery_smoke.c macro main",
+    "test/ibmpc-hardware/board-base/machine_vm86_lgdt_lidt_smoke.c macro main",
+    "test/ibmpc-hardware/board-base/port_assembly_board_fixture.c macro ibmpc_hardware_chips_fdc8272_create",
+    "test/ibmpc-hardware/board-base/port_assembly_board_fixture.c macro ibmpc_hardware_chips_hdc_create",
+    "test/ibmpc-hardware/board-base/port_assembly_board_fixture.c macro x86_core_base_machine_install_port_routes",
+    "test/ibmpc-hardware/board-base/rom_mapping_smoke.c function x86_core_base_machine_firmware_register_immutable_rom",
+    "test/ibmpc-hardware/board-base/rom_mapping_smoke.c function x86_core_base_machine_firmware_register_immutable_rom_alias",
+    "test/ibmpc-hardware/board-base/rom_mapping_smoke.c tag x86_core_base_machine_firmware_context",
+    "test/ibmpc-hardware/board-base/video_registration_fixture.c macro x86_core_base_machine_install_memory_device_routes",
+    "test/ibmpc-hardware/board-base/video_registration_fixture.c macro x86_core_base_machine_install_port_routes",
+    "test/ibmpc-hardware/board-base/video_registration_fixture.c macro x86_core_base_machine_remove_memory_device_routes",
+    "test/ibmpc-hardware/board-xt/controller_fixture.c macro x86_core_base_machine_install_port_routes",
+    "test/ibmpc-hardware/chips/fdc8272/fdc_allocation_smoke.c macro lib_allocate_zero",
+    "test/ibmpc-hardware/chips/fdc8272/fdc_allocation_smoke.c macro lib_release",
+    "test/ibmpc-hardware/chips/hdc/hdc_allocation_smoke.c macro lib_allocate_zero",
+    "test/ibmpc-hardware/chips/hdc/hdc_allocation_smoke.c macro lib_release"
+  ],
+  "subgroups": [
+    "chips"
+  ],
+  "targetSuffix": {
+    "board-base-composition-cpu-fault-diagnostic": "-observable"
+  },
+  "generated": {
+    "test/ibmpc-hardware/board-base/qualification/machine_8086_timing_manifest_runner.c": "cpu_timing_manifest_metadata_catalog.inc",
+    "test/ibmpc-hardware/board-base/qualification/machine_80186_timing_manifest_runner.c": "cpu_timing_manifest_metadata_catalog.inc",
+    "test/ibmpc-hardware/board-base/qualification/machine_80286_timing_manifest_runner.c": "cpu_timing_manifest_metadata_catalog.inc",
+    "test/ibmpc-hardware/board-base/qualification/machine_80386_timing_manifest_runner.c": "cpu_timing_manifest_metadata_catalog.inc"
+  }
+}

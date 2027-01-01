@@ -3,7 +3,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { createHash } = require('node:crypto');
+const { cd, products } = require('../../cmake/Products.json');
+const { component } = require('../../tools/shared/layers.js');
+const components = [...cd, ...Object.keys(products).map(component)];
+const policies = Object.fromEntries(components.map(name => [name, require('../' + name + '/ownership.json')]));
 
 function declarations(source, emit) {
     const text = source.replace(/\\\r?\n/g, ' ')
@@ -49,75 +52,62 @@ function declaration(head, emit) {
         emit(type ? 'type' : fn ? 'function' : 'object', name);
 }
 
-// Repository probes retain their original namespace and exact linker bindings.
+// The legacy integration suites retain their source namespaces.
 function packagePath(file) {
     return file.replace('test/integration/whp/', 'test/x86-core-whp/integration/')
         .replace('test/integration/exe-nxvm/', 'test/exe-nxvm/integration/')
+        .replace(/^test\/integration\/pc\/(desktop|diagnostic)\//, 'test/pc/$1/')
         .replace('test/integration/pc/', 'test/ibmpc-machine/backend/integration/');
 }
 
-function violations(file, source, bindings) {
-    const [root, owner] = packagePath(file).split('/');
-    const migrated = ['ibmpc-machine', 'ibmpc-hardware', 'x86-core-base', 'x86-core-soft', 'x86-core-whp'].includes(owner) ||
-        ['app-default', 'app-5160', 'app-5170', 'app-pc110', 'app-ob300', 'app-nes', 'app-raidenii', 'app-runos'].includes(owner);
-    const path = migrated ? packagePath(file).split('/').slice(2, -1) : [];
-    const prefix = file === 'src/exe-nxvm/nxvm_backend_interface.h' ? 'nxvm_backend_' :
-        [owner, ...(root === 'test' ? ['test'] : []), ...path]
-        .join('_').replaceAll('-', '_') + '_';
-    const rows = [];
-    const consumed = new Set();
-    // Unwrap C linkage on migrated roots. Keep pending inventories stable.
-    if (migrated)
-        source = source.replace(/^\s*#ifdef\s+__cplusplus\s+(?:extern\s+"C"\s*\{|\})\s*#endif\b/gm, '');
-    if (migrated) source = source.replace(/^\s*_Static_assert\s*\([^;]*;/gm, '');
-    if (file === 'src/x86-core-soft/cpu/cpu_instructions.c') {
-        for (const [, name] of source.matchAll(/^\s*X86_CORE_SOFT_CPU_DEFINE_(?:PORT|MEMORY)_STRING\s*\(\s*(\w+)/gm))
-            if (!name.startsWith(prefix)) rows.push(file + ' function ' + name);
-        // Separate complete file-scope handler invocations from the next declaration.
-        source = source.replace(/^X86_CORE_SOFT_CPU_(?:DEFINE_(?:PORT|MEMORY)_STRING|CONDITIONS)\([^;{}]*?\)[ \t]*$/gm, ';');
-    }
-    declarations(source, (kind, name) => {
-        if (kind === 'function' && name === 'main') return;
-        const key = [file, kind, name].join(' ');
-        if (bindings.delete(key) || (kind === 'macro' && consumed.has(key))) {
-            consumed.add(key);
-            return;
-        }
-        const expected = ['macro', 'enum'].includes(kind) ? prefix.toUpperCase() : prefix;
-        if (!name.startsWith(expected)) rows.push(key);
-    });
-    return rows;
-}
-
-function fingerprint(rows) {
-    return createHash('sha256').update(rows.sort().join('\n')).digest('hex');
+function checked(root, owner) {
+    return (root === 'src' || root === 'test') &&
+        (/^(app-|exe-)/.test(owner) || owner === 'pc' || cd.includes(owner));
 }
 
 function audit() {
-    const baseline = require('./ownership.json');
-    const bindings = new Set(baseline.bindings);
-    const debt = new Map();
-    return {
-        check(file, source) {
-            const [root, owner] = packagePath(file).split('/');
-            if (!/^(src|test)\/(?:app-|exe-|ibmpc-machine|ibmpc-hardware|x86-core-)[^/]*\/.*\.[ch]$/.test(packagePath(file))) return;
-            const key = root + '/' + owner;
-            if (!debt.has(key)) debt.set(key, []);
-            debt.get(key).push(...violations(file, source, bindings));
-        },
-        finish() {
-            assert.equal(bindings.size, 0, 'Unused binding: ' + [...bindings].join(', '));
-            const actual = {};
-            for (const [key, rows] of [...debt].sort()) {
-                if (rows.length) actual[key] = [rows.length, fingerprint(rows)];
-            }
-            for (const [key, rows] of debt) {
-                if (actual[key]?.[1] !== baseline.pending[key]?.[1])
-                    console.error(key, 'review ownership changes', rows.slice(0, 5));
-            }
-            assert.deepEqual(actual, baseline.pending, 'Unreviewed local declarations');
+    const bindings = new Set(require('./ownership.json').bindings);
+    for (const [owner, policy] of Object.entries(policies)) {
+        for (const key of policy.bindings || []) {
+            assert.equal(key.split('/')[1], owner, 'Foreign binding: ' + key);
+            bindings.add(key);
         }
-    };
+    }
+    function check(file, source) {
+        const [root, owner, ...path] = packagePath(file).split('/');
+        if (!/\.[ch]$/.test(file) || !checked(root, owner)) return;
+        path.pop();
+        const namespace = owner.startsWith('exe-') ? [] : path;
+        const prefix = file === 'src/exe-nxvm/nxvm_backend_interface.h' ? 'nxvm_backend_' :
+            [owner, ...(root === 'test' ? ['test'] : []), ...namespace].join('_').replaceAll('-', '_') + '_';
+        const consumed = new Set();
+        const emit = (kind, name) => {
+            if (kind === 'function' && name === 'main') return;
+            const key = [file, kind, name].join(' ');
+            if (bindings.delete(key) || (kind === 'macro' && consumed.has(key))) {
+                consumed.add(key);
+                return;
+            }
+            const expected = ['macro', 'enum'].includes(kind) ? prefix.toUpperCase() : prefix;
+            if (!name.startsWith(expected)) throw Error('Expected ' + expected + ' prefix for ' + key);
+        };
+        if (!owner.startsWith('exe-'))
+            source = source.replace(/^\s*#ifdef\s+__cplusplus\s+(?:extern\s+"C"\s*\{|\})\s*#endif\b/gm, '')
+                .replace(/^\s*_Static_assert\s*\([^;]*;/gm, '');
+        const macros = policies[owner]?.generators?.[file];
+        if (macros) {
+            const pattern = '^\\s*' + macros.stem + '(?:' + macros.functions.join('|') + ')\\s*\\(\\s*(\\w+)';
+            for (const [, name] of source.matchAll(new RegExp(pattern, 'gm')))
+                if (!name.startsWith(prefix)) throw Error('Foreign generated function ' + name);
+            const names = [...macros.functions, ...macros.other].join('|');
+            source = source.replace(new RegExp('^' + macros.stem + '(?:' + names + ')\\([^;{}]*?\\)[ \t]*$', 'gm'), ';');
+        }
+        declarations(source, emit);
+    }
+    function finish() {
+        assert.equal(bindings.size, 0, 'Unused binding: ' + [...bindings].join(', '));
+    }
+    return { check, finish };
 }
 
 // Validate the compiler's actual owner, including OBJECT libraries and
@@ -127,12 +117,15 @@ function verifyTarget(file, target) {
     const prefix = owner + '-test-';
     if (/^(exe-|app-)/.test(owner) && !target.startsWith(prefix))
         throw Error(file + ' compiled by foreign App target ' + target);
+    if (owner === 'pc') {
+        assert.equal(target, require('./ownership.json').targets[file], 'Foreign PC fixture target: ' + file);
+        return;
+    }
     if (!file.endsWith('_smoke.c')) return;
     const stem = tail.join('/').replace(/^unit\//, '').slice(0, -8).replace(/[/_]/g, '-');
     const expected = prefix + stem;
-    if (target !== expected &&
-        !(stem === 'integration-dos-nxvm-ega-planar-dos' && target === expected + '-rom-int10') &&
-        !(stem === 'board-base-composition-cpu-fault-diagnostic' && target === expected + '-observable'))
+    const suffix = policies[owner]?.targetSuffix?.[stem];
+    if (target !== expected && !(suffix && target === expected + suffix))
         throw Error(file + ' expected ' + expected + ', found ' + target);
 }
 
@@ -141,11 +134,11 @@ function verifyGraph(graph) {
     const commands = JSON.parse(require('node:fs').readFileSync(path.join(graph, 'compile_commands.json'), 'utf8'));
     for (const { file, output } of commands) {
         const source = packagePath(path.relative(process.cwd(), file).replaceAll('\\', '/'));
-        if (!/^test\/(?:app-|exe-|ibmpc-machine|ibmpc-hardware|x86-core-)/.test(source)) continue;
+        if (!source.startsWith('test/') || !checked('test', source.split('/')[1])) continue;
         const target = output.replaceAll('\\', '/').match(/\/CMakeFiles\/([^/]+)\.dir\//);
         if (!target) throw Error('Missing object target for ' + source);
         verifyTarget(source, target[1]);
     }
 }
 
-module.exports = { audit, violations, fingerprint, verifyGraph };
+module.exports = { audit, policies, verifyGraph };

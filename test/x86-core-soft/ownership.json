@@ -1,0 +1,46 @@
+{
+  "bindings": [
+    "src/x86-core-soft/cpu/cpu.c tag x86_core_base_machine_cpu_prepared_entry",
+    "src/x86-core-soft/cpu/cpu_instructions.h tag x86_core_base_machine_cpu_execution_context",
+    "src/x86-core-soft/cpu/cpu_interface.h type x86_core_base_machine_cpu_execution_context",
+    "src/x86-core-soft/cpu/cpu_interface.h type x86_core_base_machine_cpu_prepared_entry",
+    "src/x86-core-soft/fpu/fpu.h tag x86_core_base_machine_fpu",
+    "src/x86-core-soft/fpu/fpu_interface.h type x86_core_base_machine_fpu",
+    "src/x86-core-soft/machine/debug.c object x86_core_base_machine_processor",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_bind_interrupt_source",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_execute_budget",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_execution_capabilities",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_get_cpu_state",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_get_nmi_mask",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_initialize_processor",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_linear_pc",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_quiesce_processor",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_release_processor",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_reset_processor",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_set_nmi",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_set_nmi_mask",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_signal_nmi",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_signal_processor_reset",
+    "src/x86-core-soft/machine/machine.c function x86_core_base_machine_supports_execution",
+    "src/x86-core-soft/machine/machine_scheduler.c object x86_core_base_machine_processor_clock",
+    "test/x86-core-soft/machine/machine_configuration_smoke.c macro x86_core_base_machine_memory_map_create"
+  ],
+  "subgroups": [],
+  "generators": {
+    "src/x86-core-soft/cpu/cpu_instructions.c": {
+      "stem": "X86_CORE_SOFT_CPU_",
+      "functions": [
+        "DEFINE_PORT_STRING",
+        "DEFINE_MEMORY_STRING"
+      ],
+      "other": [
+        "CONDITIONS"
+      ]
+    }
+  },
+  "imports": {
+    "src/x86-core-soft/machine/machine.h": [
+      "src/x86-core-base/machine/runtime_interface.h"
+    ]
+  }
+}
