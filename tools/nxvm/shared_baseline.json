@@ -1,6 +1,6 @@
 {
   "softpc_base": "b23aecea2036ab6a49df1018fc554dcb0c4e0235",
-  "revision": "NXVM-T623-S79",
+  "revision": "RunOS-T45-S4",
   "trees": {
     "src/lib": "2863bcb9ff7397b54a5f8d2bc9e185b28eedc273",
     "src/kvm": "01cf809079b28d8df43c4fb149a919dbd23202ed",
@@ -12,8 +12,8 @@
     "test/emulator": "26da805c20b20c238d56d90fe3e4dda76715b069",
     "test/x86-debug": "b5dca12900528d9d69f9d9603cae539f31170bf8",
     "test/ibmpc-product": "05dfc0afb1f6ab94fcf266af2b753d004e657e43",
-    "src/exe-nxvm": "ccb73a45afb3ec27bfa12c0625deaa81ebff3522",
+    "src/exe-nxvm": "a09cab03e33ee86893e7b9d0d813a3c959b65db5",
     "test/exe-nxvm": "f39bc9a409a06ecebce0cffb54ac652bea978649"
   },
-  "snapshot": "SoftPC T107 S55 public packages."
+  "snapshot": "SoftPC T107 S55 plus NXVM workspace DPI correction 46313769f4."
 }
