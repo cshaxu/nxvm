@@ -4213,3 +4213,37 @@ to Flip 6.816/7.707/8.505/12.729 ms. QPC +0.000002 percent.
 timing only. Reviewed boundaries, observer cost and existing
 coverage. No retained source or test LOC, product, ABI, service,
 disk or release change. Keep S28 open.
+
+### S28 P35 Rejected local sampler footprint extension
+
+Vista SP2 rect35v. Diagnostic host only. During a single VP-stopped
+draw group, remember a verified contiguous sampler-zero rectangle.
+Allow a contained footprint for the same descriptor to reuse that
+proof. Do not infer coverage of gaps in an atlas, reuse a forwarded
+target as an ordinary source or extend the proof across submissions.
+The test skipped 3203 comparisons covering 3146453 pixels. Of these,
+3026 covered just 975 pixels each. The remaining 27106 eligible
+rectangles covered 1091212407 pixels. Under 0.3 percent avoided by
+area. Reject the extra binding state and branch. No production,
+test, dependency, protocol or ABI delta. No Win7 adoption claim.
+
+Both WDK builds passed. Native 1080p, two overlapping windows,
+one VP, Overlay, Glass and 1.17 confirmed, no guest kernel trace.
+4560 moves, zero timing errors, normal shutdown. Central 60 s,
+3599/3599 DWM frames and refreshes, 3370 Flips, 3357 ROI changes
+(55.95/s). Intervals p50/p95/p99/max 16.710/32.293/49.532/
+201.833 ms. 111 above 33.3 ms and 27 above 50 ms. First issue
+to Flip 6.793/7.878/8.961/11.423 ms. 55.047 process CPU seconds,
+243 RTC merges. Across 66232 sampler checks including shadow
+updates, 1.275 s wall time, including 0.553 s for 6735 unchanged
+1199x774 views. Flush calls 6.733 s. No GPU busy inference.
+
+Longest visible interval 45209.747 to 45411.580 ms. One Flip,
+12 scan intervals, 26 sampler checks and eight Flush intervals.
+Wall sums 1.787, 0.585 and 3.854 ms respectively. From previous
+observation to movement 3171, 207.179 ms including 207.175 ms
+inside Sleep calls. Eight complete counter bins there included
+12728 PM reads, 265 IDE port exits, two HLT and 87 ms VP runtime
+including 49 ms hypervisor. The long gap persists without the
+scheduler trace. Do not transfer P34 thread identities to this
+boot. Keep S28 open. No release or joint qualification.
