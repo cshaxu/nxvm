@@ -78,6 +78,13 @@ static lib_status app_runos_board_read_port(void *owner, lib_u16 port, lib_u64 t
         return LIB_STATUS_OK;
     }
     if (index >= 8u) {
+        /* Port reads can precede settlement of the current VP interval.
+         * Only board advancement may publish the next TMR_STS edge. */
+        if (power->sample_ticks) {
+            const lib_status status = power->sample_ticks(power->clock, &tick);
+            if (status != LIB_STATUS_OK) return status;
+            if (tick >= power->rollover) tick = power->rollover - 1u;
+        }
         *out = (lib_u32)(app_runos_board_timer_count(tick) & 0xffffffu) >> (8u * (index - 8u));
         return LIB_STATUS_OK;
     }

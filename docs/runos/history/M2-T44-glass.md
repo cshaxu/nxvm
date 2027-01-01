@@ -3924,3 +3924,48 @@ Focused WHP BAR integration passed, including a posted transfer
 with an outstanding ACK. Review covered dependency direction,
 private wire fields, complexity, one queue owner, reuse, correctness,
 measured cost and matching tests. No S29 release or installation.
+
+### S28 P29 PM sampling at the port
+
+The board timestamp supplied to a PM read precedes settlement of
+the running VP interval. Sample the active heartbeat at the read,
+without advancing other devices. Keep board ownership of bit 23
+and SCI by limiting observations to the last tick before an
+unpublished transition. Pauses retain the settled value. No clock
+rate, HAL policy, interrupt or guest workload change.
+
+Development Overlay, Win7 SP1 / Vista SP2, one VP, 1.17 hardware
+Glass, overlapping windows, native 1920x1080 at 60 Hz. First 60000
+PM reads per run, including boot, paired device tick to active
+time lag p50 611.2 / 548.9 us, p95 1560 / 1531 us. First dense
+read spans 161.645 / 160.211 ms agreed with host to displayed
+precision before rollover limiting. These are not identified HAL
+endpoints. Win7 QPF 1950244, measured QPC rate error -0.0419%
+versus +0.452% in P28. Vista -0.00002%. Single boots do not
+establish repeatability.
+
+Central 60 seconds, 4560 moves in the full workload. DWM frame
+and refresh deltas 3598/3598 and 3599/3599. Submit to Flip p50/p95
+7.757/10.534 and 7.135/10.354 ms. Scan p99 17.370 / 17.385 ms.
+Changed host region samples/s 56.02 / 54.75, gaps p95 31.462 /
+33.081, p99 35.315 / 49.087, max 75.481 / 233.481 ms. Above
+33.3 ms 92 / 132 and above 50 ms 6 / 25. Process CPU 47.078 /
+60.500 s. Both visible rates below P28. No pacing gain claimed.
+
+Of 219 / 307 scans without Flip after warmup, 133 / 226 also
+lacked a movement start in the preceding cycle. Longest start
+gaps 60.49 / 236.30 ms included 59.18 / 235.33 ms in Sleep and
+rescheduling. Vista move 3093 intersects roughly 25 ms counter
+windows totalling 13091 PM exits, zero HLT, 103 ms VP runtime
+including 56 ms hypervisor and 234 ms Machine CPU. Windows extend
+beyond the gap. No causal assignment of that time to PM. Separate
+Vista move calls exceeded 50 ms 22 times, Win7 zero.
+
+Focused service check initially expected only the low byte from
+the raw PM provider. Corrected to assert the entire one-second
+count. Service including edge, SCI, wake and busy, BAR and WDK
+verification passed. Review covered private dependency direction,
+clock reuse, isolated conversion and error path, ownership across
+reset, unchanged device rates, measured cost and matching tests.
+Production +35/-4 lines, tests +16. Both exited normally, no
+installed disk change. Pacing, response and joint gates remain open.

@@ -301,6 +301,10 @@ static void app_runos_machine_deliver(void *context, const kvm_types_input_event
 
 emulator_machine_driver app_runos_machine_driver(app_runos_machine_engine *engine)
 {
+    if (engine->power) {
+        engine->power->sample_ticks = app_runos_machine_sample_ticks;
+        engine->power->clock = &engine->clock;
+    }
     lib_atomic_i32_initialize(&engine->button, APP_RUNOS_MACHINE_BUTTON_OFF);
     lib_atomic_u32_initialize(&engine->viewport, 0);
     lib_atomic_i32_initialize(&engine->started, 0);

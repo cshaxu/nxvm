@@ -154,6 +154,7 @@ void app_runos_machine_gpu_service(app_runos_machine_engine *engine);
 void app_runos_machine_wake_destroy(app_runos_machine_engine *engine);
 lib_status app_runos_machine_speed(const app_runos_machine_engine *engine, char *text, lib_size capacity);
 lib_u64 app_runos_machine_process_time_100ns(void);
+lib_status app_runos_machine_sample_ticks(const void *context, lib_u64 *ticks);
 void app_runos_machine_heartbeat_set(app_runos_machine_heartbeat *clock, lib_bool enabled);
 lib_status app_runos_machine_settle(app_runos_machine_engine *engine);
 emulator_machine_driver app_runos_machine_driver(app_runos_machine_engine *engine);

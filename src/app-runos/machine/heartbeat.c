@@ -7,6 +7,26 @@
 
 /* Measure total unpaused time from one epoch, including fractions across
  * pauses. Service already published by the Machine consumes this same time. */
+static lib_u64 app_runos_machine_ticks(lib_u64 counts, lib_u64 frequency)
+{
+    return counts / frequency * APP_RUNOS_MACHINE_TICKS_PER_SECOND +
+        counts % frequency * APP_RUNOS_MACHINE_TICKS_PER_SECOND / frequency;
+}
+
+lib_status app_runos_machine_sample_ticks(const void *context, lib_u64 *ticks)
+{
+    const app_runos_machine_heartbeat *clock = context;
+    if (!clock->enabled) {
+        *ticks = clock->target_ticks;
+        return clock->status;
+    }
+    lib_win32_counter value;
+    if (!lib_win32_query_performance_counter(&value)) return LIB_STATUS_IO_ERROR;
+    *ticks = app_runos_machine_ticks(clock->active_counts + ((lib_u64)value.QuadPart - clock->anchor),
+        clock->frequency);
+    return LIB_STATUS_OK;
+}
+
 static lib_status app_runos_machine_sample_host(app_runos_machine_heartbeat *clock)
 {
     lib_win32_counter value;
@@ -14,10 +34,7 @@ static lib_status app_runos_machine_sample_host(app_runos_machine_heartbeat *clo
     const lib_u64 now = (lib_u64)value.QuadPart;
     if (clock->enabled) {
         clock->active_counts += now - clock->anchor;
-        const lib_u64 seconds = clock->active_counts / clock->frequency;
-        const lib_u64 fraction = clock->active_counts % clock->frequency;
-        clock->target_ticks = seconds * APP_RUNOS_MACHINE_TICKS_PER_SECOND +
-            fraction * APP_RUNOS_MACHINE_TICKS_PER_SECOND / clock->frequency;
+        clock->target_ticks = app_runos_machine_ticks(clock->active_counts, clock->frequency);
     }
     clock->anchor = now;
     return LIB_STATUS_OK;

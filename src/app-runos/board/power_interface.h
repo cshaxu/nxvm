@@ -28,6 +28,8 @@ typedef struct app_runos_board_power {
     ibmpc_hardware_board_base_pic_irq_source *scsi_irq;
     ibmpc_hardware_board_base_pic_irq_source *net_irq;
     ibmpc_hardware_board_base_pic_irq_source *second_net_irq;
+    lib_status (*sample_ticks)(const void *context, lib_u64 *ticks);
+    const void *clock;
     lib_u64 rollover;
     lib_u16 status;
     lib_u16 enabled;

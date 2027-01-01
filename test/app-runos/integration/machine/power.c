@@ -25,6 +25,12 @@ static void app_runos_test_integration_machine_check_ports(x86_core_base_machine
     device->reset(power, IBMPC_HARDWARE_BOARD_BASE_RESET_BEFORE_DEVICES);
 }
 
+static lib_status app_runos_test_integration_machine_sample_ticks(const void *context, lib_u64 *ticks)
+{
+    *ticks = *(const lib_u64 *)context;
+    return LIB_STATUS_OK;
+}
+
 void app_runos_test_integration_machine_check_power(x86_core_base_machine_context *core)
 {
     ibmpc_hardware_board_base_profile_services services = {.core = core};
@@ -44,9 +50,19 @@ void app_runos_test_integration_machine_check_power(x86_core_base_machine_contex
     lib_test_assert(!device.next_deadline(&power, 0u, &due));
     lib_test_assert(x86_core_base_machine_bus_write(core, APP_RUNOS_BOARD_PM_BASE + 2u, 1u) == LIB_STATUS_OK);
     lib_test_assert(device.next_deadline(&power, 0u, &due) && due == 2343484438u);
+    lib_u64 sample = 1000000000u;
+    power.sample_ticks = app_runos_test_integration_machine_sample_ticks;
+    power.clock = &sample;
+    lib_test_assert(x86_core_base_machine_bus_read(core, APP_RUNOS_BOARD_PM_BASE + 8u, &value) == LIB_STATUS_OK &&
+        value == 3579545u);
+    sample = due;
+    lib_test_assert(x86_core_base_machine_bus_read(core, APP_RUNOS_BOARD_PM_BASE + 10u, &value) == LIB_STATUS_OK &&
+        value == 0x7fu);
     device.advance(&power, due - 1u, due - 1u);
     lib_test_assert(!ibmpc_hardware_board_base_pic_irq_source_is_asserted(power.sci));
     device.advance(&power, 1u, due);
+    lib_test_assert(x86_core_base_machine_bus_read(core, APP_RUNOS_BOARD_PM_BASE + 10u, &value) == LIB_STATUS_OK &&
+        value == 0x80u);
     lib_test_assert(ibmpc_hardware_board_base_pic_irq_source_is_asserted(power.sci));
     lib_test_assert(!device.next_deadline(&power, due, &due));
     lib_test_assert(!app_runos_board_power_button_enabled(&power));
