@@ -6207,3 +6207,179 @@ to separate guest scheduling, mode setting and post-change redraw.
 Both WDK builds and add-on checks passed. The two packaged x86
 helpers match the tested executable byte for byte. Production
 +6/-5, no new persistent state. Only resize adds one decision.
+
+### S29 disposition
+
+T44 closed under the approved graphics boundary. S29 P11 f30945c909
+records the joint run and P12 03e73fb599 removes redundant tray work.
+No claim of sustained 60 distinct updates/s. Retain S26 direct presentation
+as deferred pending an authorized change to frozen frame exchange.
+Use the S29 P6 through P10 table above as the release baseline, including
+the old helper for both systems. The P12 Vista helper result stands separately.
+No permanent installation or other host GPU qualification claimed.
+
+P12 scoped delivery run-96f3dedd-10d5-4b6c-976f-cc833335a914
+published run-09d59452-2bf4-417e-9332-6df7b9396860.
+Build 17.813 s, tests 48.959 s, total 83.176 s.
+One gate, eight units and 21 integrations passed, including all three
+previous startup failures. Workload check passed. Verified accepted
+delivery run-697d93d9-cfa5-470a-a1fe-72f040f6a9f4.
+Final runoswhp.dll SHA-256
+805a6536ca01fe1cdb3dba5cd52d18bdec2f57aee6e4ef6908d5c4a735bb102c.
+Both images are 806091 bytes. Only ten bytes changed at offsets
+136-137, 216-217, 501198, 501201, 501203-501204 and 615940-615941
+in PE timestamps, checksum and build text. Reuse desktop evidence.
+
+#### Eight review gates
+
+Review from b7d8037b18 through 03e73fb599 in the three intervals
+below to exclude intervening repository reorganizations. Count
+touched paths in each interval, including removed implementations.
+
+1. Performance accepted for graphics. S29 P4 and P5 separate
+   query wall time from blocking. Two in flight, ordered completion,
+   no blocking fence wait in the measured steady path. Retaining
+   packed content cut Win7 source bytes per Flip by 39.2 percent.
+   Keep blend seeds and CPU-visible readbacks. Both release DWM
+   deltas reached 1:1, with long gaps still visible. No transfer
+   saving assumed for Vista padded filters.
+2. Complexity reviewed. UMD send grew from 14 to 58 for compatible
+   groups, splits, limits and ordered dispatch. Retain distinct
+   dependency and fallback checks. P12 adds only the service decision.
+   Peaks are fixtures checking FDC deadlines, reset and queue ordering.
+   See function counts below.
+3. Ownership verified. UMD batches primitives, KMD owns allocation
+   and completion, Machine owns GPU views and collection. Board
+   retains scan and IRQ ordering. RunGuest owns legacy shell repair.
+4. Simplicity verified. Removed redundant tray work, duplicate fixture
+   compilation and repeated packed texture uploads. Keep byte checks
+   where guest writes can invalidate a view. Rejected P70 remains
+   withdrawn. RunOS production +2241/-423, tests +1591/-100.
+   Shared production +285/-67, tests +133/-10. Build and tools
+   +63/-58. Exclude documentation, manifests, bindings and binaries.
+5. Dependencies verified. S28 P25 removes false Soft dependence
+   from WHP link selection. Host D3D11 and guest WDK remain separate.
+   No dependency from shared Machine to the App or frozen edits.
+6. Test ownership verified. P5 posted-list mutation checks and P10
+   distinct monitor and POST entries cover different outcomes.
+   Joint 1551/1551 and scoped 30/30 passed with no case waived.
+   P10 parallel startup failures preceded Running. Preserve possible
+   contention for T45 if repeated. No proven memory cause.
+7. Execution reviewed. Reuse S17 and S28 traces. P6-P10 records
+   rejected recovery, required repeat and 186.224 s successful run.
+   P12 used affected scope only. Keep original budgets.
+8. Symmetry verified. Both guests preserve visibility before
+   completion and release state on reset. P4 documents the different
+   filter layouts. P12 limits old taskbar repair to the binding
+   that needs it. No guest-name switch or new lifetime state.
+
+T45 owns missing first issues, wake and timing attribution including
+P71, Vista stalls, idle CPU and response tails. Keep Windows mode
+change and redraw separate from scheduling. Recheck the P12 first
+switch and complete pixels in T46. Track any confirmed rendering
+fault with the graphics owner. Retain all numeric challenges.
+
+#### Changed function counts
+
+Windows sources on both sides, lexical union of conditional paths.
+One plus if, loop, non-default case, ternary and short circuit terms.
+Count CHECK, STEP and REQUIRE or RELEASE macro decisions once and
+CLEAN twice. Exclude comments, strings and directives. Group by file
+with common RunOS prefixes shortened. Before/after, dash for absence.
+Each interval ends with count, decision sums and peak scores.
+
+~~~text
+b7d8037b18 to facb3d3434
+
+src/app-runos/addon/wddm/adapter.c | start 18/22, query 11/11, interrupt 11/13, dpc 2/3, render 14/32, one -/19
+src/app-runos/addon/wddm/draw.h | send 14/58, geometry 35/33, flush 1/3, set_display_mode 3/4, present_surface 18/19, equal -/3, append_vectors -/2, join -/12, primitive -/13, group_limit -/14
+src/app-runos/addon/wddm/mode.h | snapshot 9/9, monitor 6/6, reuse_monitor -/5
+src/app-runos/addon/wddm/present.h | draw_locations 29/30
+src/app-runos/addon/wddm/primitive.h | layout 12/16, strip_bytes 7/4, inputs 17/15, pack_strip 31/38, field_bytes -/4, move -/2, screen -/19, long_program -/4, vector -/4, clip_position -/5
+src/app-runos/addon/wddm/queue.h | cancel 1/1, retire 4/5, request_preempt 3/4
+src/app-runos/addon/wddm/resource.h | destroy_resource 11/12, lock 41/42, unlock 5/6
+src/app-runos/addon/wddm/runtime.c | destroy_client 2/3
+src/app-runos/addon/wddm/shader.h | slot 12/11, vertex_input -/2
+src/app-runos/addon/wddm/submit.h | kick 1/5, submit_locked 3/2
+src/app-runos/board/control.c | control_read 17/18, control_write 24/30, render_packet 30/40, transfer_pixels 27/29, display_service 6/9, display_finish 3/7, display_ack -/4, list_start -/8, display_follow -/7, display_accept -/1, display_second -/9
+src/app-runos/board/display.c | decode_changed 4/4, pixels_write 1/1, scanout_write 10/10, display_retrace 5/5, display_install 8/8
+src/app-runos/board/transfer_interface.h | list_length -/2, batch_count -/4, mesh_bytes -/1, mesh_length -/3, mesh_valid -/10
+src/app-runos/machine/console.c | capture 28/35, clean_primary -/1
+src/app-runos/machine/driver.c | wake_destroy 5/5, reset_epoch 1/1, set_heartbeat 1/2, run 49/46, deliver 6/6
+src/app-runos/machine/driver_interface.h | budget_us -/6
+src/app-runos/machine/gpu.c | release_target 5/5, release_input 3/2, gpu_destroy 15/18, gpu_create 4/5, gpu_target 7/13, depth_target 8/8, sources 15/16, blend 10/13, extended 1/2, strip_bind 35/40, texture_view 13/19, same_source 6/12, upload 11/12, inputs 11/16, draw_box 8/11, image_program 6/13, stretch 24/45, gpu_submit 11/25, collect_rows 2/2, gpu_collect 9/11, gpu_service 10/16, retain_view -/2, find_input -/13, changed_box -/15, seed -/3, extend -/17, inherit -/3, forward_pixels -/2, projection -/22, unit_projection -/4, pixel_origin -/13, coverage -/18, filter_program -/15, native_pixel -/8, atlas_uv -/6, atlas_point -/14, uv_slot -/27, sample_box -/35, source_clear -/10, filters -/9, pending_source -/4, exchange -/1, forward -/11, issue_second -/19
+src/app-runos/machine/heartbeat.c | settle 15/20, delay_us -/2
+src/app-runos/machine/scanout.c | key_activity 3/4, scanout 17/17, copy_rows -/9
+src/app-runos/machine/strip.hlsl | run 92/98, vs 1/1, psImage 2/6, psFilter -/3
+src/app-runos/product/host_ports.c | com_number 7/-, port_device 7/7, port_collect 9/6, port_resolve 6/-, host_ports 8/8
+src/app-runos/product/main.c | main 4/4
+src/nxvm-hardware/board-base/board_deadline.c | nxvm_hardware_board_base_deadline_observe 39/3, nxvm_hardware_board_base_other_deadlines -/27, nxvm_hardware_board_base_dma_deadlines -/11, nxvm_hardware_board_base_isolated_floppy_dma -/12
+src/nxvm-hardware/board-base/dma_bus.c | nxvm_hardware_board_base_dma_no_competitor -/3, nxvm_hardware_board_base_dma_channel_exclusive -/6
+src/nxvm-hardware/chips/fdc8272/fdc.c | nxvm_hardware_chips_fdc8272_dma_byte_active -/13
+src/x86-core-base/machine/memory.c | x86_core_base_machine_rom_page 2/2, x86_core_base_machine_memory_borrow_page 6/6, x86_core_base_machine_memory_overlay_page 20/21, x86_core_base_machine_memory_map_page 26/26, x86_core_base_machine_memory_map_next 15/16, x86_core_base_machine_memory_map_storage 1/1
+src/x86-core-base/machine/memory_routes.c | x86_core_base_machine_memory_register_device_route 23/24
+src/x86-core-base/machine/runtime.c | x86_core_base_machine_take_clean -/3, x86_core_base_machine_set_session_active -/3
+src/x86-core-base/machine/scheduler.c | x86_core_base_machine_advance_to_next_deadline 7/1, x86_core_base_machine_advance_bounded -/9, x86_core_base_machine_settle_host_time -/3
+src/x86-core-base/plan.c | x86_core_base_region_valid 9/12
+src/x86-core-whp/executor.c | x86_core_whp_map 4/7, x86_core_whp_update 30/31, x86_core_whp_refresh 23/24, x86_core_base_executor_reset 7/7, x86_core_whp_sync_parity 7/-, x86_core_whp_enter 8/8, x86_core_whp_consume_dirty -/10, x86_core_whp_unique_loan -/10, x86_core_whp_take_clean -/9
+src/x86-core-whp/machine.c | x86_core_whp_input_words 9/10, x86_core_base_machine_execute_budget 26/28, x86_core_whp_set_session_active -/5, x86_core_whp_machine_take_clean -/2
+src/x86-core-whp/management.c | x86_core_whp_management_window 5/5
+src/x86-core-whp/store.c | x86_core_whp_prove_spill 10/11, x86_core_whp_stage 15/16, x86_core_whp_ram_operand 14/15
+test/app-runos/addon/wddm/allocation.c | check_queue 47/58
+test/app-runos/addon/wddm/mode.c | run 44/51
+test/app-runos/addon/wddm/runtime.c | submit 48/85, rgb565 25/38, pairs 16/24, stream_offset 27/27, solid 31/32, semantics 32/44, triangles 28/38, shaders 12/13, run 24/28, invalid_positiont -/4, positiont -/46
+test/app-runos/integration/machine/bar.c | solid_draw 25/42, gpu 29/33
+test/app-runos/integration/machine/control.c | exercise 17/19
+test/app-runos/machine/console.c | resize 10/10, window_roundtrip 1/3
+test/app-runos/machine/draw.c | verify_row 4/4, packed_colors 6/6, sparse_rows 7/6, main 1/1
+test/app-runos/machine/gpu.c | gpu_submit 1/1, gpu_finish 3/4, gpu_samplers 3/3, gpu_linear 10/11, gpu_refresh 3/10, gpu_image 2/3, gpu 24/24, gpu_batch -/9, gpu_mesh -/6, gpu_filter -/4, gpu_coverage -/48, gpu_list -/47
+test/app-runos/machine/scanout.c | capture 3/3, deadline 1/1, keyboard_pacing 6/7, main 5/5
+test/app-runos/product/host_ports.c | usb 2/-, host_ports 9/7
+test/nxvm-hardware/board-base/board_fdc_smoke.c | main 134/136, nxvm_hardware_test_board_base_fdc_competing_deadline -/1, nxvm_hardware_test_board_base_fdc_deadline -/2
+test/x86-core-base/machine/memory_routes_smoke.c | x86_core_base_test_machine_mapping_runs 13/13
+test/x86-core-base/plan_smoke.c | main 3/3
+test/x86-core-soft/machine/machine_scheduler_smoke.c | x86_core_soft_test_machine_scheduler_attachment_before_fpu 26/28
+test/x86-core-whp/integration/executor_smoke.c | main 57/57, x86_core_whp_test_integration_check_tracked_window -/2
+test/x86-core-whp/integration/machine_smoke.c | x86_core_whp_test_integration_check_local_apic 18/20
+tools/runos/shaders.c | wmain 7/7
+216 [ 1862, 2849 ] [ 134, 136 ]
+
+03b702ca88 to 7ddedddb4d
+
+src/dll-runos/machine/driver.c | dll_runos_machine_run 46/46
+src/dll-runos/machine/gpu.c | dll_runos_machine_filter_program 15/16, dll_runos_machine_uv_slot 27/36, dll_runos_machine_unpacked_filter -/8, dll_runos_machine_gpu_resume -/4
+src/dll-runos/machine/strip.hlsl | psFilter 3/5
+src/x86-core-whp/executor.c | x86_core_whp_enter 8/6, x86_core_whp_run_interval 38/39, x86_core_base_executor_run 4/4, x86_core_whp_run_scheduled 2/2, x86_core_whp_begin -/5
+src/x86-core-whp/machine.c | x86_core_whp_service_once 9/9
+test/dll-runos/machine/gpu.c | dll_runos_test_machine_gpu 24/26, dll_runos_test_machine_gpu_unpacked -/7
+test/integration/whp/machine_smoke.c | x86_core_whp_test_integration_hold 1/2, x86_core_whp_test_integration_check_reset 79/83
+test/integration/whp/poll_smoke.c | __wrap_x86_core_whp_run_scheduled 5/5
+17 [ 248, 286 ] [ 79, 83 ]
+
+3d2a8a8d73 to 03e73fb599
+
+src/app-runos/addon/wddm/adapter.c | start 22/22, interrupt 13/12
+src/app-runos/addon/wddm/queue.h | read_irq -/4, issue -/7
+src/app-runos/addon/wddm/submit.h | kick 5/3
+src/app-runos/addon/winnt/runguest.c | resize 8/9, follow 23/23, start 7/7
+src/app-runos/board/control.c | control_read 18/22, control_write 30/34, transfer_pixels 29/30
+src/app-runos/board/display.c | decode_changed 4/4, extended_write 4/4, pixels_write 1/1, scanout_write 10/11
+src/app-runos/board/display_interface.h | written -/16
+src/app-runos/board/power.c | read_port 4/7
+src/app-runos/machine/console.c | clean_primary 1/14, capture 35/34
+src/app-runos/machine/driver.c | set_heartbeat 2/6, run 46/46, driver 1/2
+src/app-runos/machine/driver_interface.h | retrace_wake_us -/7, render_event -/3
+src/app-runos/machine/gpu.c | gpu_destroy 18/18, texture_view 19/20, extend 17/14, forward_pixels 2/3, inputs 16/18, stretch 45/42, gpu_submit 25/26, collect_rows 2/2, gpu_collect 11/11, gpu_service 16/17, gpu_cold -/3, flush -/2, flush_join -/3, contains -/4
+src/app-runos/machine/heartbeat.c | sample_host 3/3, ticks -/1, sample_ticks -/3
+src/app-runos/machine/scanout.c | same_row 9/16, copy_rows 9/13, scanout 17/30, equal_block -/2
+test/app-runos/addon/wddm/allocation.c | check_queue 58/76
+test/app-runos/integration/machine/bar.c | gpu 33/41, snapshot -/1
+test/app-runos/integration/machine/control.c | check_time 1/1
+test/app-runos/integration/machine/power.c | check_power 8/11, sample_ticks -/1
+test/app-runos/integration/product/main.c | main 3/2
+test/app-runos/machine/console.c | window_roundtrip 3/5
+test/app-runos/machine/draw.c | verify_row 4/4, packed_colors 6/6, sparse_rows 6/6
+test/app-runos/machine/gpu.c | gpu_list 47/51, gpu 26/29
+test/app-runos/machine/scanout.c | capture 3/3, main 5/5, retrace_wake -/1, partial_rows -/8, columns -/5, primary_pair -/14
+64 [ 629, 785 ] [ 58, 76 ]
+~~~

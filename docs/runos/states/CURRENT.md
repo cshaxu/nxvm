@@ -156,6 +156,8 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+No active numeric task. T44 [closed after S29](../history/M2-T44-glass.md#s29-disposition) through 03e73fb599. Single-VP work is next.
+
 ### M2 T44 S29 Graphics audit and joint qualification
 
 | Field | Required record |
