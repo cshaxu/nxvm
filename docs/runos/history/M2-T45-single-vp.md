@@ -1123,3 +1123,66 @@ Both guests shut down normally with process exit zero.
 No performance pass. Keep the early half-rate episode, all sampler
 interruptions and the rejected decoded fields. No change to the
 published image or installed disks. Diagnostic only.
+
+## S7 P4 Dependent draws and periodic delivery
+
+P3 d4061401bc. A slot-only candidate collected an asynchronous
+readback and immediately submitted one dependent group in the
+same unfinished DMA list. The isolated GPU test passed with the
+first pixels available, second draw in flight and no early fence.
+A separate host diagnostic marked collection, submission, the
+board completion, refresh requests and RTC service in memory.
+The first diagnostic compile inherited the 32-bit guest toolchain
+and failed on WHP declarations. Rebuilt with the x64 toolchain
+in a separate command. A pending Win7 trace prevented the first
+Vista launch before boot. Preserved it before starting Vista.
+
+Same S5 workload, 76 s of motion, one VP and ambient 1280 by 720,
+not native 1080p. Both serial Overlay boots loaded 1.18 after
+restart with composition on, 4560 moves, zero DWM errors, intact
+result pixels and normal shutdown. No historical run.
+
+| Candidate measurement | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Host samples in central 60 s | 7196 | 4355 |
+| Region changes after first per second | 58.20 | 55.97 |
+| Gap p95 / p99 / max ms | 18.51 / 33.48 / 50.34 | 31.05 / 45.93 / 213.69 |
+| Gaps over 33.3 / 50 ms | 44 / 2 | 60 / 16 |
+| Largest sampling gap ms | 31.48 | 27.19 |
+| Next scanout requests in host minute | 3494 | 3361 |
+| DWM frame / refresh delta, moves 480 to 4079 | 3609 / 3609 | 3605 / 3605 |
+| Move completion gaps over 33.3 ms | 5 | 42 |
+| Of their total ms, SetWindowPos / Sleep | 3.61 / 150.65 | 1666.29 / 757.66 |
+
+The host sampler missed many slots on Vista. Next scanout requests
+are upstream of capture. DWM counter progress is not a visible
+frame count. Do not subtract guest and host samples. The longest
+Vista move span of 215.27 ms included 202.01 ms inside Sleep,
+which includes time waiting to run again.
+
+Use the first close pair of periodic events (under 2 ms in the
+9.6 s before sampling) as the approximate high-rate onset.
+S5 first second had 21 / 5 active collections returning idle
+without final completion before the next service. All included
+a VP entry. Gaps totalled 18.56 / 4.08 ms. In the candidate,
+27 / 5 direct submissions in that first second, only 1 / 0 in
+the host minute. Count only a previously submitted GPU group
+with nonzero accepted count and another submit in the same turn.
+Across the high-rate interval 26 of 29 / 13 of 14 such submissions
+overlapped outstanding periodic flags, occupying 11.90 / 9.77 ms
+before returning to the VP. Two of these Win7 flag intervals
+included coalescing. This does not prove the change caused it.
+Reject the candidate. Little steady opportunity and added work
+ahead of an outstanding interrupt. No production or test change.
+
+From high-rate onset until the return to sustained 64 Hz delivery
+the trace contains 78159 / 77995 periodic events. PF was already
+set on 340 / 182. Remaining periods at 1024 Hz account for
+75995 / 75989 ms versus 76008 / 76001 guest multimedia ms.
+Host spans between first and last marks were 76328 / 76172 ms.
+In the central host minute both generated 61440 periodic events,
+170 / 109 with PF already set. Thus the board produced the expected
+rate while status reads merged periods. The boundaries differ
+from timeBeginPeriod and timeEndPeriod. Do not infer a precise
+HAL rule or compensate the clock. Retain native motion, timing,
+idle and lifecycle obligations. No performance pass.
