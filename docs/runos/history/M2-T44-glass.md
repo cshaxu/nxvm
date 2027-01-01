@@ -5901,3 +5901,32 @@ than that snapshot. Do not infer causality from marker order
 alone. Prioritize the phase of application wake and DWM sampling
 ahead of first submission. Keep the workload, all tails and
 thresholds. No new guest run or performance gain claimed.
+
+### S28 P70 - reject partial relative timer debit
+
+Win7 cost70w only. Temporary Z diagnostic, no guest or source
+change retained. For active VSync with a future device deadline
+outside the IDE write slice, sample live ticks before arming the
+running VP timer. Subtract whole microseconds elapsed since the
+last settlement if less than the wake interval. Leave expired
+opportunities and the actual core budget unchanged. Scanout
+fixture passed. Same 1.18 Overlay Glass 1080p overlapping motion,
+normal exit. No reason to deploy this candidate to Vista.
+
+Central minute: 2895/3601 DWM frames/refreshes, 2588 Flips,
+2572 paints, 42.88 visible changes/s. ROI p95/p99/max
+45.699/81.165/146.729 ms, 449 above 33.3 and 105 above 50 ms.
+Issue to Flip median/p95 8.332/21.473 ms. Process CPU 37.641 s,
+2617 RTC merges. Phase report QPC -0.03285%. Fixed six-span
+follow-up failed because only 3436 moves finished in the window.
+Keep the full interval. First 20 s had 27 merges and 1114 Flips.
+The next 40 s had 2590 merges and 1474 Flips. External sample
+intervals also lengthened, e.g. p99 20.711 ms in seconds 30-35.
+
+Of 160 adjacent stage records separated by over 8 ms, 69 run
+from core return b to timer callback entry T. In total 116 end
+at T. Only 14 of 160 overlap an external sampling interval above
+16.667 ms. Marker ordering across threads is not proof of a wait.
+No attribution of the entire decline to either the candidate or
+host load. Separate callback dispatch, listener drain and thread
+execution before further timer changes. No baseline rerun.
