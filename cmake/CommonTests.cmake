@@ -51,7 +51,7 @@ if(REPOSITORY_COMMON_ONLY)
 endif()
 
 # Component diagnostics use the same targets and flags as the aggregate.
-foreach(owner IN ITEMS lib kvm emulator x86-debug ibmpc-product)
+foreach(owner IN LISTS repository_ab)
     add_custom_target(check-package-${owner} DEPENDS shared-${owner}-tests)
 endforeach()
 if(WIN32)

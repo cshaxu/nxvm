@@ -7,6 +7,7 @@ if(NOT TARGET x86-core-base)
     add_subdirectory(../../src/x86-core-base x86-core-base)
 endif()
 include(../register.cmake)
+repository_test_package(x86-core-base)
 shared_test_suite(x86-core-base cpu LINK x86-core-base-headers CASES
     cpu/alu cpu/string cpu/control cpu/address cpu/decode cpu/data)
 lib_test_register(x86-core-base plan x86-core-base)
@@ -18,7 +19,7 @@ shared_register_core_corpus(x86-core-base)
 
 foreach(root IN ITEMS src test)
     set(directory "${CMAKE_CURRENT_LIST_DIR}/../../${root}/x86-core-base")
-    add_test(NAME x86-core-base.${root}-ownership COMMAND "${CMAKE_COMMAND}"
+    add_test(NAME x86-core-base.${root}-ownership COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
         "-DTEST_ROOT=${directory}" -DTEST_LAYER=x86-core-base
         -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
     set_tests_properties(x86-core-base.${root}-ownership

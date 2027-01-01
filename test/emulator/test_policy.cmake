@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.23)
-
 function(emulator_test_check_assertions relative includes tokens)
     if(NOT relative MATCHES "^session/" OR NOT tokens MATCHES "kvm_session_handle_hotkey")
         return()
@@ -20,5 +18,3 @@ function(emulator_test_check_assertions relative includes tokens)
         endif()
     endforeach()
 endfunction()
-
-include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_test_boundaries.cmake")

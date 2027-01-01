@@ -23,11 +23,15 @@ endif()
 
 set(SHARED_EMULATOR_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/emulator/name_policy.cmake")
+if(NOT DEFINED LIB_CHECK_OPTIONS)
+    lib_test_policies("${emulator_test_layers}")
+endif()
 
-add_test(NAME emulator.test-boundaries COMMAND "${CMAKE_COMMAND}"
+add_test(NAME emulator.test-boundaries COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=emulator"
     "-DTEST_SOURCE_ROOT=${EMULATOR_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_test_boundaries.cmake")
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_test_boundaries.cmake")
 
 lib_test_register(emulator session/sync emulator-session)
 lib_test_register(emulator session/session_queue_failure emulator-session)
@@ -53,7 +57,7 @@ lib_test_register(emulator product/machine emulator-machine kvm-base)
 target_sources(emulator-test-product-machine PRIVATE product/machine_fixture.c)
 
 foreach(check IN ITEMS manifest corpus)
-    add_test(NAME emulator.${check} COMMAND "${CMAKE_COMMAND}"
+    add_test(NAME emulator.${check} COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
         "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
         -P "${EMULATOR_ROOT}/verify_${check}.cmake")
 endforeach()
@@ -68,7 +72,6 @@ set_tests_properties(
     PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
 
 include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/../../src/emulator/name_policy.cmake")
 lib_test_verify_registration(emulator)
 
 # One suite-owned build entry for importing products.  CTest registration and

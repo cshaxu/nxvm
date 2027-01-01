@@ -1,5 +1,16 @@
 include("${CMAKE_CURRENT_LIST_DIR}/verify_fixed_scalars.cmake")
 
+# The caller selects the policies. A component grants exceptions only
+# inside its own dependency check, never in a shared policy file.
+list(APPEND lib_restricted_symbols lib_console_write_text_frame)
+set(lib_symbol_owner_lib_console_write_text_frame
+    "^src/lib/console/console([.]c|_interface[.]h)$|^test/lib/(console|console-broker)/.+[.]c$")
+string(REPLACE "|" ";" lib_symbol_policies "${LIB_SYMBOL_POLICIES}")
+foreach(policy IN LISTS lib_symbol_policies)
+    include("${policy}")
+endforeach()
+list(REMOVE_DUPLICATES lib_restricted_symbols)
+
 # Optional source text, then output names for tokens and literal-preserving text.
 function(lib_includes file output)
     if(ARGC GREATER_EQUAL 3)
@@ -9,27 +20,19 @@ function(lib_includes file output)
     endif()
     # Include address-taking and aliases, not only direct calls.
     string(REGEX REPLACE "\\\\\r?\n" "" source "${source}")
-    if(ARGC GREATER 3 OR source MATCHES "lib_console_write_text_frame|_base_frame_exchange_publish" OR
-       (DEFINED shared_publish_symbol AND source MATCHES "${shared_publish_symbol}"))
+    list(JOIN lib_restricted_symbols "|" restricted)
+    if(ARGC GREATER 3 OR source MATCHES "${restricted}")
         lib_c_tokens(tokens "${source}")
         if(ARGC GREATER 3)
             set(${ARGV3} "${tokens}" PARENT_SCOPE)
         endif()
-        if(tokens MATCHES "(^|[^A-Za-z0-9_])lib_console_write_text_frame([^A-Za-z0-9_]|$)" AND
-           NOT file MATCHES "^src/lib/console/console([.]c|_interface[.]h)$" AND
-           (NOT DEFINED shared_console_writer OR NOT file MATCHES "${shared_console_writer}") AND
-           NOT file MATCHES "^test/lib/(console|console-broker)/.+[.]c$")
-            lib_reject("Unauthorized Console frame writer: ${file}")
-        endif()
-        if(NOT DEFINED shared_publish_symbol AND tokens MATCHES "_base_frame_exchange_publish([^A-Za-z0-9_]|$)")
-            lib_reject("Untyped frame publication: ${file}")
-        endif()
-        if(DEFINED shared_publish_symbol AND
-           tokens MATCHES "(^|[^A-Za-z0-9_])${shared_publish_symbol}([^A-Za-z0-9_]|$)" AND
-           (NOT DEFINED shared_publisher OR NOT file MATCHES "${shared_publisher}") AND
-           (NOT DEFINED shared_publication_test OR NOT file MATCHES "${shared_publication_test}"))
-            lib_reject("Untyped frame publication: ${file}")
-        endif()
+        foreach(symbol IN LISTS lib_restricted_symbols)
+            if(tokens MATCHES "(^|[^A-Za-z0-9_])${symbol}([^A-Za-z0-9_]|$)" AND
+               (NOT DEFINED lib_symbol_owner_${symbol} OR NOT file MATCHES "${lib_symbol_owner_${symbol}}") AND
+               (NOT DEFINED lib_symbol_grant_${symbol} OR NOT file MATCHES "${lib_symbol_grant_${symbol}}"))
+                lib_reject("Unauthorized symbol ${symbol}: ${file}")
+            endif()
+        endforeach()
     endif()
     if(source MATCHES "/[*/]")
         lib_c_tokens(source "${source}" KEEP_LITERALS)

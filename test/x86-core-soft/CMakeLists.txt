@@ -19,6 +19,7 @@ if(NOT TARGET x86-core-soft-cpu)
     add_subdirectory("${X86_CORE_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/x86-core-soft")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../register.cmake")
+repository_test_package(x86-core-soft)
 set(SHARED_X86_CORE_SOFT_TEST_TARGETS)
 
 # CPU/FPU registrations move here without changing their assertions.
@@ -194,9 +195,9 @@ foreach(root IN ITEMS source test)
         "-DCORPUS_ROOT=${manifest_root}" -P "${X86_CORE_ROOT}/verify_manifest.cmake")
     set_tests_properties("x86-core-soft.${root}-manifest" PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
 endforeach()
-add_test(NAME x86-core-soft.corpus COMMAND "${CMAKE_COMMAND}"
+add_test(NAME x86-core-soft.corpus COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DCORPUS_ROOT=${X86_CORE_ROOT}" -P "${X86_CORE_ROOT}/verify_corpus.cmake")
-add_test(NAME x86-core-soft.test-ownership COMMAND "${CMAKE_COMMAND}"
+add_test(NAME x86-core-soft.test-ownership COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -DTEST_LAYER=x86-core-soft
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
 set_tests_properties(x86-core-soft.corpus x86-core-soft.test-ownership

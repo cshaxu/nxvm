@@ -14,11 +14,15 @@ if(NOT TARGET x86-debug-product)
     add_subdirectory("${CORPUS_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/x86-debug")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/x86-debug/name_policy.cmake")
+if(NOT DEFINED LIB_CHECK_OPTIONS)
+    lib_test_policies("${x86-debug_test_layers}")
+endif()
 
-add_test(NAME x86-debug.test-boundaries COMMAND "${CMAKE_COMMAND}"
+add_test(NAME x86-debug.test-boundaries COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=x86-debug"
     "-DTEST_SOURCE_ROOT=${CORPUS_ROOT}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/verify_test_boundaries.cmake")
+    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_test_boundaries.cmake")
 set_tests_properties(x86-debug.test-boundaries PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 set(SHARED_X86_DEBUG_TEST_TARGETS)
 
@@ -47,7 +51,7 @@ lib_test_register(x86-debug xasm32/xasm32 x86-debug-xasm32)
 lib_test_register(x86-debug xasm32/xasm32_contract x86-debug-xasm32)
 lib_test_register(x86-debug xasm32/xasm32_bounds x86-debug-xasm32)
 x86_debug_test_fixture(x86-debug-test-xasm32-xasm32-bounds lib_types_test_guard)
-add_test(NAME x86-debug.corpus COMMAND "${CMAKE_COMMAND}"
+add_test(NAME x86-debug.corpus COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DCORPUS_ROOT=${CORPUS_ROOT}" -P "${CORPUS_ROOT}/verify_corpus.cmake")
 set_tests_properties(x86-debug.corpus PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 add_test(NAME x86-debug.test-manifest COMMAND "${CMAKE_COMMAND}"
@@ -58,35 +62,7 @@ add_test(NAME x86-debug.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}"
     -P "${CORPUS_ROOT}/verify_manifest.cmake")
 set_tests_properties(x86-debug.manifest PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
-include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_links.cmake")
-include("${shared_sources}/kvm/component_dependencies.cmake")
-list(TRANSFORM components PREPEND "kvm-" OUTPUT_VARIABLE kvm_providers)
-include("${shared_sources}/emulator/component_dependencies.cmake")
-list(TRANSFORM components PREPEND "emulator-" OUTPUT_VARIABLE emulator_providers)
-include("${CORPUS_ROOT}/component_dependencies.cmake")
-
-function(x86_debug_test_check_unit_links target)
-    set(leaves ${library_components} ${kvm_providers} ${emulator_providers} x86-debug-xasm32 x86-debug-product x86-debug-product-linear)
-    lib_test_unit_links(x86-debug "${target}" "${components}" "x86-debug-" "${leaves}")
-    foreach(real IN LISTS unit_links)
-        if(real IN_LIST library_components)
-            set(provider "lib/${real}")
-        elseif(real STREQUAL "x86-debug-product-linear")
-            set(provider x86-debug/product)
-        elseif(real IN_LIST leaves)
-            string(REGEX REPLACE "^(x86-debug|emulator|kvm)-" "\\1/" provider "${real}")
-        else()
-            continue()
-        endif()
-        foreach(owner IN LISTS unit_owners)
-            if(target STREQUAL "x86-debug-test-product-machine" AND owner STREQUAL "product" AND real STREQUAL "base")
-                continue()
-            endif()
-            x86_debug_check_edge("${owner}" "${provider}")
-        endforeach()
-    endforeach()
-endfunction()
-include("${CMAKE_CURRENT_LIST_DIR}/../../src/x86-debug/name_policy.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
 lib_test_verify_registration(x86-debug)
 
 add_custom_target(shared-x86-debug-tests DEPENDS ${SHARED_X86_DEBUG_TEST_TARGETS})

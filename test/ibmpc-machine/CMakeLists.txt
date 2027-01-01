@@ -21,6 +21,7 @@ if(NOT TARGET ibmpc-machine)
 endif()
 set(SHARED_IBMPC_MACHINE_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/../register.cmake")
+repository_test_package(ibmpc-machine)
 set(IBMPC_MACHINE_CASES)
 add_library(ibmpc-machine-test-runtime-backend-contract OBJECT runtime/backend_contract_smoke.c)
 target_link_libraries(ibmpc-machine-test-runtime-backend-contract PRIVATE lib-types)
@@ -81,13 +82,13 @@ add_custom_target(shared-ibmpc-machine-tests DEPENDS ${IBMPC_MACHINE_CASES} ${SH
 
 # Host harnesses launch Windows products or select the binding.
 set(host_sources backend/setup/session_ini.c)
-add_test(NAME ibmpc-machine.test-ownership COMMAND "${CMAKE_COMMAND}"
+add_test(NAME ibmpc-machine.test-ownership COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" "-DTEST_LAYER=ibmpc-machine"
     "-DTEST_HOST_SOURCES=${host_sources}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
 add_test(NAME ibmpc-machine.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${NXVM_ROOT}" -P "${NXVM_ROOT}/verify_manifest.cmake")
-add_test(NAME ibmpc-machine.corpus COMMAND "${CMAKE_COMMAND}"
+add_test(NAME ibmpc-machine.corpus COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DCORPUS_ROOT=${NXVM_ROOT}" -P "${NXVM_ROOT}/verify_corpus.cmake")
 add_test(NAME ibmpc-machine.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")

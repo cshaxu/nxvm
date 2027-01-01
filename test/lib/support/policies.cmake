@@ -1,0 +1,23 @@
+include_guard(GLOBAL)
+
+# Only the selected packages contribute provider rules. Script checks receive
+# the same declaration paths in standalone and combined configurations.
+function(lib_test_policies)
+    get_filename_component(src "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../../src" ABSOLUTE)
+    set(exclusions "")
+    set(symbols "")
+    foreach(layer IN LISTS ARGN)
+        if(EXISTS "${src}/${layer}/name_policy.cmake")
+            include("${src}/${layer}/name_policy.cmake")
+            list(APPEND exclusions ${${layer}_provider_exclusions})
+        endif()
+        if(EXISTS "${src}/${layer}/symbol_policy.cmake")
+            list(APPEND symbols "${src}/${layer}/symbol_policy.cmake")
+        endif()
+    endforeach()
+    list(JOIN exclusions "|" exclusions)
+    list(JOIN symbols "|" symbols)
+    set(LIB_PROVIDER_EXCLUSIONS "${exclusions}" PARENT_SCOPE)
+    set(LIB_SYMBOL_POLICIES "${symbols}" PARENT_SCOPE)
+    set(LIB_CHECK_OPTIONS "-DLIB_SYMBOL_POLICIES=${symbols}" PARENT_SCOPE)
+endfunction()

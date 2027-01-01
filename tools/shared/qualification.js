@@ -6,7 +6,7 @@ const path = require('node:path');
 const { desktop } = require('./desktop.js');
 const { captureInventory, executeBatch, inventory, select, sha } = require('./coverage.js');
 const { schedule, split } = require('./schedule.js');
-const { partition, owner, packages, profiles } = require('./owners.js');
+const { partition, owner, packages, profiles, ab } = require('./owners.js');
 const { hash } = require('./publication.js');
 
 // These integrations consume native binaries under the App or Board label.
@@ -360,7 +360,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations, 
         !app && !layers.length && chosen.some(row => row.id === width + '-default.repository' && row.group === 'gate'));
     for (const row of requests.filter(r => r.expected.includes('repository.shared-boundaries'))) {
         const profile = row.id.split('.')[0];
-        trees.get(row.id).commonBoundaries = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product'].every(owner =>
+        trees.get(row.id).commonBoundaries = ab.filter(owner => owner !== 'host').every(owner =>
             chosen.some(c => c.id === profile + '.' + owner && c.name === owner + '.test-boundaries'));
     }
     const { measure, save } = require('./report.js').report(dir, requests, widths, proven);

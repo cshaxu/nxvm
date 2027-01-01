@@ -19,8 +19,12 @@ get_directory_property(types_groups_linux DIRECTORY "${LIB_ROOT}" DEFINITION typ
 # Tests consume only shared sources; no importing product resources or targets.
 set(SHARED_LIB_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/support/register.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/lib/name_policy.cmake")
+if(NOT DEFINED LIB_CHECK_OPTIONS)
+    lib_test_policies("${lib_test_layers}")
+endif()
 
-add_test(NAME lib.test-boundaries COMMAND "${CMAKE_COMMAND}"
+add_test(NAME lib.test-boundaries COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=lib"
     "-DTEST_SOURCE_ROOT=${LIB_ROOT}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/support/verify_test_boundaries.cmake")
@@ -108,7 +112,7 @@ if(WIN32)
     endforeach()
 endif()
 # Layout starts with lib_scan_components(), including the full dependency graph.
-add_test(NAME lib.types-layout COMMAND "${CMAKE_COMMAND}" "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
+add_test(NAME lib.types-layout COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS} "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
     "-DLIB_PROVIDER_EXCLUSIONS=${LIB_PROVIDER_EXCLUSIONS}" -P "${LIB_ROOT}/verify_types_layout.cmake")
 add_test(NAME lib.test-manifest
     COMMAND "${CMAKE_COMMAND}" -DTEST_ROOT:PATH=${CMAKE_CURRENT_SOURCE_DIR}
@@ -128,7 +132,6 @@ set_tests_properties(
     PROPERTIES LABELS "unit;lib" TIMEOUT 30)
 
 include("${CMAKE_CURRENT_LIST_DIR}/support/verify_links.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/../../src/lib/name_policy.cmake")
 lib_test_verify_registration(lib)
 
 # One suite-owned build entry for importing products.  CTest registration and

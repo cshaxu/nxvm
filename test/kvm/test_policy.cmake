@@ -1,5 +1,3 @@
-cmake_minimum_required(VERSION 3.23)
-
 macro(kvm_test_fixtures)
     lib_test_fixture(../lib/window/capture_interface.h lib/window "window/kvm_window_capture_contract_smoke[.]c$")
     lib_test_fixture(../lib/window/keyboard_interface.h lib/window "window/(window_keyboard_lifetime|kvm_input_admission)_smoke[.]c$")
@@ -23,5 +21,3 @@ function(kvm_test_check_assertions relative includes tokens)
         endif()
     endif()
 endfunction()
-
-include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_test_boundaries.cmake")

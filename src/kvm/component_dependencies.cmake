@@ -1,4 +1,5 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_diagnostic.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/symbol_policy.cmake")
 
 set(components types base console window session)
 set(edges_types lib/types)
@@ -19,9 +20,8 @@ function(kvm_check_edge owner dependency)
 endfunction()
 
 # Consumer grants scoped to KVM verification.
-set(shared_console_writer "^src/kvm/console/worker[.]c$")
-set(shared_publish_symbol kvm_base_frame_exchange_publish)
-set(shared_publisher "^src/kvm/base/(publisher[.]c|frame_exchange([.]c|_interface[.]h)|(window|console)_frame_interface[.]h)$")
-set(shared_publication_test "^test/kvm/base/.+[.]c$")
+set(lib_symbol_grant_lib_console_write_text_frame "^src/kvm/console/worker[.]c$")
+set(lib_symbol_owner_kvm_base_frame_exchange_publish
+    "^src/kvm/base/(publisher[.]c|frame_exchange([.]c|_interface[.]h)|(window|console)_frame_interface[.]h)$|^test/kvm/base/.+[.]c$")
 set(shared_binding_test "^test/kvm/console/kvm_(shutdown_failure|console_retirement_barrier)_smoke[.]c$")
 set(shared_adapter "^src/kvm/base/input_interface[.]h$")

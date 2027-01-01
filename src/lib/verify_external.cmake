@@ -5,10 +5,11 @@ set(external_calls "strcpy|strncpy|strncmp|strstr|printf|fprintf|vsnprintf|fopen
 
 function(lib_check_external path body external_pattern)
     lib_check_types_aliases("${path}" "${body}" "${external_pattern}")
-    string(REGEX MATCHALL "[A-Z][A-Z0-9]*_WIN32_KEY_[A-Za-z0-9_]+" keys "${body}")
-    foreach(key IN LISTS keys)
-        if(NOT key MATCHES "^LIB_")
-            lib_reject("Foreign Win32 key in ${path}: ${key}")
+    # Native platform aliases are owned by Lib Types.
+    string(REGEX MATCHALL "[A-Za-z0-9_]+_WIN32_[A-Za-z0-9_]+" aliases "${body}")
+    foreach(alias IN LISTS aliases)
+        if(NOT alias MATCHES "^LIB_")
+            lib_reject("Foreign Win32 alias in ${path}: ${alias}")
         endif()
     endforeach()
     if(body MATCHES "(^|[^A-Za-z0-9_])(${external_families})([^A-Za-z0-9_]|$)" OR

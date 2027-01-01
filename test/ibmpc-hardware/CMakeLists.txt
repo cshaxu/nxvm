@@ -16,6 +16,7 @@ if(NOT TARGET ibmpc-hardware-adapter)
 endif()
 set(SHARED_IBMPC_HARDWARE_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/../register.cmake")
+repository_test_package(ibmpc-hardware)
 lib_test_register(ibmpc-hardware adapter/frame ibmpc-hardware-adapter)
 shared_test_suite(ibmpc-hardware pit825x LINK ibmpc-hardware-chip-pit825x CASES
     chips/pit825x/pit_8253
@@ -72,12 +73,12 @@ lib_test_register(ibmpc-hardware chips/xtkeyboard/xt_keyboard_contract ibmpc-har
 include("${CMAKE_CURRENT_LIST_DIR}/board_tests.cmake")
 add_custom_target(shared-ibmpc-hardware-tests DEPENDS ibmpc-hardware-board-tests)
 
-add_test(NAME ibmpc-hardware.test-ownership COMMAND "${CMAKE_COMMAND}"
+add_test(NAME ibmpc-hardware.test-ownership COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" "-DTEST_LAYER=ibmpc-hardware"
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
 add_test(NAME ibmpc-hardware.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${NXVM_ROOT}" -P "${NXVM_ROOT}/verify_manifest.cmake")
-add_test(NAME ibmpc-hardware.corpus COMMAND "${CMAKE_COMMAND}"
+add_test(NAME ibmpc-hardware.corpus COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DCORPUS_ROOT=${NXVM_ROOT}" -P "${NXVM_ROOT}/verify_corpus.cmake")
 add_test(NAME ibmpc-hardware.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")

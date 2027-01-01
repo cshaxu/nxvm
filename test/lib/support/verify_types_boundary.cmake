@@ -1,5 +1,17 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_vocabulary.cmake")
 
+# Generated os_* bindings have a platform source rather than a checked-in alias.
+function(lib_test_require_header header)
+    if(NOT EXISTS "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../../src/${header}")
+        string(REGEX MATCH "^lib/types/os_([a-z0-9_]+)_interface[.]h$" binding "${header}")
+        if(NOT binding OR
+           (NOT EXISTS "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../../src/lib/types/win32/${CMAKE_MATCH_1}_interface.h" AND
+            NOT EXISTS "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../../src/lib/types/linux/${CMAKE_MATCH_1}_interface.h"))
+            lib_reject("Missing package header: ${header}")
+        endif()
+    endif()
+endfunction()
+
 function(lib_test_types_source path source tokens)
     lib_check_shared_vocabulary("${path}" "${source}" TEST "${tokens}")
     if(source MATCHES "(^|[\r\n])[ \t]*#[ \t]*include[ \t]*<")

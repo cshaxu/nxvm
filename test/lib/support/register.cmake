@@ -1,5 +1,6 @@
 set(lib_test_desktop ${WIN32})
 include_guard(GLOBAL)
+include("${CMAKE_CURRENT_LIST_DIR}/policies.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_system_links.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/verify_names.cmake")
 
@@ -78,6 +79,13 @@ function(lib_test_check_links corpus links)
             lib_reject("Outward test link in ${corpus}: ${item}")
         endif()
     endforeach()
+endfunction()
+
+function(lib_test_build_links corpus build)
+    string(REGEX REPLACE "#[^\n]*" "" commands "${build}")
+    string(TOLOWER "${commands}" commands)
+    string(REGEX MATCHALL "(^|[ \t\r\n])((target_)?link_libraries|lib_test_register)[ \t\r\n]*\\([^)]*\\)" links "${commands}")
+    lib_test_check_links("${corpus}" "${links}")
 endfunction()
 
 # Explicit script/verifier registrations share the same public contract as
