@@ -14,6 +14,25 @@ typedef struct app_runos_board_render {
     lib_bool opaque, linear;
 } app_runos_board_render;
 
+/* Byte ranges which may differ from the last captured frame. Tracking
+ * is opt-in for a pair of contiguous, packed primary surfaces. */
+typedef struct app_runos_board_damage {
+    lib_u32 bytes, current;
+    lib_u32 first[2], end[2];
+} app_runos_board_damage;
+
+static inline void app_runos_board_written(app_runos_board_damage *damage, lib_u32 offset, lib_u32 length)
+{
+    for (unsigned i = 0; i < 2; ++i) {
+        const lib_u32 base = i * damage->bytes;
+        if (offset >= base + damage->bytes || offset + length <= base) continue;
+        const lib_u32 first = offset > base ? offset - base : 0;
+        const lib_u32 end = offset + length < base + damage->bytes ? offset + length - base : damage->bytes;
+        if (first < damage->first[i]) damage->first[i] = first;
+        if (end > damage->end[i]) damage->end[i] = end;
+    }
+}
+
 typedef struct app_runos_board_control {
     union {
         app_runos_board_strip strip;
@@ -27,6 +46,7 @@ typedef struct app_runos_board_control {
     lib_u32 lengths[APP_RUNOS_BOARD_LONG_LIMIT], cursor, offered, accepted;
     lib_u32 next_descriptor, next_packets;
     lib_bool active, queued, gamma_enabled, posted;
+    app_runos_board_damage damage;
     lib_bool sampled; /* Last 32-bit capture still covers all host writes. */
     lib_u32 ramp[APP_RUNOS_BOARD_GAMMA_ENTRIES], staging[APP_RUNOS_BOARD_GAMMA_ENTRIES];
 } app_runos_board_control;

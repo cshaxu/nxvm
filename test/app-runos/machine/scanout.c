@@ -26,7 +26,7 @@ static void app_runos_test_machine_capture(kvm_base_frame_exchange *frames, lib_
     kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
     const ibmpc_hardware_chips_svga_raster raster = {app_runos_test_machine_pixels, LIB_NULL, IBMPC_HARDWARE_CHIPS_SVGA_WIDTH, IBMPC_HARDWARE_CHIPS_SVGA_HEIGHT, IBMPC_HARDWARE_CHIPS_SVGA_WIDTH, 32u};
     lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_history, writer,
-        &raster, LIB_NULL, &produced) == LIB_STATUS_OK);
+        &raster, LIB_NULL, LIB_NULL, &produced) == LIB_STATUS_OK);
     lib_test_assert(produced == expected);
     if (!produced) return;
     lib_test_assert(kvm_base_window_frame_validate(&writer->frame) == LIB_STATUS_OK);
@@ -155,7 +155,7 @@ static void app_runos_test_machine_partial_rows(void)
         kvm_types_window_frame_storage *writer = slots + i % 2;
         if (i == 5) kvm_base_window_frame_release(writer);
         pixels[offsets[i]] = i + 1;
-        lib_test_assert(app_runos_machine_scanout(&history, writer, &raster, LIB_NULL,
+        lib_test_assert(app_runos_machine_scanout(&history, writer, &raster, LIB_NULL, LIB_NULL,
             &produced) == LIB_STATUS_OK && produced);
         writer->frame.sequence = i + 1;
         for (unsigned y = 0; y < raster.height; ++y)
@@ -165,13 +165,45 @@ static void app_runos_test_machine_partial_rows(void)
     }
     pixels[195] = 1;
     pixels[2 * 199 + 194] |= 0xff000000u;
-    lib_test_assert(app_runos_machine_scanout(&history, slots, &raster, LIB_NULL,
+    lib_test_assert(app_runos_machine_scanout(&history, slots, &raster, LIB_NULL, LIB_NULL,
         &produced) == LIB_STATUS_OK && !produced);
     raster.width = 63;
-    lib_test_assert(app_runos_machine_scanout(&history, slots, &raster, LIB_NULL,
+    lib_test_assert(app_runos_machine_scanout(&history, slots, &raster, LIB_NULL, LIB_NULL,
         &produced) == LIB_STATUS_OK && produced);
     kvm_base_window_frame_release(slots);
     kvm_base_window_frame_release(slots + 1);
+    kvm_base_window_frame_release(&history.previous);
+}
+
+static void app_runos_test_machine_primary_pair(void)
+{
+    lib_u32 pixels[32] = {0};
+    ibmpc_hardware_chips_svga_raster view = {pixels, LIB_NULL, 4, 4, 4, 32u};
+    kvm_types_window_frame_storage writer = {0};
+    app_runos_machine_history history = {0};
+    app_runos_board_damage damage = {.bytes = 64, .end = {64, 64}};
+    lib_bool produced;
+    for (unsigned i = 0; i < 7; ++i) {
+        if (i == 2) {
+            pixels[15] = 1;
+            pixels[16] = 2;
+            app_runos_board_written(&damage, 60, 8);
+            lib_test_assert(damage.first[0] == 60 && damage.end[0] == 64);
+            lib_test_assert(damage.first[1] == 0 && damage.end[1] == 4);
+        }
+        if (i == 5) {
+            pixels[15] = pixels[16] = 0;
+            app_runos_board_written(&damage, 0, sizeof(pixels));
+        }
+        damage.current = i % 2;
+        view.pixels = pixels + damage.current * 16;
+        lib_test_assert(app_runos_machine_scanout(&history, &writer, &view, LIB_NULL,
+            &damage, &produced) == LIB_STATUS_OK);
+        lib_test_assert(produced == (i != 1 && i != 6));
+        for (unsigned x = 0; x < 16; ++x)
+            lib_test_assert(history.previous.frame.graphics->pixels[x] == pixels[x + damage.current * 16]);
+    }
+    kvm_base_window_frame_release(&writer);
     kvm_base_window_frame_release(&history.previous);
 }
 
@@ -179,6 +211,7 @@ int main(int argc, char **argv)
 {
     if (argc == 2 && !lib_text_compare(argv[1], "gpu")) return app_runos_test_machine_gpu();
     app_runos_test_machine_partial_rows();
+    app_runos_test_machine_primary_pair();
     app_runos_test_machine_window_roundtrip(app_runos_test_machine_pixels);
     app_runos_test_machine_handoff();
     app_runos_test_machine_viewport();

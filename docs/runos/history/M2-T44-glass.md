@@ -4943,3 +4943,60 @@ the medians were 518/516/1015/1016/1007 us. A dedicated
 thread alone cannot remove this quantization. No clock changes.
 Reviewed identity, observer effect, layer scope and evidence
 retention. No product or test delta. S28 remains open.
+
+### S28 P51 Bound packed primary comparisons
+
+Between VP runs consume one WHP dirty bitmap spanning both
+packed 32-bit primary slots starting at zero. Keep the old
+single range fallback for other offsets or padded strides.
+Only an active unbanked linear image without a gamma ramp can
+opt in. Loss of page proof, identity change or invalidation
+requires comparison of both slots before reuse. Raw BAR writes,
+decode loss, reset and mode changes invalidate tracking.
+A first capture or resize always compares or fills all rows.
+
+Board owns the two byte intervals. Accumulate writes for each
+slot from fills, rectangular transfers, uploads including partial
+failures, and collected colour and depth, including filter copies.
+Only the captured slot can become clean. Every actual RGB change
+also dirties those rows in its peer relative to the new snapshot.
+Retain the existing alpha mask, row comparison, writer leases,
+KVM validation, IRQ and ordering. No parallel snapshot or public
+ABI. The 24-byte state is private to the control device.
+
+rows51w/v development, P50 conditions and position checks,
+all 4560 motions, serial disposable Overlays and normal exits.
+P51 S to G includes the new WHP query. P50's additional diagnostic
+pair query was outside its S to G span. Width of the conservative
+write interval divided by pitch rounded up gives 250 / 208
+typical rows. Actual row rounding may add one. Position sequences
+still match in order after the initial host sample. 106 and
+120 steps exceeded 14 pixels at scan, including 33 and 47
+within 22 ms. Neither cadence nor peak gap is solved.
+
+| Central 60 s | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| P50 to P51 median scan ms | 0.570 to 0.368 | 0.598 to 0.353 |
+| Cumulative scan seconds | 2.082 to 1.382 | 2.139 to 1.332 |
+| DWM frames / refreshes | 3599/3599 | 3598/3598 |
+| Flip / scan position changes | 3476/3459 | 3453/3445 |
+| Issue p50 / p95 to Flip ms | 7.746/9.318 | 7.418/9.021 |
+| Scan position p95/p99/max ms | 17.313/33.642/67.029 | 17.397/33.619/216.829 |
+| ROI/s including first sample | 57.67 | 57.43 |
+| ROI gap p95/p99/max ms | 18.440/34.046/67.001 | 18.851/34.175/216.724 |
+| Above 33.3 / 50 ms | 66/9 | 69/8 |
+| Process CPU seconds | 40.078 | 47.313 |
+| QPC error percent | -0.02384 | +0.000004 |
+
+Vista's 29.860 to 30.076 s gap overlaps 210.962 ms
+between movement return and entry 2280. Eight complete host
+bins contain 11528 PM reads and 407 IDE accesses. Win7's
+longest interval contains two full bins with zero of either.
+Keep scan savings only. No claim of consistent FPS improvement.
+
+Reviewed ownership, single observer and common byte helper,
+bounded state, fallbacks, execution cost and matching tests.
+Default scanout and explicit GPU tests passed with alternating
+surfaces, a crossing write, peer invalidation, no proof, colour
+ramp and resizes. Product +79/-19 lines, tests +44/-11. No
+frozen, driver or installed asset change. Joint gates pending.

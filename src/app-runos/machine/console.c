@@ -29,17 +29,31 @@ static lib_status app_runos_machine_frame_error(app_runos_machine_engine *engine
     return status;
 }
 
-/* Between VP runs, query only the pages covering visible
- * rows, including any gaps. Host writes invalidate sampled separately. */
+/* Read one dirty bitmap for the whole pair. Observing alternating
+ * addresses independently loses the proof at each flip. An unknown
+ * writer invalidates both pages, including the one not on screen. */
 static lib_bool app_runos_machine_clean_primary(app_runos_machine_engine *engine,
     const ibmpc_hardware_chips_svga_raster *view)
 {
-    const app_runos_board_display *display = &engine->display;
-    const lib_u32 offset = (lib_u32)((const lib_u8 *)view->pixels - (const lib_u8 *)display->chip.pixels);
-    const lib_u32 start = offset & ~4095u;
-    const lib_u32 end = offset + ((view->height - 1u) * view->stride + view->width) * 4u;
-    return x86_core_base_machine_take_clean(engine->core, display->pci.bars[0].base + start,
-        lib_pointer_to_uptr((const lib_u8 *)display->chip.pixels + start), ((end + 4095u) & ~4095u) - start);
+    app_runos_board_display *display = &engine->display;
+    app_runos_board_damage *damage = &display->control.damage;
+    const lib_u8 *base = (const lib_u8 *)display->chip.pixels;
+    const lib_u32 offset = (lib_u32)((const lib_u8 *)view->pixels - base);
+    const lib_u32 bytes = view->height * view->stride * 4u;
+    const lib_bool pair = view->stride == view->width && bytes <= display->chip.bytes / 2u &&
+        (!offset || offset == bytes);
+    const lib_u32 start = pair ? 0 : offset & ~4095u;
+    const lib_u32 end = pair ? bytes * 2u : offset + ((view->height - 1u) * view->stride + view->width) * 4u;
+    const lib_bool clean = x86_core_base_machine_take_clean(engine->core, display->pci.bars[0].base + start,
+        lib_pointer_to_uptr(base + start), ((end + 4095u) & ~4095u) - start);
+    if (!pair) {
+        damage->bytes = 0;
+        return clean && display->control.sampled;
+    }
+    if (!clean || damage->bytes != bytes)
+        *damage = (app_runos_board_damage){.bytes = bytes, .end = {bytes, bytes}};
+    damage->current = offset != 0;
+    return LIB_FALSE;
 }
 
 /* The executor owns the snapshot. Native presentation includes cursor changes. */
@@ -66,13 +80,16 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
         const lib_u32 *ramp = app_runos_board_display_gamma(&engine->display);
         app_runos_board_control *control = &engine->display.control;
         const lib_bool track = control->active && !engine->display.chip.bank && raster.format == 32u && !ramp;
-        if (track && control->sampled && app_runos_machine_clean_primary(engine, &raster)) return LIB_STATUS_OK;
-        lib_status status = app_runos_machine_scanout(&engine->history, window, &raster, ramp, produced);
+        if (!track) control->damage.bytes = 0;
+        else if (app_runos_machine_clean_primary(engine, &raster)) return LIB_STATUS_OK;
+        lib_status status = app_runos_machine_scanout(&engine->history, window, &raster, ramp,
+            control->damage.bytes ? &control->damage : LIB_NULL, produced);
         control->sampled = track && status == LIB_STATUS_OK;
         if (status != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "scanout", status);
         engine->linear_presented = LIB_TRUE;
         return status;
     }
+    engine->display.control.damage.bytes = 0;
     engine->display.control.sampled = LIB_FALSE;
     /* Retain the last frame during a RunVBE resize or a hidden WDDM
      * source. The enhanced driver releases BAR3 before returning to VGA. */

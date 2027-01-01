@@ -13,6 +13,7 @@ static void app_runos_board_decode_changed(void *owner, lib_bool enabled)
     app_runos_board_display *display = owner;
     if (!enabled) {
         display->resizing = LIB_FALSE;
+        display->control.damage.bytes = 0;
         display->control.sampled = LIB_FALSE;
     }
     if (display->chip.bank) ibmpc_hardware_board_base_set_vga_window(display->board,
@@ -75,6 +76,7 @@ static lib_status app_runos_board_pixels_write(void *owner, lib_u32 address, lib
 {
     app_runos_board_display *display = owner;
     display->control.sampled = LIB_FALSE;
+    display->control.damage.bytes = 0;
     lib_memory_copy(app_runos_board_pixel_address(display, address), lib_uptr_to_pointer(source), bytes);
     return LIB_STATUS_OK;
 }
@@ -137,6 +139,7 @@ static void app_runos_board_scanout_write(app_runos_board_display *display, lib_
         display->control.surface = value;
         value = 0;
     }
+    if (reg != 8u) display->control.damage.bytes = 0;
     ibmpc_hardware_chips_svga_write(chip, port, bytes, value);
     if (pitch != chip->pitch || (!reg && bytes == 4u && chip->mode == (value & 0x7fffffffu))) {
         display->control.surface = 0;

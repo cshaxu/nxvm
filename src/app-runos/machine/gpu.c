@@ -1632,8 +1632,12 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
 }
 
 static void app_runos_machine_collect_rows(const app_runos_machine_gpu *gpu,
-    const D3D11_MAPPED_SUBRESOURCE *map, lib_u8 *dest, UINT pitch, UINT pixel_bytes, UINT origin)
+    app_runos_board_display *display, const D3D11_MAPPED_SUBRESOURCE *map, lib_u32 offset,
+    UINT pitch, UINT pixel_bytes, UINT origin)
 {
+    lib_u8 *dest = (lib_u8 *)display->chip.pixels + offset;
+    app_runos_board_written(&display->control.damage, offset,
+        (gpu->front.read_rows - 1u) * pitch + gpu->front.read_width * pixel_bytes);
     const lib_u8 *source = (const lib_u8 *)map->pData + origin;
     for (lib_u32 row = 0; row < gpu->front.read_rows; ++row)
         lib_memory_copy(dest + row * pitch, source + row * map->RowPitch, gpu->front.read_width * pixel_bytes);
@@ -1653,7 +1657,6 @@ static HRESULT app_runos_machine_gpu_collect(app_runos_machine_gpu *gpu, app_run
     if (FAILED(hr)) return hr;
     const app_runos_board_strip *strip = &display->control.strip;
     const app_runos_board_render *job = &display->control.render;
-    lib_u8 *base = (lib_u8 *)display->chip.pixels;
     /* Map both outputs before publishing either. Only depth staging
      * covers the entire surface. Color staging starts at the clip. */
     if (gpu->read_depth) {
@@ -1665,8 +1668,8 @@ static HRESULT app_runos_machine_gpu_collect(app_runos_machine_gpu *gpu, app_run
         }
         const UINT pitch = strip->state.depth_pitch;
         const UINT left = gpu->front.read_x * gpu->depth_bytes;
-        app_runos_machine_collect_rows(gpu, &depth,
-            base + strip->state.depth_offset + gpu->front.read_y * pitch + left,
+        app_runos_machine_collect_rows(gpu, display, &depth,
+            strip->state.depth_offset + gpu->front.read_y * pitch + left,
             pitch, gpu->depth_bytes, gpu->front.read_y * depth.RowPitch + left);
         ID3D11DeviceContext_Unmap(gpu->context, (ID3D11Resource *)gpu->depth_staging, 0);
     }
@@ -1676,12 +1679,12 @@ static HRESULT app_runos_machine_gpu_collect(app_runos_machine_gpu *gpu, app_run
             const app_runos_board_render *item = &gpu->filters[i];
             gpu->front.read_width = item->bytes / 4u;
             gpu->front.read_rows = item->rows;
-            app_runos_machine_collect_rows(gpu, &map, base + item->offset, item->pitch, 4u, origin);
+            app_runos_machine_collect_rows(gpu, display, &map, item->offset, item->pitch, 4u, origin);
             origin += item->rows * map.RowPitch;
         }
     } else {
         UINT offset = strip->count ? gpu->front.read_y * job->pitch + gpu->front.read_x * 4u : 0;
-        app_runos_machine_collect_rows(gpu, &map, base + job->offset + offset, job->pitch, 4u, 0);
+        app_runos_machine_collect_rows(gpu, display, &map, job->offset + offset, job->pitch, 4u, 0);
     }
     ID3D11DeviceContext_Unmap(gpu->context, (ID3D11Resource *)gpu->target.staging, 0);
     gpu->submitted = LIB_FALSE;

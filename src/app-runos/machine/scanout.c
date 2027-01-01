@@ -195,14 +195,18 @@ static void app_runos_machine_copy_rows(app_runos_machine_history *history,
 }
 
 lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_types_window_frame_storage *writer,
-    const ibmpc_hardware_chips_svga_raster *view, const lib_u32 *ramp, lib_bool *produced)
+    const ibmpc_hardware_chips_svga_raster *view, const lib_u32 *ramp, app_runos_board_damage *damage, lib_bool *produced)
 {
     kvm_types_window_frame_storage *previous = &history->previous;
     app_runos_machine_span area = {0, view->height, 0, view->width, 0};
     *produced = LIB_FALSE;
     const kvm_types_window_graphics_frame *image = previous->frame.graphics;
     const lib_bool resize = !image || image->width != view->width || image->height != view->height;
-    for (lib_size y = 0; y < view->height; ++y) {
+    const lib_size pitch = view->stride * 4u;
+    const unsigned page = damage ? damage->current : 0;
+    const lib_size first = damage && !resize ? damage->first[page] / pitch : 0;
+    const lib_size end = damage && !resize ? (damage->end[page] + pitch - 1u) / pitch : view->height;
+    for (lib_size y = first; y < end; ++y) {
         lib_size left = 0, right = view->width;
         if (!resize && app_runos_machine_same_row(view, y, ramp, image->pixels + y * image->stride,
             &left, &right)) continue;
@@ -236,6 +240,15 @@ lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_typ
             const lib_u32 *source = (const lib_u32 *)view->pixels + y * view->stride;
             for (lib_size x = left; x < right; ++x) row[x] = source[x] & 0xffffffu;
         }
+    }
+    if (damage) {
+        /* This surface now matches history. Every changed row also
+         * invalidates the other surface relative to the new history. */
+        damage->first[page] = damage->bytes;
+        damage->end[page] = 0;
+        if (*produced) app_runos_board_written(damage,
+            (lib_u32)((1u - page) * damage->bytes + area.first * pitch),
+            (lib_u32)((area.end - area.first) * pitch));
     }
     if (*produced) app_runos_machine_copy_rows(history, writer, &area);
     return LIB_STATUS_OK;
