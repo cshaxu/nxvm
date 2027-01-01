@@ -913,3 +913,45 @@ the distinction between internal halt and active VP. S7 owns long
 guest stalls. S8 retains the S3, S4 and P3 failures, four-system
 lifecycle and native display qualification. Keep the traces for
 these analyses through S8. No 60 Hz acceptance claim.
+
+## S6 P2 Internal halt and slice attribution
+
+P1 797507a9ec. Used an isolated instrumented WHP module and the
+existing DOS qualification fixture. For 1019.604 ms from the final
+masked PIC request until reset, observed 139 VP entries, each with
+a new interrupt window request. On all 139 cancellations the WHP
+registers still showed notification enabled, HaltSuspend set, IF
+clear, no pending injection and no interrupt shadow. This was an
+internal halt. There was no guest instruction progress implied by
+these entries.
+
+A disposable candidate returned the Machine masked wait on that
+register combination and marked the executor ready after requesting
+a local APIC NMI. The 1018.501 ms interval had zero VP entries and
+112 host waits. Both qualifications passed, including pause, key,
+reset and reboot. Reset took 415.432 and 417.379 ms respectively.
+Reject the candidate. A successful NMI request can precede a budget
+yield before VP entry. Seeing a masked halt again does not establish
+that there is no queued controller event. Do not cache this decision
+or suppress later runs. No assertion about NMI delivery based on the
+DOS reset case. No production or interface changes.
+
+Reused S5 motion QPC marks immediately surrounding Machine run,
+before listener drain. Compare each complete span to its requested
+execution budget, not a guaranteed deadline. Positive excess can
+include host scheduling, service and guest execution. Count each
+Flip gap once per threshold if it overlaps any such span.
+
+| Motion, inherited scaling | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Recorded seconds | 60 | 52.003 |
+| Complete runs | 87909 | 92379 |
+| Excess p95 / p99 ms | 0.366 / 0.592 | 0.231 / 0.521 |
+| Runs above 1 ms excess / cumulative excess ms | 101 / 160.53 | 50 / 62.41 |
+| Flip gaps above 33.3 ms | 75 | 75 |
+| Overlap with excess above 0.5 / 1 / 3 ms | 59 / 6 / 1 | 20 / 7 / 0 |
+
+The largest Vista excess was 1.983 ms. A single long Machine run
+cannot explain the 214 ms gap. Overlap does not exclude accumulated
+delays or establish causality. Neither desktop recorded a PIC window
+arm during the covered interval. Keep actual timer and GPU wakes.
