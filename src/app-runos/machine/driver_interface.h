@@ -102,7 +102,7 @@ typedef struct app_runos_machine_gpu {
 
 typedef struct app_runos_machine_span {
     lib_uptr key;
-    lib_size first, end;
+    lib_size first, end, left, right;
 } app_runos_machine_span;
 
 typedef struct app_runos_machine_history {

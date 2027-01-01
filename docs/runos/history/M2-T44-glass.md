@@ -3774,3 +3774,49 @@ calls persist without first-boot setup. Last ten seconds still
 lack 32 changes without one such call. No grounds to delay
 measurement or suppress background services. No production or
 test line change. S28 open.
+
+### S28 P24 Native overlap after the App migration
+
+Development probes on 3d2a8a8d73 plus the rectangle update. Expand the
+current Ninja link response and use transitive dependencies, including
+product/main.c. The initial redirected launch exited in firmware. The
+second ran without a visible window and was stopped through its console.
+Neither supplied motion evidence. Keep native console handles for KVM.
+Both successful runs used a PID and executable checked window, DPI-aware
+1920x1080 capture, one VP, isolated networking, 2 GiB RAM, 256 MiB VRAM
+and the 1.16 package in disposable Overlays. Composition enabled, 4560
+moves, zero timing errors and normal close with host exit zero in each.
+No installed image writes or old build runs.
+
+| Central 60 seconds | Win7 SP1 rect28w | Vista SP2 rect28v |
+| --- | ---: | ---: |
+| DWM frame / refresh delta | 3598 / 3598 | 3598 / 3598 |
+| Scans / Flip requests / paint returns | 3600 / 3501 / 3499 | 3599 / 3355 / 3350 |
+| Staging groups | 17509 | 16786 |
+| First issue to Flip p50 / p95 ms | 7.630 / 9.755 | 7.230 / 9.346 |
+| Issue missed next scan / complete spans | 13 / 3499 | 14 / 3353 |
+| 120 Hz motion region changes per second | 58.33 | 55.68 |
+| Gap p50 / p95 / p99 / maximum ms | 16.683 / 18.622 / 33.836 / 51.704 | 16.279 / 31.375 / 48.264 / 109.684 |
+| Gaps over 33.3 / 50 ms | 55 / 2 | 85 / 19 |
+| Process CPU seconds | 46.734 | 57.313 |
+| Guest QPC rate error against calibrated TSC | +0.3264% | -0.00004% |
+| RTC merged periods / movement drift ms | 197 / 186.528 | 293 / 284.939 |
+
+The 540x160 region includes an initial comparison against black.
+Physical display timing is unmeasured. Scan wall time fell from P17
+2.840 / 2.766 to 2.083 / 2.040 seconds. The probe now records more
+events. No causal claim for whole-process CPU or frame rate.
+For RGB scanout trim equal 64-pixel edges, retain the union per
+leased writer and rebuild on resize or invalidation. Direct writes
+are still examined. No change to GPU ordering or shared components.
+Focused scanout and GPU tests passed. Exercise strided odd widths,
+different columns across leases, alpha, padding and invalidation.
+Production +45/-21 lines and tests +33.
+
+Among interior scan intervals without a Flip, 54 of 99 and 194 of
+245 lacked both a first issue and a movement entry in the previous
+interval (issue counted in the current interval). Longest runs were
+two and five intervals. Only 24 and 36 gaps overlapped an RTC merge
+in the current or preceding nominal period. No sustained half-rate
+in these captures. The supply, clock, tail and response gates remain
+open. No S29 qualification or release.

@@ -124,8 +124,16 @@ static lib_u32 app_runos_machine_gamma_color(const lib_u32 *ramp,
         (ramp[(pixel >> 8) & 255u] & 0xff00u) | (ramp[pixel & 255u] & 0xffu);
 }
 
+/* Trim matching blocks at either edge. Alpha is not scanned out. */
+static lib_bool app_runos_machine_equal_block(const lib_u32 *source, const lib_u32 *row)
+{
+    lib_u32 difference = 0;
+    for (lib_size x = 0; x < 64u; ++x) difference |= source[x] ^ row[x];
+    return !(difference & 0xffffffu);
+}
+
 static lib_bool app_runos_machine_same_row(const ibmpc_hardware_chips_svga_raster *view, lib_size y,
-    const lib_u32 *ramp, const lib_u32 *row)
+    const lib_u32 *ramp, const lib_u32 *row, lib_size *left, lib_size *right)
 {
     const lib_size start = y * view->stride;
     if (view->palette) {
@@ -141,16 +149,22 @@ static lib_bool app_runos_machine_same_row(const ibmpc_hardware_chips_svga_raste
     }
     if (view->format == 16u) return app_runos_machine_packed_row(view, start, row, LIB_NULL);
     const lib_u32 *source = (const lib_u32 *)view->pixels + start;
-    lib_u32 difference = 0;
-    for (lib_size x = 0; x < view->width; ++x)
-        difference |= source[x] ^ row[x];
-    return !(difference & 0xffffffu);
+    lib_size x = 0;
+    while (x + 64u <= view->width && app_runos_machine_equal_block(source + x, row + x)) x += 64u;
+    if (x + 64u > view->width) {
+        while (x < view->width && !((source[x] ^ row[x]) & 0xffffffu)) ++x;
+        if (x == view->width) return LIB_TRUE;
+    }
+    *left = x;
+    while (*right > x + 64u && app_runos_machine_equal_block(source + *right - 64u,
+        row + *right - 64u)) *right -= 64u;
+    return LIB_FALSE;
 }
 
-/* Only the leased writer is writable. Track the rows changed while
+/* Only the leased writer is writable. Track the rectangle changed while
  * each reusable slot was away. Misses always receive a complete image. */
 static void app_runos_machine_copy_rows(app_runos_machine_history *history,
-    kvm_types_window_frame_storage *writer, lib_size first, lib_size end)
+    kvm_types_window_frame_storage *writer, const app_runos_machine_span *area)
 {
     const kvm_types_window_graphics_frame *image = history->previous.frame.graphics;
     const lib_uptr key = lib_pointer_to_uptr(writer);
@@ -161,29 +175,37 @@ static void app_runos_machine_copy_rows(app_runos_machine_history *history,
             replacement = span;
             continue;
         }
-        if (span->first > first) span->first = first;
-        if (span->end < end) span->end = end;
+        if (span->first > area->first) span->first = area->first;
+        if (span->end < area->end) span->end = area->end;
+        if (span->left > area->left) span->left = area->left;
+        if (span->right < area->right) span->right = area->right;
         if (span->key == key) slot = span;
     }
     if (!slot) slot = replacement;
     if (slot->key != key || !writer->frame.sequence)
-        *slot = (app_runos_machine_span){key, 0, image->height};
-    const lib_size offset = slot->first * image->width;
-    lib_memory_copy(writer->data.graphics->pixels + offset, image->pixels + offset,
-        (slot->end - slot->first) * image->width * sizeof(lib_u32));
-    *slot = (app_runos_machine_span){key, image->height, 0};
+        *slot = (app_runos_machine_span){key, 0, image->height, 0, image->width};
+    const lib_size width = slot->right - slot->left;
+    const lib_size rows = width == image->width ? slot->end - slot->first : 1u;
+    for (lib_size y = slot->first; y < slot->end; y += rows) {
+        const lib_size offset = y * image->width + slot->left;
+        lib_memory_copy(writer->data.graphics->pixels + offset, image->pixels + offset,
+            rows * width * sizeof(lib_u32));
+    }
+    *slot = (app_runos_machine_span){key, image->height, 0, image->width, 0};
 }
 
 lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_types_window_frame_storage *writer,
     const ibmpc_hardware_chips_svga_raster *view, const lib_u32 *ramp, lib_bool *produced)
 {
     kvm_types_window_frame_storage *previous = &history->previous;
-    lib_size first = view->height, end = 0;
+    app_runos_machine_span area = {0, view->height, 0, view->width, 0};
     *produced = LIB_FALSE;
     const kvm_types_window_graphics_frame *image = previous->frame.graphics;
     const lib_bool resize = !image || image->width != view->width || image->height != view->height;
     for (lib_size y = 0; y < view->height; ++y) {
-        if (!resize && app_runos_machine_same_row(view, y, ramp, image->pixels + y * image->stride)) continue;
+        lib_size left = 0, right = view->width;
+        if (!resize && app_runos_machine_same_row(view, y, ramp, image->pixels + y * image->stride,
+            &left, &right)) continue;
         if (!*produced) {
             lib_status status = kvm_base_window_frame_prepare_graphics(writer,
                 view->width, view->height, view->width);
@@ -194,10 +216,12 @@ lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_typ
                     view->width, view->height, view->width);
                 if (status != LIB_STATUS_OK) return status;
             }
-            first = y;
+            area.first = y;
             *produced = LIB_TRUE;
         }
-        end = y + 1;
+        area.end = y + 1;
+        if (area.left > left) area.left = left;
+        if (area.right < right) area.right = right;
         lib_u32 *row = previous->data.graphics->pixels + y * view->width;
         if (view->palette) {
             const lib_u8 *indices = (const lib_u8 *)view->pixels + y * view->stride;
@@ -210,9 +234,9 @@ lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_typ
             (void)app_runos_machine_packed_row(view, start, LIB_NULL, row);
         } else {
             const lib_u32 *source = (const lib_u32 *)view->pixels + y * view->stride;
-            for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
+            for (lib_size x = left; x < right; ++x) row[x] = source[x] & 0xffffffu;
         }
     }
-    if (*produced) app_runos_machine_copy_rows(history, writer, first, end);
+    if (*produced) app_runos_machine_copy_rows(history, writer, &area);
     return LIB_STATUS_OK;
 }

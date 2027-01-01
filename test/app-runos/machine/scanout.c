@@ -143,9 +143,42 @@ static void app_runos_test_machine_keyboard_pacing(void)
 
 void app_runos_test_machine_window_roundtrip(lib_u32 *pixels);
 
+static void app_runos_test_machine_partial_rows(void)
+{
+    const unsigned offsets[] = {0, 64, 2 * 199 + 194, 199 + 63, 127, 128, 129};
+    lib_u32 pixels[3 * 199] = {0};
+    kvm_types_window_frame_storage slots[2] = {0};
+    app_runos_machine_history history = {0};
+    ibmpc_hardware_chips_svga_raster raster = {pixels, LIB_NULL, 195, 3, 199, 32u};
+    lib_bool produced;
+    for (unsigned i = 0; i < sizeof(offsets) / sizeof(*offsets); ++i) {
+        kvm_types_window_frame_storage *writer = slots + i % 2;
+        if (i == 5) kvm_base_window_frame_release(writer);
+        pixels[offsets[i]] = i + 1;
+        lib_test_assert(app_runos_machine_scanout(&history, writer, &raster, LIB_NULL,
+            &produced) == LIB_STATUS_OK && produced);
+        writer->frame.sequence = i + 1;
+        for (unsigned y = 0; y < raster.height; ++y)
+            for (unsigned x = 0; x < raster.width; ++x)
+                lib_test_assert(writer->frame.graphics->pixels[y * raster.width + x] ==
+                    pixels[y * raster.stride + x]);
+    }
+    pixels[195] = 1;
+    pixels[2 * 199 + 194] |= 0xff000000u;
+    lib_test_assert(app_runos_machine_scanout(&history, slots, &raster, LIB_NULL,
+        &produced) == LIB_STATUS_OK && !produced);
+    raster.width = 63;
+    lib_test_assert(app_runos_machine_scanout(&history, slots, &raster, LIB_NULL,
+        &produced) == LIB_STATUS_OK && produced);
+    kvm_base_window_frame_release(slots);
+    kvm_base_window_frame_release(slots + 1);
+    kvm_base_window_frame_release(&history.previous);
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 2 && !lib_text_compare(argv[1], "gpu")) return app_runos_test_machine_gpu();
+    app_runos_test_machine_partial_rows();
     app_runos_test_machine_window_roundtrip(app_runos_test_machine_pixels);
     app_runos_test_machine_handoff();
     app_runos_test_machine_viewport();
