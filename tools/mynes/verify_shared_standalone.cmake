@@ -95,11 +95,7 @@ foreach(entry IN ITEMS lib kvm emulator test/lib test/kvm test/emulator)
         file(MAKE_DIRECTORY "${test_root}")
         file(WRITE "${test_root}/CTestTestfile.cmake" "subdirs([[${build}]])\n")
         run_logged("${log}" "${entry} tests" "${desktop}" "${ctest}" --test-dir "${test_root}" --output-on-failure
-            --timeout 30 --no-tests=error -j 1 -E types-layout-selftest --output-junit "${OUTPUT_DIRECTORY}/${name}.xml")
-        if(entry STREQUAL "test/lib")
-            run_logged("${log}" "${entry} types-layout selftest" "${desktop}" "${ctest}" --test-dir "${test_root}"
-                --output-on-failure --timeout 180 --no-tests=error -j 1 -R types-layout-selftest)
-        endif()
+            --timeout 30 --no-tests=error -j 1 --output-junit "${OUTPUT_DIRECTORY}/${name}.xml")
     endif()
     message(STATUS "${ARCHITECTURE} ${entry} independent verification passed")
 endforeach()

@@ -53,7 +53,9 @@ if(WIN32)
     add_executable(app-nes-test-integration-native-console native_console_smoke.c native_host.c)
     target_link_libraries(app-nes-test-integration-native-console PRIVATE app-nes-product app-nes-machine-driver
         exe-nxvm-product emulator-machine emulator-session lib-storage lib-base)
-    add_test(NAME mynes.integration.native-console-smoke COMMAND app-nes-test-integration-native-console)
+    nxvm_private_console_command(command app-nes-test-integration-native-console)
+    target_compile_definitions(app-nes-test-integration-native-console PRIVATE APP_NES_PRIVATE_CONSOLE)
+    add_test(NAME mynes.integration.native-console-smoke COMMAND ${command})
     # It drives and samples a native Console; keep it with the other
     # desktop-composition checks rather than the headless automatic suite.
     # Both desktop probes manipulate process-visible Window/Console state.

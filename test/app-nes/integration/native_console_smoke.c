@@ -253,10 +253,6 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
     HANDLE input;
     HANDLE output;
 
-    (void)FreeConsole();
-    lib_test_assert(AllocConsole());
-    if (GetConsoleWindow() != NULL)
-        ShowWindow(GetConsoleWindow(), SW_HIDE);
     input = CreateFileA("CONIN$", GENERIC_READ | GENERIC_WRITE,
                         FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
     lib_test_assert(input != INVALID_HANDLE_VALUE);

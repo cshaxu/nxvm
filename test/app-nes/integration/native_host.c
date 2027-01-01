@@ -1,3 +1,6 @@
+#ifdef APP_NES_PRIVATE_CONSOLE
+#include "../../setup/private_console_interface.h"
+#endif
 #include "exe-nxvm/product_interface.h"
 #include "emulator/product/composition_interface.h"
 #include "product/command_interface.h"
@@ -26,8 +29,14 @@ static lib_i32 app_nes_test_integration_launch(const nxvm_backend_request *reque
         .pause_key = LIB_KEY_ESCAPE, .prefer_monitor = LIB_TRUE});
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+#ifdef APP_NES_PRIVATE_CONSOLE
+    if (!test_private_console(argc, argv)) return 125;
+#else
+    (void)argc;
+    (void)argv;
+#endif
     exe_nxvm_config config = {.console_control = -1, .initial_full_screen = -1};
     return exe_nxvm_product_launch(&(nxvm_backend_descriptor){
         .identity = "NES", .launch = app_nes_test_integration_launch}, &config, "test");
