@@ -90,7 +90,9 @@ static lib_status app_runos_board_write32(void *owner, lib_u32 address, lib_uptr
 
 static lib_status app_runos_board_install_mpt(app_runos_board_scsi *s, app_runos_board_pci_bus *bus, const ibmpc_hardware_chips_optical_device *drives)
 {
-    s->mpt = ibmpc_hardware_chips_optical_mpt_create(app_runos_board_optical_bus_bind(&s->endpoint, bus), drives, s->units);
+    static const char board_name[16] = "RunOS SPI";
+    s->mpt = ibmpc_hardware_chips_optical_mpt_create(
+        app_runos_board_optical_bus_bind(&s->endpoint, bus), drives, s->units, board_name);
     if (!s->mpt) return LIB_STATUS_NO_MEMORY;
     if (s->units == 1u) s->endpoint.single_target = s->drives;
     s->endpoint.pci = (app_runos_board_pci_function){
