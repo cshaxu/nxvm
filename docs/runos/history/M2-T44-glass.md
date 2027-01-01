@@ -4355,3 +4355,43 @@ removable service time only, not downstream scheduling effects.
 Normal exits. Reviewed sample boundaries, generated code and
 probe ownership. No production or test LOC, dependency, ABI,
 guest disk or release change. Keep single VP and S28 open.
+
+### S28 P38 Movement opportunity bound
+
+Reused P37 io37w and io37bv. Relax P21 to allow publication
+anywhere inside each movement call. Pair calls in time order
+with distinct 60 Hz intervals they intersect. Drop expired
+calls and pair the oldest available one first. Calls do not
+overlap, so this maximizes pairs by exchange. Sweep the open
+phases between consecutive call endpoint residues modulo one
+period, including the wrap. Use half-open intervals and
+positive overlap. No timed experiment or proposed phase shift.
+
+| 3600 intervals | Win7 | Vista SP2 |
+| --- | ---: | ---: |
+| Maximum matched | 3558 | 3463 |
+| Minimum matched | 3413 | 3356 |
+| Best with both ends expanded by 100 us | 3566 | 3467 |
+| Longest return to subsequent entry ms | 49.312 | 196.142 |
+
+The expansion is a sensitivity check, not an accuracy claim.
+Both maxima fall short of 3570. This bounds fresh call supply
+in the observed schedules only. It does not model DWM retaining
+work, other pixel sources, variable capture times or the result
+of changing execution cost. Do not insert substitute frames.
+
+For 3597 consecutive interior scan starts, group missing Flip
+by primary DMA starts in the preceding scan interval. Counts
+below are misses / intervals. Ten is a descriptive bin edge.
+
+| Preceding DMA starts | Win7 | Vista SP2 |
+| --- | ---: | ---: |
+| 0 | 138/3429 | 117/1820 |
+| 1 to 9 | 3/91 | 36/567 |
+| 10 or more | 10/77 | 127/1210 |
+
+In the last bin 2 Win7 and 47 Vista misses directly follow
+another miss. These associations cannot identify service CPU
+time. Review scope, timing assumptions and evidence reuse only.
+No source, test LOC, ownership, ABI or release change. Keep
+S28 open and the original motion workload intact.
