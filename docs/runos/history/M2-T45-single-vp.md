@@ -15,7 +15,7 @@ exclusion before closing each applicable guest and transition.
 | 3 Continuation | All four, PIO and MMIO to resume | S3 P2-P6. S8 retains four-guest lifecycle checks |
 | 4 Clocks | All four, boot, busy, idle, pause and resume | S4 P2 and P10. S5 owns IRQ delivery, S8 retains QPF checks |
 | 5 IRQ | PIC and APIC guests, pending to service and reset | S5 P2 through P5 measured. S8 retains reset failures |
-| 6 Halt | All four, quiet desktop to control input | Machine and devices attribute wakes and CPU |
+| 6 Halt | All four, quiet desktop to control input | S6 P2-P3. S7 owns background attribution, S8 all four lifecycles |
 | 7 Stalls | Vista SP2 overlap, resize and background activity | RunOS identify long gaps including S29 300.792 ms |
 | 8 Qualification | Win2000, XP, Vista SP2, Win7 SP1 cold start through shutdown | Product acceptance and T46 handoff |
 
@@ -955,3 +955,47 @@ The largest Vista excess was 1.983 ms. A single long Machine run
 cannot explain the 214 ms gap. Overlap does not exclude accumulated
 delays or establish causality. Neither desktop recorded a PIC window
 arm during the covered interval. Keep actual timer and GPU wakes.
+
+## S6 P3 Desktop wake work and disposition
+
+At 89265bfe35 (P2), retained production scheduling. In the temporary
+S6 module count events on the owning thread, use interlocked worker
+counts and sample cumulative CPU times at the first run after each
+second. Includes diagnostic overhead. Both Overlay installations
+restarted with RunWDM and RunUMD 1.18, DWM enabled. Single VP, 2 GiB,
+256 MiB display memory, isolated network and ambient 1280 by 720.
+Close the version check, allow six seconds, then sample a 540 by 160
+desktop region at 120 Hz. Both returned 7200 samples without a
+change after the first. This excludes the live Vista sidebar.
+Normal X shutdown and host exit zero on each.
+
+| No user input | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Process CPU seconds in 60 s / one core percent | 3.453 / 5.76 | 14.906 / 24.84 |
+| Whole inner sample spans, seconds | 59.217 | 59.154 |
+| Machine thread / process CPU seconds inside | 2.406 / 3.438 | 14.609 / 14.875 |
+| Machine runs / VP entries | 12521 / 51506 | 35255 / 500434 |
+| Canceled exits / timer callbacks / GPU callbacks | 11852 / 9233 / 4 | 10159 / 8310 / 12 |
+| APIC messages / vector 209 | 8967 / 3789 | 31501 / 3785 |
+| PM port exits / PIC window arms | 21 / 0 | 204814 / 0 |
+| NEXT_SCANOUT / DMA done marks | 1 / 7 | 6 / 19 |
+
+No one-to-one mapping from callbacks to cancellations. Neither
+count measures CPU consumption. Win7's ten inner spans starting
+at sample 20 used 1.188 process seconds and 22771 VP entries,
+then 0.172 seconds and 5579 entries in the next ten. Timer
+callbacks were 1544 and 1584, no Flip in either. Vista's first
+ten used 6.016 seconds, 250077 entries and 771 timer callbacks.
+Ten starting at sample 30 used 0.547 seconds, 13082 entries and
+1633 callbacks. Each contained one Flip. The heavier interval
+included 88970 PM exits versus 6047 later. Do not assign the
+CPU difference to those exits without guest activity attribution.
+
+Both miss the idle target. More work coincided with similar or
+fewer timer wakes. No evidence supports skipping required deadlines,
+interrupts or direct display memory checks. Keep the S5 motion and
+S6 idle evidence for S7 background attribution. S8 retains all four
+guest lifecycle checks, idle, native motion and input qualification.
+No retained technical delta, new API, branch, dependency, duplicated
+logic, hot path checks, test relaxation or release change. The
+candidate's wake risk outweighs its masked entry count reduction.
