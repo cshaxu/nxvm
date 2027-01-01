@@ -156,6 +156,27 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T45 S3 Software continuation economics
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S2 disposition](../history/M2-T45-single-vp.md#s2-disposition) 325c498a27. |
+| Admission And Approval | Owner approved one-VP execution and continuation work in T45. |
+| Original Owner Request | Stable 60 Hz native 1080p hardware Glass on Win7 and Vista. |
+| Objective | Distinguish useful transfers from costly unproductive attempts by origin, look for repeated failed work and retain only safe savings. |
+| Non-goals | No guest assumptions, service changes, SMP, new emulator, frozen edits or time manipulation. |
+| Reference Baseline | S2 P2-P4, T36 S24-S26 and the T44 S29 release. No historical rerun. |
+| Candidate Proposal | [Single VP](../proposals/m2-single-vp-performance.md). |
+| Files And ABI Surface | WHP continuation and executor, matching tests, temporary probes. Keep public ABI. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, coding, execution, performance, WDDM, UI and source policy. |
+| Verification | Real guest performance by cause, targeted transfer tests for implementation, one affected qualification after code completion. |
+| Expected Markers | Native returns, useful and failed probes, nested costs, frame intervals, missing issues and limitations. |
+| Asset Needs | Single VP serial Overlay on existing media, temp.ini staging. |
+| Reporting Requirements | P1 admission, evidence, changes by owner if justified, performance and disposition. |
+| Stop Conditions | Lost evidence, unsafe synchronization, guest or media interference. |
+| Exit Criteria | Price dominant origins and explain admission decisions. Preserve faults, IRQ, DMA and retirement order. |
+| Similar-Issue Sweep | Scalar, string, MMIO and PIO, both paging paths, aliases, state invalidation, debugging and reset. |
+
 ### M2 T45 S2 Exit handling and VP re-entry
 
 | Field | Required record |
