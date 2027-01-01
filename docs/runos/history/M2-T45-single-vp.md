@@ -13,7 +13,7 @@ exclusion before closing each applicable guest and transition.
 | 1 Time | Win7 SP1 and Vista SP2 motion to visible change | S1 P2-P6 measured. WHP owns exit timing next |
 | 2 Exits | All four, active work to re-entry | S2 P2-P4. S3 owns transfer pricing, S6 waits |
 | 3 Continuation | All four, PIO and MMIO to resume | S3 P2-P6. S8 retains four-guest lifecycle checks |
-| 4 Clocks | All four, boot, busy, idle, pause and resume | Board and WHP reconcile drift and deadlines |
+| 4 Clocks | All four, boot, busy, idle, pause and resume | S4 P2 and P10. S5 owns IRQ delivery, S8 retains QPF checks |
 | 5 IRQ | PIC and APIC guests, pending to service and reset | Board and Machine trace masking and delivery |
 | 6 Halt | All four, quiet desktop to control input | Machine and devices attribute wakes and CPU |
 | 7 Stalls | Vista SP2 overlap, resize and background activity | RunOS identify long gaps including S29 300.792 ms |
@@ -630,3 +630,79 @@ estimated TSC and Machine elapsed were 74999.418, 74999.398 and
 74999.436 ms. Includes attempted hotkey input. No confirmed pause
 until shutdown. Do not use this as pause or uninterrupted idle
 evidence. S4 timing investigation remains active.
+
+## S4 P10 Partition and board clocks
+
+Temporary instrumentation of the current RunOS control integration
+fixture and WHP executor, private desktop. The neutral fixture normally
+uses only host service. Add local APIC capability as in pc.c, sample
+the virtual TSC on both sides of partition suspend and resume and
+extend the pause and resumed observation. All original functional
+assertions retained. The initial shell quoting error preceded launch.
+
+| Fixture | Paused host ms bounded by QPC | Paused TSC delta | Host after resume ms | Estimated TSC ms |
+| --- | ---: | ---: | ---: | ---: |
+| Masked HLT | 254.118 to 254.183 | 0 | 265.483 to 265.525 | 265.323 |
+| Busy | 252.613 to 252.663 | 0 | 251.420 to 251.440 | 251.331 |
+
+The resumed intervals start after the partition time request and
+include the wait for VP entry. Endpoints bracket register reads.
+Machine ticks remained frozen in the paused assertions. The same
+TSC values before and after each resume request are consistent with
+the ready VP relying on native entry to resume partition time.
+The HLT path also advances while the active Machine waits. No
+evidence for restoring per-budget suspend in active sessions.
+
+### Boot and settled desktop
+
+One serial cold Overlay per system, one VP, 2 GiB, isolated network,
+256 MiB VRAM, PCscsi on NT5 and LSI on NT6. No motion generator.
+Temporary release-derived WHP diagnostics count actual PIT and RTC
+domain advances, periodic events with PIE set, events coalesced into
+PF, register C reads containing PF, PM reads and the last PM source
+time and full count. Sample before a Machine budget on crossing a
+whole Machine second. Bracket VP TSC with host QPC. No guest edits.
+
+All periodic samples agree exactly with floor(Machine ns times Hz
+divided by one billion) at 1193182 and 32768 Hz and the last PM
+count agrees with floor(sampled ns times 3579545 divided by one
+billion) before port masking. This tests progression, not guest
+acceptance of interrupts. The 20 to 45 second window is a desktop
+observation, not proof of inactivity. Host spans use the start of
+each TSC read. Do not include the early boot TSC epoch change.
+
+| System | PM reads 5 to 20 s | PM reads 20 to 45 s | Periodic events / merged 20 to 45 s | Machine minus host ms | TSC estimate minus host ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Windows 2000 | 44367 | 556 | 0 / 0 | +0.254 | -0.007 |
+| XP | 27381 | 4789 | 0 / 0 | -0.382 | -0.009 |
+| Vista SP2 | 109925 | 70977 | 1600 / 0 | -0.105 | -0.007 |
+| Win7 SP1 | 6 | 11 | 1600 / 0 | +0.022 | -0.007 |
+
+All 239 whole-second observations returned success, maximum QPC
+bracket 98 us. The sampled TSC moved backwards between seconds 2
+and 3 on Win7 and 3 and 4 on Vista. Do not infer which component
+set the epoch or use these spans to estimate frequency. The two
+NT5 guests saw no enabled periodic events between seconds 5 and
+45. On Vista the first interval had 3354 such events and eight
+merges. In the second it had 62628 PM reads in ten seconds then
+8349 in fifteen, without a single merge. PM demand alone cannot
+identify a missed interrupt. The NT6 desktop rate here was 64 Hz,
+not the 1024 Hz motion workload described in T44 S28 P53.
+
+All four reached desktop and exited normally on X. A sequencing
+check at second 42 correctly prevented the XP launch before Win7
+had stopped. After the same Win7 session exited, XP started.
+No comparison boot or original disk write. No permanent probe,
+test, release or ABI change in P10.
+
+## S4 disposition
+
+Keep the workspace correction and the unchanged active-time model.
+The absolute board ratios, masked halt and busy pause observations
+do not justify changing the clock speed. The T44 P67 QPF outlier
+remains open. S5 owns the delivery side of the T44 P53 phase
+loss, including host expiration, RTC PF already pending and delayed
+acknowledgement. S6 owns wake work and S7 owns long runnable
+intervals. S8 retains cold lifecycle checks, QPC measurement and
+the full native-resolution challenge. These desktop probes do not
+establish a frame rate or qualify a scaled window as 1080p.
