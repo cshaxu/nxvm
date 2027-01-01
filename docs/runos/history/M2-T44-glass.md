@@ -5535,3 +5535,58 @@ one sample. Reject before Vista rollout. A pending interrupt can
 outlive one turn and does not prove a guest execution opportunity.
 Keep one settlement and the existing ordering. No production,
 guest disk or release changes. S28 remains open.
+
+### S28 P63 Match empty issue intervals to actual coordinates
+
+Offline on P57 and P62. Use 3598 adjacent VSync ACK intervals
+with one preceding interval in each central minute. For each
+interval without a first board submission, compare the last
+scan position before its opening ACK with the requested position
+of the latest SetWindowPos entered by that ACK. Carry the last
+observed position across unchanged scans. Use P50's row and
+the P52 time alignment. Equality does not identify a unique
+call at reversal, prove a full-frame match or time an input.
+
+| Observation | cols57w | cols57v | edge62w |
+| --- | ---: | ---: | ---: |
+| No first issue | 138 | 213 | 142 |
+| Last scan matches latest requested position | 129 | 193 | 137 |
+| Of those, scan predates preceding ACK | 5 | 22 | 6 |
+| Of matches, next call within 1 ms after opening ACK | 105 | 135 | 115 |
+| Of near calls, last PF read between scan start and ACK | 72 | 87 | 98 |
+| Of near calls, last PF read after ACK | 32 | 43 | 17 |
+
+In cols57w/v, 38/39 empty issue intervals had one movement
+starting within the preceding interval before its first issue
+and returning by the opening ACK. 37/39 already showed the
+requested coordinate on a changed scan in that preceding
+interval. One Win7 interval had no such scan. Counting a move
+in the preceding interval as still available can overstate
+the amount of work waiting for the GPU. With the latest-entry
+cutoff shifted by 50 us either way the P57 match counts hold.
+At 150 us later they fall to 57/163. Ordering at that scale
+needs an independent check.
+
+Cross-check with cRefresh sampled by the guest after each move.
+Use the modal offset of cRefresh minus the zero-based most recent
+ACK index. Exclude samples ending within 2 ms of either ACK from
+the offset fit only. Modes 3719/4358/3556, supported by 3160/3185,
+3020/3062 and 3112/3138 samples. Count a gap if no post-move
+sample reports the preceding refresh number. A gap can include
+scheduling through the timing query, not just the movement.
+
+| Trace | Gap with no issue | Gap with issue | Matching coordinate with issue |
+| --- | ---: | ---: | ---: |
+| cols57w | 112/138 | 31/3460 | 28/3460 |
+| cols57v | 136/213 | 96/3385 | 19/3385 |
+| edge62w | 122/142 | 30/3456 | 26/3456 |
+
+The association survives the extra settlements in P62. Most empty
+intervals start with the latest requested coordinate already in
+the scan. Further shortening submitted GPU work alone cannot supply
+a new application position. Investigate timing from the last RTC
+read through dispatch, including movement delays on the other
+side of ACK. Neither PF nor ACK proves the thread was ready.
+The archive decoder positions.cjs alongside edge62w reproduced
+the tables' primary counts. Diagnostic only, no production
+or test LOC delta, no new boot, no release. Keep S28 open.
