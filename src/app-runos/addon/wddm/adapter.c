@@ -17,7 +17,7 @@ typedef struct app_runos_addon_wddm_adapter {
     volatile ULONG monitor_current, monitor_target;
     PHYSICAL_ADDRESS framebuffer;
     ULONG aperture, capacity, dma_bytes, draw_revision, queue_depth;
-    BOOLEAN irq_snapshot;
+    BOOLEAN irq_snapshot, packed_submit;
     app_runos_addon_wddm_queue queue;
 } app_runos_addon_wddm_adapter;
 
@@ -112,6 +112,8 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
     else adapter->dma_bytes = adapter->dma_bytes >= 3 * PAGE_SIZE ? 3 * PAGE_SIZE : PAGE_SIZE;
     adapter->draw_revision = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_VERSION);
     adapter->queue_depth = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_QUEUE_DEPTH) == 2 ? 2 : 1;
+    adapter->packed_submit = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_PACKED_SUBMIT) ==
+        APP_RUNOS_BOARD_PACKET_MASK;
     adapter->irq_snapshot = (READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_IRQ_SNAPSHOT) &
         APP_RUNOS_BOARD_SNAPSHOT_VALID) != 0;
     adapter->capacity = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_CAPACITY);

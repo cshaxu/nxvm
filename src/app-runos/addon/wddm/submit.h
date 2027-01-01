@@ -8,10 +8,7 @@ static VOID app_runos_addon_wddm_kick(app_runos_addon_wddm_adapter *adapter)
     app_runos_addon_wddm_queue *queue = &adapter->queue;
     while (queue->issued < queue->count && queue->issued < adapter->queue_depth) {
         const app_runos_addon_wddm_submission *item = &queue->entries[(queue->head + queue->issued) % queue->limit];
-        const ULONG count = queue->issued ? APP_RUNOS_BOARD_NEXT_COUNT : APP_RUNOS_BOARD_PACKET_COUNT;
-        const ULONG submit = queue->issued ? APP_RUNOS_BOARD_NEXT_SUBMIT : APP_RUNOS_BOARD_SUBMIT;
-        WRITE_REGISTER_ULONG(adapter->control + count, item->packets);
-        WRITE_REGISTER_ULONG(adapter->control + submit, item->physical);
+        app_runos_addon_wddm_issue(adapter->control, item, adapter->packed_submit, queue->issued != 0);
         ++queue->issued;
     }
 }

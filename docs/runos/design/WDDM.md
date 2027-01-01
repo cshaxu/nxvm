@@ -264,6 +264,15 @@ including on wrap to zero. No read consumes a cause. Keep the scanout read
 for VSync, acknowledge only reported causes and retire only the next exact
 transfer in queue order. The Windows submission fence remains KMD-owned.
 
+RunWDM 1.18 reads BAR3 word 18. A result of 0xfff permits
+one write to word 18 for the head or word 19 for the next list.
+Bits 31 through 12 carry a 4096-byte aligned DMA address and
+bits 11 through 0 the packet count, including empty paging work.
+Other boards, offsets within a page and larger counts use the
+existing count then address writes. Check slot ownership before
+changing either field. Validation, service, fault and completion
+rules are identical for both encodings.
+
 ## From a draw to a frame
 
 1. Keep guest DDI code under addon/wddm with its own x86 SYS, DLL,

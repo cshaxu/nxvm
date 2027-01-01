@@ -56,6 +56,7 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
             value = (lib_u32)(((lib_u64)display->until_retrace_ns * 65536u + period - 1u) / period);
         break;
     }
+    case APP_RUNOS_BOARD_PACKED_SUBMIT: value = APP_RUNOS_BOARD_PACKET_MASK; break;
     case APP_RUNOS_BOARD_QUEUE_DEPTH: value = 2; break;
     case APP_RUNOS_BOARD_DRAW_VERSION: value = APP_RUNOS_BOARD_DRAW_REVISION; break;
     case APP_RUNOS_BOARD_DRAW_LIMIT: value = sizeof(control->strip); break;
@@ -148,10 +149,15 @@ static lib_status app_runos_board_control_write(void *owner, lib_u32 address, li
     case APP_RUNOS_BOARD_NEXT_COUNT:
         if (!control->posted) control->next_packets = value;
         break;
+    case APP_RUNOS_BOARD_PACKED_NEXT:
     case APP_RUNOS_BOARD_NEXT_SUBMIT:
         if (control->posted || (!control->queued && !(control->pending & APP_RUNOS_BOARD_COMPLETE)))
             control->pending |= APP_RUNOS_BOARD_FAULT;
         else {
+            if (reg == APP_RUNOS_BOARD_PACKED_NEXT) {
+                control->next_packets = value & APP_RUNOS_BOARD_PACKET_MASK;
+                value &= ~APP_RUNOS_BOARD_PACKET_MASK;
+            }
             control->next_descriptor = value;
             control->posted = LIB_TRUE;
             x86_core_base_machine_yield_budget(control->bus->core);
@@ -160,10 +166,15 @@ static lib_status app_runos_board_control_write(void *owner, lib_u32 address, li
     case APP_RUNOS_BOARD_PACKET_COUNT:
         if (!control->queued) control->packets = value;
         break;
+    case APP_RUNOS_BOARD_PACKED_SUBMIT:
     case APP_RUNOS_BOARD_SUBMIT:
         if (control->queued || (control->pending & (APP_RUNOS_BOARD_COMPLETE | APP_RUNOS_BOARD_FAULT)))
             control->pending |= APP_RUNOS_BOARD_FAULT;
         else {
+            if (reg == APP_RUNOS_BOARD_PACKED_SUBMIT) {
+                control->packets = value & APP_RUNOS_BOARD_PACKET_MASK;
+                value &= ~APP_RUNOS_BOARD_PACKET_MASK;
+            }
             control->descriptor = value;
             control->queued = LIB_TRUE;
             x86_core_base_machine_yield_budget(control->bus->core);

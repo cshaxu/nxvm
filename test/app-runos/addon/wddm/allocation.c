@@ -34,6 +34,8 @@ static VOID app_runos_test_addon_wddm_release(PVOID block)
 #include "allocation.h"
 #undef READ_REGISTER_ULONG
 #define READ_REGISTER_ULONG(address) (*(address))
+#undef WRITE_REGISTER_ULONG
+#define WRITE_REGISTER_ULONG(address, value) (*(address) = (value))
 #include "queue.h"
 #include "paging.h"
 #include "device.h"
@@ -437,8 +439,20 @@ static VOID app_runos_test_addon_wddm_check_queue(VOID)
     static app_runos_addon_wddm_queue queue;
     app_runos_addon_wddm_submission item = {PAGE_SIZE, MAXULONG, 1};
     UINT i;
-    ULONG regs[APP_RUNOS_BOARD_IRQ_SNAPSHOT + 1] = {0};
+    static ULONG regs[APP_RUNOS_BOARD_PACKED_NEXT + 1];
     ULONG serial;
+    app_runos_addon_wddm_issue(regs, &item, TRUE, FALSE);
+    app_runos_addon_wddm_issue(regs, &item, TRUE, TRUE);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(regs[APP_RUNOS_BOARD_PACKED_SUBMIT] == PAGE_SIZE + 1 &&
+        regs[APP_RUNOS_BOARD_PACKED_NEXT] == PAGE_SIZE + 1 &&
+        !regs[APP_RUNOS_BOARD_PACKET_COUNT] && !regs[APP_RUNOS_BOARD_NEXT_COUNT]);
+    app_runos_addon_wddm_issue(regs, &item, FALSE, FALSE);
+    item.physical += sizeof(app_runos_board_packet);
+    app_runos_addon_wddm_issue(regs, &item, TRUE, TRUE);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(regs[APP_RUNOS_BOARD_PACKET_COUNT] == 1 &&
+        regs[APP_RUNOS_BOARD_SUBMIT] == PAGE_SIZE && regs[APP_RUNOS_BOARD_NEXT_COUNT] == 1 &&
+        regs[APP_RUNOS_BOARD_NEXT_SUBMIT] == item.physical);
+    item.physical = PAGE_SIZE;
     regs[APP_RUNOS_BOARD_PENDING] = APP_RUNOS_BOARD_COMPLETE | APP_RUNOS_BOARD_VIEWPORT;
     regs[APP_RUNOS_BOARD_MASK] = APP_RUNOS_BOARD_COMPLETE;
     regs[APP_RUNOS_BOARD_FENCE] = APP_RUNOS_BOARD_SERIAL_MAX + 2u;

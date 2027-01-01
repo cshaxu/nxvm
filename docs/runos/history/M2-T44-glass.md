@@ -4567,3 +4567,55 @@ Central 60 s, 120 Hz region sampling. 3599 frames and refreshes,
 Reviewed trace boundaries, event types, thread ownership and
 measurement overhead. Diagnostic only. No production, permanent
 test, interface, driver, installed disk or release delta. S28 open.
+
+### S28 P44 One write per aligned DMA submission
+
+RunWDM 1.18. Negotiate the optional BAR3 words in the
+[display contract](../design/WDDM.md). P40 captures show that
+most descriptor addresses are page aligned. Combine packet count
+and address only where lossless. The KMD owns encoding and Board
+owns decoding. Reuse both position checks, queue, DMA validation,
+service, fault, serial and ACK logic. No fence shortcut, new
+state machine, timing adjustment or shared component change.
+
+The enlarged register fixture first failed to link due to
+compiler-generated runtime dependencies. Static simulated register
+storage keeps the freestanding test self-contained. Both WDK
+builds and add-on checks passed. Verified aligned head and next,
+legacy and offset fallback, BAR negotiation, two real submissions
+and serials 22 and 23 in the focused Machine BAR check.
+
+Win7 SP1 pack44w and Vista SP2 pack44v. Single VP, separate
+Overlays, native 1080p 60 Hz hardware Glass. Both 1.18 components
+verified after restart. Same overlapping motion, 4560 moves,
+central 60 seconds, region sampled at 120 Hz. Normal shutdown.
+
+| Metric | Win7 | Vista |
+| --- | ---: | ---: |
+| Head / posted / separate count writes | 21447/9556/0 | 16106/7824/0 |
+| Count writes avoided on same lists | 31003 | 23930 |
+| Snapshot reads / ACK difference | 34604/0 | 27527/0 |
+| Frames / refreshes | 3599/3599 | 3599/3599 |
+| Groups / Flips | 17324/3464 | 17220/3441 |
+| Issue to Flip p50/p95 ms | 7.621/9.066 | 7.496/8.804 |
+| Process CPU seconds | 41.203 | 47.203 |
+| Region changes/s | 57.62 | 57.22 |
+| Gap p50/p95 ms | 16.707/18.538 | 16.697/18.929 |
+| Gap p99/max ms | 33.846/67.863 | 34.025/200.202 |
+| Above 33.3/50 ms | 61/4 | 68/14 |
+| QPC rate error percent | -0.02486 | -0.000024 |
+
+All four Win7 gaps above 50 ms straddle motion reversals.
+At each, moves at the turn and one step back saw the same
+frame number. Vista's longest gap has no fresh move until
+176 ms into the gap. The P38 optimistic timing model matches
+at most 3580 and 3548 calls respectively. Neither proof of
+true display rate nor a reason to change the workload.
+
+Keep the demonstrated transaction reduction. Do not claim
+a sustained frame gain versus P41 or count guest frame numbers
+as changes. Reviewed scope, existing ownership and validation,
+legacy negotiation, no extra lifecycle or dependencies, queue
+ordering, measured work and distinct driver and board tests.
+C and headers +34/-5, INF +1/-1, tests +30/-1. No installed
+disk or release change. S28 remains open.

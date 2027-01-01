@@ -36,6 +36,9 @@ enum {
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
+/* Aligned DMA uses the low address bits for the packet count. */
+#define APP_RUNOS_BOARD_PACKET_MASK 0xfffu
+
 /* BAR3 register indices in 32-bit words. */
 enum {
     APP_RUNOS_BOARD_CONTROL = 0,
@@ -56,6 +59,8 @@ enum {
     APP_RUNOS_BOARD_NEXT_COUNT = 15,
     APP_RUNOS_BOARD_NEXT_SUBMIT = 16,
     APP_RUNOS_BOARD_IRQ_SNAPSHOT = 17,
+    APP_RUNOS_BOARD_PACKED_SUBMIT = 18,
+    APP_RUNOS_BOARD_PACKED_NEXT = 19,
     APP_RUNOS_BOARD_GAMMA_TABLE = 256,
     APP_RUNOS_BOARD_GAMMA_ENTRIES = 256
 };

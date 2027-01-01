@@ -755,6 +755,21 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(!display->control.posted && display->control.completed == 21);
     lib_test_assert(display->control.pending & APP_RUNOS_BOARD_COMPLETE);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    /* Repeat the same mask via both packed queue positions. */
+    lib_test_assert(x86_core_base_machine_memory_read(core,
+        0xf0000000u + APP_RUNOS_BOARD_PACKED_SUBMIT * 4u, &result, 4) == LIB_STATUS_OK &&
+        result == APP_RUNOS_BOARD_PACKET_MASK);
+    app_runos_test_integration_machine_gpu_write(core, APP_RUNOS_BOARD_PACKED_SUBMIT * 4, 0x20001);
+    app_runos_test_integration_machine_gpu_write(core, APP_RUNOS_BOARD_PACKED_NEXT * 4, 0x20001);
+    lib_test_assert(display->control.queued && display->control.posted &&
+        display->control.descriptor == 0x20000 && display->control.packets == 1 &&
+        display->control.next_descriptor == 0x20000 && display->control.next_packets == 1);
+    app_runos_board_display_service(display);
+    app_runos_test_integration_machine_snapshot(core, APP_RUNOS_BOARD_COMPLETE, 22);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    app_runos_board_display_service(display);
+    app_runos_test_integration_machine_snapshot(core, APP_RUNOS_BOARD_COMPLETE, 23);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     const lib_u32 before_clear = display->control.completed;
     /* A render submission cannot complete before readback. Revoking
      * decode drops the pending write as well as its interrupt. */

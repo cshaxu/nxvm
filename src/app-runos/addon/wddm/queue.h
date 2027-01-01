@@ -24,6 +24,20 @@ typedef struct app_runos_addon_wddm_submission {
     ULONG physical, fence, packets;
 } app_runos_addon_wddm_submission;
 
+static VOID app_runos_addon_wddm_issue(PULONG control, const app_runos_addon_wddm_submission *item,
+    BOOLEAN packed, BOOLEAN next)
+{
+    if (packed && !(item->physical & APP_RUNOS_BOARD_PACKET_MASK) && item->packets <= APP_RUNOS_BOARD_PACKET_MASK) {
+        ULONG reg = next ? APP_RUNOS_BOARD_PACKED_NEXT : APP_RUNOS_BOARD_PACKED_SUBMIT;
+        WRITE_REGISTER_ULONG(control + reg, item->physical | item->packets);
+    } else {
+        ULONG count = next ? APP_RUNOS_BOARD_NEXT_COUNT : APP_RUNOS_BOARD_PACKET_COUNT;
+        ULONG submit = next ? APP_RUNOS_BOARD_NEXT_SUBMIT : APP_RUNOS_BOARD_SUBMIT;
+        WRITE_REGISTER_ULONG(control + count, item->packets);
+        WRITE_REGISTER_ULONG(control + submit, item->physical);
+    }
+}
+
 typedef struct app_runos_addon_wddm_queue {
     app_runos_addon_wddm_submission *entries;
     UINT limit, head, count, transfers, issued;
