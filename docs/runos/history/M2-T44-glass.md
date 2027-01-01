@@ -4135,3 +4135,42 @@ Reviewed ownership, timing semantics, trace overhead, reuse,
 complexity, readability, evidence and coverage. No retained
 probe, product or test source changes, no new dependency,
 release or acceptance claim. S28 stays open.
+
+### S28 P33 Reconcile the scheduler totals and separate Vista tails
+
+Reused the P29 through P32 captures. The P32 switch accounting
+starts at index zero before the first move. The inter-move TSC
+sum started at one. Including the first 48.477 ms gives Vista
+371.282 ms for four gaps above 30 ms versus 371.250 ms charged
+across the full probe. Win7 eight gaps give 292.545 versus
+292.462 ms. This resolves the discrepancy. The first gap lies
+outside the central sample. No individual thread gets the entire
+226 ms gap on this evidence.
+
+For each Vista central 60 s sample, classify each adjacent VP
+counter interval once by intersection with any SetWindowPos
+call above 30 ms. Port counts use primary ATA 1f0-1f7, 3f6 and
+bus master c060-c067. Rows show the median native exit count
+per roughly 25 ms interval inside that class and elsewhere.
+The final column counts intervals above 1000 native PM reads
+intersecting the longest visible gap versus all such intervals.
+
+| Capture | Slow calls | Intersecting intervals / total | IDE in / out | PM in / out | PM burst |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| pm29v | 40 | 119/2377 | 288/22 | 204/154 | 8/8 |
+| tile30v | 36 | 105/2377 | 351/31 | 252/156 | 7/7 |
+| blank31v | 35 | 103/2375 | 351/0 | 239/152 | 7/7 |
+| wake32v | 37 | 110/2379 | 343/28 | 253/216 | 8/8 |
+
+Of 25/25/29/32 visible gaps above 50 ms, 19/21/20/25 overlap
+a slow call. None of the four longest gaps overlaps one.
+Their intersecting counter intervals contain 12995/12274/11989/
+13593 PM reads. The PM burst occurs even without the P32 guest
+trace. These descriptive bins include work outside the calls.
+Do not translate counts into removable time. Separate guest
+thread occupancy during IDE activity from the PM burst before
+changing scheduling. Preserve real reads and interrupts.
+
+Evidence only. Reviewed timing domains, ownership, overlap and
+trace bias. No source, test, ABI, workload or release change.
+S28 remains open.
