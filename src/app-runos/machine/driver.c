@@ -222,10 +222,11 @@ static lib_bool app_runos_machine_run(void *context)
                 return app_runos_machine_failed(engine, "timer", (int)GetLastError(), LIB_NULL);
             SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
         }
-        const lib_bool rendering = engine->render_listener && engine->gpu.submitted && engine->gpu.ready;
-        if (rendering) SetThreadpoolWait(engine->render_listener, engine->gpu.ready, LIB_NULL);
+        const lib_win32_handle render = engine->render_listener
+            ? app_runos_machine_render_event(&engine->gpu, budget_us, delay) : LIB_NULL;
+        if (render) SetThreadpoolWait(engine->render_listener, render, LIB_NULL);
         const lib_status status = x86_core_base_machine_run(engine->core, slice, &result);
-        if (rendering) app_runos_machine_drain_wait(engine->render_listener);
+        if (render) app_runos_machine_drain_wait(engine->render_listener);
         if (armed) app_runos_machine_drain_wait(engine->listener);
         if (status != LIB_STATUS_OK) return app_runos_machine_failed(engine, "execution", status, &result);
         if (engine->power && engine->power->shutdown)

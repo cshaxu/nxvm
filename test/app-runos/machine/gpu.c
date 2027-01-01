@@ -2107,6 +2107,11 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_submit(&engine);
     /* A fresh device has no earlier signal to satisfy this wait. */
     if (engine.gpu.ready) {
+        const app_runos_machine_heartbeat clock = {.wait_us = 100u, .device_budget_us = 977u};
+        const lib_u32 budget = app_runos_machine_budget_us(&clock, clock.wait_us, LIB_TRUE, LIB_FALSE);
+        lib_test_assert(!app_runos_machine_render_event(&engine.gpu, budget, clock.wait_us));
+        lib_test_assert(app_runos_machine_render_event(&engine.gpu, budget, budget) == engine.gpu.ready);
+        lib_test_assert(app_runos_machine_render_event(&engine.gpu, budget, budget + 1u) == engine.gpu.ready);
         lib_test_assert(lib_win32_wait_for_single_object(engine.gpu.ready, 3000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(control->queued && !control->pending && engine.gpu.submitted);
         /* Restore the auto-reset wake consumed by the bounded wait. */

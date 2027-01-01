@@ -100,6 +100,15 @@ typedef struct app_runos_machine_gpu {
     lib_bool read_depth, submitted, examined;
 } app_runos_machine_gpu;
 
+/* When device time extends the VP budget, let the already armed host
+ * timer bound this interrupt opportunity. A render wake stays signalled
+ * for GPU service at the next boundary. */
+static inline lib_win32_handle app_runos_machine_render_event(const app_runos_machine_gpu *gpu,
+    lib_u32 budget_us, lib_u32 delay_us)
+{
+    return gpu->submitted && budget_us <= delay_us ? gpu->ready : LIB_NULL;
+}
+
 typedef struct app_runos_machine_span {
     lib_uptr key;
     lib_size first, end, left, right;
