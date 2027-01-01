@@ -119,7 +119,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 | Non-goals | No sibling edits, Linux builds, ABI changes or reduced gates. |
 | Reference Baseline | [S75](../history/M5-T623-S66-S75-ownership.md) and SoftPC T107 S53. |
 | Candidate Proposal | Pin exact trees and adapt consumers outside the packages. |
-| Files And ABI | Six src/test pairs, outer consumers, tools and Windows releases. Stable ABI. |
+| Files And ABI | Shared owns twelve trees and fixture policy. NXVM owns the pin, host and five PC Apps. MyNES and MyRaidenII own their modules. runos owns process links and its module. Verify each through full all, stable ABI and separate commits. |
 | Applicable Rules | Product guides, execution, source, architecture, coding and documentation rules. |
 | Exact Verification | Compare trees, run tools/delivery.cmd full all on private Windows desktops and check installed hashes. |
 | Expected Markers | Match every S75 identity and retain independent packages and App delivery. |
