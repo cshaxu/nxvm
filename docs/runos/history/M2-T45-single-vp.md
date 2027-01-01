@@ -1217,3 +1217,94 @@ These records cannot distinguish the guest's thread waits from
 runnable delays on individual frames. Keep both the application
 and compositor scheduling questions open. The data argue against
 treating PF correction alone as a solution to steady long frames.
+
+## S7 P6 Periodic delivery, issue opportunity and observed positions
+
+P5 a32280a59d. Reused S5, P4 and native T44 S28 captures. No
+control, guest policy, timer change or new VM. All results below
+are offline. Count extra periodic events from first PF assertion
+to register C read before the vector 209 source take. In P4,
+95 of 170 Win7 and 51 of 109 Vista merges were in this class.
+Median first assertion to extra event 6.4 / 6.5 microseconds,
+max 58.3 / 29.5. P4 excludes VP entry marks. In S5, which kept
+them, the corresponding 103 / 24 events in 75 / 24 runs had no
+intervening entry or Machine return. Every last native entry mark
+to first assertion spanned more than both 1/1024 s and the entire
+requested Machine budget. Includes exit and scheduler processing,
+not a native runtime measurement. Vista S5 covers only 52.003 s.
+
+### Which side of cancellation
+
+Native drain71w had 91 merges, 52 with both assertions in one run
+across 42 runs. Of complete timer arms in the minute, select one
+timer callback and one external cancellation mark with active VP,
+no GPU callback, in timestamp order before Machine return. Separate
+the 36 arms with a same-run merge and cancellation mark before
+its first assertion. The other arms are not necessarily merge free.
+
+| Median / p95 ms | Selected 36 | Other 38771 |
+| --- | ---: | ---: |
+| Arm to callback less requested delay | 1.1254 / 1.7512 | 0.3811 / 0.6636 |
+| Callback to active cancellation mark | 0.0008 / 0.0011 | 0.0006 / 0.0010 |
+| Cancellation mark to Machine return | 0.1682 / 1.5002 | 0.0779 / 0.1365 |
+
+In 28 of 36 the first interval exceeded callback to first assertion.
+25 of 36 and 124 of 38771 exceeded one ms in the first interval.
+Marks precede actual arm and cancellation. Cannot separate timer
+expiry, thread pool dispatch or host preemption. Keep the lifetime
+barrier. No evidence supporting a change to the callback body.
+
+### Opportunity versus delivery
+
+Use 3600 moves starting at index 480 and the S4 TSC calibration.
+Maximize distinct 60 Hz bins over a single constant phase using
+move entry times. For sensitivity only subtract cumulative merged
+periods at each nominal target. From high-rate onset use the nth
+PF read, n equal to the ceiling of 1.024 times the nominal integer
+ms. Subtract n from periodic assertions through that read and
+reference the first move. A read is not an application wake.
+
+| Record | Entry bins | Shifted bins |
+| --- | ---: | ---: |
+| P4 Win7 scaled | 3555 | 3590 |
+| P4 Vista scaled | 3451 | 3514 |
+| Native drain71w | 3537 | 3593 |
+| Native due56w | 3579 | 3600 |
+| Native edge57w | 3599 | 3600 |
+
+Changing the P4 read index by up to eight in either direction
+at offsets 1, 4 and 8 gave 3589 to 3591 and 3514 to 3516.
+Only 382 of 1000 equally spaced phases reached 3570 shifted
+Win7 bins and none on Vista. This cannot predict new execution
+times or establish visible throughput. Even the observed edge57w
+schedule admits nearly perfect placement while delivery fell short.
+
+### Previous scan already contains the latest position
+
+Use each native run's own paired QPC and TSC endpoints. For the
+3598 interior scan boundaries in the host minute, mark no first
+B/P after a Flip in the following scan interval. Check the preceding
+interval for movement entries. Require one X sample in the following
+interval, width 244 and left coordinate eight pixels inside the
+latest triangular position at the boundary. Exclude absent and
+ambiguous multiple samples. Equal positions across reversals
+cannot prove identity. ACK is the first VSync acknowledgement at
+or after scan start.
+
+| No first issue | drain71w | due56w | edge57w |
+| --- | ---: | ---: | ---: |
+| Total | 200 | 98 | 225 |
+| No entry in preceding interval | 125 | 58 | 133 |
+| One entry in preceding interval | 75 | 40 | 92 |
+| Matching latest position, no entry | 120 | 57 | 126 |
+| Matching latest position, one entry | 58 | 36 | 88 |
+| Of all matches, next entry after ACK | 178 | 93 | 214 |
+| Of all matches, over 1 ms after ACK | 51 | 17 | 42 |
+
+In all matches the preceding interval had one first issue after
+the latest entry. The scan could already reflect the move, even
+where the previous interval was not empty. This locates a gap
+before the next useful drawing opportunity. It does not establish
+DWM internals, physical presentation or that delaying VSync would
+help. Do not shift scan deadlines, replay interrupts or adjust
+the mover. Keep Vista scheduling and native acceptance open.
