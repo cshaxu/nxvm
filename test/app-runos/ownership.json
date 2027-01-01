@@ -1,0 +1,98 @@
+{
+  "bindings": [
+    "src/app-runos/addon/wddm/adapter.c function DriverEntry",
+    "src/app-runos/addon/wddm/primitive.h function __movsb",
+    "src/app-runos/addon/wddm/runtime.c function DllMain",
+    "src/app-runos/addon/wddm/runtime.c function OpenAdapter",
+    "src/app-runos/addon/wddm/runtime.c function __security_init_cookie",
+    "src/app-runos/addon/wddm/runtime.c object _fltused",
+    "src/app-runos/addon/winnt/runcom.c macro WIN32_LEAN_AND_MEAN",
+    "src/app-runos/addon/winnt/runcom_install.c function start",
+    "src/app-runos/addon/winnt/runcom_install.c macro WIN32_LEAN_AND_MEAN",
+    "src/app-runos/addon/winnt/runguest.c function start",
+    "src/app-runos/addon/winnt/runguest.c macro _WIN32_WINNT",
+    "src/app-runos/addon/winnt/runvbe.c function DriverEntry",
+    "src/app-runos/product/host_ports.c macro _WIN32_WINNT",
+    "src/app-runos/product/main.c macro _WIN32_WINNT",
+    "test/app-runos/addon/wddm/allocation.c function entry",
+    "test/app-runos/addon/wddm/allocation.c macro ExAllocatePoolWithTag",
+    "test/app-runos/addon/wddm/allocation.c macro ExFreePoolWithTag",
+    "test/app-runos/addon/wddm/allocation.c tag app_runos_addon_wddm_adapter",
+    "test/app-runos/addon/wddm/allocation.c type app_runos_addon_wddm_adapter",
+    "test/app-runos/addon/wddm/entry.c function __security_init_cookie",
+    "test/app-runos/addon/wddm/entry.c function entry",
+    "test/app-runos/addon/wddm/entry.c object _fltused",
+    "test/app-runos/addon/wddm/glass.c function start",
+    "test/app-runos/addon/wddm/mode.c macro READ_PORT_ULONG",
+    "test/app-runos/addon/wddm/mode.c macro READ_REGISTER_ULONG",
+    "test/app-runos/addon/wddm/mode.c macro WRITE_PORT_ULONG",
+    "test/app-runos/addon/wddm/mode.c macro WRITE_REGISTER_ULONG",
+    "test/app-runos/addon/wddm/mode.c macro app_runos_addon_winnt_notify",
+    "test/app-runos/addon/wddm/mode.c tag app_runos_addon_wddm_adapter",
+    "test/app-runos/addon/wddm/mode.c type app_runos_addon_wddm_adapter",
+    "test/app-runos/firmware/ddc.c function app_runos_test_addon_common_check_modes",
+    "test/app-runos/integration/addon/viewport.c function start",
+    "test/app-runos/integration/addon/viewport.c macro _WIN32_WINNT",
+    "test/app-runos/integration/machine/bar.c function __real_WHvRunVirtualProcessor",
+    "test/app-runos/integration/machine/bar.c function __real_WHvUnmapGpaRange",
+    "test/app-runos/integration/machine/bar.c function __wrap_WHvRunVirtualProcessor",
+    "test/app-runos/integration/machine/bar.c function __wrap_WHvUnmapGpaRange",
+    "test/app-runos/integration/machine/cleanup.c function __real_WHvCreateVirtualProcessor",
+    "test/app-runos/integration/machine/cleanup.c function __real_WHvDeletePartition",
+    "test/app-runos/integration/machine/cleanup.c function __wrap_WHvCreateVirtualProcessor",
+    "test/app-runos/integration/machine/cleanup.c function __wrap_WHvDeletePartition",
+    "test/app-runos/integration/product/monitor.c function app_runos_firmware_install",
+    "test/app-runos/integration/product/monitor.c function app_runos_firmware_prepare",
+    "test/app-runos/integration/product/monitor.c function app_runos_firmware_report",
+    "test/app-runos/integration/product/native.c function wmain",
+    "test/app-runos/integration/product/native.c macro _WIN32_WINNT",
+    "test/app-runos/integration/product/no_optical.c function __wrap_app_runos_storage_optical_discover",
+    "test/app-runos/integration/storage/mount.c function wmain",
+    "test/app-runos/storage/vhd.c function __real_fclose",
+    "test/app-runos/storage/vhd.c function __real_fflush",
+    "test/app-runos/storage/vhd.c function __real_fwrite",
+    "test/app-runos/storage/vhd.c function __wrap_fclose",
+    "test/app-runos/storage/vhd.c function __wrap_fflush",
+    "test/app-runos/storage/vhd.c function __wrap_fwrite"
+  ],
+  "subgroups": [
+    "integration"
+  ],
+  "edges": {
+    "product": [
+      "machine",
+      "board",
+      "network"
+    ],
+    "machine": [
+      "board",
+      "firmware"
+    ],
+    "firmware": [
+      "board"
+    ],
+    "board": [
+      "storage",
+      "network"
+    ]
+  },
+  "grants": {
+    "test/app-runos/integration/product/main.c": [
+      "src/exe-nxvm/config_interface.h",
+      "src/exe-nxvm/product_interface.h"
+    ],
+    "src/app-runos/addon/wddm/contract.h": [
+      "src/app-runos/board/transfer_interface.h"
+    ]
+  },
+  "generated": {
+    "src/app-runos/machine/gpu.c": "runos_shaders.h",
+    "test/app-runos/integration/firmware/check.c": "memory_rom.h"
+  },
+  "includeRoots": {
+    "test/app-runos/addon/wddm/allocation.c": "src/app-runos/addon/wddm",
+    "test/app-runos/addon/wddm/mode.c": "src/app-runos/addon/wddm",
+    "test/app-runos/addon/wddm/runtime.c": "src/app-runos/addon/wddm",
+    "test/app-runos/addon/wddm/transfer.c": "src/app-runos/addon/wddm"
+  }
+}
