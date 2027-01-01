@@ -128,7 +128,6 @@ static lib_i32 exe_nxvm_run(const struct exe_nxvm_host *host, const nxvm_backend
 static lib_u32 exe_nxvm_workspace(void)
 {
 #ifdef _WIN32
-    (void)SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     RECT area;
     RECT frame = {0};
     if (!SystemParametersInfoW(SPI_GETWORKAREA, 0, &area, 0) ||
