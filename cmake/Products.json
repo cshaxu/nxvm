@@ -1,0 +1,88 @@
+{
+    "ab": ["lib", "kvm", "emulator", "x86-debug", "ibmpc-product"],
+    "cd": ["x86-core-base", "x86-core-soft", "x86-core-whp", "ibmpc-hardware", "ibmpc-machine"],
+    "uses": {
+        "lib": [],
+        "kvm": ["lib"],
+        "emulator": ["kvm"],
+        "x86-debug": ["emulator"],
+        "ibmpc-product": ["x86-debug"],
+        "x86-core-base": ["lib"],
+        "x86-core-soft": ["x86-core-base"],
+        "x86-core-whp": ["x86-core-base"],
+        "ibmpc-hardware": ["kvm", "x86-core-soft"],
+        "ibmpc-machine": ["lib", "emulator", "x86-debug", "ibmpc-product", "ibmpc-hardware"]
+    },
+    "products": {
+        "nxvm": {
+            "owner": "nxvm",
+            "profile": "default",
+            "variants": ["32", "64", "whp"],
+            "entry": "main.c",
+            "binding": true,
+            "uses": ["ibmpc-machine", "x86-core-whp"]
+        },
+        "mypc110": {
+            "owner": "nxvm",
+            "profile": "default",
+            "variants": ["64", "whp"],
+            "entry": "main.c",
+            "uses": ["ibmpc-machine", "x86-core-whp"]
+        },
+        "myob300": {
+            "owner": "nxvm",
+            "profile": "default",
+            "variants": ["64", "whp"],
+            "entry": "main.c",
+            "uses": ["ibmpc-machine", "x86-core-whp"]
+        },
+        "mynes": {
+            "owner": "mynes",
+            "profile": "default",
+            "variants": ["32", "64"],
+            "entry": "product/main.c",
+            "uses": ["lib", "emulator"]
+        },
+        "myraidenii": {
+            "owner": "myraidenii",
+            "profile": "default",
+            "variants": ["32", "64"],
+            "entry": "product/main.c",
+            "uses": ["lib", "emulator", "x86-core-soft"]
+        },
+        "my5160": {
+            "owner": "nxvm",
+            "profile": "xt",
+            "variants": ["64"],
+            "entry": "main.c",
+            "binding": true,
+            "uses": ["ibmpc-machine"]
+        },
+        "my5170": {
+            "owner": "nxvm",
+            "profile": "at",
+            "variants": ["64"],
+            "entry": "main.c",
+            "binding": true,
+            "uses": ["ibmpc-machine"]
+        },
+        "runos": {
+            "owner": "runos",
+            "profile": "runos",
+            "variants": ["whp"],
+            "entry": "product/main.c",
+            "uses": ["ibmpc-product", "ibmpc-hardware", "x86-core-whp"]
+        }
+    },
+    "fixtures": {
+        "test/integration/pc/desktop": ["myob300", "mypc110"],
+        "test/integration/pc/diagnostic": ["nxvm", "my5160", "my5170"]
+    },
+    "hardware": [
+        ["^(board-base|chips/hdc)/ata_dma[.]c$",["runos"]],
+        ["^(board-xt/|chips/(xtkeyboard|ppi8255)/|board-base/xt_binding(_interface)?[.][ch]$)",["my5160"]],
+        ["^(board-base|chips/hdc)/xebec[.]c$",["my5160"]],
+        ["^(board-base|chips/hdc)/wd1003[.]c$",["my5170"]],
+        ["^chips/video/cga[.]c$",["my5160","my5170","nxvm"]]
+    ]
+}

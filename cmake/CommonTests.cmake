@@ -4,16 +4,14 @@ if(NOT REPOSITORY_PRODUCTS_ONLY)
 endif()
 
 set(PROJECT_SHARED_CORPUS_TEST_TARGETS
-    shared-lib-tests
-    shared-kvm-tests
-    shared-emulator-tests
-    shared-x86-debug-tests
-    shared-ibmpc-product-tests
     shared-ibmpc-hardware-tests
     shared-ibmpc-machine-tests
     ibmpc-hardware-timing-tests
     x86-core-soft-tests
     ibmpc-hardware-board-tests)
+foreach(owner IN LISTS repository_ab)
+    list(APPEND PROJECT_SHARED_CORPUS_TEST_TARGETS shared-${owner}-tests)
+endforeach()
 
 add_executable(ibmpc-hardware-test-board-base-composition-cpu-fault-diagnostic-observable
     test/ibmpc-hardware/board-base/composition/cpu_fault_diagnostic_smoke.c

@@ -7,9 +7,10 @@ const { hash, inspect, abi } = require('./publication.js');
 const read = file => fs.readFileSync(file, 'utf8');
 const { apps, component, imageStem } = require('./layers.js');
 
+const { products } = require('../../cmake/Products.json');
 function entryFile(app) {
-    const product = ['runos', 'myraidenii', 'mynes'].includes(app) ? '/product' : '';
-    return 'src/' + component(app) + product + '/main.c';
+    if (app === 'host') return 'src/exe-nxvm/main.c';
+    return 'src/' + component(app) + '/' + products[app].entry;
 }
 
 function identity(app) {
@@ -35,8 +36,8 @@ function candidates(dir, phase) {
         const product = identity(app);
         const width = arch === 'x86' ? '32' : '64';
         const expected = app === 'host' ? 'nxvm' + width + '.exe' : imageStem(app) + (whp ? 'whp' : width) + '.dll';
-        if ((whp && (arch !== 'x64' || !['nxvm', 'mypc110', 'myob300', 'runos'].includes(app))) ||
-            (app === 'runos' && !whp) || !/^[a-z0-9]+$/.test(app) || filename !== expected ||
+        if ((whp && arch !== 'x64') || (app !== 'host' && !products[app].variants.includes(whp ? 'whp' : width)) ||
+            !/^[a-z0-9]+$/.test(app) || filename !== expected ||
             !tree.startsWith(path.resolve('build/.ninja').replaceAll('\\', '/') + '/') ||
             !binary.startsWith(tree + '/') || path.relative(tree, binary).startsWith('..'))
             throw new Error('Unexpected candidate: ' + line);
@@ -60,7 +61,7 @@ function stampMechanism(tree, ninja, tools, ...products) {
     const linker = cache.match(/^CMAKE_LINKER:FILEPATH=(.+)$/m)[1];
     const edges = read(path.join(tree, 'build.ninja')).match(/^build .+$/gm);
     const common = { format: 3, tree, ninja, tools, linker, linkerHash: hash(linker),
-        verifier: hash(__filename),
+        verifier: hash(__filename), catalog: hash(require.resolve('../../cmake/Products.json')),
         inspector: hash(require.resolve('./publication.js')), epoch: process.env.SOURCE_DATE_EPOCH };
     const variants = products.flatMap(product => {
         const [id, profile, app] = product.split('|');
