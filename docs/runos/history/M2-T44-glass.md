@@ -5094,3 +5094,31 @@ full bins, 11706 PM reads, 242 IDE accesses and three HLT.
 Preserve as separate from the phase drift. Reviewed provenance,
 phase units, marker limits, CPU and missing work. No product,
 test, installed asset or release delta. Pacing remains open.
+
+### S28 P54 Reject a midpoint wake
+
+P53 host arm to callback exceeded 1.5 ms for 148 of 38917 Win7
+and 133 of 37298 Vista callbacks for requests up to one millisecond. Of these 121 and 110 requested more than 600 us.
+Markers include arming and scheduling overhead.
+
+wake54w tested a midpoint wake within the upper half of the
+requested one millisecond timer period. Only the running VP
+with a future device deadline matching the wait delay, outside
+IDE write slices. Retain full execution budget, actual event
+deadlines and P53 markers. No change to priority or clock.
+
+Win7 SP1 single VP Overlay, 1080p Glass, 4560 moves and normal
+shutdown. Central 60 s DWM 3599/3599, 3514 Flips, 3511 scan
+positions matching KVM and sampled changes after opening.
+Issue to Flip p50/p95 7.498/8.519 ms. Visible 58.53/s including
+opening, p95/p99/max 18.894/33.419/50.212 ms, 42 above 33.3 ms,
+one above 50. QPC -0.01881 percent, CPU 44.219 s.
+
+Compared with existing pending53w, merges before another arm
+fell from 27 to 19 but other execution merges grew from 9 to
+16. Settlement merges 14 to 13. First to last movement drift
+47.518 to 48.280 ms. Running arms 85605 to 93246, callbacks
+38917 to 45597. More wake work without a material drift
+improvement. Do not attribute the better visible sample to
+the wake policy. No adoption, Vista trial or product/test
+delta. Keep S28 open and preserve the original timer policy.
