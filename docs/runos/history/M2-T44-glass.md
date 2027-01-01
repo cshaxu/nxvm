@@ -3820,3 +3820,56 @@ two and five intervals. Only 24 and 36 gaps overlapped an RTC merge
 in the current or preceding nominal period. No sustained half-rate
 in these captures. The supply, clock, tail and response gates remain
 open. No S29 qualification or release.
+
+### S28 P27 Qualification handoff and interrupted budgets
+
+Shared P25 255f1ed05f and RunOS P26 3b951182cc. Resolve the Machine
+provider on final links. Test the WHP executable and module, default
+Soft executable and incompatible provider. Retire the Soft launch
+fixture while preserving the product host-service check. Application,
+impact and provider tests passed, including mixed Soft and RunOS
+publication. Private test code -4 lines, no production C change.
+Include shared builds and affected checks in S29. No joint run yet.
+
+Single VP, native overlapping 1080p Glass, 60 s central samples.
+Verify both guest files at 1.16 after reboot. No global executable
+name exclusion. Target only the spawned process and exact module.
+The initial Vista capture did not launch motion and is excluded.
+
+| Measure | Win7 SP1 verified28w | Vista SP2 edge28v |
+| --- | ---: | ---: |
+| DWM frame / refresh deltas | 3599 / 3599 | 3603 / 3603 |
+| Flip requests / staging groups | 3381 / 16909 | 3332 / 16669 |
+| Issue to Flip median / p95 ms | 8.510 / 11.832 | 8.239 / 10.936 |
+| Motion region changes/s | 56.27 | 55.35 |
+| Gap p95 / p99 / max ms | 32.237 / 34.192 / 83.544 | 32.646 / 41.720 / 283.109 |
+| Gaps above 33.3 / 50 ms | 103 / 3 | 111 / 15 |
+| QPC error percent | +0.12961 | +0.00020 |
+| Process CPU seconds | 48.547 | 48.484 |
+| RTC merges | 489 | 381 |
+
+Diagnostic only. After an edge and a zero-tick render budget
+return, preserve one VP opportunity before servicing another
+edge. All 60 / 117 overdue cases next observed a periodic
+acknowledgement before another merge. No reliable end-to-end
+benefit against port28w/v (56.37 / 55.05, 480 / 315 merges).
+Reject the change. An initial probe link required an extra thread
+runtime and failed to load. Removed the probe dependency.
+Keep edge28w as an unexplained outlier without installed-version
+proof, 21.32 changes/s, 37149 groups for 1290 Flips.
+
+In the Win7 83.544 ms region gap four Flip requests occurred.
+The first changed scan finished 26.6 ms before KVM present entry.
+Paint returned a further 23 ms later. Only one region gap above
+33.3 ms per system contained multiple paint returns. Sampling at
+120 Hz cannot establish physical display timing.
+
+In the Vista 282.409 ms Flip gap, 264.070 ms preceded move 786,
+5.931 ms elapsed in SetWindowPos, 1.909 ms to first submission
+and 10.499 ms to Flip. Seventeen scans and acknowledgements,
+zero RTC merges. The waiting loop accumulated 291.223 ms across
+sleep calls including rescheduling. Ten complete sample intervals
+inside the gap contain 12196 PM reads in 12729 I/O exits and
+zero HLT. No attribution of all waiting to PM. No priority,
+frequency, workload, frozen presentation or production changes.
+Both verified sessions exited normally. Pacing remains open.
