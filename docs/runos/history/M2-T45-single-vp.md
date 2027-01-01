@@ -11,7 +11,7 @@ exclusion before closing each applicable guest and transition.
 | Stage | Guests and transition | Evidence and owner |
 | --- | --- | --- |
 | 1 Time | Win7 SP1 and Vista SP2 motion to visible change | S1 P2-P6 measured. WHP owns exit timing next |
-| 2 Exits | All four, active work to re-entry | WHP and Machine measure per operation |
+| 2 Exits | All four, active work to re-entry | S2 P2-P4. S3 owns transfer pricing, S6 waits |
 | 3 Continuation | All four, PIO and MMIO to resume | WHP compare useful steps and native cost |
 | 4 Clocks | All four, boot, busy, idle, pause and resume | Board and WHP reconcile drift and deadlines |
 | 5 IRQ | PIC and APIC guests, pending to service and reset | Board and Machine trace masking and delivery |
@@ -354,3 +354,47 @@ by this diagnostic. The longest unchanged gap at 55.177 s contained
 exits and 10999 PM reads. PM budget returns took 6.856 ms and PM tick
 publication 4.149 ms. Neither accounts for most of this stall.
 Keep the S1 guest scheduling evidence and S7 investigation open.
+
+## S2 disposition
+
+P1 5186a22b72, P2 05841d137d, P3 13704dba43. P4 separates
+Win7 SP1 on the same one-VP native 1080p overlapping Glass workload,
+temporary 1.18 addon and Overlay, normal exit zero. Of 329017 native
+returns grouped by completion within 2399 whole bins, 23 were PM,
+149405 other ports, 39501 cancellations and 140088 other exits.
+Budget crossings consumed 21063.465 ms across 83417 loop departures,
+including 4500.372 after cancellation. Preserve the yield check and
+timer lifetime barrier. An exit category alone cannot own downstream
+waits, graphics service or other device callbacks.
+
+| Post-exit phase | Wall ms | Mean us per indicated event |
+| --- | ---: | ---: |
+| Time publication per native return | 774.537 | 2.354 |
+| Initial interval selection per native return | 127.935 | 0.389 |
+| Refresh and interrupt preparation per native return | 1216.970 | 3.699 |
+| Successful continuation per transfer, 133199 | 1578.129 | 11.848 |
+| Uncompleted continuation per attempt, 39544 | 828.025 | 20.939 |
+
+Success and miss measure store_next including nested device and
+translation work. Repeated passes accumulate against the preceding
+native return. No inference that a miss failed the guest operation.
+Other ports account for 132908 successes and 39257 misses taking
+1558.450 and 812.381 ms respectively. The rest follow non-port,
+non-cancellation exits. Separate useful prefixes and terminal probes
+in S3 before changing admission. Do not extrapolate this split to P3.
+
+Guest 4560 moves, zero query errors, central frame and refresh deltas
+3611 and 3612 with 3414 distinct frame samples. Host 7200 samples,
+maximum spacing 14.012 ms, 3392 changes or 56.53/s. Interval p95,
+p99 and max 26.627, 34.517 and 75.544 ms. 99 over 33.3 ms, eight
+over 50 ms. Process CPU 48.531 s. No steady 60 claim.
+
+[Windows 2000 and XP history](M2-T36-vista.md#s24-through-s26-whp-decisions)
+records 150738 and 254432 VP calls with 1375 and 2252 ms of
+continuation in S26 across startup and shutdown. Retain as workload
+context only. Neither has this Glass workload. S3 owns paging and
+transfer pricing, S5 interrupt readiness and S6 cross-budget waits.
+S8 retains current-build lifecycle checks on all four. S2 found no
+safe redundant retirement, deadline or cancellation operation to
+remove. No production, ABI, release, frozen or persistent media
+changes. Temporary markers excluded from product builds.
