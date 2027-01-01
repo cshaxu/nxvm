@@ -307,3 +307,50 @@ Prioritize distinguishing elapsed-tick publication, next-deadline
 observation and wake preparation from gaps between Machine budgets.
 Preserve the timer sample, hardware status edges, register and IRQ
 semantics. No justification to cache timer values or delay DMA.
+
+## S2 P3 Vista re-entry split
+
+After P2 05841d137d instrumented the executor and Machine in the
+temporary build only. Same Vista SP2 Overlay scene. Clean exit zero.
+Charge from exit completion to the next begin attempt to the preceding
+exit, including intervening software turns. Accumulate QPC deltas on
+the Machine thread in 2399 whole 25 ms bins by completion timestamp.
+These are instrumented wall intervals including marker and scheduling
+costs. Do not subtract P2 from P3 or sum the two experiments.
+
+| Stage, ms | All | PM | Other ports | Cancellation | Other exits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Returns, count | 993919 | 431562 | 422835 | 31111 | 108411 |
+| Finish and poll accounting | 177.377 | 73.898 | 67.475 | 15.457 | 20.547 |
+| Publish elapsed ticks | 941.361 | 289.675 | 417.792 | 139.427 | 94.467 |
+| Budget loop and device arbitration | 97.052 | 26.717 | 46.599 | 8.278 | 15.458 |
+| Scheduled call boundary | 66.465 | 20.950 | 36.805 | 2.089 | 6.621 |
+| Initial interval selection | 200.065 | 65.729 | 66.917 | 12.408 | 55.011 |
+| Clock and management entry | 125.652 | 40.130 | 69.345 | 3.872 | 12.305 |
+| Refresh, interrupts and continuation to next marker | 5716.859 | 182.043 | 4966.814 | 294.142 | 273.860 |
+| Flush and fallback deadline | 110.224 | 21.682 | 78.851 | 2.077 | 7.614 |
+| Budget return to next execution budget | 18184.675 | 1100.518 | 2419.063 | 2323.635 | 12341.459 |
+| Total | 25619.730 | 1821.344 | 8169.661 | 2801.385 | 12827.341 |
+
+The last interval includes the budget epilogue, driver work, waits
+and next prologue. Counts of exits from the budget loop were 108630
+including 14345 after PM. A returned budget does not prove a thread
+switch. Per PM return 4.22 us includes 2.55 us across budgets and
+0.67 us publishing time. The initial interval costs 0.15 us and
+observes state after arbitration and device advance. Reusing the
+pre-advance deadline would lose state changes. Do not cache it.
+The 4966.814 ms bucket includes successful software steps through
+their next publication marker. Measure useful steps separately in S3.
+No attribution of this bucket solely to interrupts.
+
+The guest recorded 4560 moves, no query errors and 3619 frame and
+refresh increments with 3213 distinct frame readings in the central
+index range. The host saw 3184 changes in 6024 samples, 53.07/s,
+p95/p99/max 33.320/50.144/202.099 ms, 161 above 33.3 and 35 above
+50 ms. Process CPU 52.391 s. Sampling missed slots, 182 intervals
+exceeded 16.67 ms, maximum 26.793 ms. Do not rank release performance
+by this diagnostic. The longest unchanged gap at 55.177 s contained
+12 intermediate unchanged readings. Its seven full bins cover 11759
+exits and 10999 PM reads. PM budget returns took 6.856 ms and PM tick
+publication 4.149 ms. Neither accounts for most of this stall.
+Keep the S1 guest scheduling evidence and S7 investigation open.
