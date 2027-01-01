@@ -45,10 +45,17 @@ void app_runos_test_machine_window_roundtrip(lib_u32 *pixels)
     lib_bool produced;
     const lib_u32 last = 664u * 521u - 1u;
     lib_test_assert(engine.display.control.sampled);
+    engine.gpu.last_flush_ms = GetTickCount64() - 1000u;
     pixels[last] ^= 1u;
     engine.clock.target_ticks = engine.clock.next_video;
     lib_test_assert(app_runos_machine_capture(&engine, &writer, &produced) == LIB_STATUS_OK);
     lib_test_assert(produced && writer.frame.graphics->pixels[last] == (pixels[last] & 0xffffffu));
+    lib_test_assert(!engine.display.control.damage.bytes);
+    engine.gpu.submitted = LIB_TRUE;
+    engine.clock.target_ticks = engine.clock.next_video;
+    lib_test_assert(app_runos_machine_capture(&engine, &writer, &produced) == LIB_STATUS_OK);
+    lib_test_assert(engine.display.control.damage.bytes == sizeof(*pixels) * (last + 1u));
+    engine.gpu.submitted = LIB_FALSE;
     engine.display.control.gamma_enabled = LIB_TRUE;
     engine.clock.target_ticks = engine.clock.next_video;
     lib_test_assert(app_runos_machine_capture(&engine, &writer, &produced) == LIB_STATUS_OK);

@@ -5672,3 +5672,37 @@ no changes to DMA or GPU completion and no shared ABI changes.
 Rebuilt scanout and GPU selectors passed after extraction,
 including short, equal, overdue, longer and masked wait cases.
 Production +21/-5, tests +22. No disk or release changes.
+
+### S28 P65 - narrow idle primary observation
+
+P64 against P57 on Vista had +2.781 process CPU seconds. Machine
+CPU rose 2.110 s, 1.812 in the first 20 s with IDE exits 43214 to
+81733 (last 40 s 8894 to 9004). Whole-minute ATA service wall rose
+0.241 to 0.461 s, timer callbacks fell 36844 to 36127. Storage is
+a confounder, not proof of the entire difference.
+
+Reuse the existing cold flush criterion at an empty queue. Query
+only the visible primary then, discard both damage histories and
+require fresh evidence on expansion. The WHP clean proof includes
+address, backing and length. Never read the worker's flush timestamp
+while it owns the context. Partial last page and return to paired
+capture tested. Focused scanout and GPU checks passed.
+
+cold65w/v, single VP 1.18 Overlay Glass 1080p overlapping windows.
+All 3600 motion scans per guest retained both pages. Win7 / Vista
+SP2 visible ROI changes 57.53 / 57.00 per s, gap p95 19.060 / 19.144,
+p99 34.038 / 34.329, max 68.288 / 216.858 ms, 76 / 85 above 33.3
+and 4 / 11 above 50. Submission to Flip p50 7.644 / 7.350 and
+p95 8.939 / 8.734 ms. QPC errors -0.032 / +0.000013 percent.
+3454 / 3425 Flips, 146 / 175 no-Flip intervals, one / zero
+with a new submission. No motion gain claimed.
+
+idle65w/v, following 60 s after dismissing the probe. 3478 / 2887
+single-page observations (median query 157 / 118 us), 3476 / 2880
+skipped scanout. Warm paired idle medians 285 / 213 us in different
+activity conditions. 3 / 137 Flips including Vista sidebar activity.
+Total query wall 681 / 485 ms. Retain for narrower work, no whole
+process savings inferred. Process CPU 29.234 / 6.188 s, Machine
+26.031 / 4.969 s, RunVP wall 57.453 / 57.033 s, VP runtime 1.161 /
+2.013 s. These overlap. Both guests shut down normally. Idle CPU
+and cadence remain open. No release or joint acceptance.

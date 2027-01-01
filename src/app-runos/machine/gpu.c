@@ -36,6 +36,11 @@ static void app_runos_machine_release_input(app_runos_machine_input *input)
     *input = (app_runos_machine_input){0};
 }
 
+lib_bool app_runos_machine_gpu_cold(const app_runos_machine_gpu *gpu)
+{
+    return !gpu->submitted && !gpu->flush && GetTickCount64() - gpu->last_flush_ms >= 1000u;
+}
+
 /* A cold hardware flush can block for hundreds of milliseconds. Only
  * transfer the immediate context at an idle queue head. The task owns
  * it until return, even if the completion event was already signalled. */
@@ -1624,7 +1629,7 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
         0, 0, 0, 0, (ID3D11Resource *)gpu->target.surface, 0, &box);
     ID3D11DeviceContext_End(gpu->context, (ID3D11Asynchronous *)gpu->front.event);
     /* S28 traces bound cold stalls to gaps of at least one second. */
-    if (!gpu->submitted && GetTickCount64() - gpu->last_flush_ms >= 1000u)
+    if (app_runos_machine_gpu_cold(gpu))
         gpu->flush = CreateThread(LIB_NULL, 0, app_runos_machine_flush, gpu, 0, LIB_NULL);
     if (!gpu->flush) app_runos_machine_flush(gpu);
     gpu->submitted = LIB_TRUE;

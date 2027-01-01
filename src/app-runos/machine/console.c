@@ -31,7 +31,8 @@ static lib_status app_runos_machine_frame_error(app_runos_machine_engine *engine
 
 /* Read one dirty bitmap for the whole pair. Observing alternating
  * addresses independently loses the proof at each flip. An unknown
- * writer invalidates both pages, including the one not on screen. */
+ * writer invalidates both pages. At a cold, empty queue observe only
+ * the visible page and discard the pair proof until drawing resumes. */
 static lib_bool app_runos_machine_clean_primary(app_runos_machine_engine *engine,
     const ibmpc_hardware_chips_svga_raster *view)
 {
@@ -41,7 +42,8 @@ static lib_bool app_runos_machine_clean_primary(app_runos_machine_engine *engine
     const lib_u32 offset = (lib_u32)((const lib_u8 *)view->pixels - base);
     const lib_u32 bytes = view->height * view->stride * 4u;
     const lib_bool pair = view->stride == view->width && bytes <= display->chip.bytes / 2u &&
-        (!offset || offset == bytes);
+        (!offset || offset == bytes) &&
+        (display->control.queued || !app_runos_machine_gpu_cold(&engine->gpu));
     const lib_u32 start = pair ? 0 : offset & ~4095u;
     const lib_u32 end = pair ? bytes * 2u : offset + ((view->height - 1u) * view->stride + view->width) * 4u;
     const lib_bool clean = x86_core_base_machine_take_clean(engine->core, display->pci.bars[0].base + start,

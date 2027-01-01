@@ -174,6 +174,7 @@ typedef struct app_runos_machine_engine {
 lib_bool app_runos_machine_request_power_button(app_runos_machine_engine *engine);
 void app_runos_machine_request_viewport(app_runos_machine_engine *engine, lib_u32 size);
 lib_status app_runos_machine_wake_create(app_runos_machine_engine *engine);
+lib_bool app_runos_machine_gpu_cold(const app_runos_machine_gpu *gpu);
 void app_runos_machine_gpu_destroy(app_runos_machine_gpu *gpu);
 void app_runos_machine_gpu_resume(app_runos_machine_engine *engine);
 void app_runos_machine_gpu_service(app_runos_machine_engine *engine);
