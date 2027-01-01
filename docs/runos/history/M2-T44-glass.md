@@ -6095,3 +6095,82 @@ zero had first issue without Flip. ROI 57.35/s, p95/p99/max
 22.858/33.829/67.189 ms, 67 above 33.3 and six above 50.
 QPC -0.01933 percent, process CPU 39.625 s. Retain the transfer
 reduction. No frame-rate gain inferred. Keep all timing misses.
+
+### S29 P6 through P10 - Windows publication and serviced guests
+
+Use Vista Ultimate SP2 and Windows 7 Ultimate SP1 x86 per owner.
+Earlier RTM results remain historical. Limit hardware findings to
+Radeon 890M. No second adapter was tested or needed to run the guests.
+
+Full impact from 580982afd7 included S28 Shared P25. First delivery
+run-93c059cb-af29-4ca3-9f65-ea733aebafad failed after 295.998 s.
+The allocation fixture needed the two WDK register macro bindings
+already used by the mode test. Fixed the two exact names. The gate
+passed independently. Recovery run-5ea8b99d-1715-41dd-bf98-66974dca0e27
+rejected the changed fixed inputs before tests. No bypass.
+
+Delivery run-c7e31f91-e61d-45d8-9875-1ef38783a573 published
+run-22c4f3b6-3b32-4353-98be-59dba6145ecc. 186.224 s wall,
+build 12.378, discovery 1.222, verification 2.370, publication
+0.378 and tests 160.836 s. 173 batches, foundation 25, gates 17,
+L0/L1/L2/L3 256/867/224/162 all passed. P6 NXVM 891ccd7187,
+P7 MyNES 26d1764353, P8 MyRaidenII d0cacaa4ab, P9 RunOS
+73c5c81adc. Verified remote after each fast-forward. All 16 images
+retained. Exact release bytes used on both desktops.
+
+- nxvm64.exe f1bb9ab98a05030cfd38e4ee2e19d97baa621e62137aa9882a65ced14bcde200
+- runoswhp.dll 3a7b1d650e7978efb9f9905b41e9ba236839a7b0372923be42994aaa908b5b9c
+
+Serial single VP 2 GiB, 256 MiB VRAM, isolated network, installed
+disk Overlays, native 1920 by 1080 at 60 Hz. WDK guest drivers
+1.18 built separately. Verified RunWDM, RunUMD and DWM on each
+desktop after restart. Vista first showed 1.18/1.9 with DWM off
+while Setup awaited restart. Excluded that state. No base disk edits.
+
+| Release measurement | Win7 | Vista |
+| --- | ---: | ---: |
+| DWM frame / refresh delta, moves 480 to 4079 | 3606/3606 | 3610/3610 |
+| Distinct frame values in those 3600 samples | 3474 | 3160 |
+| Host ROI changes in 60 s excluding initial sample | 3463 | 3261 |
+| Effective changes/s | 57.72 | 54.35 |
+| Gap p95 / p99 / max ms | 23.575/33.923/65.181 | 33.092/50.451/300.792 |
+| Gaps above 33.3 / 50 ms | 70/1 | 153/35 |
+| Motion / idle process CPU seconds | 50.063/2.094 | 56.922/7.156 |
+| Key to pixel median / p95 / worst ms | 28.550/32.182/40.366 | 62.678/64.024/94.638 |
+| Resize to four markers median / p95 / worst ms | 372.197/926.495/2469.617 | 656.459/714.638/720.670 |
+
+Host DC sampled at nominal 120 Hz in a 540 by 160 motion region.
+Guest index bounds and host wall intervals differ. Sampling can
+merge changes and shift intervals. No panel or exact GPU busy claim.
+Neither trace shows sustained half rate. Neither meets the cadence
+or latency targets. Zero changes in the idle region cannot prove
+zero submissions. Idle CPU 3.49 and 11.93 percent of one core.
+Do not assign the Vista maximum to a particular service without
+a matched trace. Use P4/P5 for instrumented cost and QPC evidence.
+
+Twenty posted X keys to alternating visible colour at full resolution.
+Twenty maximize/restore requests between 658 by 504 and 1920 by 974,
+all reached changed dimensions and all four guest markers. Posted
+modifier messages initially left Win7 in fullscreen and the first
+request timed out at 1920 by 1080. The window reads GetKeyState.
+Used real Ctrl+Alt+F on the verified foreground instance to exit
+and return to fullscreen. Four corners are a redraw proxy.
+Both desktops showed Start, Explorer scrolling, overlapping windows,
+Flip 3D from Quick Launch and return. Both processes exited zero.
+Win7 Notepad prompted on shutdown. Exclude this from power timing.
+
+The separate workload audit found duplicate producers for the
+diskless wrapper and test entry in the x64 monitor and POST tests.
+P10 092a74c417 shares fixture objects, preserving both executable
+links and the GNU wrap. No receiver changed. Test-only delivery
+run-889a89ad-4254-4d07-b906-331e3387f0ba failed in guest-dos,
+guest-qualify and guest-pci before expected VGA output, status 7.
+Changing job count invalidated run-8c956dc4-8098-45fe-839c-1c4c02377258
+before tests. Same publication run-d172b566-b53a-41ad-8640-f6dbe7bad895,
+original budget and explicit continuation
+run-d2dff4a9-6cd5-4f96-aa69-e03ebfc66d65 passed 1 gate, 8 units
+and 21 integration cases in 20.987 s including retained passes.
+The new workload report confirms one object per fixture source.
+Keep the startup limit failures open for attribution. No change
+to timeouts. Verified remote and accepted baseline 092a74c417.
+Since 580982afd7 RunOS production +357/-82 and tests +311/-36.
