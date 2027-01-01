@@ -577,3 +577,56 @@ the workload. A fixed clock offset or faster GPU alone cannot make
 these recorded issue times uniform. Track interrupt delivery and
 sleep return separately from the S7 ready-thread stalls. No release,
 code or ABI change.
+
+## S4 P3 through P8 Desktop scaling
+
+Owner approved restoring the desktop coordinate system for workspace
+queries. Scope amendment 289e61bab9. Shared 46313769f4 removes one
+process-wide DPI setting from exe_nxvm_workspace and updates its
+manifest. The host still measures the available area less the normal
+window frame. RunOS calls before launch to seed the board display
+hint. The viewport still takes precedence once available. The other
+backends and the SoftPC checkout do not invoke this service. No
+per-product or machine switch, extra state, ABI change or policy
+check. No guest driver or VM image change. RunOS native integration
+uses the same ambient coordinate system. Its pixel, input and window
+assertions remain in place.
+
+Against SoftPC b23aecea2036ab6a49df1018fc554dcb0c4e0235 only
+src/exe-nxvm changed among the twelve pinned trees. Its new tree is
+a09cab03e33ee86893e7b9d0d813a3c959b65db5. The source commit preceded
+qualification locally because the freeze check reads HEAD. The NXVM
+snapshot retains the import base and identifies the local correction.
+No write to SoftPC.
+
+Windows build run-d48ff66b-2af7-4060-935b-f7b47c6b1a5c
+36.769 s including 27.636 s building. Publication
+run-c50a99aa-d8cf-4a8f-82ae-423224143517 7.676 s, 16 images.
+Full test run-ae3add21-168c-469f-bc36-c0a1bfea8080 196.386 s.
+DOS guest-qualify finished the reboot, readback and quit but reset
+took 1418.651 ms against 1000 ms. Keep the unexplained timing miss
+for S5 alongside the separate S3 reset failure. Same publication,
+unchanged threshold, resume run-9e4760c6-65fc-431c-92e1-4983cb6f543d
+40.335 s passed L0 256, L1 867, L2 224, L3 162, gates 17 and
+foundation 25. Retained successes. The successful XML truncated
+the detailed reset time. NXVM 118796bf6c, MyNES 7c73a37ef2,
+MyRaidenII 104b891cf8 and RunOS c7389aa152 pushed and verified.
+Reviewed shared API ownership, one-way UI boundary, no duplication,
+smaller operation count, readability, performance scope, unchanged
+test assertions and receiver consistency.
+
+Win7 SP1 Overlay, byte-matched published host and WHP module. On a
+1920 by 1080 desktop at 144 DPI, the window reports 96 DPI. The
+logical desktop is 1280 by 720. Logical client 664 by 521, maximized
+1280 by 649, restored 664 by 521. Physical client 996 by 781,
+1920 by 973, 996 by 781. Reading a logical window DC with physical
+dimensions produced black padding. A physical desktop capture of the
+raised client confirmed scaling. Normal S5 exit zero. These are
+window measurements only. Keep native 1080p performance separate.
+
+Before the DPI change, a temporary Win7 clock probe read 99 VP
+timestamps successfully. From board second 20 to 95 host QPC,
+estimated TSC and Machine elapsed were 74999.418, 74999.398 and
+74999.436 ms. Includes attempted hotkey input. No confirmed pause
+until shutdown. Do not use this as pause or uninterrupted idle
+evidence. S4 timing investigation remains active.
