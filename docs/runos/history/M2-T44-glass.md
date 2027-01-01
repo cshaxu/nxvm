@@ -5415,3 +5415,83 @@ intervals as in P38 gives 3496/3469 matches, expanding by
 establishes that delaying an interrupt would help. Keep
 the real deadlines. No production, permanent test, installed
 disk or release change. S28 open.
+
+### S28 P61 Boot-relative stalls
+
+Reused 26 archived Vista motion traces through P60. For
+the longest entry gap in each complete 4560-move sequence,
+estimate uptime by adding entry TSC delta times the ratio
+of final multimedia elapsed time to total TSC delta to
+initial GetTickCount. Nominal uptime only, subject to timer
+drift and quantization. Probe starts ranged from 28.890 to
+89.984 s after boot. All 26 longest gaps began at about
+100.94 to 104.02 s, lengths 186 to 290 ms. Win7 has shorter
+clusters near 59 and 120 s, not evidence of identical work.
+
+info61v used P57 code and the P60 probe with additional
+in-guest classification of [file keys](https://learn.microsoft.com/en-us/windows/win32/etw/fileio-name)
+over the trace. Conflicting categories for reused keys count
+as ambiguous. No paths exported. No event loss, key table
+or action overflow. At 72.296 + 28.979 s guest uptime the
+interval before move 1739 lasted 239.44 ms, 221.26 ms with
+System thread 68 scheduled. 1555 class 9 queries, all status
+zero. 344 objects and 344 keys. Of these queries 1513
+matched DLLs, 36 EXEs, one SYS and five other Windows paths.
+All were in the first 100 ms. The following 150 ms included
+six ReadyBoot writes and eleven WDI writes with System
+scheduled. The probe log had one write in the next 50 ms.
+A category does not identify the initiating trace session.
+
+Vista SP2 single VP Overlay, hardware 1.18 Glass overlapping
+1080p, normal shutdown. DWM frame/refresh 3598/3598. 3353
+Flips, issue to Flip median/p95/max 7.411/8.753/14.694 ms.
+ROI 55.60/s, p95/p99/max 32.428/48.777/266.846 ms, 123 over
+33.3 and 23 over 50. Process CPU 43.672 s. QPC -0.000005
+percent. Diagnostic only, no production or permanent test
+change. Keep all early samples.
+
+boot62v added read-only [image rundown](https://learn.microsoft.com/en-us/windows/win32/etw/image-load)
+counts from the guest boot ETL after motion. UAC remained
+open during the first host samples. First result collection
+was premature. Fetched completed 4560-move data, no trace
+loss. Exclude this host sample from rate comparisons.
+GetTickCount at movement start was 106453 ms, past the
+burst. BootCKCL had 64797 events. Last DCEnd image at
+-4832.616 ms and last event -4707.208 ms relative to the
+initial guest system time, approximately 101.62 and 101.75 s
+uptime. ReadyBoot had no image DCEnd events. Clock domains
+and opening timestamp resolution limit this comparison.
+Normal Overlay shutdown, no guest settings changed.
+
+align63v matched the same Vista boot to its own BootCKCL.
+Initial GetTickCount 74937 ms. Move 1579 started at 26359 ms
+relative guest QPC, approximately 101.30 s uptime. Its
+SetWindowPos took 251.832 ms. System thread 56 held 232.66
+ms by context switches. Not an application sleep this time.
+
+| Relative to that entry | Observed |
+| --- | --- |
+| 6 to 96 ms | 1558 successful name queries across 344 keys, 1516 DLLs |
+| 6 to 99 ms | BootCKCL DCEnd, 1675 images, 501 threads and 36 processes |
+| 100 to 250 ms | 8 WDI writes and 5 ReadyBoot writes with System scheduled |
+| About 253 ms | Last BootCKCL event |
+
+One ms bins. System-time converted boot events relative to
+initial GetSystemTimeAsFileTime vs QPC motion events. Clock
+readouts diverged by about 20 ms over 76 seconds, so do not
+claim exact individual pairing. Both traces reported zero
+lost events. No ReadyBoot image DCEnd. This identifies WDI
+boot trace rundown concurrent with the name burst and shows
+why the movement gap follows boot age. Writes continue after
+enumeration. Cannot assign every subsequent cycle to flushing
+or storage. Do not disable diagnostics or discard early gaps.
+
+Same Vista profile and 4560 moves. 3599 frames and refreshes,
+3395 Flips, 3394 complete measured issue intervals with
+median/p95/max 7.240/8.984/14.975 ms. ROI 56.33/s,
+p95/p99/max 19.475/35.600/266.483 ms. 99 above 33.3 ms,
+23 above 50. QPC -0.000010 percent, 50.797 process CPU s.
+All probes ran on the normal desktop in separate Overlays,
+read boot files only after motion when applicable and shut
+down normally. No policy, installed image, release, ABI,
+production or permanent test LOC changes. S28 remains open.
