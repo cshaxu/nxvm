@@ -5930,3 +5930,39 @@ at T. Only 14 of 160 overlap an external sampling interval above
 No attribution of the entire decline to either the candidate or
 host load. Separate callback dispatch, listener drain and thread
 execution before further timer changes. No baseline rerun.
+
+### S28 P71 - listener drain and single VP handoff
+
+Win7 SP1 drain71w, production scheduling with temporary QPC and
+QueryThreadCycleTime marks before unregister, between unregister
+and callback drain, and after drain. Includes measuring overhead.
+Classify by last callback entry observed between markers, not by
+inferred listener ownership. Win7 1.18 Overlay single VP native
+1080p60 overlapping Glass. Normal exit. The first offline decoder
+had a local name collision, corrected against the same data.
+
+Central 60 s, 98098 complete intervals total 358.033 ms,
+179.320 unregister and 178.713 drain. Twelve above 1 ms total
+26.802 ms and 368463 thread cycles. Eleven include a timer entry
+during drain. The longest spent 0.005 ms unregistering, 7.550 ms
+draining and 36726 cycles overall. Low cycle counts are consistent
+with waiting. They cannot separate runnable time without a CPU from
+blocking, identify which worker was delayed or prove the cause of
+P70. No overlap of those twelve waits with the 107 ROI intervals
+above 33.3 ms, two overlaps among 79 Flip intervals above 33.3 ms.
+This does not exclude downstream effects in later frames. Keep
+the callback lifetime barrier. P70 remains rejected.
+
+DWM 3599/3599, 3401 Flips, first issue to Flip p50/p95
+7.780/9.431 ms. 56.55 ROI changes/s, p95/p99/max
+32.301/34.376/67.756 ms, four above 50 ms. 91 RTC merges,
+QPC -0.02635%, process CPU 38.031 s. No cadence pass.
+P68 b to adjacent T marker gaps totaled 32/44 ms on Win7/Vista
+against 2664 ms in P70. These are not direct drain measurements.
+No VM, driver or product change retained in P71.
+
+Owner ends S28 general scheduling investigation here. T45 owns
+remaining single VP, clock and wake analysis including callback
+latency under contention. T44 S29 retains graphics correctness,
+attribution and joint delivery. No release or waiver of actual
+measurement thresholds in this diagnostic.
