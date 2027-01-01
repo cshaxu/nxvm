@@ -1990,8 +1990,8 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
 
     /* A posted sampler needs the first DMA's white texel before Map.
      * Outside a clipped first pass it must see untouched guest pixels. */
-    for (unsigned variant = 0; variant < 4; ++variant) {
-        const lib_bool clipped = variant == 1;
+    for (unsigned variant = 0; variant < 5; ++variant) {
+        const lib_bool clipped = variant == 1 || variant == 3;
         const lib_u32 serial = control->completed;
         app_runos_test_machine_gpu_sample(control, 4, 16, 0.375f);
         const app_runos_board_packet sample = {1, 36, APP_RUNOS_BOARD_DRAW,
@@ -2002,6 +2002,12 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         lib_test_assert(x86_core_base_machine_memory_write(bus.core, 0x40000 + sizeof(second) + sizeof(sample),
             &control->strip, APP_RUNOS_BOARD_COMPACT_BYTES) == LIB_STATUS_OK);
         const lib_u32 next = 0x40000 + sizeof(pair) + length * sizeof(draw);
+        /* The second draw reuses the view with different coordinates.
+         * The clipped source leaves this texel under guest ownership. */
+        if (variant == 3) {
+            app_runos_test_machine_gpu_sample(control, 4, 16, 0.125f);
+            pixels[0] = 0xff3796bdu;
+        }
         app_runos_board_packet follow = sample;
         /* A shorter view still overlaps but cannot use the forwarded view. */
         if (variant == 2) follow.rows = (3u << 16) | 4;
@@ -2023,7 +2029,7 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         app_runos_test_machine_gpu_finish(engine, serial + 1);
         lib_test_assert(control->prepared.bytes && !pixels[22]);
         lib_test_assert(control->prepared_accepted == (variant == 2 ? 1 : 2));
-        if (variant == 3) {
+        if (variant == 4) {
             /* BAR reset between publication and ACK drops the posted
              * list even when both GPU queries have already completed. */
             *control = (app_runos_board_control){.bus = &bus, .display = &engine->display};
@@ -2033,7 +2039,8 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         }
         app_runos_board_display_ack(control, APP_RUNOS_BOARD_COMPLETE);
         app_runos_test_machine_gpu_finish(engine, serial + 2);
-        lib_test_assert(pixels[22] == pixels[5] && pixels[5] == (clipped ? 0xff1264adu : 0xffffffffu));
+        lib_test_assert(pixels[5] == (clipped ? 0xff1264adu : 0xffffffffu));
+        lib_test_assert(pixels[22] == (variant == 3 ? 0xff3796bdu : pixels[5]));
     }
     /* Two padded L8 rows end at byte 64 or cross the pending target.
      * The latter must wait even though its first row is disjoint. */

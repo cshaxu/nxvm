@@ -924,6 +924,12 @@ static void app_runos_machine_seed(app_runos_machine_gpu *gpu, ID3D11Resource *t
         &box, base + job->offset + box.top * job->pitch + box.left * 4u, job->pitch, 0);
 }
 
+static lib_bool app_runos_machine_contains(const D3D11_BOX *outer, const D3D11_BOX *inner)
+{
+    return outer->left <= inner->left && outer->top <= inner->top &&
+        outer->right >= inner->right && outer->bottom >= inner->bottom;
+}
+
 /* Extend a resident rectangle only if the union has no holes. Neither
  * seed over earlier GPU writes nor collect unowned pixels in the gap. */
 static lib_bool app_runos_machine_extend(app_runos_machine_gpu *gpu, ID3D11Resource *target,
@@ -931,7 +937,7 @@ static lib_bool app_runos_machine_extend(app_runos_machine_gpu *gpu, ID3D11Resou
 {
     const UINT l = min(old->left, next->left), r = max(old->right, next->right);
     const UINT t = min(old->top, next->top), b = max(old->bottom, next->bottom);
-    if (l == old->left && r == old->right && t == old->top && b == old->bottom) {
+    if (app_runos_machine_contains(old, next)) {
         *next = *old;
         return LIB_TRUE;
     }
@@ -970,19 +976,25 @@ static void app_runos_machine_inherit(app_runos_machine_gpu *gpu, ID3D11Resource
 typedef struct app_runos_machine_binding {
     app_runos_board_texture texture;
     const app_runos_board_render *pending;
+    D3D11_BOX forwarded;
 } app_runos_machine_binding;
 
 /* The first DMA still owns its written rectangle on the GPU.
  * Complete only the requested sampler footprint from guest memory.
  * Later draws can have a different footprint, even for the same view. */
 static void app_runos_machine_forward_pixels(app_runos_machine_gpu *gpu,
-    const app_runos_machine_binding *binding, const lib_u8 *base, const D3D11_BOX *area)
+    app_runos_machine_binding *binding, const lib_u8 *base, const D3D11_BOX *area)
 {
     const D3D11_BOX all = {0, 0, 0, binding->texture.width, binding->texture.height, 1};
+    /* Only this stopped-VP submission owns the binding. Never infer
+     * coverage across a gap between two disjoint requests. */
+    const D3D11_BOX requested = area ? *area : all;
+    if (app_runos_machine_contains(&binding->forwarded, &requested)) return;
+    binding->forwarded = requested;
     app_runos_machine_input *input = &gpu->input[0];
     ID3D11Resource *source;
     ID3D11ShaderResourceView_GetResource(input->view, &source);
-    app_runos_machine_inherit(gpu, source, binding->pending, base, area ? *area : all);
+    app_runos_machine_inherit(gpu, source, binding->pending, base, requested);
     ID3D11Resource_Release(source);
     lib_release(input->pixels);
     input->pixels = LIB_NULL;
@@ -1457,8 +1469,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
         }
         /* Extending an inherited clip from guest RAM could miss earlier
          * GPU writes that are still awaiting their first collection. */
-        if (inherit && valid && (box->left < valid->left || box->top < valid->top ||
-            box->right > valid->right || box->bottom > valid->bottom)) return S_FALSE;
+        if (inherit && valid && !app_runos_machine_contains(valid, box)) return S_FALSE;
         ID3D11Resource *target = (ID3D11Resource *)gpu->target.surface;
         if (inherit && !valid) app_runos_machine_inherit(gpu, target, job, base, *box);
         else if (!valid) app_runos_machine_seed(gpu, target, job, base, *box);

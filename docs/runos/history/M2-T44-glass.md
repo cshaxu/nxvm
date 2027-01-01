@@ -5966,3 +5966,41 @@ remaining single VP, clock and wake analysis including callback
 latency under contention. T44 S29 retains graphics correctness,
 attribution and joint delivery. No release or waiver of actual
 measurement thresholds in this diagnostic.
+
+### S29 P2 - reuse an already forwarded sampler region
+
+Inside a single posted submission the VP is stopped, source binding
+and first target are fixed, and earlier GPU writes are ordered before
+the sampler copy. Remember only the last fully populated rectangle.
+A contained request needs neither another GPU copy nor a guest margin
+seed. Never infer coverage between rectangles. A new binding or DMA
+ends this proof. The retained shadow is still invalidated on forward.
+No change to staging, CPU visibility, completion or reset.
+
+Extended the two-draw list to sample another coordinate in the
+untouched guest margin after a clipped draw. Scanout and GPU selectors
+passed, including shorter views, ordered publication and reset.
+A temporary counter on that GPU test observed five actual forwards
+and four contained requests among nine. This is fixture coverage,
+not a desktop speedup. Production +16/-5, tests +11/-4 lines.
+
+Reused P68 central 60 s traces to scope the next audit. R is a
+colour staging request, C begins a row-copy batch and F requests a
+flip. Rectangular colour bytes are width times height times four,
+excluding driver padding, depth and any additional host movement.
+
+| Measure | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| R / F | 17413 / 3481 | 17426 / 3481 |
+| Colour bytes | 3870431024 | 3073151908 |
+| MiB per F | 1.060 | 0.842 |
+| Another R before an intervening C | 5010 | 7 |
+| Flush calls / cumulative wall seconds | 17413 / 7.570 | 17426 / 6.908 |
+
+These markers identify overlapping staging starts, not hardware
+parallelism. C can occur multiple times per group. Flush wall time
+includes driver and scheduling and cannot stand for fence wait.
+Separate Vista list grouping from actual dependency stalls in S29.
+One connected display adapter reported by PnP, AMD Radeon 890M.
+Only the SP2 installed Vista disk is present. No second adapter
+or RTM pass inferred. Joint qualification remains pending.
