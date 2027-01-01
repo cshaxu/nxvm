@@ -156,6 +156,27 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T44 S29 Graphics audit and joint qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S28 P71](../history/M2-T44-glass.md#s28-p71---listener-drain-and-single-vp-handoff) and Td S5 fd39d31307. S28 diagnostics complete. |
+| Admission And Approval | Owner approved graphics qualification and T45 handoff. Keep S26 frozen presentation deferred. |
+| Original Owner Request | Smooth single-VP 1080p60 Glass on Win7 SP1 and Vista SP2, one joint delivery. |
+| Objective | Audit residency, ownership, invalidation, upload and readback bytes per flip, concurrent depth, CPU waits and fence timing. Remove proven redundancy and explain necessary synchronization. |
+| Non-goals | No general scheduler changes, dual VP, frozen edits, altered workloads or historic reruns. |
+| Reference Baseline | S17 release, S25 Shared changes and S28 through P71 including build handoff P25/P26 and rejected P70. |
+| Candidate Proposal | [Graphics qualification](../proposals/m2-glass.md) and [single VP](../proposals/m2-single-vp-performance.md). |
+| Files And ABI Surface | RunOS GPU, display, Machine, addon, diagnostics, tests and evidence. No new public ABI. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
+| Verification | Serial installed disk Overlays. One affected Windows qualification after code completion, RunOS integration only. Publish, verify, commit and check remote. |
+| Expected Markers | Hardware composition, pixels, cadence, input, complete redraw, idle, recovery, resource and fence ledger. |
+| Asset Needs | Authorized media, temp.ini, second physical GPU and distinct RTM evidence. |
+| Reporting Requirements | Per guest, build, driver and adapter timings, misses, limits, eight gates, code size and handoff. |
+| Stop Conditions | Lost ownership, temporary limit, guest error or five minutes without progress. |
+| Exit Criteria | Complete graphics and mandatory evidence. Keep single VP misses explicit for T45 correction and T46 review. |
+| Similar-Issue Sweep | CPU and DMA aliases, locks, depth, shutdown, faults, resets and ordered visibility. |
+
 ### M2 T44 S28 Composition cadence and long gaps
 
 | Field | Required record |
