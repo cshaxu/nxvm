@@ -71,7 +71,7 @@ function desktop() {
         const card = pc ? 'pc110/pc110-personaware-slave.img' : 'ob300/system10-aba-common.bin';
         const disk = pc ? 'pc110/pc110-personaware-master-derived.img' : 'ob300/ob300-c.img';
         const crc = pc ? '68a22286' : '302f07c5';
-        execFileSync(process.execPath, ['test/app-ob300/integration/desktop_probe.js',
+        execFileSync(process.execPath, ['test/integration/pc/desktop/desktop_probe.js',
             '--exe', host, '--dll', binary, '--ini', fixture, '--card', path.join(media, 'media-nxvm', card),
             '--disk', path.join(media, 'media-nxvm', disk), '--cmos', seed, '--native-probe', probe,
             '--complete-crc', crc, '--work', dir, '--seconds', '235', '--standard',
