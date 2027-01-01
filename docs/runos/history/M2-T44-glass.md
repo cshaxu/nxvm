@@ -6004,3 +6004,60 @@ Separate Vista list grouping from actual dependency stalls in S29.
 One connected display adapter reported by PnP, AMD Radeon 890M.
 Only the SP2 installed Vista disk is present. No second adapter
 or RTM pass inferred. Joint qualification remains pending.
+
+### S29 P4 - graphics transfer ledger
+
+Single VP SP2 gpu29v and SP1 gpu29w, development 1.18 Overlay,
+hardware Glass on the 890M. Same native 1080p60 overlapping windows,
+4560 moves per guest, central 60 s. Normal shutdown. Temporary
+markers count logical bytes, excluding padding and driver copies.
+The first offline decoder reused a variable name. Fixed and read
+the same files. No baseline rerun.
+
+| Measure | Win7 | Vista |
+| --- | ---: | ---: |
+| DWM frames / refreshes | 3599/3599 | 3599/3599 |
+| Flip requests / staging groups | 3469/17350 | 3431/17166 |
+| First issue to Flip median / p95 ms | 7.613/9.169 | 7.627/9.334 |
+| ROI changes per s | 57.75 | 56.98 |
+| Gap p95 / p99 / max ms | 18.292/33.734/66.375 | 18.592/34.188/216.150 |
+| Above 33.3 / 50 ms | 53/1 | 78/13 |
+| Process CPU s | 38.391 | 44.500 |
+| Source equality hits / lookup attempts | 28963/42098 | 36101/70711 |
+| Full / partial upload bytes | 1788460800/2457353304 | 571443752/867590984 |
+| Target seed bytes | 3945179072 | 2539508300 |
+| Colour staging bytes | 3855622412 | 3029993752 |
+| Upload / seed / staging MiB per Flip | 1.167/1.085/1.060 | 0.400/0.706/0.842 |
+| GPU inherited bytes | 220235360 | 175828 |
+| Second staging starts / maximum outstanding | 3707/2 | 4/2 |
+| Nonblocking query calls / wall ms | 28981/49.96 | 26118/51.01 |
+| Successful query return to Map marker total ms | 176.32 | 245.20 |
+| Flush call wall ms | 7208.26 | 6798.30 |
+| Staging request to Map median / p95 ms | 0.889/1.891 | 0.638/1.672 |
+
+Outstanding spans start before staging copy and end after ordered
+CPU publication. They can include already finished GPU work.
+One Vista group remained across the right boundary. No explicit
+blocking fence wait in this steady path. GetData uses DONOTFLUSH
+and Map uses DO_NOT_WAIT. Flush wall spans include driver work and
+scheduling. No estimate of GPU busy from these spans. Guest fence
+ACKs, individual draws and filter rows need not equal query count.
+
+Vista stacked 2070 two-filter and 3431 four-filter groups. All
+17864 inputs had row padding, bypassed shadow comparison and
+uploaded 490547568 bytes. They use distinct row destinations and
+share one ordered collection per group. The second-list decoder
+accepts draws only. Offset views of the preceding output require
+visible data. Earlier posted filter trials sub30v and filter28v
+lost cadence. Retain the existing visibility boundary. Target
+seeding remains necessary for blending and uncovered pixels.
+P2 contained forwarding never fired in these two desktop traces.
+
+In 3598 complete scan intervals per guest, 128/169 without Flip
+also lacked a first issue, 3/0 had one. This is not an input
+or final acceptance result. Preserve the gaps for T45. All 1901
+Win7 full uploads were 940800 bytes, each preceded since the prior
+upload by one or more inherited GPU regions. Forwarding drops
+the matching packed view shadow. Investigate isolating transient
+copies from that view without changing the cache limit or trusting
+guest addresses for content.
