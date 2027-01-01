@@ -4739,3 +4739,63 @@ single-owner WinMM linkage in the product and relevant tests,
 no guest policy or new wait loop and matching control checks.
 Production C and headers +10 lines, tests +1, three CMake lines
 updated. No frozen or installed disk change. S28 open.
+
+### S28 P47 Cold hardware submission
+
+Reused 37 archived stage captures with motion logs and enough
+paired z/Z markers. Inspect the gap from the previous Flush
+return to the next call start across the entire trace, including
+outside central sampling. No new guest run. Descriptive split at
+one second, no timeout or production policy. With rounded wall
+duration at least 300 ms, zero of 972567 shorter-gap pairs and
+115 of 402 longer-gap pairs. None of those 115 calls started
+inside the measured 60 s region. Archives include diagnostics
+and shared samples. Counts do not estimate occurrence rates
+across machines.
+
+Win7 pack44w and beat46w had 340 and 327 ms calls after 8.29
+and 15.40 seconds without a prior return respectively. Both
+readback boxes 430 by 305, before the observed early half rate.
+In beat46w 329.406 ms between scan starts spans the call.
+However clock45w had 89 Flips from -6 to -3 s with a longest
+28 ms call between -30 and -8 s. Conversely lite28w had a 343 ms
+call and 165 Flips in that three-second window. No deterministic
+half-rate trigger follows from the stall. Earlier S25 traces also
+show that most of the final issue delay can precede UMD Flush.
+
+Isolated x64 host diagnostic on the connected Radeon 890M.
+Hardware D3D11, BGRA 430 by 305, alternating clear colour,
+copy to staging, End event query, submit, confirm query then
+map and verify red. One sequence per API. No guest, DWM draw
+workload, texture comparison or shader compilation by the test.
+Use the notification event with
+[Flush1](https://learn.microsoft.com/en-us/windows/win32/api/d3d11_3/nf-d3d11_3-id3d11devicecontext3-flush1)
+and query polling after ordinary
+[Flush](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-flush).
+Both completed with all pixel checks and exit zero.
+
+| Idle requested ms | Flush1 call ms | Further event wait ms | Flush call ms |
+| --- | ---: | ---: | ---: |
+| 2500 | 334.842 | 2.957 | 331.445 |
+| 4300 | 331.525 | 3.292 | 333.420 |
+| 7400 | 325.483 | 2.896 | 326.141 |
+| 12500 | 330.325 | 2.935 | not sampled |
+| 17 after last gap | 0.685 | 0.191 | 1.069 |
+
+The issuing thread used at most 15.625 ms CPU during any of
+the long calls at coarse accounting precision. The API can
+return before or after GPU execution. Neither time inside the
+call nor the wait after return measures GPU busy time. Host
+submission alone suffices to reproduce the stall. No attribution
+to a specific power transition or a driver implementation.
+
+Preserve real completion notification. Do not send artificial
+work to keep the GPU awake. S25 P22 already showed the cost
+of dispatching every Flush on a worker. Consider isolating the
+first real submission after inactivity from VP and timer service,
+without changing steady submission or exposing unfinished pixels.
+The central motion deficit still needs independent work.
+
+Reviewed time boundaries, native API ownership, shutdown,
+sampling limits and distinction from product testing. No permanent
+production, test, dependency, driver or release change. S28 open.
