@@ -156,6 +156,27 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T45 S2 Exit handling and VP re-entry
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S1 disposition](../history/M2-T45-single-vp.md#s1-disposition) d804e48323. |
+| Admission And Approval | Owner approved one-VP execution efficiency within T45. |
+| Original Owner Request | Stable 60 Hz hardware Glass with overlapping windows on Win7 and Vista. |
+| Objective | Price scalar retirement, device work, register traffic, cancellation and native re-entry. Remove only measured redundant work. |
+| Non-goals | No SMP, clock changes, guest service policy, firmware edits, private guest assumptions or frozen changes. |
+| Reference Baseline | S1 P5 and P6. Keep the S29 release and previous failures. |
+| Candidate Proposal | [Single VP](../proposals/m2-single-vp-performance.md). |
+| Files And ABI Surface | WHP executor, Machine, RunOS board, existing fixtures and temporary instrumentation. Preserve public ABI. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
+| Verification | Measure real workloads by operation, use targeted Windows checks. One affected-scope qualification after implementation. |
+| Expected Markers | Exit counts, per-operation time, counter overlap, errors, true device effects, cadence and tails. |
+| Asset Needs | Approved Overlay disks, one VP and temp.ini staging. |
+| Reporting Requirements | P1 admission, diagnosis, justified changes by owner, timing and disposition. |
+| Stop Conditions | Lost ownership, unresolved semantics or invalid measurements. |
+| Exit Criteria | Quantify controllable cost and verify retained changes or document rejection. Preserve S3 continuation study. |
+| Similar-Issue Sweep | Scalar and string transfers, IRQ, DMA, debug, reset, cancellation, fault and both paging paths. |
+
 ### M2 T45 S1 Single-VP time attribution
 
 | Field | Required record |
