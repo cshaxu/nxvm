@@ -999,3 +999,44 @@ guest lifecycle checks, idle, native motion and input qualification.
 No retained technical delta, new API, branch, dependency, duplicated
 logic, hot path checks, test relaxation or release change. The
 candidate's wake risk outweighs its masked entry count reduction.
+
+## S7 P2 Movement completion versus repeated refresh observations
+
+P1 11613e383d. Re-read S1 priority45v and S5 followw and followv.
+No VM or control run. For indices 481 through 4079 subtract adjacent
+end markers after the DWM query and cycle sample. Convert shifted
+TSC using each full run's multimedia span. Unlike S5 move entry
+intervals these spans include the current SetWindowPos and exclude
+the previous one. Sleep includes descheduling and multiple calls.
+Refresh observations describe DWM counters, not host visibility.
+
+| Completion spans | S5 Win7 | S5 Vista | S1 Vista ETW |
+| --- | ---: | ---: | ---: |
+| Guest resolution | 1280 by 720 | 1280 by 720 | 1920 by 1080 |
+| Spans over 33.3 ms | 4 | 44 | 106 |
+| Aggregate ms | 189.03 | 2812.37 | 6059.33 |
+| SetWindowPos ms | 2.32 | 2078.55 | 4143.55 |
+| Sleep ms | 186.54 | 684.48 | 1649.78 |
+| Other ms | 0.16 | 49.34 | 266.00 |
+| Over half in SetWindowPos / Sleep | 0 / 4 | 39 / 2 | 89 / 10 |
+| Repeated refresh observations | 160 | 244 | 455 |
+| Median repeated span ms | 13.953 | 3.853 | 3.481 |
+| Repeats under half a 60 Hz period | 12 | 177 | 352 |
+| Repeats directly following calls over 30 ms | 0 | 79 | 171 |
+
+For the last row start at each slow move and count consecutive
+unchanged refresh observations until the counter changes. In the
+ETW capture 58 of 66 slow calls had such a suffix. Of the 171
+repeats, 170 completed in under half a period. In 48 calls a pending
+read overlapped more than half the mover's off-CPU Ready time.
+Those calls preceded 147 repeats. Reads need not be on the mover's
+behalf and the overlap does not prove that storage blocked it.
+
+The mover targets elapsed milliseconds since start, so late calls
+can be followed by several short intervals. Do not change the test
+or present duplicates to hide these bursts. The S5 Vista extreme
+at index 3139 spent 219.746 of 235.251 ms inside the call. The
+longest S5 Win7 span at 1130 spent 53.647 of 54.176 ms in Sleep.
+Win7 repeats are typically much closer to a full period. Continue
+separating application timing, scheduling and presentation. Neither
+the ETW probe nor scaled desktop samples replace native acceptance.
