@@ -28,8 +28,8 @@ assert.deepEqual(receiverFiles(), [...roster].sort());
 assert.deepEqual(selected(['assets/nxvm.ini', 'assets/runos/data', 'src/app-nes/a.c']),
     selected(['src/app-nes/a.c']));
 assert.deepEqual(selected(['src/app-5160/CMakeLists.txt']), selected(['src/app-5160/main.c']));
-assert.deepEqual(selected(['test/app-ob300/integration/desktop_probe.js']),
-    selected(['test/app-ob300/integration/desktop_native.c']));
+assert.deepEqual(selected(['test/integration/pc/desktop/desktop_probe.js']),
+    selected(['test/integration/pc/desktop/desktop_native.c']));
 const whp = ['src/x86-core-whp/executor.c', 'test/x86-core-whp/store_smoke.c'];
 assert.deepEqual(selected(['src/exe-nxvm/main.c']), roster);
 assert.deepEqual(selected(['src/app-nes/product/main.c']), ['assets/nes64.dll', 'assets/nes32.dll']);

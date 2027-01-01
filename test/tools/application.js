@@ -52,8 +52,10 @@ assert.deepEqual(new Set(outward(['ibmpc-machine']).filter(a => apps.includes(a)
 assert(outward(['ibmpc-hardware']).includes('runos'));
 assert.deepEqual(new Set(outward(['lib']).filter(a => apps.includes(a))), new Set(apps));
 assert.deepEqual(affected(['src/app-nes/a.c', 'tools/shared/entry.js']), []);
-assert.deepEqual(new Set(affected(['test/app-ob300/integration/desktop_native.c'])),
+assert.deepEqual(new Set(affected(['test/integration/pc/desktop/desktop_native.c'])),
     new Set(['myob300', 'mypc110']));
+assert.deepEqual(new Set(affected(['test/integration/pc/diagnostic/nxvm_deployed_boot_probe.c'])),
+    new Set(['nxvm', 'my5160', 'my5170']));
 
 const { receivers, ownerTrees, preflightProofs } = require('../../tools/shared/qualification.js');
 const { ab, cd } = require('../../tools/shared/owners.js');

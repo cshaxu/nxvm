@@ -11,13 +11,9 @@ const split = value => value.split('\0').filter(Boolean);
 // The build and delivery tools own the install matrix. Neither executable
 // links this inventory. Include newly admitted files before first publication.
 function receiverFiles() {
-    const { outward } = require('./layers.js');
-    const hardware = outward(['x86-core-whp']);
-    return ['assets/nxvm32.exe', 'assets/nxvm64.exe', ...[...apps].flatMap(app => [
-        ...(['nxvm', 'mynes', 'myraidenii'].includes(app) ? ['32'] : []),
-        ...(app === 'runos' ? [] : ['64']),
-        ...(hardware.includes(app) ? ['whp'] : [])
-    ].map(suffix => 'assets/' + imageStem(app) + suffix + '.dll'))].sort();
+    const { products } = require('../../cmake/Products.json');
+    return ['assets/nxvm32.exe', 'assets/nxvm64.exe', ...[...apps].flatMap(app =>
+        products[app].variants.map(suffix => 'assets/' + imageStem(app) + suffix + '.dll'))].sort();
 }
 
 const byImage = new Map([...apps].map(app => [imageStem(app), app]));
@@ -90,7 +86,7 @@ function impact(base, delivery, from, requested) {
             if (hashes[index] !== trees[dir]) throw new Error('Changed frozen tree: ' + dir);
     }
     if (delivery && baseProof.reliable && inputs.length && layers.length &&
-        inputs.every(f => /^test\/app-[^/]+\//.test(f))) scope.testOnly = true;
+        inputs.every(f => /^test\/(app-[^/]+|integration\/pc\/(desktop|diagnostic))\//.test(f))) scope.testOnly = true;
     if (delivery && !requested && !from && baseProof.reliable && !inputs.length &&
         changed.some(f => f.startsWith('assets/')) && !images.length) scope.assetsOnly = true;
     const excluded = all.filter(f => scope.testOnly || !outputs.includes(f));

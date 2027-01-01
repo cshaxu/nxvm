@@ -3,19 +3,13 @@
 // Product-level consumption includes test support. Soft and WHP are peers.
 // Test-only edges (notably the PC110 desktop probe) never propagate back
 // through the package graph.
-const consumers = {
-    lib: ['kvm', 'x86-core-base', 'ibmpc-machine', 'mynes', 'myraidenii'],
-    kvm: ['emulator', 'ibmpc-hardware'],
-    emulator: ['ibmpc-machine', 'x86-debug', 'mynes', 'myraidenii'],
-    'x86-debug': ['ibmpc-product', 'ibmpc-machine'],
-    'ibmpc-product': ['ibmpc-machine', 'runos'],
-    'x86-core-base': ['x86-core-soft', 'x86-core-whp'],
-    'x86-core-soft': ['ibmpc-hardware', 'myraidenii'],
-    'x86-core-whp': ['nxvm', 'myob300', 'mypc110', 'runos'],
-    'ibmpc-hardware': ['ibmpc-machine', 'runos'],
-    'ibmpc-machine': ['nxvm', 'my5160', 'my5170', 'myob300', 'mypc110']
-};
-const apps = new Set(Object.values(consumers).flat().filter(k => !Object.hasOwn(consumers, k)));
+const catalog = require('../../cmake/Products.json');
+const apps = new Set(Object.keys(catalog.products));
+const consumers = Object.fromEntries([...catalog.ab, ...catalog.cd].map(id => [id, []]));
+for (const [consumer, providers] of Object.entries(catalog.uses))
+    for (const provider of providers) consumers[provider].push(consumer);
+for (const [app, { uses }] of Object.entries(catalog.products))
+    for (const provider of uses) consumers[provider].push(app);
 
 // Profiles and ownership records retain their independent product IDs.
 const imageStem = app => app === 'nxvm' ? 'default' : app.replace(/^my/, '');
@@ -47,11 +41,11 @@ function roots(files) {
     for (const file of files) {
         const path = file.split('/');
         if (path[0] === 'docs' || path[0] === 'assets') continue;
-        // The desktop reader and its JS driver serve both portable machines.
-        if (/^test\/app-ob300\/integration\/desktop_(native\.c|probe\.js)$/.test(file))
-            owners.add('mypc110');
-        if (/^test\/app-default\/diagnostic\/product\//.test(file))
-            for (const pc of ['my5160', 'my5170']) owners.add(pc);
+        const fixtures = catalog.fixtures[path.slice(0, 4).join('/')];
+        if (fixtures) {
+            for (const app of fixtures) owners.add(app);
+            continue;
+        }
         if (['src', 'test'].includes(path[0])) {
             if (Object.hasOwn(consumers, path[1])) owners.add(path[1]);
             else if (byComponent.has(path[1])) owners.add(backend(path[1]));
@@ -77,13 +71,7 @@ function selection(owners) {
 
 // An optional implementation participates in the package tests and only
 // reaches products that bind it. Unknown paths retain normal propagation.
-const hardware = [
-    [/^(board-base|chips\/hdc)\/ata_dma\.c$/, ['runos']],
-    [/^(board-xt\/|chips\/(xtkeyboard|ppi8255)\/|board-base\/xt_binding(_interface)?\.[ch]$)/, ['my5160']],
-    [/^(board-base|chips\/hdc)\/xebec\.c$/, ['my5160']],
-    [/^(board-base|chips\/hdc)\/wd1003\.c$/, ['my5170']],
-    [/^chips\/video\/cga\.c$/, ['my5160', 'my5170', 'nxvm']]
-];
+const hardware = catalog.hardware.map(([pattern, targets]) => [new RegExp(pattern), targets]);
 
 function changes(files) {
     const paths = files.filter(file => !file.startsWith('docs/') && !file.startsWith('assets/') &&
