@@ -10,7 +10,7 @@ exclusion before closing each applicable guest and transition.
 
 | Stage | Guests and transition | Evidence and owner |
 | --- | --- | --- |
-| 1 Time | Win7 SP1 and Vista SP2 motion to visible change | S28 P71 and S29. RunOS correlate waits and motion |
+| 1 Time | Win7 SP1 and Vista SP2 motion to visible change | S1 P2-P6 measured. WHP owns exit timing next |
 | 2 Exits | All four, active work to re-entry | WHP and Machine measure per operation |
 | 3 Continuation | All four, PIO and MMIO to resume | WHP compare useful steps and native cost |
 | 4 Clocks | All four, boot, busy, idle, pause and resume | Board and WHP reconcile drift and deadlines |
@@ -203,3 +203,52 @@ Gap p95/p99/max 32.964/65.936/200.769 ms. 145 above 33.3 and
 55 above 50 ms. Process CPU 60.469 s. Profile interrupts and trace
 writes included. No acceptance or throughput claim. Normal S5 and
 process exit zero. No change to the installed image.
+
+## S1 disposition
+
+P6 reconciles T44 boot68w and boot68v only. Select consecutive
+counter endpoints wholly inside the central host minute and use
+guest TSC aligned to those endpoints for move entry and return.
+No mixing with P5 ETW or the S29 release. Single VP 1080p Glass.
+
+| ms unless marked | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Endpoint span | 59964.28 | 59965.78 |
+| Inside RunVP calls | 35286.83 | 36423.69 |
+| Outside calls by subtraction | 24677.45 | 23542.09 |
+| VP runtime within calls | 11044.26 | 14283.38 |
+| Of which hypervisor | 3911.54 | 5356.12 |
+| Call wall without VP runtime | 24242.57 | 22140.31 |
+| Machine thread CPU, coarse and overlapping | 37500 | 35687.5 |
+| Native calls / PM reads | 316866 / 23 | 684171 / 383005 |
+| Flip gaps in 3599 complete scan intervals | 119 | 118 |
+| No first issue in those gaps | 110 | 114 |
+| Of those overlapping a move above 30 ms | 0 | 26 |
+| Longest consecutive gap count | 1 | 13 |
+| Visible changes per second | 57.88 | 57.88 |
+| Visible gap p95 / p99 / max | 18.814 / 33.708 / 51.016 | 18.605 / 34.073 / 234.475 |
+
+Use half-open scan intervals. Exclude initial ROI sample. No VP
+runtime delta exceeded its call wall delta. Host work, driver waits
+and scheduling remain mixed inside the residuals. P71 timer drain
+did not overlap any of its 107 Win7 gaps above 33.3 ms. Preserve
+the lifetime barrier. P2 shows the release sampler did not stall
+for a whole refresh in the worst gaps. P5 shows the Vista mover
+usually left the CPU Ready during slow calls. No thread scheduling
+inference from a missing issue alone.
+
+Vista nine complete slow moves totalled 535.39 ms. Thirteen whole
+counter bins covered 326.36 ms. In the longest move at 27162.947
+to 27355.477 ms, seven interior bins cover 175.71 ms. Of 12643
+calls, 12006 returned a PM read, with no HLT. Call wall 132.69 ms,
+VP runtime 75.90 including hypervisor 44.78, 56.79 residual inside
+and 43.02 outside. Even removing all outside work would leave a
+substantial stall. The counts cannot price a single read. T44 P35
+already measured only 115.56 ms of disk service in 2209 ms of slow
+calls in its different trace. Do not delay completion.
+
+S1 attribution delivered. S2 first isolate repeated port retirement,
+register transfer and native re-entry from necessary VP execution.
+Treat Win7 separately. Its missing issues require clock and wake
+analysis even if Vista port overhead falls. Keep all proposal
+targets open. No production changes, release or new control run.
