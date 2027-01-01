@@ -1,3 +1,4 @@
+set(host_sources backend/setup/session_ini.c)
 set(test_layers lib kvm x86-core-base x86-core-soft ibmpc-hardware emulator x86-debug ibmpc-machine ibmpc-product)
 set(test_backend backend)
 set(test_backend_links ibmpc-machine-backend ibmpc-product)

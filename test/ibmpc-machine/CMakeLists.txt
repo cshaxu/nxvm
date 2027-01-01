@@ -80,8 +80,6 @@ foreach(target IN LISTS IBMPC_MACHINE_CASES)
 endforeach()
 add_custom_target(shared-ibmpc-machine-tests DEPENDS ${IBMPC_MACHINE_CASES} ${SHARED_IBMPC_MACHINE_TEST_TARGETS})
 
-# Host harnesses launch Windows products or select the binding.
-set(host_sources backend/setup/session_ini.c)
 add_test(NAME ibmpc-machine.test-ownership COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" "-DTEST_LAYER=ibmpc-machine"
     "-DTEST_HOST_SOURCES=${host_sources}"
