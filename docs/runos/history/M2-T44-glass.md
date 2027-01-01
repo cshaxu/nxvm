@@ -4492,3 +4492,38 @@ Reviewed deadline ownership and lifetime, one private selector,
 no duplicate scheduler, new state, thread, API or clock rule.
 Production +13/-3, tests +5 lines. No disk changes or release.
 Retain the timing improvement. S28 and S29 remain open.
+
+### S28 P42 Retain the earlier host wake
+
+Vista SP2 arm42v. Isolated diagnostic on f5fbd3f73d. After
+P40, test the separate outer timer. Where the running VP got
+more budget than the host delay, arm to that device budget
+subject to the existing display, key, viewport and pointer
+deadlines. Preserve the normal WHP cap, DMA writes, halted
+waits and render protection. The generator rejected an ambiguous
+call site before compilation. Restricted it to running slices
+and verified both sites. Both WDK builds and host build passed.
+
+One VP, Overlay, native 1080p 60 Hz hardware Glass, overlapping
+motion, both 1.17 components confirmed. 4560 moves, no timing
+errors, normal shutdown. Central 60 s at 120 Hz sampling.
+3599 frames and refreshes, 3381 Flips, 3375 changed samples,
+56.25/s. Gap p50/p95/p99/max 16.695/31.695/48.698/215.204 ms,
+111 above 33.3 and 20 above 50 ms. Issue to Flip 7.371/9.105
+ms p50/p95, CPU 52.016 seconds, QPC error -0.000003 percent.
+
+60312 later arms, median extension 385 us across 60311 paired
+turns. Versus budget40v, timer callbacks fell 28209 to 17924
+but periodic flag merges grew 63 to 355. Periodic C reads
+61379 to 61083. Maximum gap between those reads 3.640 to
+5.118 ms. Capture boundaries need not coincide with RTC edges.
+Scan interval p99 17.387 ms. Eight complete counter intervals
+inside the longest visible gap included 11677 PM reads and
+386 IDE exits. No change in region updates/s and worse clock
+delivery. The service budget and host wake serve distinct
+purposes. Reject the change without a second guest run.
+
+Reviewed separate wake ownership, existing guard conditions,
+timing and sample bounds. No retained production or test lines,
+ABI, dependency, release or installed disk change. Keep P40.
+S28 open.
