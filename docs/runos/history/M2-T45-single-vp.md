@@ -398,3 +398,39 @@ S8 retains current-build lifecycle checks on all four. S2 found no
 safe redundant retirement, deadline or cancellation operation to
 remove. No production, ABI, release, frozen or persistent media
 changes. Temporary markers excluded from product builds.
+
+## S3 P2 Terminal search
+
+After P1 28cde3e7ac, temporary per-attempt QPC around store_next.
+Win7 SP1 single VP, 1080p overlapping Glass, isolated Overlay, clean
+exit. The bounded trace filled 80.150 s after host sampling began.
+It starts 159.498 s before that point and includes the full minute.
+No shutdown inference. Count by originating native RIP and port.
+A continued transfer can use a different port. Failed probes return
+to hardware at the committed cursor.
+
+| Attempt | Count | Wall ms |
+| --- | ---: | ---: |
+| First completed | 44418 | 1425.87 |
+| Later completed | 92125 | 131.11 |
+| First uncompleted | 67 | 5.28 |
+| Later uncompleted | 40774 | 808.09 |
+
+Origin 83a1911b on port 70h accounts for 42041 first completions
+and 83768 subsequent ones. All 40211 observed probes after the third
+success stopped with eight charged steps and two walks, 789.63 ms
+including 14.06 ms across 88 calls longer than 100 us. No fourth
+transfer succeeded there. This does not establish a fixed transfer
+limit or prove why the existing accumulator hint missed.
+
+7187 host samples, 3417 changes, 56.95/s. Intervals p95/p99/max
+22.680/34.193/67.202 ms, 97 above 33.3 and nine above 50 ms.
+Process CPU 44.438 s. Central movement frame and refresh increments
+3609 each, 3426 distinct frame samples. Diagnostic only.
+
+Ledger stage 3. Shared x86-core-whp and its store tests serve RunOS
+through app-runos. Extend existing protected scalar suffix pricing
+to a failed search at the best committed prefix. No guest IP, port,
+opcode or length special case. Keep cheap stops, retry, credit, IRQ,
+translation and completed device effects. Check PIO and MMIO paths,
+both paging modes and real-mode exclusions.
