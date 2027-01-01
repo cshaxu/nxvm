@@ -16,7 +16,7 @@ exclusion before closing each applicable guest and transition.
 | 4 Clocks | All four, boot, busy, idle, pause and resume | S4 P2 and P10. S5 owns IRQ delivery, S8 retains QPF checks |
 | 5 IRQ | PIC and APIC guests, pending to service and reset | S5 P2 through P5 measured. S8 retains reset failures |
 | 6 Halt | All four, quiet desktop to control input | S6 P2-P3. S7 owns background attribution, S8 all four lifecycles |
-| 7 Stalls | Vista SP2 overlap, resize and background activity | RunOS identify long gaps including S29 300.792 ms |
+| 7 Stalls | Vista SP2 overlap, resize and background activity | S1 and S7 P2-P7 bound delays. S29 300.792 ms thread identity unresolved |
 | 8 Qualification | Win2000, XP, Vista SP2, Win7 SP1 cold start through shutdown | Product acceptance and T46 handoff |
 
 ## S1 P2 Release tail attribution
@@ -1308,3 +1308,52 @@ before the next useful drawing opportunity. It does not establish
 DWM internals, physical presentation or that delaying VSync would
 help. Do not shift scan deadlines, replay interrupts or adjust
 the mover. Keep Vista scheduling and native acceptance open.
+
+## S7 P7 Timer dispatch and disposition
+
+P6 ac10d1f2bb. Reused the 38807 selected native Win7 arm
+durations in recorded order. A dual observer C fixture armed a
+manual-reset high-resolution one-shot with timeBeginPeriod(1).
+Register a thread pool wait after arming and wait directly on the
+same signal on the owner thread. Record both observations against
+QPC, synchronize callback completion and drain before reuse. The
+production synchronization timer has one consumer. These probes
+measure observer arrival, not exact expiry, and have no guest load.
+The direct observer also has to be scheduled.
+
+Using CreateThreadpoolWait the median lateness for the direct
+and callback observations was 365.9 and 368.1 us. The callback
+arrived first 14127 times. Of 139 callbacks over 1 ms late, 80
+also had direct lateness over 1 ms. Another three had only the
+direct observation over 1 ms late. Neither delay belongs wholly
+to callback dispatch.
+
+Evaluated [registration on the waiting thread](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-registerwaitforsingleobject)
+with one-shot registration and [synchronous unregister](https://learn.microsoft.com/en-us/windows/win32/api/threadpoollegacyapiset/nf-threadpoollegacyapiset-unregisterwaitex)
+in a second isolated fixture. No change to product or guest.
+Direct and callback median lateness 374.2 and 378.7 us, callback
+p99 823.3 us, worst 23.319 ms. 105 callbacks over 1 ms late,
+33 also late directly. Per-arm registration median 6.2 us.
+Later observation through owner wake and unregister median 16 us.
+These two spans total 1049.93 ms, not a measure of unregister
+alone. Reject this approach before VM testing. It requires fresh
+per-arm registration and still exhibited delayed dispatch.
+Both private desktop fixtures exited zero. No historical VM run.
+
+S7 attribution covers P2 5ec41c7b90 through P6. P3 d4061401bc
+retains the sampling interruption and rejects occluded fields.
+P4 3ffcf6a3fc and P5 a32280a59d bound opportunities before GPU
+work. The S1 scheduler trace proves runnable delay in its own
+Vista calls. The original 300.792 ms release gap lacks a thread
+trace and cannot be assigned to one service. Retain it. No
+change to CPU policy, interrupts, scheduling, driver, workload,
+shared code or published binaries. Qualification remains open.
+One monitor reports 1920 by 1080 at 60 Hz, ambient 1280 by 720.
+No DPI override. S8 retains four lifecycles, reset failures,
+native motion, input, redraw, idle CPU and timing proof.
+
+Verified the compressed temporary evidence under t45-s7-3ffcf6a3fc.
+The standalone diagnostic directory was not a managed CTest
+slot. After process exit and inventory verification moved it out
+of current to the temporary root for the scoped cleanup owner.
+Preview and removal matched 165 files and 65002035 bytes.
