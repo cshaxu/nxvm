@@ -1302,6 +1302,41 @@ static void x86_core_whp_test_prefix(x86_core_base_machine_memory_map *map, lib_
     lib_memory_set(ram + 0x201u, 0, 275u);
 }
 
+static void x86_core_whp_test_failed_suffix(x86_core_base_machine_memory_map *map, lib_u8 *ram,
+    const x86_core_base_port_bus *bus, WHV_RUN_VP_EXIT_CONTEXT *event)
+{
+    x86_core_whp_store s = {.bus = bus};
+    x86_core_whp_test_transfers = x86_core_whp_test_completions = 0u;
+    ram[0x201u] = ram[0x202u] = 0xecu;
+    lib_memory_set(ram + 0x203u, 0x90, 80u);
+    ram[0x253u] = 0xf4u;
+    /* Changing EAX defeats the exact terminal match. The costly search
+     * leaves the cursor intact until the next retry discovers a new IN. */
+    for (lib_u32 pass = 0; pass < 33u; ++pass) {
+        x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x201u;
+        x86_core_whp_test_registers[0].Reg64 = pass << 8u;
+        x86_core_whp_store_observe(&s, event);
+        lib_test_assert(x86_core_whp_test_next(&s, map) && x86_core_whp_test_next(&s, map));
+        lib_test_assert(s.remaining);
+        const lib_u32 steps = s.steps;
+        lib_test_assert(x86_core_whp_test_next(&s, map) == (pass == 32u));
+        lib_test_assert((s.steps == steps) == (pass > 0u && pass < 32u));
+        lib_test_assert(x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == (pass == 32u ? 0x254u : 0x203u));
+        ram[0x253u] = 0xecu;
+    }
+    lib_test_assert(x86_core_whp_test_transfers == 67u && x86_core_whp_test_completions == 67u);
+    /* One IN cannot pay for this search. Keep the whole-grant backoff. */
+    s = (x86_core_whp_store){.bus = bus};
+    lib_memory_set(ram + 0x202u, 0x90, 112u);
+    ram[0x272u] = 0xf4u;
+    x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x201u;
+    x86_core_whp_store_observe(&s, event);
+    lib_test_assert(x86_core_whp_test_next(&s, map) && !x86_core_whp_test_next(&s, map));
+    lib_test_assert(!s.origin[s.site].cooldown && s.origin[s.site].delay == 1u);
+    lib_test_assert(x86_core_whp_test_transfers == 68u && x86_core_whp_test_completions == 68u);
+    lib_memory_set(ram + 0x201u, 0, 114u);
+}
+
 static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map, lib_u8 *ram, lib_bool real)
 {
     const x86_core_base_port_bus bus = {x86_core_whp_test_input, x86_core_whp_test_complete};
@@ -1450,6 +1485,7 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
     event.VpContext.Rip = 0x200u;
     x86_core_whp_test_transfers = x86_core_whp_test_completions = 0u;
     x86_core_whp_test_prefix(map, ram, &bus, &event);
+    x86_core_whp_test_failed_suffix(map, ram, &bus, &event);
 }
 
 static void x86_core_whp_test_pae(x86_core_base_machine_memory_map *map, lib_u32 *ram)

@@ -1347,19 +1347,21 @@ static lib_u32 x86_core_whp_work(const x86_core_whp_store *s)
     return s->steps + X86_CORE_WHP_WALK_STEPS * s->walks;
 }
 
-static void x86_core_whp_price_prefix(x86_core_whp_store *s, lib_u32 done)
+static void x86_core_whp_price_prefix(x86_core_whp_store *s, lib_u32 done, lib_bool completed)
 {
     const lib_u32 budget = done * X86_CORE_WHP_EXIT_STEPS;
     const lib_u32 work = x86_core_whp_work(s);
     const lib_u32 left = X86_CORE_WHP_STORE_LIMIT - done;
     x86_core_whp_origin *origin = &s->origin[s->site];
+    /* A failed probe must not rescue a losing grant from backoff. */
+    if (!completed && (!s->credit || left != s->best_remaining || work > budget)) return;
     if (work + s->credit <= budget) {
         s->credit = budget - work;
         s->best_ip = s->committed[X86_CORE_WHP_IP].Reg32;
         s->best_remaining = left;
     }
-    /* Only a completed suffix can teach a cut. Allow one walk of
-     * slack and withdraw the hint if more transfers repay the cost. */
+    /* A search that ends without a transfer spends work but earns no
+     * new budget. Allow one walk of slack and retire repaid cuts. */
     if (s->credit && work + s->credit > budget + X86_CORE_WHP_WALK_STEPS) {
         origin->costly_ip = s->best_ip;
         origin->costly_remaining = (lib_u16)s->best_remaining;
@@ -1454,7 +1456,7 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
         x86_core_whp_scalar_transfer(store, partition, map, devices, owner, completed) :
         x86_core_whp_store_transfer(store, map, devices, owner, completed);
     if (status != LIB_STATUS_OK) return status;
-    if (price && *completed) x86_core_whp_price_prefix(store, done + 1u);
+    if (price) x86_core_whp_price_prefix(store, done + (*completed ? 1u : 0u), *completed);
     if (!*completed) {
         if (price) x86_core_whp_price_grant(store, done);
         if (store->real_dx && !done) origin->delay = 3u;
