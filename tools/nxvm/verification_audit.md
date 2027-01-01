@@ -326,19 +326,15 @@ CMake reader normalizes or skips them. Use the original registered
 checker to resolve any disagreement.
 
 The full command then starts one CMake process with a 120 s diagnostic
-timeout. It calls four ownership, two Types, two corpus, four CPU and
-one Machine script in separate function scopes. NXVM host exceptions
-come from the current literal host_sources declaration. A changed
-registration shape requires review. Each begin marker must match its
+timeout. After eight manifests it checks five ownership scopes, three corpus roots and
+two CPU boundaries. The Machine test policy supplies the same host sources
+to registration and preflight. Each begin marker must match its
 completion. The report records the command, status, duration, check
 names and stdout digest. There is no parallel execution, negative
 fixture replay, build graph edit, product change or release credit.
 
-Run `node tools/nxvm/verification_preflight_test.js` after reader
-changes. It checks read counts and malformed or missing inputs in memory.
-After registration changes compare the 13 labels and diagnostics with
-independent script invocations and review the six manifest roots again.
-The selection is fixed to the P4 study. It cannot detect new registrations
+Compare changed registrations against the independent script invocations.
+The diagnostic selection is fixed. It cannot detect new registrations
 or prove equality across working directories, tools or environments.
 
 On 2026-12-15 at c228442a6 plus this tooling, the six original CMake
