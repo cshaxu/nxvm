@@ -189,9 +189,10 @@ T44 closed with [S29 graphics qualification](../history/M2-T44-glass.md#s29-disp
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 Carry the recorded timing misses into single-VP work and combined acceptance.
 
-1. [Single-vCPU execution, clocks and scheduling](../proposals/m2-single-vp-performance.md).
-2. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-3. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
+T45 active. See the [S1 ledger](../history/M2-T45-single-vp.md) and [Single-vCPU execution, clocks and scheduling](../proposals/m2-single-vp-performance.md).
+
+1. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+2. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 

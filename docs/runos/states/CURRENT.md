@@ -156,7 +156,26 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
-No active numeric task. T44 [closed after S29](../history/M2-T44-glass.md#s29-disposition) through 03e73fb599. Single-VP work is next.
+### M2 T45 S1 Single-VP time attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after [T44 S29](../history/M2-T44-glass.md#s29-disposition) d292996e3d. |
+| Admission And Approval | Owner approved single-VP investigation immediately after graphics delivery. |
+| Original Owner Request | Smooth native 1080p60 overlapping Glass on one VP. Preserve existing gains. |
+| Objective | Separate guest work and waits, VP calls, host scheduling, device service and presentation. Find the first missing deadline with matching timestamps. |
+| Non-goals | No SMP, frozen changes, guest policy edits, new baseline reruns or artificial timing. |
+| Reference Baseline | T44 S28 P68-P71 and S29 diagnostic and release samples. |
+| Candidate Proposal | [Single VP](../proposals/m2-single-vp-performance.md) and [measurement ledger](../history/M2-T45-single-vp.md). |
+| Files And ABI Surface | RunOS history, diagnostics and temporary probes. No production ABI change in S1. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
+| Verification | Reconcile saved samples before targeted serial Windows Overlay measurements. Qualify affected Windows products once after implementation. |
+| Expected Markers | Per-guest CPU, wait, presentation and late interval counts with uncertainty. |
+| Asset Needs | Authorized installed disks and temp.ini staging. Keep measurements separate by OS and release. |
+| Reporting Requirements | P1 admission, P2 attribution and subsequent evidence as needed. Record misses and owner before advancing. |
+| Stop Conditions | Lost ownership, conflicting VM access, lost timing evidence or guest failure. |
+| Exit Criteria | Reconciled intervals with unknowns bounded and follow-up selected from measured costs. |
+| Similar-Issue Sweep | Both HAL paths, startup, idle, motion, input, mode change and resume. |
 
 ### M2 T44 S29 Graphics audit and joint qualification
 

@@ -116,8 +116,8 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 10. T41 [WDDM display and recovery](../proposals/m2-wddm.md). Preserve [offline Setup](../etc/display-firmware.md#vista-and-windows-7), NT5 rollback, dynamic resize and power transitions.
 11. T42 [Direct3D 9Ex runtime](../proposals/m2-9ex.md) on Vista SP2 and Win7 SP1 x86. Resolve the probe heap failure and prove actual HAL creation, draw, readback and present.
 12. T43 [Desktop rendering and shared resources](../proposals/m2-composition.md). Verify the DWM shader, state and sharing requirements through the same queue.
-13. T44 [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md). Verify both desktops, frame tails, input, resize and device loss across host GPUs in one qualification.
-14. T45 [Single-vCPU execution, clocks and scheduling](../proposals/m2-single-vp-performance.md). Admit after T44 closes. Reduce execution cost, scheduling tails and idle CPU on one VP.
+13. T44 [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md). Verify both desktops, frame tails, input, resize and device loss on the tested adapter.
+14. T45 [Single-vCPU execution, clocks and scheduling](../proposals/m2-single-vp-performance.md). Active after T44 S29. Reduce execution cost, scheduling tails and idle CPU on one VP.
 15. T46 [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md). Reconcile the single-VP evidence and outstanding limits.
 16. T47 [Optional dual vCPU](../proposals/m2-dual-vcpu.md). Keep at the queue tail.
 
