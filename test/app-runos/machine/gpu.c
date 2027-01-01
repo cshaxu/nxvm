@@ -1988,6 +1988,20 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
     app_runos_test_machine_gpu_finish(engine, before + 4);
     lib_test_assert(pixels[7] == 0xffffffu);
 
+    /* Cache a packed input, then forward newer GPU pixels from the
+     * same address. A later CPU write must still refresh the old view. */
+    app_runos_test_machine_gpu_sample(control, 4, 16, 0.375f);
+    control->render.offset = 64;
+    control->render.pitch = 16;
+    control->render.operand = 0;
+    const app_runos_board_render packed = control->render;
+    pixels[5] = 0xff221199u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, control->completed + 1);
+    lib_test_assert(pixels[22] == pixels[5]);
+    const lib_u8 *shadow = engine->gpu.input[0].pixels;
+    lib_test_assert(shadow);
+
     /* A posted sampler needs the first DMA's white texel before Map.
      * Outside a clipped first pass it must see untouched guest pixels. */
     for (unsigned variant = 0; variant < 5; ++variant) {
@@ -2041,6 +2055,15 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
         app_runos_test_machine_gpu_finish(engine, serial + 2);
         lib_test_assert(pixels[5] == (clipped ? 0xff1264adu : 0xffffffffu));
         lib_test_assert(pixels[22] == (variant == 3 ? 0xff3796bdu : pixels[5]));
+        if (!variant) {
+            lib_test_assert(engine->gpu.recent[0].pixels == shadow);
+            app_runos_test_machine_gpu_sample(control, 4, 16, 0.375f);
+            control->render = packed;
+            pixels[5] = 0xff115533u;
+            app_runos_test_machine_gpu_submit(engine);
+            app_runos_test_machine_gpu_finish(engine, serial + 3);
+            lib_test_assert(engine->gpu.input[0].pixels == shadow && pixels[22] == pixels[5]);
+        }
     }
     /* Two padded L8 rows end at byte 64 or cross the pending target.
      * The latter must wait even though its first row is disjoint. */

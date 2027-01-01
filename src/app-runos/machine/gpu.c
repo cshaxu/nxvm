@@ -731,7 +731,7 @@ static lib_bool app_runos_machine_find_input(app_runos_machine_gpu *gpu,
 }
 
 static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsigned unit,
-    const app_runos_board_texture *tex)
+    const app_runos_board_texture *tex, lib_bool forwarding)
 {
     /* Native XRGB sampling supplies opaque alpha. Only L8 needs a shader swizzle. */
     static const DXGI_FORMAT formats[][2] = {
@@ -749,7 +749,9 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     const UINT autogen = (tex->address_v & APP_RUNOS_BOARD_AUTOGEN) != 0;
     const lib_u32 key = (tex->xrgb << 2) | (autogen << 1) | srgb;
     const lib_bool cache = !unit && app_runos_machine_retain_view(tex->width, tex->height, tex->xrgb);
-    const lib_u32 offset = cache && tex->pitch == app_runos_board_level_pitch(tex->width, tex->xrgb)
+    /* Forwarded pixels and padded rows share the transient layout.
+     * Neither may overwrite a packed view with a valid CPU shadow. */
+    const lib_u32 offset = cache && !forwarding && tex->pitch == app_runos_board_level_pitch(tex->width, tex->xrgb)
         ? tex->offset : LIB_UINT32_MAX;
     /* Alternating equal-sized surfaces need separate shadows. Offset
      * selects a candidate only. Pixel comparison still proves reuse. */
@@ -996,8 +998,6 @@ static void app_runos_machine_forward_pixels(app_runos_machine_gpu *gpu,
     ID3D11ShaderResourceView_GetResource(input->view, &source);
     app_runos_machine_inherit(gpu, source, binding->pending, base, requested);
     ID3D11Resource_Release(source);
-    lib_release(input->pixels);
-    input->pixels = LIB_NULL;
 }
 
 static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_runos_board_control *control,
@@ -1012,7 +1012,9 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
             continue;
         }
         const app_runos_board_texture tex = app_runos_machine_texture(control, i);
-        HRESULT hr = app_runos_machine_texture_view(gpu, i, &tex);
+        const lib_bool bound = !i && resident->texture.width &&
+            !lib_memory_compare(&resident->texture, &tex, sizeof(tex));
+        HRESULT hr = app_runos_machine_texture_view(gpu, i, &tex, bound && resident->pending);
         if (FAILED(hr)) return hr;
         ID3D11Resource *source;
         const unsigned bank = app_runos_board_sample_depth(tex.xrgb) ? 2 : (app_runos_board_sample_cube(tex.xrgb) ? 1 : 0);
@@ -1020,7 +1022,7 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
         /* Slot zero survives intervening untextured draws. This proof is
          * local to one VP-stopped submission with no intervening DMA. */
         if (!i) {
-            if (resident->texture.width && !lib_memory_compare(&resident->texture, &tex, sizeof(tex))) {
+            if (bound) {
                 if (resident->pending) app_runos_machine_forward_pixels(gpu, resident, base, area);
                 continue;
             }

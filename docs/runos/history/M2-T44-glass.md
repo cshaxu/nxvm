@@ -6061,3 +6061,37 @@ upload by one or more inherited GPU regions. Forwarding drops
 the matching packed view shadow. Investigate isolating transient
 copies from that view without changing the cache limit or trusting
 guest addresses for content.
+
+### S29 P5 - retain packed texture contents across GPU forwarding
+
+Use the existing transient padded layout for a forwarded view.
+It has no retained pixel shadow. The packed view stays in the
+same bounded LRU until eviction and still compares actual bytes
+after CPU or DMA access. Slot zero keeps its exact-binding proof
+only in one synchronous submission. No new resource type, cache
+budget, API, guest or ordering change. Production +8/-6, test +23.
+Scanout and hardware GPU checks passed. The posted-list test first
+caches packed pixels, forwards another generation with the same
+address, then verifies both the retained shadow and a changed guest
+texel on reuse. Shorter view, clip and reset cases retained.
+
+Win7 SP1 view29w, same single VP 1.18 Overlay and native 1080p
+overlapping Glass, exit zero. In the central minute all 42025
+content checks had a packed shadow, 28828 matched. Zero full
+uploads, 13197 partial uploads totaling 2569481504 bytes.
+Source MiB/Flip 1.167 to 0.710 (-39.2 percent), seed 1.080,
+staging 1.061. 3565 second requests with maximum depth two.
+Comparison plus shadow wall 1344 ms, Flush 7094 ms. P2's
+additional contained region check had no desktop hits.
+
+DWM 3599/3599, 3452 Flips, 3441 changed scan positions all
+matching KVM. All 3440 matched issues used the latest entered
+movement coordinate. All 3440 interior host position changes match
+scan order, with an initial external position and last scan at
+59992.338 ms outside the paired set. This checks movement rather
+than every pixel. Issue to Flip p50/p95/max 7.617/8.767/12.322 ms.
+Of 3598 complete scan intervals, 148 lacked Flip and first issue,
+zero had first issue without Flip. ROI 57.35/s, p95/p99/max
+22.858/33.829/67.189 ms, 67 above 33.3 and six above 50.
+QPC -0.01933 percent, process CPU 39.625 s. Retain the transfer
+reduction. No frame-rate gain inferred. Keep all timing misses.
