@@ -5495,3 +5495,43 @@ All probes ran on the normal desktop in separate Overlays,
 read boot files only after motion when applicable and shut
 down normally. No policy, installed image, release, ABI,
 production or permanent test LOC changes. S28 remains open.
+
+### S28 publication time and device deadlines
+
+Replayed the two 1.18 P57 traces, central 60 s. In Win7/Vista
+the 3451/3383 changed scans had median S to G 0.255/0.240 ms,
+G to j 0.372/0.370 and j to VSync ACK 0.199/0.228. End to end
+S to ACK p50 0.840/0.854, p95 1.096/1.085, over 1 ms 396/331.
+Unchanged S to ACK p50 0.312/0.333, G to j 0.001 each.
+G marks scan return, j the next timer arm. The interval includes
+the position probe, publication with full RGB validation, and the
+next turn up to arming. It does not isolate validation cost.
+No change to frozen KVM or the pixel contract.
+
+For 2448/2430 changed scans S to j already exceeded the requested
+relative timer delay, a lower bound on time since settlement.
+Of these, 106/150 lacked a Flip by the next scan vs 28/41 of
+the other 1003/953 (last incomplete intervals excluded from Flip
+classification). The timer can represent an intentional short
+execution opportunity. Crossing the relative delay alone neither
+proves a missed interrupt nor implies a frame can be saved.
+
+Win7 edge62w, temporary single-instance host probe, unmodified
+1.18 driver in Overlay, same native full-screen 1080p60 Glass
+two-window motion. Test only a second time settlement on entry
+when no device edge was serviced in the preceding settlement,
+VSync is pending and the device deadline has passed. The extra
+marker was filtered by the logger. Existing RTC marks independently
+show 668 periodic events between G and the following j, vs zero
+in both archived runs. This is not a count of all settlements.
+Normal exit. Central 60 s, 3599/3599 DWM frames/refreshes, QPC
+-0.0314%, 3458 Flips, 3451 changed scans, 3450 external changes
+(57.52/s), external interval p50/95/99/max 16.700/18.926/33.975/
+66.847 ms, 70 over 33.3, eight over 50, CPU 47.063 s. First
+issue to Flip p50/95 7.694/9.137 ms, S to ACK on changed scans
+0.847/1.111. 186 merged RTC periods vs 63 in cols57w. No useful
+change in effective rate. Do not infer isolated causality from
+one sample. Reject before Vista rollout. A pending interrupt can
+outlive one turn and does not prove a guest execution opportunity.
+Keep one settlement and the existing ordering. No production,
+guest disk or release changes. S28 remains open.
