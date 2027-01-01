@@ -706,3 +706,60 @@ acknowledgement. S6 owns wake work and S7 owns long runnable
 intervals. S8 retains cold lifecycle checks, QPC measurement and
 the full native-resolution challenge. These desktop probes do not
 establish a frame rate or qualify a scaled window as 1080p.
+
+## S5 P2 Service delay and PF coalescing
+
+Reused T44 S28 P57 cols57w/v central 60 s. Native 1080p
+overlapping Glass. Pair each first periodic flag assertion with
+the next Register C read containing PF. Every matched read also
+had IRQF. Group further elapsed periods before the read into
+that pair. One boundary observation unmatched on Vista, no
+overwritten open pairs. Do not count merged periods as independent
+reads or infer the instruction at which the CPU accepted the IRQ.
+
+| Metric | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Single-period pairs | 61323 | 61308 |
+| Multi-period pairs / extra periods | 54 / 63 | 65 / 66 |
+| Estimated next edge due by first assertion, multi-period | 42 | 41 |
+| Of those, no new timer arm or budget return before second assertion | 31 | 28 |
+| Estimated next edge due by first assertion, single-period | 4736 | 2534 |
+| Of those, new arm requesting at most 100 us before read | 4729 | 2528 |
+| Of those overdue single pairs, read within 250 us | 4567 | 2460 |
+
+Estimate the periodic epoch as the minimum of observed assertion
+time less cumulative periods at 1024 Hz. This lower envelope is
+not an exact timestamp. Even with a late board, a VP opportunity
+often separates register reads and avoids a merge. Preserve the
+existing opportunity. P56 reduced merges but lost motion coverage.
+Do not cap elapsed time or replay lost interrupts.
+
+### Where the long single-period waits occur
+
+Use 0.5 ms only to classify the archived data. Match the first
+Machine timer arm between assertion and read, and a scan start or
+staging rectangle marker anywhere in that interval. The two marker
+classes did not overlap here. Sum wall intervals in ms.
+
+| Metric | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Single pairs over 0.5 ms | 7838 | 4389 |
+| With scan / staging / neither | 2752 / 5062 / 24 | 2364 / 2002 / 23 |
+| Assertion to read total | 7581.87 | 3433.01 |
+| Assertion to first arm total | 6764.71 | 2958.01 |
+| Arm to read median ms | 0.086 | 0.087 |
+| Scan subset, first arm total / nested scan to raster marker | 1783.44 / 720.62 | 1485.27 / 580.60 |
+| Staging subset, first arm total / nested flush spans | 4974.51 / 2311.05 | 1465.59 / 819.51 |
+
+Nested spans require both endpoints before the first arm. Includes
+2635/2270 complete scan spans. Flush spans can include scheduling
+and worker activity. Do not sum them with their enclosing time,
+charge them to GPU execution or assume the entire interval is
+avoidable. The timer arm comes before the next core call. These
+long waits mostly accrue before it, so accelerating the final PIC
+injection alone has limited reach. Only 5/21 multi-period pairs
+included a scan or staging marker. Preserve the distinction between
+merged flags and delay to software service. Prioritize the order
+of actual device work, CPU opportunities and acknowledgements
+over another adjustment to the wake duration. No code, release
+or guest changes.
