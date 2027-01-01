@@ -110,24 +110,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ### M5 T623 S76 SoftPC public packages
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | Continuation after S75 at 62369be6da. P1 admission. |
-| Admission And Approval | Owner approved S76 and Windows master delivery. |
-| Original Owner Request | Import the latest twelve AB trees unchanged and account for all 1553 S75 identities. |
-| Objective | Integrate SoftPC 188c4255 with explicit process links and test bindings. |
-| Non-goals | No sibling edits, Linux builds, ABI changes or reduced gates. |
-| Reference Baseline | [S75](../history/M5-T623-S66-S75-ownership.md) and SoftPC T107 S53. |
-| Candidate Proposal | Pin exact trees and adapt consumers outside the packages. |
-| Files And ABI | Shared owns twelve trees and fixture policy. NXVM owns the pin, host and five PC Apps. MyNES and MyRaidenII own their modules. runos owns process links and its module. Verify each through full all, stable ABI and separate commits. |
-| Applicable Rules | Product guides, execution, source, architecture, coding and documentation rules. |
-| Exact Verification | Compare trees, run tools/delivery.cmd full all on private Windows desktops and check installed hashes. |
-| Expected Markers | Match every S75 identity and retain independent packages and App delivery. |
-| Asset Needs | Existing Windows environment and authorized media only. |
-| Reporting Requirements | Timing, exceptions, eight reviews and verified remote commits. |
-| Stop Conditions | Missing coverage, isolation loss, altered package or unexpected asset. |
-| Exit Criteria | Accepted Windows delivery, clean master and confirmed remote. Keep T623 open. |
-| Similar Issue Sweep | Inspect process consumers, diagnostic wrappers, selection and link checks across owners. |
+Windows full all passed 1553/1553 after continuation. P9 9ba558b411 published the last module. [Qualification and retained scratch](../history/M5-T623-S76-softpc.md). T623 remains open.
 
 ### M5 T623 S66 through S75 Repository ownership
 
