@@ -56,3 +56,37 @@ individual guest and host gaps solely by duration or sum the rows.
 Next separate Vista synchronous window handling from waits for CPU
 and Win7 timer expiry from dispatch using aligned thread events.
 Keep the P71 lifetime barrier. No production or release change.
+
+## S1 P3 Vista uptime and scheduler cohorts
+
+Reconcile info60v, info61v, boot62v and align63v against release29v.
+The four diagnostic captures reported no lost events and had 38,
+27, 39 and 27 recorded intervals of both kinds, below the 125 limit.
+Select odd rows (move call), indices 481 through 4079. The logger
+only charged calls over 30 ms. Match the leading scheduled thread
+by the run's own service and process tables. Use the named service
+only to identify a shared process. Neither service identity nor
+the thread initiating a read follows from this association.
+
+| Leading process group | Calls | Scheduled total ms | Leading thread ms | File reads | Disk reads initiated |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Audiosrv, Dhcp, Eventlog, lmhosts and wscsvc | 60 | 3294.51 | 1999.19 | 12946 | 9 |
+| UxSms and nine peers | 19 | 953.00 | 817.16 | 918 | 918 |
+| Schedule and peers | 8 | 388.71 | 133.97 | 722 | 0 |
+| Other | 6 | 441.94 | 359.16 | 34 | 29 |
+
+Read counts include all threads in the interval. In 54 of the first
+60 there was no disk read initiation. In all 19 of the second group
+the counts matched and the leading thread exceeded half the charged
+time. Do not treat all 93 as disk stalls or graphics work.
+
+Estimate uptime by adding initial GetTickCount to the scaled TSC
+entry marker from P2. First group entries span 130.89 to 135.40 s,
+second 120.23 to 121.18 s and third 119.99 to 131.60 s. The four
+captures agree on these separate phases. Release Vista started at
+47.484 s. Its central indices include 42 moves over 30 ms, 38 at
+55.56 to 90.11 s and four at 111.31 to 115.16 s. No overlap with
+those three observed clusters. Release move 3270 ended near 102.20 s,
+consistent with the separate T44 P63 rundown window, with no direct
+thread proof in this release. Collect earlier switch evidence for
+the 55 to 90 s interval before targeting a service or disk path.
