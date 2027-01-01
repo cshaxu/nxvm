@@ -5000,3 +5000,47 @@ Default scanout and explicit GPU tests passed with alternating
 surfaces, a crossing write, peer invalidation, no proof, colour
 ramp and resizes. Product +79/-19 lines, tests +44/-11. No
 frozen, driver or installed asset change. Joint gates pending.
+
+### S28 P52 Earlier device edge and overdue scan
+
+For P51 pair each changed scan with the last Flip and its first
+submission. Infer the latest matching movement entry before that
+submission using the triangular position trace. An equal position
+on return is ambiguous. Matched 3459/3459 and 3444/3445, including
+3458 and 3436 at the latest entry. For 122/127 intervals over
+22 ms, the first movement after the preceding inferred index was
+later than the first refresh ACK after that issue in 118/114 cases.
+75/45 were within 0.3 ms after ACK, 71/39 of those already had
+a periodic RTC register C read between scan start and ACK.
+Small differences include trace and alignment uncertainty.
+
+Temporary edge52w/v allowed one bounded VP opportunity before
+an already due retrace when the board serviced an earlier device
+edge and its next deadline was beyond that retrace. P51 workload,
+4560 moves each, normal exits. No change to device rates.
+
+| Central 60 s | Win7 | Vista SP2 |
+| --- | ---: | ---: |
+| Opportunities / movement starts inside | 1269/54 | 1245/26 |
+| Requested median us | 179 | 176 |
+| Actual to scan p50/p95/max us | 582/987/1366 | 579/1126/1790 |
+| DWM frames / refreshes | 3598/3598 | 3599/3599 |
+| Flip / scan positions | 3507/3499 | 3477/3472 |
+| Issue to Flip p50/p95 ms | 7.679/8.958 | 7.616/9.046 |
+| ROI/s including first | 58.33 | 57.87 |
+| ROI p95/p99/max ms | 18.412/33.618/69.239 | 18.613/33.554/200.382 |
+| Above 33.3/50 ms | 51/6 | 42/8 |
+| Process CPU seconds | 41.266 | 50.016 |
+| QPC error percent | -0.03789 | +0.000001 |
+
+All positions reached KVM in order. After the opening sample the
+ROI matched through the last Win7 and penultimate Vista position.
+Vista last scan at 59994.865 ms. Jumps fell to 82/95. P38 relaxed
+best supply was 3576/3545. In Vista's largest gap seven complete
+bins recorded 11793 PM reads and 141 IDE port accesses.
+
+Reject the speculative hold. A device deadline does not guarantee
+an injectable interrupt. Only 54/26 opportunities contained a
+movement entry, all with an RTC read. Delaying an overdue scan
+can admit a later Flip, with no guarantee of prompt VP return.
+No production change, no cadence credit. Keep P51, full gates open.
