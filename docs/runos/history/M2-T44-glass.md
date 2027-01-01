@@ -5274,3 +5274,48 @@ Vista had 17 movement entry gaps over 30 ms, 985 ms total
 including 721 in the preceding call. No single issue to
 Flip exceeded 14.366 ms there. Continue investigating
 supply and scheduling. S28 remains open.
+
+### S28 P58 Separate RTC collisions and the long application gap
+
+Offline on P57. Group by the second periodic assertion with
+PF still pending. Win7/Vista 39/29 were outside host settlement
+without a new Machine timer arm, 11/16 outside with another
+arm and 13/21 in settlement. First group median separation only
+5/4 us. Last arm to timer callback minus requested delay had
+median 1.291/1.105 ms for the 38/29 pairs with a callback
+before the first assertion. Includes scheduling, not isolated
+timer cost. No callback inferred for the unmatched case.
+
+For complete ACK intervals use the first assertion of each
+pending pair. Attribute in order to inside, preceding 1/60 s,
+following 1/60 s, or elsewhere. Missing first board issues
+over intervals, not a count of all distinct missed frames.
+
+| Pair near interval | Win7 | Vista SP2 |
+| --- | ---: | ---: |
+| Inside | 4/54 | 1/61 |
+| Before | 8/54 | 4/60 |
+| After | 5/50 | 5/51 |
+| Elsewhere | 121/3441 | 203/3427 |
+
+Local coincidence is insufficient. This does not exclude
+the accumulated movement phase effect from P55.
+
+Vista entries 2349 to 2350 at 30981.294 to 31187.916 ms:
+206.622 ms, previous call 0.95 ms, cumulative sleep calls
+205.59 ms including descheduling. Twelve scan starts, twelve
+VSync ACKs, 213 periodic marks, 212 PF reads, only two Flips.
+Seven complete host samples cover 175.178 ms. 11956 VP calls,
+11370 PM exits, 11814 I/O intercepts, zero HLT, 253 native
+IDE port exits. VP call wall 130.498 ms, 44.680 ms outside.
+Runtime 76.624 ms includes hypervisor 43.520 ms. Coarse
+thread CPU 171.875 ms. Overlapping scopes. Even removing
+all time outside VP calls in those bins cannot by itself
+recover this interval in a fixed schedule. No PM caller
+or thread identity inferred from port counts alone.
+
+Win7 longest movement entry interval 35.383 ms, sleep calls
+34.959 ms, two VSync ACKs and 35 PF reads. No complete
+counter sample inside it. Inspect individual VP calls and
+service times around dense PM activity before more timer
+changes. No production, test, release or guest change.
