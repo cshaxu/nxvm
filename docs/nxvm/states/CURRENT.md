@@ -108,6 +108,27 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+### M5 T623 S66 Repository ownership
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S65 at 70fbdb6bd7. P1 admission. Advance in order through S75 with one coordinated qualification and owner commits. |
+| Admission And Approval | Owner approved S66 through S75 and parallel work for NXVM, MyNES, MyRaidenII and RunOS. |
+| Original Owner Request | Remove repeated component knowledge without weakening verification or independent delivery. |
+| Objective | S66 product inventory, S67 header rules, S68 names, S69 CD verification, S70 impact, S71 registration, S72 resources, S73 shared fixtures, S74 hardware identity, S75 convergence. |
+| Non-goals | Freeze AB and host twelve trees. No Linux builds, sibling writes or guest behavior changes. |
+| Reference Baseline | [S65 verification](../history/M5-T623-S65-checkers.md) and its 1553 selected identities. |
+| Candidate Proposal | Owners declare capabilities and grants. Generic tools consume declarations. |
+| Files And ABI | Build, tools, tests, CD and App code, Windows images. ABI fixed. |
+| Applicable Rules | Product guides, execution, architecture, coding, source and documentation rules. |
+| Exact Verification | Focused checks then Windows tools/delivery.cmd full all on private desktops. Compare every identity, installed hashes and remote. |
+| Expected Markers | Complete S65 coverage and unchanged frozen trees. Independent App and package selection maintained. |
+| Asset Needs | Existing authorized Windows environment and media only. |
+| Reporting Requirements | Per-S eight reviews, elapsed times, deviations, receipts and Git evidence. |
+| Stop Conditions | Lost constraint, unexpected production change, leaked desktop or unauthorized input. |
+| Exit Criteria | Close S66 through S75 after verified publication and clean remote delivery. T623 stays open. |
+| Similar Issue Sweep | Consume the ten batches above against the S65 ledger across declarations, checks, tooling and deployment. |
+
 ### M5 T623 S65 Public checker boundaries
 
 Closed after P6 db8d26e0ca. [Checker ownership and eight gates](../history/M5-T623-S65-checkers.md).
