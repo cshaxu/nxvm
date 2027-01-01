@@ -4282,3 +4282,76 @@ result. Stop this candidate on guest error. Reject the additional
 hardware identity. No retry, installed disk change, service change,
 product or test LOC, new dependency, shared delivery or release.
 Keep the existing clock and S28 open.
+
+### S28 P37 Refresh timestamp alignment and media polling
+
+Reused wake32w and wake32v. For each central move, project the
+low-word signed difference of DWM qpcVBlank and the post-call
+QPC sample from the calibrated return timestamp using guest QPF.
+Distance to nearest recorded vertical ACK, absolute p50/p95/p99
+in ms, was 0.025/0.034/0.279 for Win7 and 0.046/0.133/0.682
+for Vista. Nearest alignment cannot establish causal order or
+distinguish omitted refreshes. No BAR3 FRAME_REMAINING reads
+during either central minute. Both made 3600 SCANOUT reads.
+Do not change scanline reporting to address these samples.
+
+Between interior consecutive scan starts, 161/280 intervals
+lacked a Flip. Of them 159/279 also lacked first board issue
+and 93/228 lacked a preceding interval movement entry. The
+sets intersect. Scan starts differ from ACK and DWM sampling.
+
+Diagnostic media discovery markers bracket the Machine OHCI
+letter scan, including any reconciliation. During io37v only,
+a second generator read displaced the IDE service marker. Record
+that measurement as unavailable. Retained the independent native
+port counters. Reject duplicate source reads in the temporary
+generator and bracket actual primary ATA DMA servicing in ide.c
+for subsequent runs. Verified both instrumented sites in the
+generated translation units. No changes to image content,
+clock, command ordering or current qualification inputs.
+
+Vista SP2 io37v. 120 scans total 2.213 ms, maximum 0.054 ms.
+Three intersected intervals above 50 ms and took at most
+0.018 ms each. The longest visible gap was at 59.093 s.
+Seven complete counter intervals in that gap contained 10720
+PM reads and 388 IDE exits. These were the only seven intervals
+over 1000 PM reads. The port counts do not give DMA duration.
+
+Win7 SP1 io37w. 120 scans total 2.142 ms, maximum 0.059 ms.
+One intersected a gap over 50 ms, lasting 0.017 ms. 1659
+primary DMA service spans total 58.685 ms, maximum 0.456 ms.
+129 spans intersected gaps above 50 ms, maximum 0.132 ms.
+No SetWindowPos call exceeded 30 ms. No evidence here for
+asynchronous optical enumeration or a new worker lifetime.
+The seven long intervals total 381.858 ms with 2.319 ms
+of intersecting DMA spans, counting each span in full.
+
+Both WDK targets built. Single VP, native 1920x1080 Glass,
+1.17 installed in serial Overlays, two overlapping windows,
+4560 moves, 120 Hz sampled region. Central 60 s only.
+
+| Metric | Win7 io37w | Vista io37v | Vista io37bv |
+| --- | ---: | ---: | ---: |
+| DWM frame / refresh | 3599/3599 | 3599/3599 | 3600/3600 |
+| Flip | 3449 | 3354 | 3320 |
+| Region changes/s | 57.30 | 55.65 | 55.17 |
+| Interval p95/p99/max ms | 25.015/34.283/59.518 | 32.596/49.593/199.534 | 33.045/49.775/200.545 |
+| Above 33.3 / 50 ms | 69/7 | 118/24 | 141/30 |
+| Issue to Flip p50/p95 ms | 7.349/8.302 | 6.559/7.487 | 6.753/7.598 |
+| Process CPU seconds | 48.063 | 56.375 | 50.828 |
+
+Vista SP2 io37bv. 24903 primary DMA spans total 1278.706 ms,
+p50/p95/max 0.041/0.132/3.307 ms. The 40 moves above 30 ms
+total 1944.670 ms. 3107 DMA spans intersect them, 161.813 ms
+in full. Across 1878.346 ms of visible intervals above 50 ms,
+2193 spans total 101.921 ms. No individual interval includes
+more than 7.378 ms of these spans. The longest gap at 52.776 s
+again contains all seven complete bins above 1000 PM reads,
+12402 reads in those bins. Time in guest filesystem work,
+interrupt service and other runnable threads is outside the
+synchronous DMA service measurement. The spans bound directly
+removable service time only, not downstream scheduling effects.
+
+Normal exits. Reviewed sample boundaries, generated code and
+probe ownership. No production or test LOC, dependency, ABI,
+guest disk or release change. Keep single VP and S28 open.
