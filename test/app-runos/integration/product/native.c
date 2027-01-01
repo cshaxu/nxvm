@@ -3,7 +3,7 @@
 #endif
 #include "lib/types/file_interface.h"
 #include "lib/types/text_interface.h"
-#include <windows.h>
+#include "../../../setup/private_console_interface.h"
 #include "lib/base/clock_interface.h"
 #include "lib/base/sha256_interface.h"
 #include <wchar.h>
@@ -709,18 +709,12 @@ int wmain(int argc, WCHAR **argv)
     app_runos_test_integration_product_sp2 = argc == 3 && lstrcmpW(argv[2], L"sp2") == 0;
     app_runos_test_integration_product_fullscreen = argc == 3 && lstrcmpW(argv[2], L"fullscreen") == 0;
     if (argc != 2 && !graphics && !app_runos_test_integration_product_linear && !app_runos_test_integration_product_sp2 && !app_runos_test_integration_product_fullscreen) return 2;
-    STARTUPINFOW startup = {.cb = sizeof(startup), .dwFlags = STARTF_USESHOWWINDOW,
-        .wShowWindow = SW_SHOWNOACTIVATE};
-    /* Keep real keyboard focus outside the disposable VM. */
-    WCHAR name[64];
-    swprintf(name, 64, L"RunOS-Test-%lu", GetCurrentProcessId());
-    HDESK desktop = CreateDesktopW(name, NULL, NULL, 0, GENERIC_ALL, NULL);
+    WCHAR name[96];
+    HDESK desktop = test_private_desktop(name);
     if (!desktop || !SetThreadDesktop(desktop)) return 1;
-    startup.lpDesktop = name;
     PROCESS_INFORMATION child;
     const ULONGLONG launched = GetTickCount64();
-    if (!CreateProcessW(argv[1], NULL, NULL, NULL, FALSE, CREATE_NEW_CONSOLE,
-            NULL, NULL, &startup, &child)) {
+    if (!test_private_launch(name, argv[1], NULL, NULL, 0, TRUE, &child)) {
         lib_c_fprintf(lib_c_stderr, "CreateProcess failed: %lu\n", GetLastError());
         return 1;
     }
