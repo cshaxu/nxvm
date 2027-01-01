@@ -183,19 +183,19 @@ target_link_libraries(app-5170-test-integration-my5170-console-lifecycle PRIVATE
 if(WIN32)
     # Diagnostic observer only: a captured screen requires semantic review;
     # process survival must not become a passing CTest boot assertion.
-    add_executable(app-default-test-diagnostic-product-nxvm-deployed-boot-probe
-        test/app-default/diagnostic/product/nxvm_deployed_boot_probe.c
+    add_executable(pc-test-deployed-boot
+        test/integration/pc/diagnostic/nxvm_deployed_boot_probe.c
         $<TARGET_OBJECTS:pc-fixture-console>)
-    target_include_directories(app-default-test-diagnostic-product-nxvm-deployed-boot-probe PRIVATE
+    target_include_directories(pc-test-deployed-boot PRIVATE
         "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src")
-    target_link_libraries(app-default-test-diagnostic-product-nxvm-deployed-boot-probe PRIVATE gdi32 user32)
+    target_link_libraries(pc-test-deployed-boot PRIVATE gdi32 user32)
 
     # Keep the deployed console and window probes off the user's desktop.
-    add_executable(app-default-test-diagnostic-product-private-desktop EXCLUDE_FROM_ALL
+    add_executable(pc-test-private-desktop EXCLUDE_FROM_ALL
         test/tools/private_desktop.c)
-    target_link_libraries(app-default-test-diagnostic-product-private-desktop PRIVATE user32)
+    target_link_libraries(pc-test-private-desktop PRIVATE user32)
     if(MINGW)
-        target_link_options(app-default-test-diagnostic-product-private-desktop PRIVATE -municode)
+        target_link_options(pc-test-private-desktop PRIVATE -municode)
     endif()
 endif()
 add_executable(app-default-test-nxvm-machine test/app-default/nxvm_machine_smoke.c)

@@ -6,14 +6,14 @@
 #include <stdlib.h>
 #include "test/setup/console_process_interface.h"
 
-typedef struct app_default_test_diagnostic_product_boot_window {
+typedef struct pc_test_diagnostic_boot_window {
     DWORD process;
     HWND window;
-} app_default_test_diagnostic_product_boot_window;
+} pc_test_diagnostic_boot_window;
 
-static BOOL CALLBACK app_default_test_diagnostic_product_boot_find_window(HWND window, LPARAM opaque)
+static BOOL CALLBACK pc_test_diagnostic_boot_find_window(HWND window, LPARAM opaque)
 {
-    app_default_test_diagnostic_product_boot_window *found = (app_default_test_diagnostic_product_boot_window *)opaque;
+    pc_test_diagnostic_boot_window *found = (pc_test_diagnostic_boot_window *)opaque;
     DWORD process = 0;
     char class_name[128];
 
@@ -27,7 +27,7 @@ static BOOL CALLBACK app_default_test_diagnostic_product_boot_find_window(HWND w
     return TRUE;
 }
 
-static lib_bool app_default_test_diagnostic_product_boot_capture_window(HWND window, const char *path, lib_bool print_client, lib_bool wait_for_paint)
+static lib_bool pc_test_diagnostic_boot_capture_window(HWND window, const char *path, lib_bool print_client, lib_bool wait_for_paint)
 {
     RECT size;
     BITMAPINFO info = {0};
@@ -83,7 +83,7 @@ done:
     return result;
 }
 
-static lib_bool app_default_test_diagnostic_product_boot_read_console(HANDLE output, char *text, DWORD capacity)
+static lib_bool pc_test_diagnostic_boot_read_console(HANDLE output, char *text, DWORD capacity)
 {
     CONSOLE_SCREEN_BUFFER_INFO info;
     COORD origin = {0};
@@ -97,7 +97,7 @@ static lib_bool app_default_test_diagnostic_product_boot_read_console(HANDLE out
     return LIB_TRUE;
 }
 
-static lib_bool app_default_test_diagnostic_product_boot_send_text(HANDLE input, const char *command, DWORD return_release_ms)
+static lib_bool pc_test_diagnostic_boot_send_text(HANDLE input, const char *command, DWORD return_release_ms)
 {
     INPUT_RECORD record = {0};
     DWORD written;
@@ -124,7 +124,7 @@ static lib_bool app_default_test_diagnostic_product_boot_send_text(HANDLE input,
     return LIB_TRUE;
 }
 
-static lib_bool app_default_test_diagnostic_product_boot_send_chord(HANDLE input, WORD key, WORD scan)
+static lib_bool pc_test_diagnostic_boot_send_chord(HANDLE input, WORD key, WORD scan)
 {
     INPUT_RECORD records[2] = {0};
     DWORD written;
@@ -140,13 +140,13 @@ static lib_bool app_default_test_diagnostic_product_boot_send_chord(HANDLE input
     return WriteConsoleInputA(input, records, 2, &written) && written == 2u;
 }
 
-static lib_bool app_default_test_diagnostic_product_boot_request_pause(HANDLE input, HWND window)
+static lib_bool pc_test_diagnostic_boot_request_pause(HANDLE input, HWND window)
 {
     return window ? PostMessageA(window, WM_CLOSE, 0, 0) != 0 :
-        app_default_test_diagnostic_product_boot_send_chord(input, 'P', 0x19);
+        pc_test_diagnostic_boot_send_chord(input, 'P', 0x19);
 }
 
-static lib_bool app_default_test_diagnostic_product_boot_monitor_prompt(HANDLE output)
+static lib_bool pc_test_diagnostic_boot_monitor_prompt(HANDLE output)
 {
     CONSOLE_SCREEN_BUFFER_INFO info;
     COORD origin = {0};
@@ -165,14 +165,14 @@ static lib_bool app_default_test_diagnostic_product_boot_monitor_prompt(HANDLE o
 }
 
 /* A raw presenter may have switched the active screen buffer. */
-static void app_default_test_diagnostic_product_boot_refresh_output(HANDLE *output)
+static void pc_test_diagnostic_boot_refresh_output(HANDLE *output)
 {
     if (*output != INVALID_HANDLE_VALUE) CloseHandle(*output);
     *output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
         FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
 }
 
-static lib_bool app_default_test_diagnostic_product_boot_wait_paused(HANDLE input, HANDLE *output, FILE *log)
+static lib_bool pc_test_diagnostic_boot_wait_paused(HANDLE input, HANDLE *output, FILE *log)
 {
     char text[8192];
     DWORD begin = GetTickCount();
@@ -182,8 +182,8 @@ static lib_bool app_default_test_diagnostic_product_boot_wait_paused(HANDLE inpu
     /* A fixed sleep is not a lifecycle acknowledgement. Only type into the
      * current monitor prompt, then confirm its fresh INFO says Running: No. */
     do {
-        app_default_test_diagnostic_product_boot_refresh_output(output);
-        if (app_default_test_diagnostic_product_boot_read_console(*output, text, sizeof(text)) && app_default_test_diagnostic_product_boot_monitor_prompt(*output)) {
+        pc_test_diagnostic_boot_refresh_output(output);
+        if (pc_test_diagnostic_boot_read_console(*output, text, sizeof(text)) && pc_test_diagnostic_boot_monitor_prompt(*output)) {
             lib_size info_count = 0u;
             char *info = text;
             while ((info = strstr(info, "Device Info")) != LIB_NULL) {
@@ -191,7 +191,7 @@ static lib_bool app_default_test_diagnostic_product_boot_wait_paused(HANDLE inpu
                 ++info;
             }
             if (!queried) {
-                if (!app_default_test_diagnostic_product_boot_send_text(input, "info\r", 0u)) return LIB_FALSE;
+                if (!pc_test_diagnostic_boot_send_text(input, "info\r", 0u)) return LIB_FALSE;
                 previous_info_count = info_count;
                 queried = LIB_TRUE;
             } else if (info_count > previous_info_count) {
@@ -213,19 +213,19 @@ static lib_bool app_default_test_diagnostic_product_boot_wait_paused(HANDLE inpu
         Sleep(20);
     } while (GetTickCount() - begin < 5000u);
     fprintf(log, "PAUSE_ACK=0 monitor_query=%d\n", queried);
-    if (app_default_test_diagnostic_product_boot_read_console(*output, text, sizeof(text)))
+    if (pc_test_diagnostic_boot_read_console(*output, text, sizeof(text)))
         fprintf(log, "[pause timeout]\n%s\n", text);
     return LIB_FALSE;
 }
 
-static lib_bool app_default_test_diagnostic_product_expect_console(test_console_child *child, const char *needle, DWORD limit, FILE *log)
+static lib_bool pc_test_diagnostic_expect_console(test_console_child *child, const char *needle, DWORD limit, FILE *log)
 {
     char text[8192] = {0};
     DWORD start = GetTickCount();
     do {
-        app_default_test_diagnostic_product_boot_refresh_output(&child->output);
-        if (app_default_test_diagnostic_product_boot_read_console(child->output, text, sizeof(text)) &&
-            (needle ? strstr(text, needle) != LIB_NULL : app_default_test_diagnostic_product_boot_monitor_prompt(child->output))) {
+        pc_test_diagnostic_boot_refresh_output(&child->output);
+        if (pc_test_diagnostic_boot_read_console(child->output, text, sizeof(text)) &&
+            (needle ? strstr(text, needle) != LIB_NULL : pc_test_diagnostic_boot_monitor_prompt(child->output))) {
             fprintf(log, "%s\n", text);
             return LIB_TRUE;
         }
@@ -235,15 +235,15 @@ static lib_bool app_default_test_diagnostic_product_expect_console(test_console_
     return LIB_FALSE;
 }
 
-static lib_bool app_default_test_diagnostic_product_qualify_guest(test_console_child *child, const char *mode, const char *image, FILE *log)
+static lib_bool pc_test_diagnostic_qualify_guest(test_console_child *child, const char *mode, const char *image, FILE *log)
 {
-    app_default_test_diagnostic_product_boot_window window = {child->process.dwProcessId, LIB_NULL};
-    if (!app_default_test_diagnostic_product_expect_console(child, LIB_NULL, 8000u, log) ||
-        !app_default_test_diagnostic_product_boot_send_text(child->input, "speed standard\r", 0u) ||
-        !app_default_test_diagnostic_product_expect_console(child, "Speed: standard", 4000u, log) ||
-        !app_default_test_diagnostic_product_boot_send_text(child->input, "info\r", 0u) ||
-        !app_default_test_diagnostic_product_expect_console(child, "Running: No", 4000u, log) ||
-        !app_default_test_diagnostic_product_boot_send_text(child->input, "start\r", 0u)) return LIB_FALSE;
+    pc_test_diagnostic_boot_window window = {child->process.dwProcessId, LIB_NULL};
+    if (!pc_test_diagnostic_expect_console(child, LIB_NULL, 8000u, log) ||
+        !pc_test_diagnostic_boot_send_text(child->input, "speed standard\r", 0u) ||
+        !pc_test_diagnostic_expect_console(child, "Speed: standard", 4000u, log) ||
+        !pc_test_diagnostic_boot_send_text(child->input, "info\r", 0u) ||
+        !pc_test_diagnostic_expect_console(child, "Running: No", 4000u, log) ||
+        !pc_test_diagnostic_boot_send_text(child->input, "start\r", 0u)) return LIB_FALSE;
     if (!lib_text_compare(mode, "window")) {
         lib_bool selected = LIB_FALSE;
         for (int i = 0; i < 200 && !window.window; ++i) {
@@ -251,27 +251,27 @@ static lib_bool app_default_test_diagnostic_product_qualify_guest(test_console_c
                 DWORD input_mode;
                 if (!GetConsoleMode(child->input, &input_mode)) return LIB_FALSE;
                 if (!(input_mode & ENABLE_LINE_INPUT)) {
-                    if (!app_default_test_diagnostic_product_boot_send_chord(child->input, 'I', 0x17)) return LIB_FALSE;
+                    if (!pc_test_diagnostic_boot_send_chord(child->input, 'I', 0x17)) return LIB_FALSE;
                     selected = LIB_TRUE;
                 }
             }
-            EnumWindows(app_default_test_diagnostic_product_boot_find_window, (LPARAM)&window);
+            EnumWindows(pc_test_diagnostic_boot_find_window, (LPARAM)&window);
             if (!window.window) Sleep(30);
         }
         if (!window.window) return LIB_FALSE;
-        if (!app_default_test_diagnostic_product_boot_capture_window(window.window, image, LIB_TRUE, LIB_TRUE)) return LIB_FALSE;
+        if (!pc_test_diagnostic_boot_capture_window(window.window, image, LIB_TRUE, LIB_TRUE)) return LIB_FALSE;
     } else if (!lib_text_compare(mode, "setup")) {
-        if (!app_default_test_diagnostic_product_expect_console(child, "To continue Setup, press ENTER.", 155000u, log)) return LIB_FALSE;
-        if (!app_default_test_diagnostic_product_boot_send_text(child->input, "\r", 0u) ||
-            !app_default_test_diagnostic_product_expect_console(child, "Setup has determined", 15000u, log)) return LIB_FALSE;
+        if (!pc_test_diagnostic_expect_console(child, "To continue Setup, press ENTER.", 155000u, log)) return LIB_FALSE;
+        if (!pc_test_diagnostic_boot_send_text(child->input, "\r", 0u) ||
+            !pc_test_diagnostic_expect_console(child, "Setup has determined", 15000u, log)) return LIB_FALSE;
     } else {
-        if (!app_default_test_diagnostic_product_expect_console(child, "A:\\>", 30000u, log)) return LIB_FALSE;
-        if (!app_default_test_diagnostic_product_boot_send_text(child->input, "x", 0u) ||
-            !app_default_test_diagnostic_product_expect_console(child, "A:\\>x", 4000u, log)) return LIB_FALSE;
+        if (!pc_test_diagnostic_expect_console(child, "A:\\>", 30000u, log)) return LIB_FALSE;
+        if (!pc_test_diagnostic_boot_send_text(child->input, "x", 0u) ||
+            !pc_test_diagnostic_expect_console(child, "A:\\>x", 4000u, log)) return LIB_FALSE;
     }
-    if (!app_default_test_diagnostic_product_boot_request_pause(child->input, window.window) ||
-        !app_default_test_diagnostic_product_expect_console(child, "Machine paused.", 5000u, log) ||
-        !app_default_test_diagnostic_product_expect_console(child, LIB_NULL, 5000u, log)) return LIB_FALSE;
+    if (!pc_test_diagnostic_boot_request_pause(child->input, window.window) ||
+        !pc_test_diagnostic_expect_console(child, "Machine paused.", 5000u, log) ||
+        !pc_test_diagnostic_expect_console(child, LIB_NULL, 5000u, log)) return LIB_FALSE;
     /* Scrolling can replace one Device Info with another at constant
      * count. Clear only the private monitor history above its prompt. */
     CONSOLE_SCREEN_BUFFER_INFO info;
@@ -280,18 +280,18 @@ static lib_bool app_default_test_diagnostic_product_qualify_guest(test_console_c
     DWORD count = (DWORD)info.dwSize.X * (DWORD)info.dwCursorPosition.Y;
     if (count && (!FillConsoleOutputCharacterA(child->output, ' ', count,
         (COORD){0}, &filled) || filled != count)) return LIB_FALSE;
-    return app_default_test_diagnostic_product_boot_wait_paused(child->input, &child->output, log) &&
-        app_default_test_diagnostic_product_boot_send_text(child->input, "exit\r", 0u);
+    return pc_test_diagnostic_boot_wait_paused(child->input, &child->output, log) &&
+        pc_test_diagnostic_boot_send_text(child->input, "exit\r", 0u);
 }
 
-static int app_default_test_diagnostic_product_qualification(char **argv)
+static int pc_test_diagnostic_qualification(char **argv)
 {
     test_console_child child;
     DWORD status = 1;
     FILE *log = fopen(argv[4], "wb");
     if (!log) return 2;
     if (test_console_open(&child, argv[1], argv[2])) {
-        if (app_default_test_diagnostic_product_qualify_guest(&child, argv[3], argv[5], log) &&
+        if (pc_test_diagnostic_qualify_guest(&child, argv[3], argv[5], log) &&
             WaitForSingleObject(child.process.hProcess, 7000u) == WAIT_OBJECT_0)
             GetExitCodeProcess(child.process.hProcess, &status);
         if (!test_console_close(&child)) status = 1;
@@ -305,7 +305,7 @@ lib_i32 main(lib_i32 argc, char **argv)
 {
     if (argc == 6 && (!lib_text_compare(argv[3], "setup") ||
         !lib_text_compare(argv[3], "window") || !lib_text_compare(argv[3], "dos")))
-        return app_default_test_diagnostic_product_qualification(argv);
+        return pc_test_diagnostic_qualification(argv);
     test_console_child child;
     char text[8192] = {0};
     char previous[8192] = {0};
@@ -314,7 +314,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_bool information_requested = LIB_FALSE;
     FILE *log;
     lib_i32 result = 1;
-    app_default_test_diagnostic_product_boot_window window = {0};
+    pc_test_diagnostic_boot_window window = {0};
     HWND previous_window = NULL;
     char previous_title[128] = {0};
     char *duration_end;
@@ -347,7 +347,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     do {
         GetExitCodeProcess(child.process.hProcess, &code);
         if (code != STILL_ACTIVE) {
-            if (app_default_test_diagnostic_product_boot_read_console(child.output, text, sizeof(text)))
+            if (pc_test_diagnostic_boot_read_console(child.output, text, sizeof(text)))
                 fprintf(log, "\n[process exit console]\n%s\n", text);
             break;
         }
@@ -355,7 +355,7 @@ lib_i32 main(lib_i32 argc, char **argv)
          * Console. Let an existing guest Window paint normally, without
          * moving keyboard focus to the diagnostic run. */
         window.window = NULL;
-        EnumWindows(app_default_test_diagnostic_product_boot_find_window, (LPARAM)&window);
+        EnumWindows(pc_test_diagnostic_boot_find_window, (LPARAM)&window);
         {
             char title[128] = {0};
             if (window.window) GetWindowTextA(window.window, title, sizeof(title));
@@ -369,8 +369,8 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         if (window.window && !IsWindowVisible(window.window))
             ShowWindow(window.window, SW_SHOWNOACTIVATE);
-        app_default_test_diagnostic_product_boot_refresh_output(&child.output);
-        if (app_default_test_diagnostic_product_boot_read_console(child.output, text, sizeof(text))) {
+        pc_test_diagnostic_boot_refresh_output(&child.output);
+        if (pc_test_diagnostic_boot_read_console(child.output, text, sizeof(text))) {
             if (lib_text_compare(text, previous)) {
                 fprintf(log, "\n[%lu ms console]\n%s\n",
                     (unsigned long)(GetTickCount() - begin), text);
@@ -378,9 +378,9 @@ lib_i32 main(lib_i32 argc, char **argv)
                 fflush(log);
             }
             if (!information_requested && strstr(text, "> ")) {
-                information_requested = app_default_test_diagnostic_product_boot_send_text(child.input, "info\r", 0u);
+                information_requested = pc_test_diagnostic_boot_send_text(child.input, "info\r", 0u);
             } else if (!started && information_requested && strstr(text, "Machine:")) {
-                started = app_default_test_diagnostic_product_boot_send_text(child.input, "start\r", (DWORD)return_release_ms);
+                started = pc_test_diagnostic_boot_send_text(child.input, "start\r", (DWORD)return_release_ms);
                 fprintf(log, "START_SENT=%d\n", started);
             }
         }
@@ -410,12 +410,12 @@ lib_i32 main(lib_i32 argc, char **argv)
             (!lib_text_compare(argv[7], "reset") || !lib_text_compare(argv[7], "restart")) &&
             started && !lifecycle_sent &&
             GetTickCount() - begin >= (DWORD)duration * 500u) {
-            if (!app_default_test_diagnostic_product_boot_request_pause(child.input, window.window) ||
-                !app_default_test_diagnostic_product_boot_wait_paused(child.input, &child.output, log)) goto done;
-            (void)app_default_test_diagnostic_product_boot_send_text(child.input,
+            if (!pc_test_diagnostic_boot_request_pause(child.input, window.window) ||
+                !pc_test_diagnostic_boot_wait_paused(child.input, &child.output, log)) goto done;
+            (void)pc_test_diagnostic_boot_send_text(child.input,
                 !lib_text_compare(argv[7], "reset") ? "reset\r" : "stop\r", 0u);
             Sleep(1000);
-            (void)app_default_test_diagnostic_product_boot_send_text(child.input,
+            (void)pc_test_diagnostic_boot_send_text(child.input,
                 !lib_text_compare(argv[7], "reset") ? "resume\r" : "start\r", 0u);
             fprintf(log, "LIFECYCLE_SENT=%s\n", argv[7]);
             lifecycle_sent = LIB_TRUE;
@@ -423,7 +423,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         Sleep(100);
     } while (GetTickCount() - begin < (DWORD)duration * 1000u);
     window.window = NULL;
-    EnumWindows(app_default_test_diagnostic_product_boot_find_window, (LPARAM)&window);
+    EnumWindows(pc_test_diagnostic_boot_find_window, (LPARAM)&window);
     if (window.window) {
         RECT client, outer;
         char printed[MAX_PATH];
@@ -434,25 +434,25 @@ lib_i32 main(lib_i32 argc, char **argv)
                 outer.right - outer.left, outer.bottom - outer.top,
                 GetSystemMetrics(SM_REMOTESESSION));
         fprintf(log, "WINDOW_CAPTURE=%d\n",
-            app_default_test_diagnostic_product_boot_capture_window(window.window, argv[5], LIB_FALSE, LIB_FALSE));
+            pc_test_diagnostic_boot_capture_window(window.window, argv[5], LIB_FALSE, LIB_FALSE));
         if (length > 0 && (lib_size)length < sizeof(printed))
             fprintf(log, "WINDOW_PRINT_CAPTURE=%d\n",
-                app_default_test_diagnostic_product_boot_capture_window(window.window, printed, LIB_TRUE, LIB_FALSE));
+                pc_test_diagnostic_boot_capture_window(window.window, printed, LIB_TRUE, LIB_FALSE));
     }
     if (started && code == STILL_ACTIVE) {
-        if (!app_default_test_diagnostic_product_boot_request_pause(child.input, window.window) ||
-            !app_default_test_diagnostic_product_boot_wait_paused(child.input, &child.output, log)) goto done;
-        if (app_default_test_diagnostic_product_boot_read_console(child.output, text, sizeof(text)))
+        if (!pc_test_diagnostic_boot_request_pause(child.input, window.window) ||
+            !pc_test_diagnostic_boot_wait_paused(child.input, &child.output, log)) goto done;
+        if (pc_test_diagnostic_boot_read_console(child.output, text, sizeof(text)))
             fprintf(log, "\n[after pause request]\n%s\n", text);
-        (void)app_default_test_diagnostic_product_boot_send_text(child.input, "debug\r", 0u);
+        (void)pc_test_diagnostic_boot_send_text(child.input, "debug\r", 0u);
         Sleep(300);
-        (void)app_default_test_diagnostic_product_boot_send_text(child.input, "r\r", 0u);
+        (void)pc_test_diagnostic_boot_send_text(child.input, "r\r", 0u);
         Sleep(300);
-        if (app_default_test_diagnostic_product_boot_read_console(child.output, text, sizeof(text)))
+        if (pc_test_diagnostic_boot_read_console(child.output, text, sizeof(text)))
             fprintf(log, "\n[diagnostic registers]\n%s\n", text);
-        (void)app_default_test_diagnostic_product_boot_send_text(child.input, "d b800:a0\r", 0u);
+        (void)pc_test_diagnostic_boot_send_text(child.input, "d b800:a0\r", 0u);
         Sleep(300);
-        if (app_default_test_diagnostic_product_boot_read_console(child.output, text, sizeof(text)))
+        if (pc_test_diagnostic_boot_read_console(child.output, text, sizeof(text)))
             fprintf(log, "\n[diagnostic text memory]\n%s\n", text);
     }
     result = 0;

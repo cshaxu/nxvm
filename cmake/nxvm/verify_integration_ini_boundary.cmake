@@ -27,7 +27,7 @@ foreach(source IN LISTS integration_sources)
         message(FATAL_ERROR "integration lacks an INI session consumer: ${source}")
     endif()
 endforeach()
-file(READ "${PROJECT_SOURCE_DIR}/test/app-default/diagnostic/product/nxvm_deployed_boot_probe.c" probe)
+file(READ "${PROJECT_SOURCE_DIR}/test/integration/pc/diagnostic/nxvm_deployed_boot_probe.c" probe)
 if(NOT probe MATCHES "test_console_open\\(&child, argv\\[1\\], argv\\[2\\]\\)" OR
    probe MATCHES "nxvm_(hardware_board_base|machine_runtime)_create[ \t\r\n]*\\(|ibmpc_machine_test_backend_setup_ini_session_")
     message(FATAL_ERROR "Deployed probe must launch the real product beside its INI.")

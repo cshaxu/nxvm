@@ -62,18 +62,18 @@ copied into this repository.
   integration investigation.  Do not version generated media or logs.
 - `prepare_ob300_disk.js` restores an owner-supplied OmniBook C backup to
   a new external disk image. See the [MyOB300 asset guide](#myob300-external-inputs).
-- [`desktop_probe.js`](../../test/app-ob300/integration/desktop_probe.js)
+- [`desktop_probe.js`](../../test/integration/pc/desktop/desktop_probe.js)
   observes the real MyOB300 Window on a private, unswitched desktop. Supply
   `--exe`, `--ini`, `--card`, `--disk`, `--cmos`, `--native-probe`, and a new `--work` directory
   inside the admitted task's scratch area. It copies inputs, uses overlay disk
   writes, captures client images, and verifies pause/resume/exit and original
   input hashes. `--seconds` bounds observation to 1-300 seconds; native calls
   run under verified headless-run with a bounded startup/cleanup allowance.
-  Build `myob300-desktop-native` explicitly and pass its EXE as `--native-probe`.
+  Build `pc-test-desktop-native` explicitly and pass its EXE as `--native-probe`.
   This private diagnostic fixture retains Win32 desktop, Console, GDI and
   thread-context observation; JS owns file preparation, PNG and evidence.
   The fixture only operates on the child it launches and never switches desktops.
-  Invoke the JS entry with `node test/app-ob300/integration/desktop_probe.js`.
+  Invoke the JS entry with `node test/integration/pc/desktop/desktop_probe.js`.
   Optional `--complete-crc` selects a previously visually verified icon-region
   endpoint. `--sample-rip` samples the x64 CPU-active native thread and changes
   timing and requires an x64 native fixture and product; report that run separately from unprofiled receiving. Neither pixel

@@ -7,7 +7,7 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {spawn, spawnSync} = require('node:child_process');
 const {deflateSync, crc32} = require('node:zlib');
-const root = path.resolve(__dirname, '../../..');
+const root = path.resolve(__dirname, '../../../..');
 const check = (condition, message) => { if (!condition) throw new Error(message); };
 function sha(file) {
     const hash = createHash('sha256');
