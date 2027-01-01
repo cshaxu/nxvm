@@ -4799,3 +4799,54 @@ The central motion deficit still needs independent work.
 Reviewed time boundaries, native API ownership, shutdown,
 sampling limits and distinction from product testing. No permanent
 production, test, dependency, driver or release change. S28 open.
+
+### S28 P48 Cold context handoff
+
+P47 found no long Flush under one second of inactivity. Use
+that observed split only to decide where to run the same call.
+At an idle queue head lend the immediate context to one temporary
+thread until the call returns. Fall back inline on creation failure.
+No new VP or recurring task. Never lend on the second overlapping
+job. Join before reuse or release, including BAR cancellation.
+The event remains a wake hint. The ordered query, pixel readback
+and guest ACK still determine completion. No speculative work.
+
+Development cold48w/v, 1.18 Overlay on Win7 SP1 and Vista SP2,
+one VP, 2 GiB, 256 MiB, isolated network, 1920 by 1080 at
+60 Hz, DWM and two overlapping windows. Both exited normally.
+During all four Win7 Flush stalls of 335 to 347 ms and all
+eight Vista stalls of 328 to 347 ms, the executor still started
+19 to 21 scans per stall and the guest acknowledged 19 to 21
+vertical interrupts. On this adapter the host call still stalls.
+Its duration is no longer a synchronous Machine stop. None
+occurred during central motion. No steady gain claimed.
+
+| Central 60 s | Win7 | Vista |
+| --- | ---: | ---: |
+| Changed ROI/s at 120 Hz sampling | 56.65 | 58.15 |
+| Interval p95 / p99 / max ms | 32.558 / 34.266 / 50.793 | 18.276 / 33.644 / 199.520 |
+| Intervals above 33.3 / 50 ms | 114 / 3 | 46 / 5 |
+| DWM frames / refreshes | 3600 / 3600 | 3599 / 3599 |
+| Flip count | 3405 | 3491 |
+| First submission to Flip median / p95 ms | 7.710 / 9.097 | 6.934 / 8.579 |
+| CPU seconds | 42.50 | 44.25 |
+| QPC error percent | -0.03384 | +0.000004 |
+| Max scan interval ms | 21.388 | 17.938 |
+| Max movement entry gap ms | 42.360 | 201.875 |
+| P38 optimistic matched intervals | 3568 | 3549 |
+
+Vista's longest visible gap at 30593 to 30793 ms overlaps
+the movement gap at 30563 to 30765 ms. Seven whole counter
+windows within the visible gap had 12004 PM reads, 249 IDE
+accesses, no HLT, 77 ms VP including 44 ms hypervisor and
+172 ms Machine CPU. Overlapping counters cannot identify the
+caller or assign all delay to PM. Win7 maxima were separate.
+
+Quality review covers private ownership, one flush body, bounded
+branching, no public or frozen change, direct cleanup, measured
+cost and matching tests. Production +31/-5 lines, test +13.
+The scanout default and explicit gpu selectors both passed,
+including cancellation, delayed ownership return despite a
+signalled GPU and normal completion. No installed changes or
+old build. Motion, tail, interaction, recovery, external host
+coverage and joint qualification stay open.

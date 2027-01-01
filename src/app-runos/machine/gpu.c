@@ -36,8 +36,32 @@ static void app_runos_machine_release_input(app_runos_machine_input *input)
     *input = (app_runos_machine_input){0};
 }
 
+/* A cold hardware flush can block for hundreds of milliseconds. Only
+ * transfer the immediate context at an idle queue head. The task owns
+ * it until return, even if the completion event was already signalled. */
+static DWORD WINAPI app_runos_machine_flush(void *context)
+{
+    app_runos_machine_gpu *gpu = context;
+    if (gpu->notifier)
+        ID3D11DeviceContext3_Flush1(gpu->notifier, D3D11_CONTEXT_TYPE_ALL, gpu->ready);
+    else ID3D11DeviceContext_Flush(gpu->context);
+    gpu->last_flush_ms = GetTickCount64();
+    return 0;
+}
+
+static lib_bool app_runos_machine_flush_join(app_runos_machine_gpu *gpu, DWORD timeout)
+{
+    if (!gpu->flush) return LIB_TRUE;
+    if (lib_win32_wait_for_single_object(gpu->flush, timeout) != LIB_WIN32_WAIT_OBJECT_0)
+        return LIB_FALSE;
+    lib_win32_close_handle(gpu->flush);
+    gpu->flush = LIB_NULL;
+    return LIB_TRUE;
+}
+
 void app_runos_machine_gpu_destroy(app_runos_machine_gpu *gpu)
 {
+    (void)app_runos_machine_flush_join(gpu, INFINITE);
     app_runos_machine_release_depth(gpu);
     app_runos_machine_release_target(&gpu->target);
     app_runos_machine_release_target(&gpu->spare);
@@ -1599,9 +1623,10 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, app_runo
     ID3D11DeviceContext_CopySubresourceRegion(gpu->context, (ID3D11Resource *)gpu->target.staging,
         0, 0, 0, 0, (ID3D11Resource *)gpu->target.surface, 0, &box);
     ID3D11DeviceContext_End(gpu->context, (ID3D11Asynchronous *)gpu->front.event);
-    if (gpu->notifier)
-        ID3D11DeviceContext3_Flush1(gpu->notifier, D3D11_CONTEXT_TYPE_ALL, gpu->ready);
-    else ID3D11DeviceContext_Flush(gpu->context);
+    /* S28 traces bound cold stalls to gaps of at least one second. */
+    if (!gpu->submitted && GetTickCount64() - gpu->last_flush_ms >= 1000u)
+        gpu->flush = CreateThread(LIB_NULL, 0, app_runos_machine_flush, gpu, 0, LIB_NULL);
+    if (!gpu->flush) app_runos_machine_flush(gpu);
     gpu->submitted = LIB_TRUE;
     return S_FALSE;
 }
@@ -1743,7 +1768,7 @@ void app_runos_machine_gpu_service(app_runos_machine_engine *engine)
     app_runos_board_display *display = &engine->display;
     const app_runos_board_render *job = &display->control.render;
     if (gpu->submitted && !job->bytes && !display->control.prepared.bytes) app_runos_machine_gpu_destroy(gpu);
-    if (!display->control.queued) return;
+    if (!display->control.queued || !app_runos_machine_flush_join(gpu, 0)) return;
     if (!job->bytes) app_runos_board_display_service(display);
     if (job->bytes) {
         if (gpu->submitted) app_runos_machine_issue_second(gpu, display);

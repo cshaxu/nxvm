@@ -2103,6 +2103,7 @@ int app_runos_test_machine_gpu(void)
     control->queued = LIB_FALSE;
     control->render.bytes = 0;
     app_runos_machine_gpu_service(&engine);
+    lib_test_assert(!engine.gpu.flush);
     lib_test_assert(!engine.gpu.submitted && !control->completed && !control->pending && !pixels[0]);
     app_runos_test_machine_gpu_submit(&engine);
     /* A fresh device has no earlier signal to satisfy this wait. */
@@ -2114,6 +2115,17 @@ int app_runos_test_machine_gpu(void)
         lib_test_assert(app_runos_machine_render_event(&engine.gpu, budget, budget + 1u) == engine.gpu.ready);
         lib_test_assert(lib_win32_wait_for_single_object(engine.gpu.ready, 3000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(control->queued && !control->pending && engine.gpu.submitted);
+        /* Delay return of the context lease even after the GPU signal.
+         * The executor must leave both pixels and completion untouched. */
+        if (engine.gpu.flush) {
+            lib_test_assert(lib_win32_wait_for_single_object(engine.gpu.flush, 3000) == LIB_WIN32_WAIT_OBJECT_0);
+            lib_win32_close_handle(engine.gpu.flush);
+        }
+        engine.gpu.flush = lib_win32_create_event_a(LIB_NULL, TRUE, FALSE, LIB_NULL);
+        lib_test_assert(engine.gpu.flush);
+        app_runos_machine_gpu_service(&engine);
+        lib_test_assert(control->queued && !control->pending && !pixels[0]);
+        lib_test_assert(lib_win32_set_event(engine.gpu.flush));
         /* Restore the auto-reset wake consumed by the bounded wait. */
         engine.halted = LIB_TRUE;
         app_runos_machine_gpu_resume(&engine);
@@ -2123,6 +2135,7 @@ int app_runos_test_machine_gpu(void)
         lib_test_assert(!engine.halted);
     }
     app_runos_test_machine_gpu_finish(&engine, 1);
+    lib_test_assert(!engine.gpu.flush);
     control->render.operand = 80;
     control->render.source_pitch = 4;
     control->render.source_width = control->render.source_height = 1;

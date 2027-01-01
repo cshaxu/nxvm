@@ -89,7 +89,8 @@ typedef struct app_runos_machine_gpu {
     app_runos_board_render filters[APP_RUNOS_BOARD_LIST_LIMIT];
     lib_u32 filter_count;
     struct ID3D11DeviceContext3 *notifier;
-    lib_win32_handle ready;
+    lib_win32_handle ready, flush;
+    lib_u64 last_flush_ms;
     struct ID3D11VertexShader *strip_vertex;
     struct ID3D11PixelShader *strip_pixel, *depth_pixel, *image_pixel, *filter_pixel;
     struct ID3D11Buffer *parameters;
