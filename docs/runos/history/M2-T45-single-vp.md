@@ -252,3 +252,58 @@ register transfer and native re-entry from necessary VP execution.
 Treat Win7 separately. Its missing issues require clock and wake
 analysis even if Vista port overhead falls. Keep all proposal
 targets open. No production changes, release or new control run.
+
+## S2 P2 Vista scalar cost
+
+Diagnostic only. Use P1's current Ninja release objects and a temporary
+executor translation unit with QPC marks. No host or guest release edit.
+Vista SP2 Overlay, single VP, isolated, 2 GiB RAM and 256 MiB VRAM,
+1.18 addon rebuilt and checked. Native 1920 by 1080 at 60 Hz,
+overlapping Glass. 4560 movements and zero timing query errors.
+Central index frame and refresh deltas 3605/3605 with 3316 distinct
+frame values. Host 7200 samples and 3370 changes in 60 s, 56.17/s,
+p95/p99/max 19.813/49.175/232.738 ms. 106 over 33.3 and 27 over
+50 ms. Process CPU 57.109 s. Normal shutdown zero.
+
+Measure adjacent markers from native entry to next entry by exit
+category. Group on RunVP return into 25 ms bins. Include 2399 whole
+bins within the host minute. Stages sum to 59973.756 ms for a
+59975 ms selection. Boundary calls and following work are charged
+whole by return time. Markers add overhead. Exit processing includes
+all software fallback unless it enters the direct scalar path.
+
+| Observed wall ms | All | PM 608h | PM in eight dense bins |
+| --- | ---: | ---: | ---: |
+| Returns, count | 989953 | 430270 | 11717 |
+| RunVP | 31011.245 | 13051.919 | 138.321 |
+| Return to scalar device | 288.457 | 180.779 | 4.319 |
+| Scalar device transfer | 218.308 | 92.527 | 1.886 |
+| Prepare retirement | 45.846 | 24.209 | 0.585 |
+| Scalar register set path | 171.792 | 100.281 | 2.316 |
+| Rest of exit processing | 1176.602 | 25.909 | 0.633 |
+| Exit processed to next begin | 26898.544 | 1740.976 | 20.293 |
+| Begin to native call | 162.962 | 62.294 | 1.527 |
+
+The longest ROI gap ran from 56243.418 through 56476.156 ms.
+Nine full bins by return timestamp account for 225.378 ms,
+including 162.441 inside RunVP. Only eight bins in the whole
+minute exceeded 1000 PM returns each and all occur in this gap.
+The dense PM subset accounts for 169.880 ms. Device plus register
+work is 4.202 ms. The register path already groups RIP and RAX.
+Only three of those PM exits ended with continuation budget left.
+Do not treat that count as successful software instructions.
+Calls ending on PM include real guest computation and WHP work.
+
+The interval after exit processing includes device settlement,
+graphics, host waits, possible software steps, interrupt delivery
+and preparation for the next native turn. It is neither all Machine
+CPU nor all avoidable. 2494 PM intervals here exceeded 100 us.
+The 831 PM bins without such a long interval include 141632 reads
+and 273.521 ms in the same stage. 29155 native cancellations in
+the whole trace spent 10643.455 ms inside their preceding calls.
+Those calls include waits. Do not add this figure to RunVP total.
+
+Prioritize distinguishing elapsed-tick publication, next-deadline
+observation and wake preparation from gaps between Machine budgets.
+Preserve the timer sample, hardware status edges, register and IRQ
+semantics. No justification to cache timer values or delay DMA.
