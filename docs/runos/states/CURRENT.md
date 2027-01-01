@@ -158,7 +158,7 @@ Closed on this planning delivery. T44 remains a candidate.
 | Non-goals | No rate overrides, fake interrupts, altered workloads for acceptance or old builds. |
 | Reference Baseline | [S17 release](../history/M2-T44-glass.md#s17-joint-release-qualification). |
 | Candidate Proposal | [Execution sequence](../proposals/m2-glass.md#execution-sequence). |
-| Files And ABI Surface | RunOS Machine, display, WDDM, timing probes and tests. Separate Shared review of the private WHP scheduled-entry yield check and regression tests. No public ABI or frozen presentation change. Retain S25 Shared coverage for S29. |
+| Files And ABI Surface | RunOS Machine, display, WDDM, timing probes and tests. Separate Shared review of the private WHP scheduled-entry yield check and regression tests. Owner added the RunOS WHP-only build and qualification handoff. Retire the private Soft test and update Shared provider selection, dependency checks and publication scope together. No public ABI or frozen presentation change. Retain S25 Shared coverage for S29. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, coding, architecture, performance, UI, WDDM and source policy. |
 | Verification | Serial Win7 SP1 and Vista SP2 Overlay native 1080p overlapping motion. Delayed timestamps and host engine counters. One joint delivery at S29. |
 | Expected Markers | DWM refresh and frame counts, application phase, ACK, board submission to Flip, scan and visible intervals. |

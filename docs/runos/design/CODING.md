@@ -22,8 +22,9 @@ Create modules only for actual responsibilities. Consume x86-core-base and
 x86-core-whp through the common Machine integration. Do not create a private
 WHP backend, second clock or device copies. Keep platform types private.
 The current root options REPOSITORY_BUILD_RUNOS and REPOSITORY_BUILD_WHP
-are independent. Enable both for the x64 engineering executable.
-The same consumer object links a test-only Soft capability check.
+are independent. Enable both for the x64 RunOS module and its Machine tests.
+Select WHP at the final link. Keep the host-service capability check before
+guest I/O. Soft-private changes do not select RunOS.
 
 [Shared review](../etc/components.md) · [Candidate packages](../proposals/shared-reuse.md)
 
