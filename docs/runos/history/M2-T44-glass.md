@@ -4023,3 +4023,59 @@ In P29 the corresponding ratios were 19 / 219 and 48 / 307.
 The common proximity of merges to Flush does not account for most
 empty cycles. Investigate guest scheduling and movement phase
 separately from device wakeups. S28 remains open.
+
+### S28 P31 Blanking and the first active line
+
+P30 tile30w/v had 3600 VSync acknowledgements each, all after
+pixel sampling. In 115 / 185 intervals between acknowledgements
+without a new issue or a movement start in the prior interval,
+the next movement began a median 0.143 / 4.921 ms after ACK.
+In 77 / 31 of them a periodic register C read occurred between
+scan start and ACK, with no further such read before movement.
+That order alone does not show when the thread became runnable.
+
+Diagnostic only. Keep the posted address latch and interrupt at
+vertical blank and allow the VP to run before sampling pixels.
+Use the signal's first active line, 45 of 1125 rows into the
+16666667 ns period at 1080p. Do not delay for an acknowledgement.
+Record the retrace separately from sample start. Compare P30 sample
+entry immediately after latch with P31 retrace entry just before
+latch. This small instrumentation difference is included. Early
+means ACK before pixel sampling. Central 60 s, single VP, native
+1920x1080 overlapping Glass, Overlay, verified WDDM 1.17. No old
+build, change to movement, guest policy or oscillator frequency.
+
+| Measure | Win7 SP1 blank31w | Vista SP2 blank31v |
+| --- | ---: | ---: |
+| Retraces / samples | 3600 / 3600 | 3600 / 3600 |
+| Early ACK / early first issue | 2684 / 769 | 3312 / 1795 |
+| Retrace to ACK median ms, P30 to P31 | 1.300 to 0.235 | 1.066 to 0.142 |
+| Retrace to first issue median ms, P30 to P31 | 1.806 to 1.792 | 1.487 to 0.592 |
+| Retrace to Flip median ms, P30 to P31 | 9.548 to 9.385 | 9.505 to 9.607 |
+| First issue to Flip p50 / p95 ms | 7.444 / 9.260 | 8.613 / 10.032 |
+| Flip / staging groups | 3386 / 16934 | 3360 / 16816 |
+| DWM frame / refresh increments | 3599 / 3599 | 3599 / 3599 |
+| Visible region changes per second | 56.18 | 55.83 |
+| Gap p95 / p99 / max ms | 32.245 / 33.913 / 67.169 | 25.849 / 49.557 / 209.190 |
+| Above 33.3 / 50 ms | 75 / 10 | 106 / 29 |
+| QPC rate error percent | -0.0379 | -0.000003 |
+| RTC merges / process CPU seconds | 226 / 47.844 | 592 / 51.250 |
+
+Last Vista retrace at 59998.730 ms, ACK at 60000.676 ms outside
+the window. Intervals are paired within each retrace for retrace
+metrics. Issue to Flip follows actual command order. Of the full
+intervals with issue before sampling, median issue to Flip was
+8.713 / 9.076 ms. When ACK preceded sampling and issue followed
+sampling it was 7.245 / 7.923 ms. These are different cohorts.
+Earlier IRQ service moved work into the composition interval.
+Neither visible rate beat P30. No sustained half-rate, yet 130 /
+199 ACK intervals lacked issue and preceding movement start.
+Retain the original latch and sampling order.
+
+Both WDK builds passed. 4560 moves per guest, no DWM timing
+errors, normal exits. Review rejected duplicated timing knowledge,
+new scheduling state, reset and ownership costs without a visible
+gain. No retained implementation, ABI, dependency, production or
+test line change. No release. Leave S28 open. Next distinguish
+guest timer wakeup from scheduling after readiness, including
+short gaps spanning a refresh, before changing more display work.
