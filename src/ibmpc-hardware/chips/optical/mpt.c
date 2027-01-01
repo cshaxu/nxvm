@@ -15,6 +15,7 @@ typedef struct ibmpc_hardware_chips_optical_fifo {
 
 struct ibmpc_hardware_chips_optical_mpt {
     ibmpc_hardware_chips_optical_bus bus;
+    const char *board_name;
     ibmpc_hardware_chips_optical_device drive[IBMPC_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
     ibmpc_hardware_chips_optical_disc disc[IBMPC_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
     ibmpc_hardware_chips_optical_mmc command;
@@ -50,12 +51,14 @@ void ibmpc_hardware_chips_optical_mpt_reset(ibmpc_hardware_chips_optical_mpt *m)
     ibmpc_hardware_chips_optical_interrupt(m);
 }
 
-ibmpc_hardware_chips_optical_mpt *ibmpc_hardware_chips_optical_mpt_create(ibmpc_hardware_chips_optical_bus bus, const ibmpc_hardware_chips_optical_device *drives, lib_size count)
+ibmpc_hardware_chips_optical_mpt *ibmpc_hardware_chips_optical_mpt_create(ibmpc_hardware_chips_optical_bus bus,
+    const ibmpc_hardware_chips_optical_device *drives, lib_size count, const char board_name[16])
 {
     if (count > IBMPC_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS) return LIB_NULL;
     ibmpc_hardware_chips_optical_mpt *m = lib_allocate_zero(1, sizeof(*m));
     if (!m) return LIB_NULL;
     m->bus = bus;
+    m->board_name = board_name;
     lib_memory_copy(m->drive, drives, count * sizeof(*drives));
     ibmpc_hardware_chips_optical_mpt_reset(m);
     return m;
@@ -194,7 +197,7 @@ static void ibmpc_hardware_chips_optical_configuration(ibmpc_hardware_chips_opti
     case 0x900:
         lib_memory_copy(page + 1, "LSI53C1030", 10);
         lib_memory_copy(page + 5, "01", 2);
-        lib_memory_copy(page + 7, "RunOS SPI", 9);
+        lib_memory_copy(page + 7, m->board_name, 16);
         break;
     case 0x401: page = m->devices[q->byte[24]]; break;
     }

@@ -54,9 +54,11 @@ lib_bool ibmpc_hardware_chips_optical_scsi_service(ibmpc_hardware_chips_optical_
 lib_status ibmpc_hardware_chips_optical_scsi_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value);
 lib_status ibmpc_hardware_chips_optical_scsi_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value);
 
-/* LSI 53C1030 SPI. Both BARs expose the same dword registers. */
+/* LSI 53C1030 SPI. Both BARs expose the same dword registers.
+ * Manufacturing page 0 borrows the 16-byte board name until destroy. */
 typedef struct ibmpc_hardware_chips_optical_mpt ibmpc_hardware_chips_optical_mpt;
-ibmpc_hardware_chips_optical_mpt *ibmpc_hardware_chips_optical_mpt_create(ibmpc_hardware_chips_optical_bus bus, const ibmpc_hardware_chips_optical_device *drives, lib_size count);
+ibmpc_hardware_chips_optical_mpt *ibmpc_hardware_chips_optical_mpt_create(ibmpc_hardware_chips_optical_bus bus,
+    const ibmpc_hardware_chips_optical_device *drives, lib_size count, const char board_name[16]);
 void ibmpc_hardware_chips_optical_mpt_destroy(ibmpc_hardware_chips_optical_mpt *m);
 lib_bool ibmpc_hardware_chips_optical_mpt_service(ibmpc_hardware_chips_optical_mpt *m);
 void ibmpc_hardware_chips_optical_mpt_reset(ibmpc_hardware_chips_optical_mpt *m);

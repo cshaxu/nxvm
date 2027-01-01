@@ -134,7 +134,9 @@ static void ibmpc_hardware_test_chips_optical_check_mpt(void)
 {
     lib_bool irq = LIB_FALSE;
     ibmpc_hardware_chips_optical_bus bus = {ibmpc_hardware_test_chips_optical_level, ibmpc_hardware_test_chips_optical_memory, ibmpc_hardware_test_chips_optical_wake, &irq};
-    ibmpc_hardware_chips_optical_mpt *m = ibmpc_hardware_chips_optical_mpt_create(bus, &ibmpc_hardware_test_chips_optical_source, 1);
+    static const char board_name[] = "Test controller!";
+    ibmpc_hardware_chips_optical_mpt *m = ibmpc_hardware_chips_optical_mpt_create(
+        bus, &ibmpc_hardware_test_chips_optical_source, 1, board_name);
     lib_test_assert(m && ibmpc_hardware_chips_optical_mpt_read(m, 0) == 0x10000000);
     /* IOC Facts, RequestFrameSize is in dwords. */
     ibmpc_hardware_chips_optical_mpt_write(m, 0, 0x42030000);
@@ -185,6 +187,7 @@ static void ibmpc_hardware_test_chips_optical_check_mpt(void)
     ibmpc_hardware_chips_optical_mpt_write(m, 0x44, 768);
     ibmpc_hardware_chips_optical_mpt_write(m, 0x40, 1024);
     lib_test_assert(ibmpc_hardware_chips_optical_mpt_service(m) && ibmpc_hardware_test_chips_optical_ram[64] == 0x09001300);
+    lib_test_assert(!lib_memory_compare(ibmpc_hardware_test_chips_optical_ram + 71, board_name, sizeof(board_name) - 1));
     lib_test_assert(ibmpc_hardware_chips_optical_mpt_read(m, 0x44) == 0x80000180u);
     lib_test_assert(ibmpc_hardware_chips_optical_mpt_read(m, 0x44) == LIB_UINT32_MAX && !irq);
     lib_memory_set(q, 0, 512);
