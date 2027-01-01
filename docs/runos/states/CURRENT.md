@@ -161,7 +161,7 @@ Closed with this planning delivery. T44 remains active.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation after [S4 disposition](../history/M2-T45-single-vp.md#s4-disposition) b8f3fae743. |
-| Admission And Approval | Owner approved the single VP clock and scheduling investigation in T45. |
+| Admission And Approval | Owner approved the single VP clock and scheduling investigation in T45 and requires all launches and probes to inherit desktop scaling. |
 | Original Owner Request | Stable native 1080p overlapping hardware Glass at 60 Hz on Win7 SP1 and Vista SP2. |
 | Objective | Trace IRQ assertion, wake, acceptance, acknowledgement and service. Identify avoidable missed opportunities. Diagnose the distinct S3 PCI failure and S4 late reset. |
 | Non-goals | No synthetic ticks or replay, policy or workload changes, SMP, frozen edits or weakened gates. |
@@ -169,7 +169,7 @@ Closed with this planning delivery. T44 remains active.
 | Candidate Proposal | [Single VP](../proposals/m2-single-vp-performance.md). |
 | Files And ABI Surface | RunOS board, Machine and diagnostics, Shared WHP, Core Base and IBM PC hardware plus matching tests if justified. Preserve ABI. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, documentation, architecture, coding, UI, performance, WDDM and source policy. |
-| Verification | Targeted deterministic checks and guest diagnostics. One affected Windows qualification for retained code. Use physical native dimensions for frame claims. |
+| Verification | Targeted deterministic checks and guest diagnostics including the Glass probe. One affected Windows qualification for retained code. Report the actual guest mode separately from the physical output. Only a native 1080p run qualifies for the 1080p target. |
 | Expected Markers | Pending time, merges, wakes and acknowledgement, reset site and status, movement and display gaps. |
 | Asset Needs | Serial Overlay on existing media and temp.ini only. |
 | Reporting Requirements | P1 admission, measurements and disposition, changes by owner. |

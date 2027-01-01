@@ -2,6 +2,11 @@
 
 ## Full-speed policy
 
+Use the desktop's existing DPI context for launches, diagnostics and
+acceptance. Keep window coordinates and capture in the same units.
+Record guest resolution, logical client size and physical output
+separately. A scaled 720p desktop on a 1080p panel measures 720p work.
+
 Run guest computation without emulating a historical MHz limit. Guest time
 tracks elapsed unpaused time at a normal rate. Do not add mechanical seek,
 rotation or bus wait delays solely for historical fidelity. Preserve register

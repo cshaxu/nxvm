@@ -1550,7 +1550,6 @@ void WINAPI start(void)
         probe = APP_RUNOS_TEST_ADDON_WDDM_SHARE;
     } else ExitProcess(2);
     LocalFree(args);
-    SetProcessDPIAware();
     back = app_runos_test_addon_wddm_window();
     if (!back) ExitProcess(2);
     ShowWindow(back, SW_SHOW);
