@@ -38,7 +38,7 @@ function selectBase(explicit) {
             const { test, results } = proof.state.acceptance;
             const selection = temp.evidence(path.resolve(path.dirname(record.file), '..', test, 'selection.json'));
             if (!results?.total || !fs.existsSync(selection) || hash(selection) !== results.selection) continue;
-            return { baseline: record.head, reliable: true, reason: 'verified ' + file };
+            return { baseline: record.head, reliable: true, record: record.digest, reason: 'verified ' + file };
         }
         return empty('no accepted ancestor after history or receipt change');
     } catch {
@@ -64,10 +64,14 @@ function recordPush(file, receipt) {
     if (previous?.version !== 1 || !Array.isArray(previous.records)) previous = { records: [] };
     const current = { head: state.pushed, file, digest: hash(file),
         baseline: state.baseline, coverage: state.acceptance, layers: state.layers };
-    const data = { version: 1, records: [current, ...previous.records].slice(0, 32) };
-    fs.writeFileSync(key + '.tmp', JSON.stringify(data), { flush: true });
-    fs.renameSync(key + '.tmp', key);
+    saveRecords(key, [current, ...previous.records]);
     console.log('Accepted baseline', current.head);
+    return true;
+}
+
+function saveRecords(key, records) {
+    fs.writeFileSync(key + '.tmp', JSON.stringify({version: 1, records}), {flush: true});
+    fs.renameSync(key + '.tmp', key);
 }
 // A publication proves only who wrote these bytes. It never advances
 // acceptance or removes any source path from impact analysis.
@@ -97,4 +101,4 @@ function pendingOutputs(baseline, outputs) {
     }
 }
 
-module.exports = { selectBase, recordPush, recordPublication, pendingOutputs };
+module.exports = { recordPath, saveRecords, selectBase, recordPush, recordPublication, pendingOutputs };

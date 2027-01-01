@@ -136,10 +136,12 @@ function graphs(review, dir = path.join(current, 'graphs')) {
     return new Set(entries.map(([name]) => path.join(dir, name)));
 }
 
-function finish(ids) {
+function validateRoot() {
     directory(root);
     usage(root);
-    if (fs.existsSync(path.join(root, '.qualification-lock'))) throw Error('Qualification in progress');
+}
+
+function finish(ids) {
     const reviewed = ids[0]?.startsWith('--graphs=') ? graphs(ids.shift().slice(9)) : new Set();
     const files = fs.readdirSync(current, { recursive: true }).map(name => path.join(current, name));
     const dirs = [];
@@ -156,9 +158,13 @@ function finish(ids) {
         const file = path.join(root, '.windows-' + width + '.lock');
         if (fs.existsSync(file) && fs.statSync(file).size === 0) fs.unlinkSync(file);
     }
-    const remaining = fs.readdirSync(root).filter(name => !['archive', 'current'].includes(name));
+    console.log('Removed files', outputs.length);
+}
+
+function reportRemaining() {
+    const remaining = fs.readdirSync(root).filter(name => !['archive', 'current', '.qualification-lock'].includes(name));
     if (remaining.length) throw Error('Unresolved workspace entries: ' + remaining.join(', '));
-    console.log('Retained bytes', check(), 'removed files', outputs.length);
+    console.log('Retained bytes', check());
 }
 
 if (require.main === module) {
@@ -187,4 +193,4 @@ if (require.main === module) {
     console.log(root.replaceAll('\\', '/'));
 }
 
-module.exports = { parse, root, archive, current, checkCache, check, prepare, evidence, graphs, finish };
+module.exports = { parse, root, archive, current, checkCache, check, prepare, evidence, graphs, finish, reportRemaining, validateRoot };

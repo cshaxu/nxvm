@@ -35,6 +35,15 @@ and pass `--graphs=SHA256` before the run IDs only for verified disposable
 outputs. A changed file set or digest invalidates the review. Retained proofs and tools
 still count towards the quota. Never archive an active resume chain.
 
+The final accepted push and delivery closeout automatically expire superseded run directories
+under the qualification lock. Keep the verified push, its test, build, publication,
+resume and handoff receipts, App predecessors through the last full repository
+acceptance, other checkout indexes and pending publications. Runs newer than
+acceptance, unknown content and the tool cache stay in place.
+Preview with `node tools/shared/clear_build.js --prune-archive`. After producers
+exit, add `--tasks-exited --apply` to perform the same cleanup independently.
+An unverified baseline cannot authorize deletion.
+
 ```cmd
 tools\build.cmd --no-pause
 tools\build.cmd mynes --no-pause

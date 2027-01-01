@@ -390,8 +390,10 @@ async function start() {
             try { require('./baseline.js').recordPublication(file, receipt); }
             catch (error) { console.warn('Pending receipt unavailable:', error.message); }
         if (receipt.rc === 0 && delivery && ['push', 'commit-push'].includes(action))
-            try { require('./baseline.js').recordPush(file, receipt); }
-            catch (error) { console.warn('Baseline unavailable:', error.message); }
+            try {
+                if (require('./baseline.js').recordPush(file, receipt))
+                    require('./clear_build.js').expireArchive(true, row => console.log('Expired', row.id), true);
+            } catch (error) { console.warn('Acceptance or archive maintenance failed:', error.message); }
         const release = path.join(dir, 'release');
         if (owned && (!fs.existsSync(path.join(release, 'journal.json')) ||
             ['complete', 'rolled-back'].some(file => fs.existsSync(path.join(release, file)))))

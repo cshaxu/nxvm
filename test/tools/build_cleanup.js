@@ -25,6 +25,40 @@ function run(args, expected) {
 }
 
 try {
+    const full = { head: 'full', layers: [] };
+    const nes = { head: 'nes', baseline: 'full', layers: ['mynes'] };
+    const pc = { head: 'pc', baseline: 'nes', layers: ['mypc110'] };
+    const chain = clearBuild.acceptanceChain;
+    assert.deepEqual(chain([pc, nes, full, { head: 'obsolete' }]), [pc, nes, full]);
+    assert.deepEqual(chain([full, pc, nes]), [full]);
+    assert.throws(() => chain([pc, full]), /Incomplete App acceptance chain/);
+
+    const archive = path.join(scratch, 'archive-test');
+    const keep = new Set();
+    const plan = () => clearBuild.archivePlan(archive, keep, 10);
+    const sampleRun = (started, rc = 0) => {
+        const id = 'run-' + crypto.randomUUID();
+        const dir = path.join(archive, id);
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'receipt.json'), JSON.stringify({ entry: 'delivery', started, rc }));
+        return id;
+    };
+    const prior = sampleRun(1);
+    const accepted = sampleRun(2);
+    keep.add(accepted);
+    sampleRun(11);
+    const unknown = sampleRun(3);
+    fs.writeFileSync(path.join(archive, unknown, 'guest.img'), 'preserve');
+    const publication = sampleRun(4, 1);
+    const release = path.join(archive, publication, 'release');
+    fs.mkdirSync(release);
+    assert.throws(plan, /Unsettled publication/);
+    fs.writeFileSync(path.join(release, 'rolled-back'), '');
+    fs.writeFileSync(path.join(release, 'probe'), '');
+    fs.linkSync(path.join(release, 'probe'), path.join(release, 'probe.link'));
+    assert.deepEqual(plan().map(row => row.id), [prior, publication].sort());
+    assert(fs.existsSync(path.join(archive, prior)));
+    fs.rmSync(archive, { recursive: true });
     const config = size => '[temp]\r\nPath=Z:\\nxvm\r\nMaxMB=' + size + '\r\n';
     for (const size of [1n, 65537n])
         assert.equal(temp.parse(config(size)).limit, size * 1024n ** 2n);
