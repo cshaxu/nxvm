@@ -3,7 +3,7 @@
 This package selects C11 without extensions in standalone and embedded builds.
 GNU/Clang builds enable -Wall -Wextra -Wpedantic -Werror in this package only.
 
-Copy `src/lib`, `src/kvm`, `src/emulator`, `test/lib` and `test/emulator` together.
+Use `src/lib`, `src/kvm`, `src/emulator`, `test/lib` and `test/emulator` in place.
 The suite uses registration and verification scripts under
 `test/lib/support` from the Lib test package. Each layer selects its own tests.
 
@@ -34,6 +34,9 @@ commands or registers belong to this fixture. The scripted `machine_wait` test
 separately covers failure interleavings without scheduling or desktop input.
 
 The Monitor unit links directly to emulator-product-monitor.
+With `-DEMULATOR_BUILD_RUNTIME=OFF`, it runs with both manifests and
+the Monitor test boundary check without KVM. Full builds also verify
+the runtime corpus against the KVM action definitions.
 
 Snapshot uses a Machine stub and real Storage files. It checks lazy truncation,
 unsupported saves, close failure precedence and missing files.

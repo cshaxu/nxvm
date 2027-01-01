@@ -58,7 +58,7 @@ if(lib_test_desktop)
 endif()
 
 # Validate both direct and exported edges, including private static dependencies.
-set(owners lib-types lib-base lib-window lib-console lib-console-broker
+set(owners lib-types lib-base lib-base-core lib-window lib-console lib-console-broker
     kvm-types kvm-base kvm-console kvm-window kvm-session)
 foreach(owner IN LISTS owners)
     foreach(property IN ITEMS LINK_LIBRARIES INTERFACE_LINK_LIBRARIES)
@@ -66,7 +66,9 @@ foreach(owner IN LISTS owners)
         foreach(edge IN LISTS edges)
             string(REGEX REPLACE "^[$]<LINK_ONLY:([^>]+)>$" "\\1" dep "${edge}")
             if(NOT dep IN_LIST owners)
-                string(REGEX REPLACE "^lib-" "" component "${owner}")
+                set(component "${owner}")
+                lib_link_owners(component)
+                string(REGEX REPLACE "^lib-" "" component "${component}")
                 lib_check_native_link("${component}" "${dep}")
             endif()
         endforeach()

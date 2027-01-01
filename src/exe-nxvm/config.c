@@ -57,7 +57,11 @@ static const char *exe_nxvm_setting(exe_nxvm_config *config, const char *key, co
 static lib_status exe_nxvm_append(exe_nxvm_config *config, nxvm_backend_pair pair)
 {
     const lib_size count = config->request.count;
-    if (count == EXE_NXVM_PAIR_CAPACITY) return LIB_STATUS_LIMIT_EXCEEDED;
+    if (count == EXE_NXVM_PAIR_CAPACITY) {
+        lib_c_fprintf(lib_c_stderr, "nxvm.ini: [%s]%s%s: limit of %u backend sections and keys exceeded\n",
+            pair.section, pair.key ? " " : "", pair.key ? pair.key : "", EXE_NXVM_PAIR_CAPACITY);
+        return LIB_STATUS_LIMIT_EXCEEDED;
+    }
     /* A key belongs to the most recent section. Only section headers
      * need a search outside the current group. */
     for (lib_size i = count; i; --i) {
@@ -129,7 +133,10 @@ lib_status exe_nxvm_config_load(exe_nxvm_config *config, lib_i32 argc, char **ar
     config->backend = LIB_NULL;
     lib_status status = lib_base_process_adjacent(config->ini_path,
         sizeof(config->ini_path), filename);
-    if (status != LIB_STATUS_OK) return status;
+    if (status != LIB_STATUS_OK) {
+        lib_c_fprintf(lib_c_stderr, "nxvm.ini: cannot resolve configuration path\n");
+        return status;
+    }
     const lib_size prefix = lib_text_length(config->ini_path) - (sizeof(filename) - 1u);
     lib_memory_copy(config->directory, config->ini_path, prefix);
     config->directory[prefix] = '\0';
@@ -140,6 +147,14 @@ lib_status exe_nxvm_config_load(exe_nxvm_config *config, lib_i32 argc, char **ar
     config->console_control = config->initial_full_screen = -1;
     status = lib_storage_file_read_text(config->ini_path, EXE_NXVM_CONFIG_MAX_BYTES,
         &config->document);
-    if (status != LIB_STATUS_OK) return status;
-    return exe_nxvm_parse(config);
+    if (status == LIB_STATUS_OK) return exe_nxvm_parse(config);
+    if (status == LIB_STATUS_LIMIT_EXCEEDED)
+        lib_c_fprintf(lib_c_stderr, "nxvm.ini: file exceeds %u bytes\n", EXE_NXVM_CONFIG_MAX_BYTES);
+    else if (status == LIB_STATUS_INVALID_ARGUMENT)
+        lib_c_fprintf(lib_c_stderr, "nxvm.ini: embedded NUL\n");
+    else if (status == LIB_STATUS_NO_MEMORY)
+        lib_c_fprintf(lib_c_stderr, "nxvm.ini: out of memory\n");
+    else
+        lib_c_fprintf(lib_c_stderr, "nxvm.ini: invalid or unreadable file\n");
+    return status;
 }

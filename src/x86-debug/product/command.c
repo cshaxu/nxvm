@@ -1983,13 +1983,14 @@ static void xs(command_context *debugContext)
     if (nErrPos) return;
     lib_u8 line[X86_DEBUG_LINE_CAPACITY];
     lib_size length = scanlist(debugContext, 3u, line);
-    if (nErrPos || !xcheckrange(debugContext, linear, count) || count < length) return;
+    if (nErrPos || !xcheckrange(debugContext, linear, count)) return;
 
     x86_debug_request request = { .operation = X86_DEBUG_SEARCH_LINEAR };
     if (length > sizeof(request.data)) {
-        debugContext->access_status = LIB_STATUS_INVALID_ARGUMENT;
+        command_printf(debugContext, "XS pattern exceeds %u bytes.", X86_DEBUG_BYTES);
         return;
     }
+    if (count < length) return;
     request.bytes = (lib_u8)length;
     lib_memory_copy(request.data, line, length);
     lib_u32 starts = count - request.bytes + 1u;

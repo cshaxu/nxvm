@@ -1,6 +1,11 @@
 include_guard(GLOBAL)
 include("${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake")
 
+# Both Base archives belong to the same component in source and target graphs.
+macro(lib_link_owners items)
+    list(TRANSFORM ${items} REPLACE "^lib-base-core$" "lib-base")
+endmacro()
+
 # Only production providers bind their own system libraries. Test targets
 # receive the matching platform dependencies through those static libraries.
 function(lib_check_native_link owner dependency)

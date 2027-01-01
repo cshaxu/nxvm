@@ -24,14 +24,14 @@ set(KVM_BASE_SOURCES
     base/input.c
     base/mailbox.c)
 add_library(kvm-base STATIC ${KVM_BASE_SOURCES})
-target_link_libraries(kvm-base PUBLIC lib-types lib-base kvm-types)
+target_link_libraries(kvm-base PUBLIC lib-types lib-base-core kvm-types)
 
 add_library(kvm-window STATIC window/window.c window/geometry.c window/render.c window/motion.c
     window/worker.c window/layout.c window/presentation.c window/events.c)
-target_link_libraries(kvm-window PUBLIC lib-types lib-base lib-window kvm-base)
+target_link_libraries(kvm-window PUBLIC lib-types lib-base-core lib-window kvm-base)
 
 add_library(kvm-console STATIC console/console.c console/worker.c)
-target_link_libraries(kvm-console PUBLIC lib-types lib-base lib-console kvm-base)
+target_link_libraries(kvm-console PUBLIC lib-types lib-base-core lib-console kvm-base)
 
 add_subdirectory(session)
 

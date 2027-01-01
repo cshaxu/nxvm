@@ -24,7 +24,7 @@ option(IBMPC_PRODUCT_BUILD_FLOPPY "Expose standalone Floppy without Command" OFF
 if(IBMPC_PRODUCT_BUILD_COMMAND OR IBMPC_PRODUCT_BUILD_FLOPPY)
     add_library(ibmpc-product-floppy STATIC EXCLUDE_FROM_ALL floppy.c)
     target_include_directories(ibmpc-product-floppy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-    target_link_libraries(ibmpc-product-floppy PUBLIC emulator-machine PRIVATE lib-storage lib-base lib-types)
+    target_link_libraries(ibmpc-product-floppy PUBLIC emulator-machine PRIVATE lib-storage lib-base-core lib-types)
 endif()
 if(NOT IBMPC_PRODUCT_BUILD_COMMAND)
     return()

@@ -60,6 +60,19 @@ function(lib_test_register corpus source)
     set(${list_name} "${${list_name}}" PARENT_SCOPE)
 endfunction()
 
+# A partial import checks the registered drivers without requiring headers
+# for absent products. Each driver is the first source of lib_test_register.
+function(lib_test_selected_units targets option)
+    set(units "")
+    foreach(target IN LISTS ${targets})
+        get_target_property(sources "${target}" SOURCES)
+        list(GET sources 0 driver)
+        list(APPEND units "${driver}")
+    endforeach()
+    list(JOIN units "," units)
+    set(${option} "-DTEST_UNITS=${units}" PARENT_SCOPE)
+endfunction()
+
 # Both the source check (inactive configurations) and the configured targets
 # (expanded variables and registration helpers) use this dependency policy.
 function(lib_test_check_links corpus links)

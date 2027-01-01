@@ -46,16 +46,24 @@ target_include_directories(lib-types INTERFACE "${native_root}")
 
 include("${CMAKE_CURRENT_LIST_DIR}/base_sources.cmake")
 lib_base_sources("${CMAKE_CURRENT_LIST_DIR}/base" platform_sources)
-add_library(lib-base STATIC base/sync.c base/clock.c base/input.c base/process.c base/text.c ${platform_sources_${lib_platform}})
+# Keep the full Base contract for process consumers without making
+# unrelated programs relink on a loader or path change.
+set(process_sources base/${lib_platform}/module.c base/${lib_platform}/process.c)
+list(REMOVE_ITEM platform_sources_${lib_platform} ${process_sources})
+add_library(lib-base-core STATIC base/sync.c base/clock.c base/input.c base/text.c
+    ${platform_sources_${lib_platform}})
 if(WIN32)
-    target_link_libraries(lib-base PRIVATE user32 bcrypt)
+    target_link_libraries(lib-base-core PRIVATE user32 bcrypt)
 endif()
+lib_root(lib-base-core)
+target_link_libraries(lib-base-core PUBLIC lib-types)
+add_library(lib-base STATIC base/process.c ${process_sources})
 lib_root(lib-base)
-target_link_libraries(lib-base PUBLIC lib-types)
+target_link_libraries(lib-base PUBLIC lib-base-core)
 
 add_library(lib-window STATIC)
 lib_root(lib-window)
-target_link_libraries(lib-window PUBLIC lib-types lib-base)
+target_link_libraries(lib-window PUBLIC lib-types lib-base-core)
 if(WIN32)
     target_sources(lib-window PRIVATE window/win32/component.c window/win32/geometry.c
         window/win32/input.c window/win32/mouse.c window/win32/presentation.c)
@@ -66,7 +74,7 @@ endif()
 
 add_library(lib-console STATIC console/console.c console/input.c)
 lib_root(lib-console)
-target_link_libraries(lib-console PUBLIC lib-types lib-base)
+target_link_libraries(lib-console PUBLIC lib-types lib-base-core)
 
 add_library(lib-console-broker STATIC console-broker/console.c)
 if(WIN32)
@@ -76,13 +84,13 @@ else()
     target_sources(lib-console PRIVATE console/linux/console.c)
 endif()
 lib_root(lib-console-broker)
-target_link_libraries(lib-console-broker PUBLIC lib-types lib-base lib-console)
+target_link_libraries(lib-console-broker PUBLIC lib-types lib-base-core lib-console)
 
 if(WIN32)
     target_link_libraries(lib-console PRIVATE user32)
 else()
     find_package(Threads REQUIRED)
-    target_link_libraries(lib-base PRIVATE Threads::Threads)
+    target_link_libraries(lib-base-core PRIVATE Threads::Threads)
     target_link_libraries(lib-base PRIVATE dl)
 endif()
 
@@ -96,12 +104,12 @@ target_link_libraries(lib-ini PUBLIC lib-types)
 
 add_library(lib-storage STATIC storage/mode.c storage/file.c storage/medium.c storage/${lib_platform}/file.c)
 lib_root(lib-storage)
-target_link_libraries(lib-storage PUBLIC lib-types lib-base)
+target_link_libraries(lib-storage PUBLIC lib-types lib-base-core)
 
 add_library(lib-audio-pcm STATIC audio/pcm/stream.c)
 target_sources(lib-audio-pcm PRIVATE audio/pcm/${lib_platform}/stream.c)
 lib_root(lib-audio-pcm)
-target_link_libraries(lib-audio-pcm PUBLIC lib-types lib-base)
+target_link_libraries(lib-audio-pcm PUBLIC lib-types lib-base-core)
 
 add_library(lib-audio-midi STATIC audio/midi/output.c)
 target_sources(lib-audio-midi PRIVATE audio/midi/${lib_platform}/output.c)

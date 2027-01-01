@@ -199,6 +199,13 @@ int main(void)
     lib_test_assert(x86_debug_product_test_debug->unassemble_linear == 15);
 
     x86_debug_product_test_memory_base = 0x10000u;
+    lib_memory_copy(x86_debug_product_test_memory, "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456", 32u);
+    lib_test_assert(lib_text_compare(x86_debug_product_test_submit("xs 10000 20 'ABCDEFGHIJKLMNOPQRSTUVWXYZ123456'"),
+        "L00010000") == 0 && x86_debug_product_test_reads == 1);
+    lib_test_assert(lib_text_compare(x86_debug_product_test_submit("xs 10000 40 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567'"),
+        "XS pattern exceeds 32 bytes.") == 0 && x86_debug_product_test_reads == 0);
+    lib_test_assert(lib_text_compare(x86_debug_product_test_submit("xs 10000 1 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567'"),
+        "XS pattern exceeds 32 bytes.") == 0 && x86_debug_product_test_reads == 0);
     lib_memory_copy(x86_debug_product_test_memory, "AAAA", 4);
     lib_test_assert(lib_text_compare(x86_debug_product_test_submit("xs 10000 3 41 41"), "L00010000\nL00010001") == 0);
     lib_test_assert(x86_debug_product_test_reads == 2);

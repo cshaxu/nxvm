@@ -1,5 +1,5 @@
 set(kvm_target_pattern "kvm-(types|base|console|window|session)")
-set(kvm_test_objects "${lib_capture_target}")
+set(kvm_test_objects "${lib_capture_target}" "${lib_keyboard_target}")
 set(kvm_native_fixtures "^window/retirement[.]c$")
 set(kvm_test_layers lib kvm)
 set(kvm_provider_exclusions "KVM_|kvm_|(pending_mouse_d[xy]|cursor_blink_due|viewport_pending)([^A-Za-z0-9_]|$)")

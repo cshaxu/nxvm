@@ -215,6 +215,18 @@ static lib_status lib_audio_pcm_test_task_destroy(lib_base_sync_task *task)
 {
     return lib_fixtures_test_lifetime_fault ? LIB_STATUS_IO_ERROR : lib_base_sync_task_destroy(task);
 }
+
+static lib_status lib_audio_pcm_test_reap_status;
+
+static lib_status lib_audio_pcm_test_task_reap(lib_base_sync_task *task, lib_bool wait)
+{
+    lib_test_assert(wait && lib_base_sync_task_cancelled(task));
+    if (lib_audio_pcm_test_reap_status == LIB_STATUS_INTERNAL_ERROR) return LIB_STATUS_INTERNAL_ERROR;
+    lib_test_assert(lib_base_sync_task_reap(task, wait) == LIB_STATUS_OK);
+    return lib_audio_pcm_test_reap_status;
+}
+
+#define lib_base_sync_task_reap lib_audio_pcm_test_task_reap
 #define lib_base_sync_task_destroy lib_audio_pcm_test_task_destroy
 #define lib_base_sync_task_create lib_audio_pcm_test_task_create
 #define lib_base_sync_wait_any lib_audio_pcm_test_wait_any
@@ -223,6 +235,8 @@ static lib_status lib_audio_pcm_test_task_destroy(lib_base_sync_task *task)
 #undef lib_base_sync_event_signal
 #undef lib_base_sync_wait_any
 #undef lib_base_sync_task_create
+#undef lib_base_sync_task_destroy
+#undef lib_base_sync_task_reap
 
 static lib_status lib_audio_pcm_test_task_create(lib_base_sync_task_entry entry,
     void *context, lib_base_sync_task **out_task)
@@ -492,6 +506,18 @@ static void lib_audio_pcm_test_check_retirement(void)
     lib_audio_pcm_stream *stream = LIB_NULL;
     lib_u32 accepted, queued, writable;
     unsigned before_destroy_enqueue_calls;
+    /* A failed join retains the worker. A failed handle close consumes it. */
+    lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
+    /* A cancelled idle worker needs no normal queue notification. */
+    lib_audio_pcm_test_signal_status = LIB_STATUS_IO_ERROR;
+    lib_audio_pcm_test_reap_status = LIB_STATUS_INTERNAL_ERROR;
+    lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(stream && stream->worker && stream->platform == &lib_audio_pcm_test_fake_platform);
+    lib_audio_pcm_test_reap_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && !stream);
+    lib_test_assert(lib_audio_pcm_test_signal_status == LIB_STATUS_IO_ERROR);
+    lib_audio_pcm_test_signal_status = LIB_STATUS_OK;
+    lib_audio_pcm_test_reap_status = LIB_STATUS_OK;
     /* Destroy must interrupt a worker waiting for the native backend before
      * releasing that backend; it may not submit the retained batch afterwards. */
     lib_audio_pcm_test_enqueue_status = LIB_STATUS_OK;

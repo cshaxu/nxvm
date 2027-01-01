@@ -170,6 +170,11 @@ int main(void)
     char *text;
     lib_test_assert(lib_storage_file_read_text(path, LIB_SIZE_MAX, &text) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(!text && !lib_storage_test_live_allocations);
+    lib_test_assert(lib_storage_file_read_text(path, sizeof(lib_storage_test_payload) - 1u, &text) ==
+        LIB_STATUS_LIMIT_EXCEEDED);
+    lib_test_assert(lib_storage_file_write_all(path, "xyz", 4u) == LIB_STATUS_OK);
+    lib_test_assert(lib_storage_file_read_text(path, 4u, &text) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(!text && !lib_storage_test_live_allocations);
     before = lib_storage_test_allocations;
     lib_test_assert(lib_storage_file_write_all(path, "xyz", 3u) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_write_all(path, LIB_NULL, 1u) == LIB_STATUS_INVALID_ARGUMENT);

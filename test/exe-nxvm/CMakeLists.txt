@@ -10,7 +10,7 @@ endif()
 
 add_executable(exe-nxvm-test-config config.c)
 target_link_libraries(exe-nxvm-test-config PRIVATE exe-nxvm-config)
-target_link_options(exe-nxvm-test-config PRIVATE -Wl,--wrap=fprintf)
+target_link_options(exe-nxvm-test-config PRIVATE -Wl,--wrap=fprintf,--wrap=fwrite)
 add_test(NAME exe-nxvm.config COMMAND exe-nxvm-test-config)
 set_tests_properties(exe-nxvm.config PROPERTIES LABELS "exe-nxvm;unit" TIMEOUT 30)
 
@@ -42,4 +42,13 @@ add_custom_target(shared-exe-nxvm-tests DEPENDS
     exe-nxvm exe-nxvm-test-config exe-nxvm-test-presentation)
 
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
+function(exe_nxvm_test_check_unit_links target)
+    set(exe-nxvm-test-config exe-nxvm-config)
+    set(exe-nxvm-test-presentation exe-nxvm-product)
+    get_property(direct TARGET "${target}" PROPERTY LINK_LIBRARIES)
+    get_property(exported TARGET "${target}" PROPERTY INTERFACE_LINK_LIBRARIES)
+    if(NOT "${direct}" STREQUAL "${${target}}" OR exported)
+        lib_reject("Unexpected host unit link: ${target} -> ${direct};${exported}")
+    endif()
+endfunction()
 lib_test_verify_registration(exe-nxvm)

@@ -17,8 +17,11 @@ endfunction()
 function(kvm_test_check_unit_links target)
     set(capture_driver kvm-test-window-kvm-window-capture-contract)
     set(fixture_${lib_capture_target} ${lib_fixture_capture})
-    set(fixture_kvm-test-window-kvm-input-admission ${lib_fixture_keyboard})
-    set(fixture_kvm-test-window-window-keyboard-lifetime ${lib_fixture_keyboard})
+    if(target STREQUAL lib_keyboard_target OR
+       target STREQUAL "kvm-test-window-kvm-input-admission" OR
+       target STREQUAL "kvm-test-window-window-keyboard-lifetime")
+        set(fixture_${lib_keyboard_target} ${lib_fixture_keyboard})
+    endif()
     set(prefix "kvm-")
     list(TRANSFORM components PREPEND "${prefix}" OUTPUT_VARIABLE leaves)
     list(APPEND leaves ${library_components})

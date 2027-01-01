@@ -1,6 +1,8 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_links.cmake")
-include("${shared_sources}/kvm/component_dependencies.cmake")
-list(TRANSFORM components PREPEND "kvm-" OUTPUT_VARIABLE kvm_providers)
+if(TARGET emulator-session)
+    include("${shared_sources}/kvm/component_dependencies.cmake")
+    list(TRANSFORM components PREPEND "kvm-" OUTPUT_VARIABLE kvm_providers)
+endif()
 include("${EMULATOR_ROOT}/component_dependencies.cmake")
 list(TRANSFORM components PREPEND "emulator-" OUTPUT_VARIABLE emulator_providers)
 

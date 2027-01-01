@@ -52,7 +52,6 @@ int main(int argc, char **argv)
     lib_i32 result = 2;
     if (exe_nxvm_config_load(&config, argc, argv) == LIB_STATUS_OK)
         result = exe_nxvm_launch(&config);
-    else lib_c_fprintf(lib_c_stderr, "nxvm: invalid or unreadable nxvm.ini\n");
     lib_release(config.document);
 #ifdef _WIN32
     /* Keep a private console visible on failure without blocking pipes or shells. */

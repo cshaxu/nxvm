@@ -20,9 +20,9 @@ int main(void)
     lib_test_assert(!lib_text_compare(key, "quoted") && !*value);
     lib_test_assert(lib_ini_next(&cursor, &key, &value) == LIB_INI_END);
     lib_test_assert(!key && !value);
-    char invalid[] = "bare\n=empty\n[ ]\n[bad\n[bad]tail\nlast=\"open#";
+    char invalid[] = "# comment\nkey=\"disk.img\" # comment\nbare\n=empty\n[ ]\n[bad\n[bad]tail\nlast=\"open#";
     cursor = invalid;
-    for (lib_size i = 0; i < 6u; ++i)
+    for (lib_size i = 0; i < 8u; ++i)
         lib_test_assert(lib_ini_next(&cursor, &key, &value) == LIB_INI_INVALID);
     lib_test_assert(lib_ini_next(&cursor, &key, &value) == LIB_INI_END);
     return 0;

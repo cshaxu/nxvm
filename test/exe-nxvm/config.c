@@ -20,6 +20,7 @@
 static const char *exe_nxvm_test_directory;
 static const char *exe_nxvm_test_path;
 static const char *exe_nxvm_test_document;
+static lib_status exe_nxvm_test_read_status;
 static lib_size exe_nxvm_test_queries;
 static char exe_nxvm_test_diagnostic[128];
 
@@ -31,6 +32,15 @@ int __wrap_fprintf(lib_c_file *file, const char *format, ...)
     int length = lib_c_vsnprintf(exe_nxvm_test_diagnostic, sizeof(exe_nxvm_test_diagnostic), format, arguments);
     lib_c_va_end(arguments);
     return length;
+}
+
+/* Release builds can lower a literal diagnostic to fwrite. */
+lib_size __wrap_fwrite(const void *data, lib_size size, lib_size count, lib_c_file *file)
+{
+    lib_test_assert(file == lib_c_stderr && size * count < sizeof(exe_nxvm_test_diagnostic));
+    lib_memory_copy(exe_nxvm_test_diagnostic, data, size * count);
+    exe_nxvm_test_diagnostic[size * count] = 0;
+    return count;
 }
 
 lib_status lib_base_process_executable_directory(char *output, lib_size capacity)
@@ -46,12 +56,12 @@ lib_status lib_base_process_executable_directory(char *output, lib_size capacity
 lib_status lib_storage_file_read_text(const char *path, lib_size maximum, char **out)
 {
     lib_test_assert(!lib_text_compare(path, exe_nxvm_test_path));
-    if (!exe_nxvm_test_document) {
+    if (exe_nxvm_test_read_status != LIB_STATUS_OK) {
         *out = LIB_NULL;
-        return LIB_STATUS_IO_ERROR;
+        return exe_nxvm_test_read_status;
     }
     lib_size bytes = lib_text_length(exe_nxvm_test_document);
-    lib_test_assert(bytes <= maximum);
+    lib_test_assert(maximum == 64u * 1024u && bytes <= maximum);
     *out = lib_allocate(bytes + 1u);
     lib_test_assert(*out);
     lib_memory_copy(*out, exe_nxvm_test_document, bytes + 1u);
@@ -66,6 +76,7 @@ static void exe_nxvm_test_valid(void)
     } roots[] = {
         {"C:\\", "C:\\nxvm.ini"}, {"/", "/nxvm.ini"},
         {"\\\\server\\share\\", "\\\\server\\share\\nxvm.ini"},
+        {"C:/\xe6\xb5\x8b", "C:/\xe6\xb5\x8b\\nxvm.ini"},
         {"C:\\apps", "C:\\apps\\nxvm.ini"}
     };
     exe_nxvm_config config;
@@ -123,8 +134,6 @@ static void exe_nxvm_test_invalid(void)
     };
     exe_nxvm_config config;
     char *argv[] = {"host"};
-    exe_nxvm_test_directory = "C:\\apps";
-    exe_nxvm_test_path = "C:\\apps\\nxvm.ini";
     for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         exe_nxvm_test_document = invalid[i];
         lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_INVALID_ARGUMENT);
@@ -156,29 +165,63 @@ static void exe_nxvm_test_invalid(void)
         if (i < 2) lib_test_assert(config.console_control == (lib_i32)i);
         lib_release(config.document);
     }
+}
+
+static void exe_nxvm_test_limits(void)
+{
+    exe_nxvm_config config;
+    char *argv[] = {"host"};
     char entries[64u + EXE_NXVM_PAIR_CAPACITY * 16u] = "[common]\nbackend=x" EXE_NXVM_TEST_SUFFIX "\n[extension]\n";
     lib_size used = lib_text_length(entries);
     exe_nxvm_test_document = entries;
     /* The section header occupies the first backend pair. */
-    for (lib_u32 i = 1; i <= EXE_NXVM_PAIR_CAPACITY; ++i) {
+    for (lib_u32 i = 1; i < EXE_NXVM_PAIR_CAPACITY; ++i)
         used += (lib_size)lib_c_snprintf(entries + used, sizeof(entries) - used, "k%u=x\n", i);
-        if (i + 1u < EXE_NXVM_PAIR_CAPACITY) continue;
+    static const struct {
+        const char *tail;
+        const char *diagnostic;
+    } cases[] = {
+        {"", ""},
+        {"extra=x", "nxvm.ini: [extension] extra: limit of 512 backend sections and keys exceeded\n"},
+        {"[other]", "nxvm.ini: [other]: limit of 512 backend sections and keys exceeded\n"}
+    };
+    for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        lib_memory_copy(entries + used, cases[i].tail, lib_text_length(cases[i].tail) + 1u);
+        exe_nxvm_test_diagnostic[0] = 0;
         lib_test_assert(exe_nxvm_config_load(&config, 1, argv) ==
-            (i < EXE_NXVM_PAIR_CAPACITY ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED));
+            (i ? LIB_STATUS_LIMIT_EXCEEDED : LIB_STATUS_OK));
         lib_test_assert(config.request.count == EXE_NXVM_PAIR_CAPACITY);
+        lib_test_assert(!lib_text_compare(exe_nxvm_test_diagnostic, cases[i].diagnostic));
         lib_release(config.document);
     }
-    exe_nxvm_test_document = LIB_NULL;
-    lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(!config.document);
+    static const struct {
+        lib_status status;
+        const char *diagnostic;
+    } failures[] = {
+        {LIB_STATUS_IO_ERROR, "nxvm.ini: invalid or unreadable file\n"},
+        {LIB_STATUS_LIMIT_EXCEEDED, "nxvm.ini: file exceeds 65536 bytes\n"},
+        {LIB_STATUS_INVALID_ARGUMENT, "nxvm.ini: embedded NUL\n"},
+        {LIB_STATUS_NO_MEMORY, "nxvm.ini: out of memory\n"}
+    };
+    for (lib_size i = 0; i < sizeof(failures) / sizeof(failures[0]); ++i) {
+        exe_nxvm_test_read_status = failures[i].status;
+        exe_nxvm_test_diagnostic[0] = 0;
+        lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == failures[i].status);
+        lib_test_assert(!config.document && !lib_text_compare(exe_nxvm_test_diagnostic, failures[i].diagnostic));
+    }
+    exe_nxvm_test_diagnostic[0] = 0;
     exe_nxvm_test_directory = LIB_NULL;
     lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(!config.document);
+    lib_test_assert(!config.document && !lib_text_compare(exe_nxvm_test_diagnostic,
+        "nxvm.ini: cannot resolve configuration path\n"));
 }
 
 int main(void)
 {
     exe_nxvm_test_valid();
+    exe_nxvm_test_directory = "C:\\apps";
+    exe_nxvm_test_path = "C:\\apps\\nxvm.ini";
     exe_nxvm_test_invalid();
+    exe_nxvm_test_limits();
     return 0;
 }
