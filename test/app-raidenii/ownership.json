@@ -1,0 +1,59 @@
+{
+  "bindings": [
+    "test/app-raidenii/core/release_smoke.c function __real_x86_core_base_machine_destroy",
+    "test/app-raidenii/core/release_smoke.c function __real_x86_core_base_machine_reset",
+    "test/app-raidenii/core/release_smoke.c function __wrap_x86_core_base_machine_destroy",
+    "test/app-raidenii/core/release_smoke.c function __wrap_x86_core_base_machine_reset",
+    "test/app-raidenii/machine/audio_smoke.c function app_raidenii_core_board_pcm_copy",
+    "test/app-raidenii/machine/audio_smoke.c function lib_audio_pcm_stream_clear",
+    "test/app-raidenii/machine/audio_smoke.c function lib_audio_pcm_stream_enqueue",
+    "test/app-raidenii/machine/configuration_smoke.c function lib_storage_file_read_owned",
+    "test/app-raidenii/machine/driver_smoke.c function app_raidenii_core_board_frame_copy",
+    "test/app-raidenii/machine/driver_smoke.c function app_raidenii_core_board_machine_get",
+    "test/app-raidenii/machine/driver_smoke.c function app_raidenii_core_board_pcm_copy",
+    "test/app-raidenii/machine/driver_smoke.c function app_raidenii_core_board_set_control",
+    "test/app-raidenii/machine/driver_smoke.c function app_raidenii_core_board_video_observation_get",
+    "test/app-raidenii/machine/driver_smoke.c function emulator_machine_enqueue_input",
+    "test/app-raidenii/machine/driver_smoke.c function lib_audio_pcm_stream_cancel_wait",
+    "test/app-raidenii/machine/driver_smoke.c function lib_audio_pcm_stream_clear",
+    "test/app-raidenii/machine/driver_smoke.c function lib_audio_pcm_stream_destroy",
+    "test/app-raidenii/machine/driver_smoke.c function lib_audio_pcm_stream_enqueue",
+    "test/app-raidenii/machine/driver_smoke.c function lib_audio_pcm_stream_set_active",
+    "test/app-raidenii/machine/driver_smoke.c function lib_audio_pcm_stream_wait_writable",
+    "test/app-raidenii/machine/driver_smoke.c function lib_base_clock_milliseconds",
+    "test/app-raidenii/machine/driver_smoke.c function lib_base_sync_sleep_milliseconds",
+    "test/app-raidenii/machine/driver_smoke.c function lib_base_sync_yield",
+    "test/app-raidenii/machine/driver_smoke.c function x86_core_base_machine_advance_to_next_deadline",
+    "test/app-raidenii/machine/driver_smoke.c function x86_core_base_machine_capture_time_observation",
+    "test/app-raidenii/machine/driver_smoke.c function x86_core_base_machine_request_stop",
+    "test/app-raidenii/machine/driver_smoke.c function x86_core_base_machine_reset",
+    "test/app-raidenii/machine/driver_smoke.c function x86_core_base_machine_run",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_core_board_create",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_core_board_destroy",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_core_board_release_machine",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_machine_create",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_machine_destroy",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_machine_driver_get",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_machine_images_board_config",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_machine_images_destroy",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_machine_images_load",
+    "test/app-raidenii/product/composition_smoke.c function app_raidenii_machine_release_inputs",
+    "test/app-raidenii/product/composition_smoke.c function emulator_product_monitor_provider_note_runtime",
+    "test/app-raidenii/product/composition_smoke.c function emulator_product_monitor_provider_reject_line",
+    "test/app-raidenii/product/composition_smoke.c function emulator_product_monitor_provider_submit_line",
+    "test/app-raidenii/product/composition_smoke.c function lib_audio_pcm_stream_create",
+    "test/app-raidenii/product/composition_smoke.c function lib_audio_pcm_stream_destroy"
+  ],
+  "subgroups": [
+    "unit"
+  ],
+  "edges": {
+    "product": [
+      "core",
+      "machine"
+    ],
+    "machine": [
+      "core"
+    ]
+  }
+}
