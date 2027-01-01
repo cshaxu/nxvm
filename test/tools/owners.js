@@ -167,7 +167,7 @@ async function check() {
         assert(chunks().some(part => part.includes(scan) && part.includes(vectors[0])));
     }
     const probes = ['x86-core-whp.integration/executor', 'x86-core-whp.integration/machine'];
-    const rows = [{ id, expected: probes, group: 'integration', covers: [], task: 'whp' }];
+    const rows = [{ id, owner: 'platform', expected: probes, group: 'integration', covers: [], task: 'whp' }];
     const cases = new Map(probes.map(name => [name, { name, properties: [] }]));
     const slices = () => split(rows, new Map([[id, cases]]));
     assert.deepEqual(slices().map(t => t.expected), [probes]);
@@ -248,7 +248,7 @@ async function check() {
         --active;
     });
     assert.equal(peak, 4);
-    const nested = { ...gated, expected: ['repository.coverage'] };
+    const nested = { ...gated, owner: 'repository', group: 'unit', expected: ['repository.coverage'] };
     await schedule([nested, ...sameTree], 2, async row => {
         const cost = row.task === nested.task ? 2 : 1;
         active += cost;
