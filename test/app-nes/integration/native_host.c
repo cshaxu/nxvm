@@ -1,5 +1,5 @@
 #ifdef APP_NES_PRIVATE_CONSOLE
-#include "../../setup/private_console_interface.h"
+#include "../../../tools/test-launcher/private_console_interface.h"
 #endif
 #include "exe-nxvm/product_interface.h"
 #include "emulator/product/composition_interface.h"
