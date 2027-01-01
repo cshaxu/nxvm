@@ -156,6 +156,27 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T45 S7 Guest stalls and composition deadlines
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S6 disposition](../history/M2-T45-single-vp.md#s6-p3-desktop-wake-work-and-disposition) c5d5615e5e. |
+| Admission And Approval | Owner approved single VP work with ambient scaling. |
+| Original Owner Request | Stable 60 Hz overlapping hardware Glass on Win7 SP1 and Vista SP2 at native 1080p. |
+| Objective | Attribute application stalls, background CPU, waits, storage and lost composition opportunities. Correct proven virtualization overhead. |
+| Non-goals | No workload or guest tuning, altered clocks, dual CPU, frozen changes, DPI overrides or benchmark prioritization. |
+| Reference Baseline | T44 and T45 S1 through S6. No historical runs. |
+| Candidate Proposal | [Single VP](../proposals/m2-single-vp-performance.md). |
+| Files And ABI Surface | RunOS Machine, board, diagnostic fixtures and tests. No ABI change. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, documentation, architecture, coding, UI, performance, WDDM and source policy. |
+| Verification | Reuse traces, collect missing guest scheduling evidence, verify changes using one affected Windows qualification. Label actual dimensions. |
+| Expected Markers | Guest thread state, wait ownership, uptime, VP activity, frame and input gaps, CPU and recovery. |
+| Asset Needs | Single installed disk Overlay at a time, private fixtures and temp.ini. |
+| Reporting Requirements | P1 admission, attribution and disposition. Separate technical work by owner. |
+| Stop Conditions | Unsafe timing or interrupt semantics, interference or lost evidence provenance. |
+| Exit Criteria | Explain long gaps and bound unresolved causes. S8 retains native motion, idle and four guest lifecycle validation. |
+| Similar-Issue Sweep | Ready versus blocked time, CPU and storage, application and DWM, static and motion, startup and steady state. |
+
 ### M2 T45 S6 Waits and wakeup work
 
 | Field | Required record |
