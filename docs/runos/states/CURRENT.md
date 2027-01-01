@@ -156,6 +156,27 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T45 S6 Waits and wakeup work
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S5 disposition](../history/M2-T45-single-vp.md#s5-disposition) d6ffb4f876. |
+| Admission And Approval | Owner approved single VP scheduling work and ambient desktop scaling for every launch and probe. |
+| Original Owner Request | Stable 60 Hz overlapping hardware Glass at native 1080p on Win7 SP1 and Vista SP2. |
+| Objective | Separate internal WHP halt, masked requests, deadline expiry, cancellation, device and display work. Reduce demonstrated redundant work. |
+| Non-goals | No guest tuning, altered clocks, lost wakeups, dual CPU, frozen changes, DPI override or new policy gates. |
+| Reference Baseline | T44 and T45 S1 to S5 records. No historical runs. |
+| Candidate Proposal | [Single VP](../proposals/m2-single-vp-performance.md). |
+| Files And ABI Surface | RunOS Machine, board, diagnostics and tests. Shared WHP implementation and tests where justified. Preserve ABI. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, documentation, architecture, coding, UI, performance, WDDM and source policy. |
+| Verification | Targeted wake and latency measurements, separate guest and physical dimensions, one affected Windows qualification for retained changes. |
+| Expected Markers | Wait source, marks per useful wake, VP residency versus CPU, IRQ delivery, frame gaps, input, stop and reset. |
+| Asset Needs | Serial installed disk Overlay, standard private fixtures and temp.ini. |
+| Reporting Requirements | P1 admission, causal evidence and disposition. Separate product changes by owner. |
+| Stop Conditions | Unsafe interrupt delivery, timing or lifecycle semantics, interference or lost sample provenance. |
+| Exit Criteria | Account for wake work and test justified reductions. Preserve the S7 stall investigation and S8 lifecycle and native motion requirements. |
+| Similar-Issue Sweep | APIC and PIC, IF and interrupt shadow, SMI, NMI, DMA, GPU events, keyboard, VSync and session changes. |
+
 ### M2 T45 S5 Interrupt delivery and reset
 
 | Field | Required record |
