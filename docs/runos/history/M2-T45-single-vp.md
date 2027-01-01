@@ -763,3 +763,81 @@ merged flags and delay to software service. Prioritize the order
 of actual device work, CPU opportunities and acknowledgements
 over another adjustment to the wake duration. No code, release
 or guest changes.
+
+## S5 P3 and P4 Interrupts during scaled Glass motion
+
+Owner requires ambient DPI throughout. P3 0a9f853a14 removed the
+last explicit override from the guest Glass test. The Win7 and Vista
+WDK builds and checks passed after the change. The Windows candidate
+build run-f72e2859-6cd7-40ef-829d-0a2fa6c7572f took 40.211 s.
+Publication run-74807ec5-4d72-4012-9b31-ed328499e5b2 preserved every
+installed image for test-only inputs. Test run-3ca9ee09-0e01-4212-ac85-bb11c8a129d6
+failed console, guest-pci and lease with machine status 7 before
+the expected guest markers. This limit status is distinct from the
+S3 execution error 5. No proof of memory exhaustion. Unchanged
+resume run-b0e232c6-e2bf-4132-a465-c3b523a84712 reused discovery and
+successful results. Passed 1 gate, 8 unit and 21 integration tests
+in 25.908 s. Preserve all failures for reset and startup attribution.
+
+The installed Win7 Overlay first reported RunWDM and RunUMD 1.9.
+Its earlier physical 1080p diagnostic yielded 1815 frames per 3630
+refreshes and 1242 visible changes after the first observation in
+60 s. The helper and mode changed since then. Do not attribute
+the difference to driver changes alone. Retired the separate DPI
+launch override and removed awareness overrides from the sampling,
+window and DPI probes. Confirmed that the logical client and capture
+agree. The pre-fix physical capture of a logical DC had padding.
+
+### Single VP delivery
+
+Temporary instrumented host module from ae136a188c. Both installed
+disks used Overlay with an in-session driver update and restart.
+Checked RunWDM and RunUMD 1.18 and DWM on in each. 2 GiB RAM, 256 MiB
+VRAM, isolated Ethernet, sidebar retained. Physical 1920 by 1080
+at 150 percent, logical and guest 1280 by 720. These measurements
+do not qualify native 1080p. Normal power off and exit zero for both.
+
+| Overlapping motion | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Guest frame / refresh delta, movement 480 to 4079 | 3609/3609 | 3606/3606 |
+| Repeated refresh counts in 3599 adjacent pairs | 160 | 244 |
+| Host changed ROI after first observation in 60 s | 3422 | 3392 |
+| Changes per second | 57.03 | 56.53 |
+| Interval median / p95 / p99 ms | 16.722/26.367/33.799 | 16.732/25.763/47.826 |
+| Intervals over 33.3 / 50 ms | 66/1 | 90/17 |
+| Max interval / max sampler gap ms | 50.544/14.492 | 215.843/28.989 |
+| Process CPU seconds during sampling | 39.109 | 48.625 |
+| Guest movement intervals above 33.3 ms | 4 | 36 |
+| Their mean duration / preceding SetWindowPos / Sleep spans ms | 47.862/1.185/46.636 | 56.984/53.434/2.764 |
+
+Sample the moving region at nominal 120 Hz. The guest records all
+4560 moves in 76 s. As in S1 scale shifted TSC by the full measured
+multimedia duration. Spans include descheduling. Do not match guest
+indices directly to host time. The internal event buffer covered
+all 60 s on Win7 and only the first 52.003 s on Vista. The following
+totals apply only to the recorded interval, without extrapolation.
+
+| Internal host QPC events | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| RTC periodic flag to register C pairs | 61277 | 53155 |
+| Additional periods on an already pending flag or within one update | 163 | 97 |
+| Pairs containing vector 209 request | 61277 | 53155 |
+| Pairs over 0.5 ms / aggregate ms | 7511/6904 | 4512/3765 |
+| Of those, flag to vector request ms | 6150 | 3220 |
+| Within that wait, GPU service / callback ms | 5126/772 | 2437/577 |
+| Of those, vector request to read ms | 754 | 544 |
+| NEXT_SCANOUT intervals over 33.3 ms / with merged periods | 75/7 | 75/7 |
+| Longest interval ms / periodic reads / VSync ACKs | 52.366/53/3 | 214.012/220/13 |
+| Longest flag to read in that interval ms | 1.597 | 1.235 |
+
+The vector marker is at interrupt source take before WHP submission.
+The register C marker records a read with PF set. Neither marks an
+application wake. The slow subset always saw vector 209 first.
+GPU service and callback intervals are nested wall time, including
+possible preemption. They are not reclaimable CPU totals. Neither
+worst interval lost a periodic flag, and no Vista flip gap over 50 ms
+had a merge. The VP entered WHP 1061 and 13202 times during the two
+worst intervals. Host timers and the display interrupt continued.
+Do not defer all GPU work on a pending RTC edge or change IRQ priority.
+S6 owns halted wake timing and S7 owns the long Vista application
+calls. Both need to distinguish runnable delay from missing delivery.
