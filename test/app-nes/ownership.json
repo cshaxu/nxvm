@@ -1,0 +1,27 @@
+{
+  "bindings": [
+    "test/app-nes/diagnostic/performance_process.c function wmain",
+    "test/app-nes/integration/native_console_smoke.c function emulator_product_run",
+    "test/app-nes/integration/native_window_smoke.c function emulator_product_run",
+    "test/app-nes/product/battery_failure_smoke.c macro app_nes_machine_driver_save_battery_ram",
+    "test/app-nes/product/battery_failure_smoke.c macro emulator_machine_set_removable_media"
+  ],
+  "subgroups": [
+    "unit"
+  ],
+  "edges": {
+    "product": [
+      "core",
+      "machine"
+    ],
+    "machine": [
+      "core"
+    ]
+  },
+  "grants": {
+    "test/app-nes/integration/native_host.c": [
+      "src/exe-nxvm/product_interface.h"
+    ]
+  },
+  "snapshot": "product"
+}
