@@ -2,19 +2,15 @@
 
 const path = require('node:path');
 const { apps, backend } = require('./layers.js');
-const ab = ['lib', 'kvm', 'emulator', 'host', 'x86-debug', 'ibmpc-product'];
-const cd = ['x86-core-base', 'x86-core-soft', 'x86-core-whp', 'ibmpc-hardware', 'ibmpc-machine'];
-const packages = [...ab.filter(name => name !== 'host'), ...cd];
-const profiles = { xt: 'my5160', at: 'my5170', runos: 'runos' };
+const { ab, cd, packages, profiles, policies, assigned, defaultApp, scripts: appScripts, scratch } = require('./registrations');
 
 function owner(id, name, labels) {
     const key = id.split('.')[0].slice(4);
     if (Object.hasOwn(profiles, key)) return profiles[key];
     if (packages.includes(key)) return key;
-    if (name === 'repository.myob300-desktop-data') return 'myob300';
+    if (assigned.has(name)) return assigned.get(name);
     if (labels.includes('platform')) return 'platform';
-    if (name.startsWith('integration.')) return 'nxvm';
-    if (labels.includes('nxvm-whp')) return 'nxvm';
+    if (name.startsWith('integration.') || labels.includes(defaultApp + '-whp')) return defaultApp;
     if (labels.includes('host') || labels.includes('exe-nxvm')) return 'host';
     if (labels.includes('repository')) return 'repository';
     const owners = labels.map(l => backend(l) || l).filter(l => apps.has(l) || packages.includes(l));
@@ -25,9 +21,9 @@ function owner(id, name, labels) {
 // The following source checks read absolute inputs. Their only graph-local
 // state is a disposable verifier sandbox. Never fold executable tests.
 const scripts = new Set(['repository.windows-receipts', 'repository.shared-boundaries', 'repository.cpu-timing-manifest',
-    'mynes.core.snapshot-fields', 'lib.types-layout', 'lib.test-boundaries',
+    ...appScripts, 'lib.types-layout', 'lib.test-boundaries',
     ...['line-endings', 'component-headers', 'decoder-80186-ledger',
-    'decoder-protected-ledger', 'myob300-desktop-data', 'build-cleanup', 'coverage',
+    'decoder-protected-ledger', 'build-cleanup', 'coverage',
     'publication', 'handoff', 'impact', 'application', 'owners'].map(n => 'repository.' + n)]);
 // Source-only scripts consume absolute roots. Preserve every argument and
 // property except the CTest working directory and these private scratch roots.
@@ -43,10 +39,6 @@ const sources = new Set([
     'ibmpc-hardware.test-ownership', 'repository.app-test-support-boundary', 'repository.test-route-partition',
     'x86-core-soft.cpu/instructions-boundary',
     'x86-core-soft.machine/chip-boundary'
-]);
-const scratch = new Map([
-    ['repository.headless-run-behavior', ''],
-    ['myraidenii.unit.tools.rom-inventory', '/rom-inventory']
 ]);
 
 function graphScratch(cwd) {
@@ -73,11 +65,8 @@ function equivalence({ name, command, properties }, target) {
 }
 
 function lane(target, name) {
-    if (target === 'mypc110' && /^mypc110\.integration\/real-firmware-(fdc-reset|resume-boot-handoff|cold-boot-handoff)$/.test(name))
-        return '-firmware';
-    if (target === 'mynes' && name.startsWith('mynes.integration/')) return '-rom';
-    if (target === 'nxvm' && (name.startsWith('integration.app-default-test-integration-') ||
-        name.startsWith('integration.vm-profile-floppy-boot-matrix.'))) return '-media';
+    for (const [key, pattern] of Object.entries(policies[target]?.lanes || {}))
+        if (pattern.test(name)) return '-' + key;
     return '';
 }
 

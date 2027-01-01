@@ -4,24 +4,24 @@
 // carry the shared Board label but run against the selected product.
 
 const { component } = require('./layers.js');
+const { policies, products, assigned } = require('./registrations');
 function owns(app, arch, name, labels) {
-    if (app === 'runos') return name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === 'x86-core-soft.links/app-runos-test-soft-check';
-    if (name === 'repository.myob300-desktop-data') return app === 'myob300';
+    const policy = policies[app];
+    if (policy?.accepts) return policy.accepts(name);
+    if (assigned.has(name)) return assigned.get(name) === app;
     if (labels.includes('unit')) return labels.includes(app) || labels.includes(component(app));
     if (!labels.includes('integration')) return false;
-    if (['my5160', 'my5170'].includes(app))
+    if (policy?.profileTests)
         return arch === 'x64' && (name.startsWith('integration.') || name === app + '.integration/setup');
-    if (app === 'nxvm' && name.startsWith('integration.'))
-        return name !== 'ibmpc-machine.integration/backend_contract_whp';
     return labels.includes(app) || labels.includes(component(app)) ||
-        (app === 'nxvm' && labels.includes('nxvm-whp'));
+        !!policy?.defaultTests && (name.startsWith('integration.') || labels.includes(app + '-whp'));
 }
 
 function graphsForApp(rows, app) {
     const trees = new Map();
     for (const { id, tree, arch } of rows) {
         const required = ['unit'];
-        if (arch === 'x64' || ['mynes', 'myraidenii', 'mypc110', 'nxvm'].includes(app))
+        if (arch === 'x64' || products[app]?.variants.includes('32'))
             required.push('integration');
         trees.set(id, { tree, required, applies: (name, properties) =>
             owns(app, arch, name, properties.find(p => p.name === 'LABELS').value) });

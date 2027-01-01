@@ -114,7 +114,7 @@ function graphFiles(root, rows) {
 
 function assemble(cmake, supervisor, product, output = dir, component, layers = [], pcUnitsOnly = false, variants = {}) {
     const { whpOnly = [], softOnly = [] } = variants;
-    const parallel = !whpOnly.length && product !== 'runos' && (delivery || product === 'all' || product === 'common') && Number(process.env.NXVM_JOBS || 8) > 1;
+    const parallel = !whpOnly.length && !require('./registrations').policies[product]?.software && (delivery || product === 'all' || product === 'common') && Number(process.env.NXVM_JOBS || 8) > 1;
     const driver = parallel ? [process.execPath, 'tools/shared/build_widths.js', cmake, output] :
         [cmake, '-DRECEIPT=' + output.replaceAll('\\', '/')];
     execute(output, 'build', [supervisor, '--tray=false', '--timeout', '7200s', '--', receipt.tools.desktop, ...driver,
@@ -188,7 +188,7 @@ async function build(cmake, supervisor, targets, from, selection) {
         if (!row.whp) return;
         await audit(row.app + '-links', ['-DNM=' + tool('NM'), '-DOBJDUMP=' + tool('OBJDUMP'),
             '-DOWNER=x86-core-whp', '-DBINARY=' + row.binary], 'test/verify_machine_links.cmake',
-            row.app === 'runos' && 'x86-core-whp.links/app-runos');
+            require('./registrations').policies[row.app]?.linkProof || false);
     });
     mark('candidates');
     if (action === 'build') await check(state);

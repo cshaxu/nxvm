@@ -9,37 +9,27 @@ const { schedule, split } = require('./schedule.js');
 const { partition, owner, packages, profiles, ab } = require('./owners.js');
 const { hash } = require('./publication.js');
 
-// These integrations consume native binaries under the App or Board label.
-// The remaining product tests use the software variant.
-const nativeTests = new Map([
-    ['ibmpc-machine.integration/backend_contract_whp', 'x86-core-whp'],
-    ['integration.app-default-test-integration-dos-nxvm-control-lifecycle-whp', 'nxvm'],
-    ['integration.app-default-test-integration-hdd-nxvm-int13-pio-whp', 'nxvm'],
-    ['integration.app-default-test-diagnostic-linear-hardware', 'nxvm'],
-    ['nxvm-whp.integration/window', 'nxvm'],
-    ['nxvm-whp.integration/dos', 'nxvm'],
-    ['myob300.integration/desktop', 'myob300'],
-    ['mypc110.integration/desktop', 'mypc110'],
-    ['mypc110.integration/service-admission', 'mypc110'],
-    ['mypc110.integration/service-resume', 'mypc110'],
-    ['mypc110.integration/dstn-cmos-host', 'mypc110'],
-    ['mypc110.integration/artifact-firmware-host', 'mypc110']
-]);
+const { products, policies, nativeTests, boardProfiles, verifyRegistrations } = require('./registrations');
 
 function graphs(dir, rows, layers) {
     const result = new Map();
     for (const { id, tree } of rows) {
+        const accepts = policies[profiles[id.slice(4)]]?.accepts;
         if (id.endsWith('-common')) result.set(id, { tree, required: ['unit'] });
         else if (id.endsWith('-default')) result.set(id, { tree, required: ['unit', 'integration', 'gate'] });
-        else if (id.endsWith('-runos')) result.set(id, { tree, required: ['unit', 'integration', 'gate'],
-            applies: name => name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === 'x86-core-soft.links/app-runos-test-soft-check' });
+        else if (accepts) result.set(id, { tree,
+            required: ['unit', 'integration', 'gate'], applies: accepts });
         else result.set(id, { tree, required: id.startsWith('x64-') ? ['unit', 'integration'] : ['unit'] });
     }
-    const softCheck = path.join(dir, 'soft-check.txt');
-    if (fs.existsSync(softCheck)) result.set('x64-runos', {
-        tree: fs.readFileSync(softCheck, 'utf8').trim(), required: ['unit', 'integration'],
-        applies: name => name === 'runos.soft' || name === 'x86-core-soft.links/app-runos-test-soft-check'
-    });
+    for (const [profile, app] of Object.entries(profiles)) {
+        const software = policies[app].software;
+        if (!software) continue;
+        const softCheck = path.join(dir, 'soft-check.txt');
+        if (fs.existsSync(softCheck)) result.set('x64-' + profile, {
+            tree: fs.readFileSync(softCheck, 'utf8').trim(), required: ['unit', 'integration'],
+            applies: name => software.includes(name)
+        });
+    }
     const machineUnits = path.join(dir, 'machine-units.txt');
     if (fs.existsSync(machineUnits))
         result.set('x86-default', { tree: fs.readFileSync(machineUnits, 'utf8').trim(), required: ['unit'] });
@@ -49,9 +39,9 @@ function graphs(dir, rows, layers) {
             if (!id.endsWith('-default')) continue;
             const variants = rows.filter(row => row.id === id);
             const available = new Set(variants.filter(row => !row.whp).map(row => row.app));
-            const selected = layers.filter(k => !require('./layers.js').apps.has(k) || available.has(k));
+            const selected = layers.filter(k => !apps.has(k) || available.has(k));
             if (id === 'x86-default')
-                for (const machine of ['my5160', 'my5170'])
+                for (const machine of boardProfiles)
                     if (layers.includes(machine)) selected.push(machine);
             if (variants.length) graph.required = ['unit', 'integration'];
             graph.applies = (name, properties) => {
@@ -137,18 +127,16 @@ function receivers(id, app, units, layers, rows) {
     if (profiles[profile]) return [profiles[profile]];
     const available = packages.filter(p => arch === 'x64' || p !== 'x86-core-whp');
     if (!layers.length) {
-        const products = new Set(require('./impact.js').receiverFiles()
-            .filter(file => file.endsWith(arch === 'x64' ? '64.dll' : '32.dll'))
-            .map(require('./impact.js').receiverOwner));
-        const units = arch === 'x86' ? [profiles.xt, profiles.at] : [];
-        return [...available, 'repository', 'platform', 'host', ...units,
-            ...[...products].filter(a => !Object.values(profiles).includes(a))];
+        const defaults = [...apps].filter(app => products[app].profile === 'default' &&
+            products[app].variants.includes(arch === 'x64' ? '64' : '32'));
+        const units = arch === 'x86' ? boardProfiles : [];
+        return [...available, 'repository', 'platform', 'host', ...units, ...defaults];
     }
     const variants = rows.filter(row => row.id === id);
     const selected = layers.filter(layer => available.includes(layer) ||
         variants.some(v => v.app === layer));
     if (arch === 'x86')
-        for (const machine of ['my5160', 'my5170'])
+        for (const machine of boardProfiles)
             if (layers.includes(machine)) selected.push(machine);
     if (layers.some(k => k === 'lib' || k === 'kvm' ||
         (arch === 'x64' && (k === 'x86-core-whp' || k === 'ibmpc-machine')))) selected.push('platform');
@@ -217,7 +205,7 @@ async function discover(dir, rows, build, app, units, layers = [], pcUnitsOnly =
         }
         registrations.set(key, selected);
         if (applies && !tests.some(t => applies(t.name, t.properties))) continue;
-        const plan = inventory(source, applies, (pcUnitsOnly && !id.endsWith('-runos')) || !!units);
+        const plan = inventory(source, applies, (pcUnitsOnly && !policies[receiver]?.software) || !!units);
         if (!groups.has(id)) groups.set(id, new Set());
         for (const group of plan.values()) groups.get(id).add(group);
         plans.set(key, plan);
@@ -226,7 +214,7 @@ async function discover(dir, rows, build, app, units, layers = [], pcUnitsOnly =
         for (const group of graph.required)
             if (!groups.get(id)?.has(group)) throw Error(id + ' missing ' + group);
     for (const output of directories) fs.mkdirSync(output, { recursive: true });
-    if (app && app !== 'runos') return { plans, trees, registrations };
+    if (app && !policies[app]?.guests) return { plans, trees, registrations };
     if (units) {
         for (const target of units) {
             for (const width of target === 'x86-core-whp' ? ['x64'] : ['x64', 'x86'])
@@ -235,14 +223,15 @@ async function discover(dir, rows, build, app, units, layers = [], pcUnitsOnly =
         }
         return { plans, trees, registrations };
     }
-    const runos = plans.get('x64-runos');
-    for (const name of ['runos.guest-sp2', 'runos.guest-native', 'runos.guest-graphics',
-        'runos.guest-qualify', 'runos.guest-dos'])
-        if ((!layers.length || rows.some(row => row.app === 'runos')) && runos?.get(name) !== 'integration') throw new Error('Missing guest: ' + name);
+    for (const [profile, target] of Object.entries(profiles)) {
+        if (layers.length && !rows.some(row => row.app === target)) continue;
+        for (const name of policies[target].guests || [])
+            if (plans.get('x64-' + profile)?.get(name) !== 'integration') throw Error('Missing guest: ' + name);
+    }
     if (app || graphsById.size === 1) return { plans, trees, registrations };
     for (const layer of layers.length ? layers : packages) {
         if (apps.has(layer) || layer === 'host') {
-            if (!rows.some(row => row.app === layer) && !(layer === 'runos' && plans.has('x64-runos')))
+            if (!rows.some(row => row.app === layer) && !(policies[layer]?.software && plans.has('x64-' + products[layer].profile)))
                 throw Error('Missing App: ' + layer);
             continue;
         }
@@ -251,33 +240,7 @@ async function discover(dir, rows, build, app, units, layers = [], pcUnitsOnly =
                 throw Error('Missing embedded ' + width + '-' + layer);
         }
     }
-    if (!layers.length) {
-        for (const width of ['x64', 'x86']) {
-            for (const [owner, cases] of [
-                ['host', ['loader']],
-                ['lib', ['native_midi_output', 'console_broker_display']],
-                ['kvm', ['console_broker_display', 'kvm_frontend', 'kvm_window_modal', 'kvm_window_retirement']],
-                ['ibmpc-machine', width === 'x64' ? ['backend_contract_whp'] : []],
-                ['x86-core-whp', width === 'x64' ?
-                    ['layers', 'executor', 'machine', 'management', 'deadline', 'mapping', 'poll', 'cleanup'] : []]
-            ]) {
-                const key = width + '-default.' + (owner === 'host' ? owner : 'platform');
-                for (const probe of cases)
-                    if (plans.get(key)?.get(owner + '.integration/' + probe) !== 'integration')
-                        throw Error('Missing integration: ' + key + '/' + probe);
-            }
-        }
-        for (const key of ['x64-at', 'x64-xt'])
-            if (!plans.has(key)) throw Error('Missing profile: ' + key);
-        for (const width of ['x64', 'x86']) {
-            for (const name of ['exe-nxvm.config', 'exe-nxvm.presentation', 'exe-nxvm.services', 'exe-nxvm.manifest', 'exe-nxvm.test-manifest',
-                'repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
-                'mynes.integration/NROM', 'myraidenii.integration/window', 'nxvm.integration/window']) {
-                const key = width + '-default.' + (name.startsWith('exe-nxvm.') ? 'host' : name.split('.')[0]);
-                if (!plans.get(key)?.has(name)) throw Error('Missing registration: ' + key + '/' + name);
-            }
-        }
-    }
+    if (!layers.length) verifyRegistrations(plans);
     return { plans, trees, registrations };
 }
 
@@ -330,7 +293,7 @@ function privateRoot(dir, slot, tree) {
     return root;
 }
 
-function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations, graph) {
+function batch(work, { dir, supervisor, id, owner, tree, jobs, ctest, expected, task, slot }, registrations, graph) {
     const root = privateRoot(work, slot, tree);
     const env = { ...process.env, NXVM_DESKTOP_LAUNCHER: desktop(), NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work };
     delete env.NXVM_COMMON_BOUNDARIES;
@@ -344,9 +307,12 @@ function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, s
     }
     const file = path.join(dir, task + '.txt');
     fs.writeFileSync(file, expected.join('\n') + '\n');
-    const desktopCases = expected.filter(name => name.endsWith('/desktop')).length;
-    const deadline = (id.endsWith('runos') ? 1200 : 300)
-        + desktopCases * 1620 + expected.filter(name => name.startsWith('mynes.integration/')).length * 600;
+    const policy = policies[owner];
+    let deadline = policy?.timeout || 300;
+    for (const name of expected) {
+        if (name.endsWith('/desktop')) deadline += 1620;
+        if (policy?.deadline?.[0].test(name)) deadline += policy.deadline[1];
+    }
     return executeBatch(dir, task, [supervisor, '--tray=false', '--timeout', deadline + 's', '--', desktop(), ctest, '--test-dir', root, '--tests-from-file', file,
         '--parallel', String(jobs), '--no-tests=error', '--output-on-failure',
         '--output-junit', path.join(dir, task + '.xml')], expected, env);
