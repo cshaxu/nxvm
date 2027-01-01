@@ -5706,3 +5706,46 @@ process savings inferred. Process CPU 29.234 / 6.188 s, Machine
 26.031 / 4.969 s, RunVP wall 57.453 / 57.033 s, VP runtime 1.161 /
 2.013 s. These overlap. Both guests shut down normally. Idle CPU
 and cadence remain open. No release or joint acceptance.
+
+### S28 P66 - separate the last clock delivery from the movement deadline
+
+Reused P57, P64 and P65 only. For each consecutive pair of VSync
+ACKs internal to the P65 central minute with no new first submission,
+find the first movement entry strictly after the first ACK. Exclude
+boundary ACKs. Apply rows in order. Near means within 2 ms for
+analysis only. A PF read is a register C read with the periodic flag.
+
+| Condition | Win7 | Vista SP2 |
+| --- | ---: | ---: |
+| Previous movement still in SetWindowPos | 0 | 40 |
+| Next entry not near | 13 | 17 |
+| Near, last PF read by ACK | 52 | 60 |
+| Near, another periodic edge and PF read after ACK | 81 | 58 |
+
+In the last row the last periodic edge before that read was due
+after nominal retrace in 80/81 and 58/58 cases. Median due offset
++0.876/+1.000 ms. In the preceding row 27/52 and 40/60 were due
+before nominal retrace but only 6/12 already asserted by then.
+Use the P64 lower-envelope estimates, not exact deadlines. No
+claim that a PF read alone woke the application.
+
+Repeat the P38 ordered matching at the observed refresh phase.
+Start 3600 half-open bins at the estimated first central scan
+deadline, period 16666667 ns. Keep each actual call return. Relax
+its entry successively to the last PF read before entry, associated
+periodic assertion and its nominal deadline (never later than
+entry). Count distinct bins with a matching movement opportunity.
+
+| Capture | Actual | Read | Assertion | Due |
+| --- | ---: | ---: | ---: | ---: |
+| cols57w | 3519 | 3522 | 3528 | 3548 |
+| cols57v | 3473 | 3478 | 3481 | 3516 |
+| gap64w | 3556 | 3557 | 3558 | 3570 |
+| gap64v | 3492 | 3496 | 3501 | 3513 |
+| cold65w | 3546 | 3547 | 3550 | 3560 |
+| cold65v | 3501 | 3506 | 3508 | 3515 |
+
+Only one due column reaches 3570. This is sensitivity to the final
+delivery with fixed later events, not predicted FPS. It cannot
+model subsequent scheduling, DWM retention or coalescing. Do not
+retime VSync or spin on the last edge. No code or acceptance change.
