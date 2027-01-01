@@ -4079,3 +4079,59 @@ gain. No retained implementation, ABI, dependency, production or
 test line change. No release. Leave S28 open. Next distinguish
 guest timer wakeup from scheduling after readiness, including
 short gaps spanning a refresh, before changing more display work.
+
+### S28 P32 Last timed wait and runnable delay
+
+Used the updated gate inputs and P29 production sources at f1b29ad6a4.
+Both WDK builds passed. Serial single VP Overlay, native 1920x1080
+60 Hz, WDDM 1.17, two overlapping windows. Temporary guest kernel
+scheduler trace with the original Sleep(1), priority and movement
+loop. Both 4560 movements, composition enabled, no timing errors,
+no reported event loss, normal exits. Diagnostic only. The trace
+adds work and the 120 Hz region sampler can miss changes.
+
+| Central 60 seconds | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| DWM frames / refreshes | 3599 / 3599 | 3599 / 3599 |
+| Flip | 3439 | 3320 |
+| Region changes/s | 57.25 | 55.10 |
+| Interval p95 / p99 / max ms | 19.545 / 34.007 / 51.219 | 32.875 / 49.664 / 249.370 |
+| Over 33.3 / over 50 ms | 76 / 3 | 126 / 32 |
+| First submission to Flip p50 / p95 ms | 7.703 / 9.351 | 7.315 / 8.871 |
+| QPC rate error | -0.02783% | +0.00003% |
+| Process CPU seconds | 45.30 | 57.19 |
+
+For complete VSync ACK intervals with no first submission and
+no movement start in the preceding interval, align the next
+movement start by guest TSC. Estimate scheduler times relative
+to that movement using raw event QPC and the post-call QPC
+sample, subtracting call duration. Small offsets include clock
+alignment and sampling error.
+
+Win7 had 94 such intervals. Next start lag p50/p95 was
+0.102/1.357 ms. 63 starts within 0.3 ms of ACK, all before
+the next periodic register C read. Of 94 estimated ready times,
+64 were within 0.05 ms of ACK, 27 later and three earlier.
+Do not assign ordering inside that band. Across all 3583
+central starts the final ready to switch-in median was 1.825 ms.
+Of 1748 delays over 2 ms, the longest intervening switch span
+belonged to dwm.exe in 1469. This association does not prove
+that delaying composition would help.
+
+Vista had 228 such intervals. 79 ACKs fell inside the previous
+move and four in its trailing observations. The next start lag
+p50/p95 was 0.974/56.955 ms. No mover ReadyThread event, so
+do not infer runnable delay from context switches. The longest
+inter-move gap after observations was 226.029 ms near 45.09 s.
+Nine overlapping host bins from 44864.5 to 45090.4 ms saw
+13050 PM reads, no HLT, 92 ms VP runtime including 54 ms
+hypervisor. System thread 72 accumulated 215 ms across long
+waits. Ranked spans total 371 ms versus 323 ms for the three
+TSC gaps over 30 ms. Reject per-gap attribution from that
+aggregate. Next correlate individual context switches to timer
+reads and guest execution before considering an execution change.
+
+Reviewed ownership, timing semantics, trace overhead, reuse,
+complexity, readability, evidence and coverage. No retained
+probe, product or test source changes, no new dependency,
+release or acceptance claim. S28 stays open.
