@@ -118,6 +118,16 @@ Do not extrapolate across drivers, service packs or editions.
     state. Report bursts, worst gaps, queue age and measurement limits.
     Preserve the recovery, second adapter and RTM gates below.
 
+## Delivery boundary
+
+The owner approved separating [single-VP work](m2-single-vp-performance.md)
+after S28. T44 requires completed graphics architecture, verified pixels,
+hardware coverage, recovery and release measurements. Record every miss
+with attribution and an owner. General single-VP timing misses alone
+can pass to T45 for correction and T46 for combined acceptance.
+Never count those misses as passes. Keep graphics defects in T44.
+Direct presentation through frozen components remains deferred.
+
 ## Desktop and timing gates
 
 1. Record edition, desktop theme, DWM and actual GPU identity, DDI,

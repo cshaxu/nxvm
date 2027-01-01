@@ -1,6 +1,11 @@
 # Combined NT6 acceptance
 
-T45 follows [joint Glass and GPU qualification](m2-glass.md) on one VP before optional [SMP](m2-dual-vcpu.md).
+Planned T46 follows [joint Glass and GPU qualification](m2-glass.md) and
+[single-vCPU performance](m2-single-vp-performance.md). Reconcile both
+sets of evidence on one VP before optional [SMP](m2-dual-vcpu.md).
+Earlier T41 through T43 records refer to this combined gate as T45.
+Carry those handoffs into T46, including physical display evidence,
+Vista timing spread, resize tails, host CPU and recovery findings.
 Use the [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7),
 [media rules](../etc/operations/policy/source-policy.md#local-test-disks)
 and [M1 record](../history/M1-T29-acceptance.md).

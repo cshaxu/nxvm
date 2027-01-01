@@ -145,6 +145,15 @@ four documentation gates, actual paths, whitespace and remote.
 No technical admission, media, build or release changes.
 Closed on this planning delivery. T44 remains a candidate.
 
+## M2 Td S5 single VP handoff
+
+Governance after Td S4 at 116d750af2. Owner approved separate
+graphics and single-VP delivery. P1 reviews the queue, roadmap,
+WDDM contract and proposals. Preserve graphics gates, S28 evidence
+and all measured limits. Check four documentation gates, RunOS check,
+links, diff and remote. No code, media or release changes.
+Closed with this planning delivery. T44 remains active.
+
 ## Active packet
 
 ### M2 T44 S28 Composition cadence and long gaps

@@ -181,9 +181,15 @@ T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 qualit
 T44 open after [S2 batch delivery](../history/M2-T44-glass.md#s2-batch-delivery). [S3 closed](../history/M2-T44-glass.md#s3-release-evidence). [S4-S7 joint preview](../history/M2-T44-glass.md#s4-s7-joint-release) delivered. S7 closed. S8 host qualification remains open. S9 refresh attribution, S10 Vista, S11 native 1080p transfers, S12 idle CPU, S13 interaction, S14 clock consistency, S15 frame deadlines, S16 wake costs and [S17 joint evidence](../history/M2-T44-glass.md#s17-joint-release-qualification) remain under review. S18 measurements recorded. S19 pacing remains open. S20 input and resize remain open. S21 idle CPU remains above target. S22 overlap measured. S23 forwarding measured. S24 grouping measured. S25 ordered completion measured. Cadence and tail work remains active. S26 direct presentation remains open with frozen changes deferred by owner. Joint native 1080p qualification follows the [execution sequence](../proposals/m2-glass.md#execution-sequence). Keep idle CPU, resize, tails, 60 Hz and recovery open. Require S4 GPU residency, S5 visibility-driven readback and S6 concurrent work with ordered fences alongside S7 USB serial withdrawal before S8 cross-host qualification. See [S1 frame attribution](../history/M2-T44-glass.md#s1-disposition). [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md).
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
+The owner approved admission of the first candidate once T44 closes.
+T44 retains graphics delivery, recovery and all measurements.
+Report every miss. General single-VP limits alone do not block T44
+once attributed and assigned to T45. T46 owns combined acceptance.
+Graphics defects and missing mandatory GPU or guest evidence stay open.
 
-1. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-2. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
+1. [Single-vCPU execution, clocks and scheduling](../proposals/m2-single-vp-performance.md).
+2. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+3. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 
