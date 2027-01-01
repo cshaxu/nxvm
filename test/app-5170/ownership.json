@@ -1,0 +1,7 @@
+{
+  "bindings": [
+    "src/app-5170/product_binding.c object vm_app_machine",
+    "src/app-5170/product_binding_interface.h object vm_app_machine"
+  ],
+  "bindingProbe": "test/app-5170/integration/ini_cmos_seed_smoke.c"
+}

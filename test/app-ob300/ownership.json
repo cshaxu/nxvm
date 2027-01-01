@@ -1,0 +1,5 @@
+{
+  "bindings": [
+    "src/app-ob300/host_service.c object ibmpc_machine_backend_execution_request"
+  ]
+}

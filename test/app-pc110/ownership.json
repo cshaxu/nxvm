@@ -1,0 +1,16 @@
+{
+  "bindings": [
+    "src/app-pc110/host_service.c object ibmpc_machine_backend_execution_request",
+    "test/app-pc110/audio_smoke.c function lib_audio_pcm_stream_cancel_wait",
+    "test/app-pc110/audio_smoke.c function lib_audio_pcm_stream_clear",
+    "test/app-pc110/audio_smoke.c function lib_audio_pcm_stream_create",
+    "test/app-pc110/audio_smoke.c function lib_audio_pcm_stream_destroy",
+    "test/app-pc110/audio_smoke.c function lib_audio_pcm_stream_enqueue",
+    "test/app-pc110/audio_smoke.c function lib_audio_pcm_stream_set_active",
+    "test/app-pc110/audio_smoke.c function lib_audio_pcm_stream_wait_writable",
+    "test/app-pc110/integration/product_composition_smoke.c function __real_lib_audio_pcm_stream_create",
+    "test/app-pc110/integration/product_composition_smoke.c function __real_lib_audio_pcm_stream_enqueue",
+    "test/app-pc110/integration/product_composition_smoke.c function __wrap_lib_audio_pcm_stream_create",
+    "test/app-pc110/integration/product_composition_smoke.c function __wrap_lib_audio_pcm_stream_enqueue"
+  ]
+}

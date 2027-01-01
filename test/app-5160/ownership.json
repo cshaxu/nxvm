@@ -1,0 +1,6 @@
+{
+  "bindings": [
+    "src/app-5160/product_binding.c object vm_app_machine",
+    "src/app-5160/product_binding_interface.h object vm_app_machine"
+  ]
+}

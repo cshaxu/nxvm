@@ -1,0 +1,14 @@
+{
+  "bindings": [
+    "src/app-default/host_service.c object ibmpc_machine_backend_execution_request",
+    "src/app-default/product_binding.c object vm_app_machine",
+    "src/app-default/product_binding_interface.h object vm_app_machine",
+    "test/app-default/diagnostic/linear/hardware.c function __real_WHvMapGpaRange",
+    "test/app-default/diagnostic/linear/hardware.c function __real_WHvRunVirtualProcessor",
+    "test/app-default/diagnostic/linear/hardware.c function __wrap_WHvMapGpaRange",
+    "test/app-default/diagnostic/linear/hardware.c function __wrap_WHvRunVirtualProcessor"
+  ],
+  "targetSuffix": {
+    "integration-dos-nxvm-ega-planar-dos": "-rom-int10"
+  }
+}
