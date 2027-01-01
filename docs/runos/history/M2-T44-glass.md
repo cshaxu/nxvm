@@ -3969,3 +3969,57 @@ clock reuse, isolated conversion and error path, ownership across
 reset, unchanged device rates, measured cost and matching tests.
 Production +35/-4 lines, tests +16. Both exited normally, no
 installed disk change. Pacing, response and joint gates remain open.
+
+### S28 P30 Movement gaps and rejected tile upload change
+
+Development Overlay 1.17, one VP, hardware Glass, overlapping
+windows at native 1920x1080 and 60 Hz. Normal exits. Both drivers
+verified in each session. Central 60 s from 4560 moves each.
+No guest configuration, clock, policy or workload changes.
+
+| Measurement | Win7 SP1 tile30w | Vista SP2 tile30v |
+| --- | ---: | ---: |
+| DWM frame / refresh delta | 3599 / 3599 | 3599 / 3599 |
+| Flip / staging groups | 3413 / 17069 | 3377 / 16900 |
+| Submit to Flip median / p95 ms | 7.498 / 9.094 | 7.881 / 9.345 |
+| Changed region samples/s | 56.82 | 56.12 |
+| Gap p95 / p99 / max ms | 31.660 / 33.989 / 49.854 | 26.616 / 49.309 / 207.908 |
+| Above 33.3 / 50 ms | 90 / 0 | 109 / 25 |
+| Process CPU seconds | 43.328 | 56.406 |
+| QPC error percent | -0.03137 | -0.000004 |
+| Flush call wall seconds | 7.186 | 7.446 |
+
+Tried bounding a single upload by changes in independently sampled
+atlas tiles. Hardware scanout and rendering checks passed, including
+an edit outside one changed tile, two changed extremes, shadow
+consistency and fallback. Both WDK builds passed. Neither guest
+issued a changed tile upload during motion. The branch cannot explain
+the visible rate or CPU differences. Rejected the additional work
+for overlapping tiles. No retained production or test LOC delta,
+dependency, ownership, protocol, complexity or lifetime change.
+
+Measure consecutive complete scan intervals after the first one.
+Count intervals without Flip preceded by a cycle without a movement
+start. Deduplicate gaps by the next movement index. Assign each gap
+to its longest part, including off-CPU time within each call.
+
+| Measurement | Win7 | Vista |
+| --- | ---: | ---: |
+| No Flip / also no prior start | 186 / 106 | 223 / 183 |
+| Distinct gaps / at most 20 ms | 106 / 91 | 129 / 56 |
+| Move / timing observations / Sleep / remainder dominant | 22 / 1 / 83 / 0 | 56 / 5 / 66 / 2 |
+| Median / p95 / max gap ms | 19.123 / 20.826 / 27.685 | 20.308 / 57.078 / 207.071 |
+
+P29 reanalysis found 115 of 133 analogous Win7 gaps at most 20 ms.
+Short phase crossings matter even without a long CPU stall. In Vista
+both runs had 40 distinct such gaps above 33.3 ms, including 27
+above 50 ms. Arrival timestamps cannot establish when DWM consumed
+a move. Keep the host region sampler distinct from panel timing.
+
+For each Flush return, flag the first RTC merge within 0.35 ms,
+a diagnostic correlation window only. Of the following cycles
+without Flip, 18 / 186 and 25 / 223 followed flagged cycles.
+In P29 the corresponding ratios were 19 / 219 and 48 / 307.
+The common proximity of merges to Flush does not account for most
+empty cycles. Investigate guest scheduling and movement phase
+separately from device wakeups. S28 remains open.
