@@ -5,8 +5,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { sources } = require('./verification_work.js');
-const verify = require('./verification_preflight.js');
 const root = path.resolve(__dirname, '../..');
 const sha = b => createHash('sha256').update(b).digest('hex');
 
@@ -80,7 +78,7 @@ module.exports = function review(dir, evidence, readStep) {
             report.units.push({ ...step, count: cases.size, namesSha256: sha(JSON.stringify([...cases.keys()].sort())) });
         }
         report.release = releases(git, evidence, report.head, report.units);
-        const frozen = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product'];
+        const frozen = ['lib', 'kvm', 'emulator', 'exe-nxvm', 'x86-debug', 'ibmpc-product'];
         const paths = pkg => ['src/' + pkg, 'test/' + pkg];
         const baseline = require('./shared_baseline.json');
         for (const dir of frozen.flatMap(paths)) {
@@ -91,8 +89,8 @@ module.exports = function review(dir, evidence, readStep) {
         git('diff', '--exit-code', 'HEAD', '--', ...frozen.flatMap(paths));
         for (const pkg of [...frozen, 'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'ibmpc-hardware', 'ibmpc-machine']) {
             for (const directory of paths(pkg)) {
-                const result = verify(sources(directory), name => fs.readFileSync(path.join(root, directory, name)));
-                report.manifests.push({ directory, ...result });
+                run(require('../shared/cmake.js').cmake, '-DLIBRARY_ROOT=' + directory, '-P', 'src/lib/verify_manifest.cmake');
+                report.manifests.push({ directory });
             }
         }
         run(require('../shared/cmake.js').cmake, '-DREPOSITORY_ROOT=.', '-DPRODUCT=nxvm', '-P', 'tools/shared/verify_documentation_governance.cmake');

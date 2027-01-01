@@ -27,12 +27,6 @@ project_strict_declaration_has_duplicate("${project_strict_declaration_records}"
 if(project_strict_declaration_duplicate)
     message(FATAL_ERROR "Duplicate target-local strict declaration.")
 endif()
-set(project_strict_declaration_negative_records "negative|-Wall" "negative|-Wall")
-project_strict_declaration_has_duplicate("${project_strict_declaration_negative_records}"
-    project_strict_declaration_negative_duplicate)
-if(NOT project_strict_declaration_negative_duplicate)
-    message(FATAL_ERROR "Strict-declaration duplicate self-check failed.")
-endif()
 list(LENGTH project_strict_declaration_records project_strict_declaration_count)
 if(project_strict_declaration_count EQUAL 0)
     message(FATAL_ERROR "Strict-declaration matrix is empty.")

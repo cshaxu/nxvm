@@ -12,7 +12,7 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function ninja(dir, ...args) {
     return execFileSync('ninja', ['-C', dir, '-t', ...args], {
-        encoding: 'utf8', maxBuffer: 16 * 1024 * 1024
+        windowsHide: true, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024
     }).trimEnd().split(/\r?\n/);
 }
 

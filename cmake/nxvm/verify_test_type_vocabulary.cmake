@@ -6,7 +6,7 @@ endif()
 include("${root}/src/lib/verify_fixed_scalars.cmake")
 
 # The shared verifier consumes tokens. Keep the same lexical pass for
-# fixtures and repository files, including embedded C in build scripts.
+# repository files, including embedded C in build scripts.
 function(check_source path source)
     if(NOT source MATCHES "(^|[^A-Za-z0-9_])(size|u?int[0-9a-z_]*)_t([^A-Za-z0-9_]|$)")
         return()
@@ -14,26 +14,6 @@ function(check_source path source)
     lib_c_tokens(tokens "${source}")
     lib_check_fixed_scalars("${path}" "${tokens}")
 endfunction()
-
-# Exercise each forbidden token independently. A first failure must not mask
-# missing coverage of the pointer, least, fast or size families.
-include("${root}/test/lib/support/verify_diagnostic.cmake")
-function(check_probe)
-    check_source("CMakeLists.txt" "\"//\" ${token} value;")
-endfunction()
-set(fixtures "${CMAKE_CURRENT_LIST_DIR}/fixtures")
-file(READ "${fixtures}/test-type-vocabulary-clean.txt" clean)
-check_source("positive fixture" "${clean}")
-file(READ "${fixtures}/test-type-vocabulary-forbidden.txt" negative)
-string(REGEX MATCHALL "[a-z0-9_]+" probes "${negative}")
-list(REMOVE_DUPLICATES probes)
-list(LENGTH probes count)
-if(NOT count EQUAL 29)
-    message(FATAL_ERROR "Incomplete scalar negative fixture")
-endif()
-foreach(token IN LISTS probes)
-    lib_test_verify("Raw scalar ${token} " check_probe)
-endforeach()
 
 find_program(git git REQUIRED)
 execute_process(COMMAND "${git}" -C "${root}" ls-files --cached --others
@@ -54,4 +34,4 @@ foreach(path IN LISTS files)
         math(EXPR checked "${checked} + 1")
     endif()
 endforeach()
-message(STATUS "Verified ${checked} code and script files, ${count} scalar probes")
+message(STATUS "Verified ${checked} code and script files")

@@ -40,7 +40,15 @@ function record(profile, key, level, source, route, status, batch, test, context
     };
 }
 
+function load(file) {
+    return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+}
+
 function build(files = defaultFiles) {
+    return buildManifests(files.map(load), files);
+}
+
+function buildManifests(manifests, files = defaultFiles) {
     const records = [], derived = [], index = new Set();
     const add = item => {
         const key = fold(item.key_id);
@@ -49,14 +57,13 @@ function build(files = defaultFiles) {
         records.push(item);
     };
     const total = manifest => Number(manifest.expected.base) + Number(manifest.expected.contexts) + Number(manifest.expected.combinations);
-    for (const file of files) {
-        const manifest = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+    for (const [position, manifest] of manifests.entries()) {
         if (manifest.schema === 'nxvm.cpu-timing-derived-manifest.v1') {
             required(manifest, ['profile', 'base_profile', 'key_prefix_from', 'key_prefix_to']);
             derived.push(manifest);
             continue;
         }
-        check(manifest.schema === 'nxvm.cpu-timing-manifest.v1' && present(manifest.profile), `Unexpected manifest: ${file}`);
+        check(manifest.schema === 'nxvm.cpu-timing-manifest.v1' && present(manifest.profile), `Unexpected manifest: ${files[position]}`);
         const base = new Map();
         let count = 0;
         const validStatus = status => manifest.status_values.some(value => fold(value) === fold(status));
@@ -137,7 +144,7 @@ function catalog(records) {
     return lines.join('\r\n') + '\r\n';
 }
 
-module.exports = { build, catalog, defaultFiles };
+module.exports = { build, buildManifests, catalog, defaultFiles, load };
 if (require.main === module) {
     try {
         const args = process.argv.slice(2);

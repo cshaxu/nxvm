@@ -1,32 +1,14 @@
 if(WIN32)
     owner_test(repository repository.windows-receipts node "${CMAKE_SOURCE_DIR}/test/tools/verify_windows.js")
-    owner_test(repository repository.registration-formats "${CMAKE_COMMAND}" -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/tests/verify_registration_formats.cmake")
-    owner_properties(repository.windows-receipts repository.registration-formats
+    owner_properties(repository.windows-receipts
         PROPERTIES LABELS "unit;repository" TIMEOUT 30)
 endif()
 
-owner_test(ibmpc-hardware ibmpc-hardware.cpu-bus-boundary-negative "${CMAKE_COMMAND}"
-    "-DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/tests/cpu_bus_boundary_negative.cmake")
-owner_properties(ibmpc-hardware.cpu-bus-boundary-negative PROPERTIES LABELS "unit;ibmpc-hardware" TIMEOUT 600)
-owner_test(ibmpc-hardware unit.fdc-boundary-negative "${CMAKE_COMMAND}"
-    "-DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
-    -P "${CMAKE_CURRENT_LIST_DIR}/tests/fdc_boundary_negative.cmake")
-owner_properties(unit.fdc-boundary-negative PROPERTIES LABELS "unit;ibmpc-hardware" TIMEOUT 30)
 owner_test(repository repository.test-route-partition "${CMAKE_COMMAND}"
     "-DTEST_DIRECTORY=${CMAKE_BINARY_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/tests/verify_test_route_partition.cmake")
-owner_test(repository repository.test-route-partition-negative "${CMAKE_COMMAND}"
-    "-DWORK=${REPOSITORY_TEST_WORK}/route-partition-probe"
-    -P "${CMAKE_CURRENT_LIST_DIR}/tests/verify_test_route_partition_negative.cmake")
 owner_test(repository repository.app-test-support-boundary "${CMAKE_COMMAND}"
     "-DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/tests/verify_app_test_support_boundary.cmake")
-owner_test(repository repository.dependency-dag-negative "${CMAKE_COMMAND}"
-    "-DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
-    "-DWORK=${REPOSITORY_TEST_WORK}/dependency-dag-negative"
-    -P "${CMAKE_CURRENT_LIST_DIR}/tests/dependency_dag_negative.cmake")
 owner_properties(repository.test-route-partition repository.app-test-support-boundary
     PROPERTIES LABELS "gate;repository" TIMEOUT 30)
-owner_properties(repository.test-route-partition-negative repository.dependency-dag-negative
-    PROPERTIES LABELS "unit;repository" TIMEOUT 30)

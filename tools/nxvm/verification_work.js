@@ -58,11 +58,8 @@ function workload(args, files) {
             add(name, 'read');
             add(name, 'hash');
         }
-    } else if (checker === 'test/verify_types_boundary.cmake' ||
-               checker === 'test/verify_test_boundaries.cmake') {
-        for (const name of code) {
-            if (!host.has(name) || checker === 'test/verify_types_boundary.cmake') add(name, 'read');
-        }
+    } else if (checker === 'test/verify_test_boundaries.cmake') {
+        for (const name of code) add(name, 'read');
     } else if (script === directory + '/verify_corpus.cmake' &&
                /^src\/(x86-core-soft|ibmpc-hardware|ibmpc-machine)$/.test(directory)) {
         walks = 2;

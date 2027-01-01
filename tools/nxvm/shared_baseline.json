@@ -1,19 +1,19 @@
 {
   "softpc_base": "d1b6cec018c722e62841afcd01865c9ecd9e1584",
-  "revision": "d1b6cec018c722e62841afcd01865c9ecd9e1584",
+  "revision": "NXVM-T623-S64",
   "trees": {
-    "src/lib": "357e2eb42b91fc023b39e27fe45fae780f7b43a0",
-    "src/kvm": "a96ab18c72032c5c9bbe4c04a2ab927e18650748",
-    "src/emulator": "758d0848d17d4e6923fae005e276a107fef1f80d",
-    "src/x86-debug": "bd9bb92045c1a9c3073fffdfa730a46539aca334",
-    "src/ibmpc-product": "b30ac78d30849df1a822f43381cb68905ba6b7d6",
-    "test/lib": "a66ab72d9765fef58f0623bf6686334f3c66609e",
-    "test/kvm": "b3d49c244dbd78ed30a2a9a68d24d6fc8f12895d",
-    "test/emulator": "664d2242bf7e024110b3221f243b02885049d367",
-    "test/x86-debug": "64e220f3f5b481b7ccb9c17eb522ef1ebf698336",
-    "test/ibmpc-product": "382e28acdf1c05ca19bdf366de4485e7fabee8ef",
+    "src/lib": "16fc90e3f703d6a6aa7844a3209bf72a3c054a83",
+    "src/kvm": "5189fc41bad5fda4ce80a6dbed0acc4c10bfdf30",
+    "src/emulator": "acaeaf32deae2a7d5a94e79d001dca909c7e2082",
+    "src/x86-debug": "7c13f892d692f473743a76c99c8f21822566dccd",
+    "src/ibmpc-product": "ad684f468d3c94aed3ddc31521be8a34fecbba82",
+    "test/lib": "3a841cbc698ecd49e2b430b6db80bdd07de37fd0",
+    "test/kvm": "6f719106f01288b15301e2773b58baed6a309342",
+    "test/emulator": "fc8182bdab796bdcaa8b186d164e29dffc8da4f3",
+    "test/x86-debug": "a340dde134e6c3f4cce6b0e048572dbf5c078b62",
+    "test/ibmpc-product": "273a8e9c7592ee27137f4dd4e4d962b7a0c6e094",
     "src/exe-nxvm": "7e53cce06aa03c451b5fd7db03d8c7396e9da733",
-    "test/exe-nxvm": "ab482dc768bbb37715c931f6edaa9d1234f4fbae"
+    "test/exe-nxvm": "8bc12961b3270579b46c595f575d0920db160456"
   },
-  "snapshot": "SoftPC T107 S49 public AB snapshot, including consolidated L0 boundary checks."
+  "snapshot": "NXVM T623 S64 portable checks based on SoftPC T107 S49."
 }

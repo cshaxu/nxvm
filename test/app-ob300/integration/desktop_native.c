@@ -1,4 +1,4 @@
-#include <windows.h>
+#include "../../setup/private_console_interface.h"
 #include <tlhelp32.h>
 #include <psapi.h>
 #include "lib/types/file_interface.h"
@@ -336,19 +336,14 @@ static BOOL app_ob300_test_integration_sample_thread(app_ob300_test_integration_
 static BOOL app_ob300_test_integration_start(app_ob300_test_integration_desktop_probe *probe, const wchar_t *executable, DWORD priority)
 {
     wchar_t name[96], directory[32768], *separator;
-    STARTUPINFOW startup = {0};
     double deadline;
     if (wcslen(executable) >= sizeof(directory) / sizeof(directory[0])) return FALSE;
     wcscpy(directory, executable);
     separator = wcsrchr(directory, L'\\');
     if (!separator) return FALSE;
     *separator = L'\0';
-    swprintf(name, 96u, L"nxvm-ob300-%lu-%llu", (unsigned long)GetCurrentProcessId(), (unsigned long long)GetTickCount64());
-    probe->desktop = CreateDesktopW(name, LIB_NULL, LIB_NULL, 0u, 0x01ffu, LIB_NULL);
-    if (!probe->desktop) return FALSE;
-    startup.cb = sizeof(startup);
-    startup.lpDesktop = name;
-    if (!CreateProcessW(executable, LIB_NULL, LIB_NULL, LIB_NULL, FALSE, CREATE_NEW_CONSOLE | priority, LIB_NULL, directory, &startup, &probe->child)) return FALSE;
+    probe->desktop = test_private_desktop(name);
+    if (!probe->desktop || !test_private_launch(name, executable, NULL, directory, priority, TRUE, &probe->child)) return FALSE;
     FreeConsole();
     deadline = app_ob300_test_integration_clock_seconds() + 10.0;
     while (!AttachConsole(probe->child.dwProcessId)) {

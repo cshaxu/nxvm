@@ -1,3 +1,4 @@
+#include "test/setup/private_console_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/file_interface.h"
 #include "test/ibmpc-machine/backend/setup/ini_fixture_interface.h"
@@ -18,15 +19,11 @@ static lib_bool ibmpc_machine_test_backend_integration_write_ini(const char *pat
 
 static lib_bool ibmpc_machine_test_backend_integration_rejects_missing_ini(const char *executable, const char *directory)
 {
-    STARTUPINFOA startup = {.cb = sizeof(startup)};
     PROCESS_INFORMATION process = {0};
     lib_win32_dword code = STILL_ACTIVE;
     lib_bool result;
 
-    startup.dwFlags = STARTF_USESHOWWINDOW;
-    startup.wShowWindow = SW_HIDE;
-    if (!CreateProcessA(executable, LIB_NULL, LIB_NULL, LIB_NULL, FALSE,
-            CREATE_NEW_CONSOLE, LIB_NULL, directory, &startup, &process))
+    if (!test_private_console_child(executable, directory, &process))
         return LIB_FALSE;
     result = WaitForSingleObject(process.hProcess, 5000u) == WAIT_OBJECT_0 &&
         GetExitCodeProcess(process.hProcess, &code) && code == 2u;

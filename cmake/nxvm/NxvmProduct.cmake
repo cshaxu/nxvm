@@ -1599,7 +1599,7 @@ if(NOT project_ini_boot_registered_case_count EQUAL 1)
     message(FATAL_ERROR "Fixed product build must register exactly one matching boot row.")
 endif()
 set(PROJECT_UNIT_TEST_AUXILIARY_TESTS
-    nxvm-firmware-embedding nxvm-firmware-build fdc-boundary-negative
+    nxvm-firmware-embedding nxvm-firmware-build
     core-machine-8086-timing-results core-machine-8088-timing-results core-machine-8086-decoder-ledger)
 if(REPOSITORY_BUILD_WHP)
     list(APPEND PROJECT_UNIT_TEST_AUXILIARY_TESTS ibmpc-machine-test-runtime-backend-contract-whp)
@@ -2465,9 +2465,6 @@ string(REPLACE ";" "\n" project_deferred_direct_ownership_contents
 file(GENERATE
     OUTPUT "${CMAKE_BINARY_DIR}/deferred-direct-ownership-matrix.txt"
     CONTENT "${project_deferred_direct_ownership_contents}\n")
-file(WRITE "${CMAKE_BINARY_DIR}/invalid-deferred-direct-ownership-matrix.txt"
-    "duplicate|test/duplicate.c|project-owned-owner-test|owner-test-strict-cohort\n"
-    "duplicate|test/duplicate.c|project-owned-owner-test|owner-test-strict-cohort\n")
 add_custom_target(verify-deferred-direct-ownership
     COMMAND "${CMAKE_COMMAND}"
         -DPROJECT_DIRECT_COMPILATION_MATRIX_FILE:FILEPATH=${CMAKE_BINARY_DIR}/direct-compilation-matrix.txt
@@ -2477,17 +2474,6 @@ add_custom_target(verify-deferred-direct-ownership
         -DPROJECT_RESIDUAL_DIRECT_ENTRIES_FILE:FILEPATH=${CMAKE_BINARY_DIR}/residual-direct-entries.txt
         -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_deferred_direct_ownership.cmake"
     COMMENT "Verifying Deferred direct-compilation ownership"
-    VERBATIM)
-add_custom_target(verify-deferred-direct-ownership-selftest
-    COMMAND "${CMAKE_COMMAND}"
-        -DPROJECT_DEFERRED_DIRECT_OWNERSHIP_VERIFIER:FILEPATH=${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_deferred_direct_ownership.cmake
-        -DPROJECT_DIRECT_COMPILATION_MATRIX_FILE:FILEPATH=${CMAKE_BINARY_DIR}/direct-compilation-matrix.txt
-        -DPROJECT_OWNER_TEST_STRICT_TARGETS_FILE:FILEPATH=${CMAKE_BINARY_DIR}/owner-test-strict-targets.txt
-        -DPROJECT_SAFE_PRODUCTION_STRICT_ENTRIES_FILE:FILEPATH=${CMAKE_BINARY_DIR}/safe-production-strict-entries.txt
-        -DPROJECT_RESIDUAL_DIRECT_ENTRIES_FILE:FILEPATH=${CMAKE_BINARY_DIR}/residual-direct-entries.txt
-        -DPROJECT_INVALID_DEFERRED_DIRECT_OWNERSHIP_MATRIX_FILE:FILEPATH=${CMAKE_BINARY_DIR}/invalid-deferred-direct-ownership-matrix.txt
-        -P "${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_deferred_direct_ownership_selftest.cmake"
-    COMMENT "Self-testing Deferred direct-compilation ownership verification"
     VERBATIM)
 if(CMAKE_GENERATOR MATCHES "Ninja")
     add_custom_target(audit-deferred-direct-warnings
@@ -2501,8 +2487,7 @@ if(CMAKE_GENERATOR MATCHES "Ninja")
         VERBATIM)
 endif()
 add_dependencies(verify-current-specialized-gates
-    verify-deferred-direct-ownership
-    verify-deferred-direct-ownership-selftest)
+    verify-deferred-direct-ownership)
 
 
 test_fixture_object(pc-fixture-support

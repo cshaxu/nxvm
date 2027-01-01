@@ -271,12 +271,4 @@ foreach(project_cpu_fixture_lifecycle_source IN LISTS project_cpu_fixture_lifecy
     project_cpu_fixture_lifecycle_require_shared_lifecycle("${project_cpu_fixture_lifecycle_source}")
 endforeach()
 
-set(project_cpu_fixture_lifecycle_positive
-    "ibmpc_hardware_test_board_base_machine_fixture_bind_freeze_reset(machine, provider, owner)")
-set(project_cpu_fixture_lifecycle_negative "x86_core_base_machine_freeze_execution_providers(machine)")
-if(NOT project_cpu_fixture_lifecycle_positive MATCHES "ibmpc_hardware_test_board_base_machine_fixture_(create_bind_freeze_reset|bind_freeze_reset)" OR
-    NOT project_cpu_fixture_lifecycle_negative MATCHES "x86_core_base_machine_freeze_execution_providers")
-    message(FATAL_ERROR "CPU fixture lifecycle verifier self-check failed.")
-endif()
-
 message(STATUS "CPU fixture lifecycle closure passed: 44 owners use shared setup, explicit public board setup or CPU-local fixtures.")

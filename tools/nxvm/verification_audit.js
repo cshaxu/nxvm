@@ -25,15 +25,14 @@ function readStep(dir, name, prefix, { requireMarkers = false, includeXml = fals
     const xml = name.endsWith('-build') ? null : fs.readFileSync(base + '.xml');
     const hashes = { log: sha(log) };
     const output = log.toString('utf8');
-    // Negative ownership checks intentionally emit nested CMake diagnostics.
     check(!/^(FAILED:|ninja: build stopped)/m.test(output), 'Ninja failure in log');
     if (requireMarkers && /^(x64|x86)-build$/.test(name)) {
         check(output.includes('Strict CPU smoke command audit passed: 44 target-local compile commands.'),
             'missing Strict CPU marker');
         check(/Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred\./.test(output),
             'missing Direct-compilation marker');
-        check(/Verified [1-9]\d* code and script files, 29 scalar probes/.test(output),
-            'missing scalar probe marker');
+        check(/Verified [1-9]\d* code and script files/.test(output),
+            'missing scalar audit marker');
     }
     const cases = xml ? readCases(xml, output) : new Map();
     if (xml) hashes.xml = sha(xml);

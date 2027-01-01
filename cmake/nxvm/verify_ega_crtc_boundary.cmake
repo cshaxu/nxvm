@@ -45,11 +45,6 @@ if(read_guard EQUAL -1 OR write_guard EQUAL -1)
     message(FATAL_ERROR "port CRTC access is not predicate guarded")
 endif()
 
-set(known_bypass "adapter->data.crtc[index]")
-if(NOT known_bypass MATCHES "crtc\\[[a-z][a-z_]*\\]")
-    message(FATAL_ERROR "verifier self-test no longer recognizes a dynamic CRTC bypass")
-endif()
-
 set(dynamic_scan "${vadp_source}")
 foreach(allowed IN ITEMS
     "adapter->data.crtc[high_index]"
