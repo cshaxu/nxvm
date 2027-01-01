@@ -5162,3 +5162,60 @@ separate. P50 direct wait data also include 9/1000 waits above
 1.5 ms for 900 us requests. A dedicated thread alone has no
 demonstrated benefit. Reviewed phase assumptions, interval
 ordering, evidence reuse and scope. Zero product or test delta.
+
+### S28 P56 Periodic service across cancelled entries
+
+Win7 SP1, same single VP, hardware Glass 1080p overlapping
+motion, 4560 moves each, Overlay and normal S5. Temporary
+diagnostics only. For a live VP cancelled with an external
+yield and a qualifying earlier deadline, publish through that
+deadline first. Let RunOS continue settlement against its
+absolute unpaused host epoch. Mark the unclipped end and the
+first later observation reaching it. No synthetic interrupt.
+Session activity alone does not promise external settlement.
+
+due56w saw 17830 splits, 3146 before the previous end was
+observed reached. Median excess 100 us, max 1.464 ms. Longest
+first split to observed catch-up 5.221 ms. This cannot prove
+full accounting on pause, reset, stop or a different owner.
+No adjacent periodic merges without an intervening arm.
+Of 31 merges 30 were at host settlement. In 25 the guest
+accessed port 70h between edges. 27 had a wait request
+below 100 us. The index alone does not clear periodic state.
+
+edge57w additionally used the existing overdue opportunity
+for a serviced edge when time to deadline was positive but
+below that opportunity and the device budget covered it.
+2204 such cases, one with a merge. 18085 splits with 3115
+overlaps, observed catch-up up to 5.366 ms. Ten merges, all
+in settlement and nine with intervening index accesses.
+
+| Central minute | due56w | edge57w |
+| --- | ---: | ---: |
+| DWM frame / refresh | 3598/3598 | 3599/3599 |
+| Flip / scan positions | 3502/3497 | 3375/3358 |
+| Issue to Flip median / p95 ms | 7.552/8.803 | 7.791/9.048 |
+| ROI/s including opening | 58.30 | 55.97 |
+| ROI p95/p99/max ms | 18.151/33.734/67.267 | 32.802/34.136/67.905 |
+| Above 33.3 / 50 ms | 54/3 | 106/9 |
+| Process CPU s | 47.063 | 39.078 |
+| QPC error percent | -0.03184 | -0.02287 |
+| Movement drift ms | 25.741 | 12.442 |
+
+edge57w first 20 s had 1200 movements and ACKs, 978 issues
+and Flips, 961 scan positions. Of 225 missing issue intervals,
+222 started in these seconds. At 10 to 15 s, no merge, yet
+52 predecessor intervals had zero movement entries and 52
+had multiple. P55 phase estimated with the entire minute
+has median -1.54 ms there. The last 30 seconds had 1799
+movement entries, 1800 ACKs, issues, Flips, scan positions
+and region changes. Scan gaps p95/p99/max 17.161/17.397/17.693
+ms, region 17.953/22.941/24.554. Do not remove the opening
+losses or count the last segment as a full pass.
+
+Both scan sequences reached KVM in order. Reject both trials.
+Reduced movement drift does not ensure stable pacing across
+phases. No owner contract change, magic wait floor, guest
+policy, production or test LOC delta, installed disk update
+or release. Did not take either trial to Vista. Keep the
+original WHP and heartbeat code and S28 open.
