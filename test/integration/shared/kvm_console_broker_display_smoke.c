@@ -1,4 +1,4 @@
-#include "../../setup/private_console_interface.h"
+#include "../../../tools/test-launcher/private_console_interface.h"
 #include "lib/types/test_interface.h"
 #include "kvm/console/console_interface.h"
 #include "../../lib/console-broker/display_interface.h"

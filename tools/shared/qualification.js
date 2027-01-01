@@ -86,7 +86,8 @@ async function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files 
             registration.push([input, hash(input)]);
         }
     }
-    const key = JSON.stringify([pcUnitsOnly, ctest, tree, registration]);
+    // CTest resolves bare command names against the discovery environment.
+    const key = JSON.stringify([pcUnitsOnly, ctest, process.env.PATH, process.env.PATHEXT, tree, registration]);
     const output = path.join(dir, name + '.log');
     const cache = path.join(tree, '.test-list');
     const manifest = cache + '.json';

@@ -260,7 +260,7 @@ async function main() {
     receipt.tools.desktop = require('./desktop.js').desktop();
     const identity = require('node:child_process').execFileSync(receipt.tools.desktop,
         ['--desktop-name'], { windowsHide: true, encoding: 'utf8' }).trim();
-    if (!/^nxvm-probe-\d+-\d+$/.test(identity)) throw Error('Run through the private desktop entry');
+    if (!/^test-probe-\d+-\d+$/.test(identity)) throw Error('Run through the private desktop entry');
     receipt.coordinatorDesktop = identity;
     const supervisor = execute(dir, 'supervisor', [cmake, '-DHEADLESS_RUN_PRINT_PATH=ON',
         '-P', 'tools/shared/headless_run.cmake'], undefined, 30000).trim();

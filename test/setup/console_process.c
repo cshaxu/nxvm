@@ -1,4 +1,4 @@
-#include "test/setup/private_console_interface.h"
+#include "../../tools/test-launcher/private_console_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "test/setup/console_process_interface.h"
@@ -112,8 +112,6 @@ lib_bool test_console_close(test_console_child *child)
 lib_bool test_console_open(test_console_child *child,
     const char *executable, const char *directory)
 {
-    DWORD begin;
-
     child->input = child->output = INVALID_HANDLE_VALUE;
     if (!test_private_console_child(executable, directory, &child->process))
         return LIB_FALSE;
@@ -123,12 +121,7 @@ lib_bool test_console_open(test_console_child *child,
         child->saved_streams[index] = stream == INVALID_HANDLE_VALUE ||
             GetConsoleMode(stream, &mode) ? LIB_NULL : stream;
     }
-    (void)FreeConsole();
-    begin = GetTickCount();
-    while (!AttachConsole(child->process.dwProcessId)) {
-        if (GetTickCount() - begin >= TEST_CONSOLE_WAIT_MILLISECONDS ||
-                WaitForSingleObject(child->process.hProcess, 20u) != WAIT_TIMEOUT) goto fail;
-    }
+    if (test_private_attach(&child->process, TEST_CONSOLE_WAIT_MILLISECONDS)) goto fail;
     child->input = CreateFileA("CONIN$", GENERIC_READ | GENERIC_WRITE,
         FILE_SHARE_READ | FILE_SHARE_WRITE, LIB_NULL, OPEN_EXISTING, 0u, LIB_NULL);
     child->output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,

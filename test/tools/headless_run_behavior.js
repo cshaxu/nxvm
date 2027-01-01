@@ -53,13 +53,44 @@ if (mode === 'args') {
     p.stdin.end('stdin-marker');
     const result=await collect(p); assert.equal(result.code,77); assert.equal(result.err,'stderr-marker'); const record=JSON.parse(result.out); assert.equal(path.resolve(record.cwd),work); assert.deepEqual(record.args,expected); assert.equal(record.input,'stdin-marker'); console.log('argument/cwd/streams/exit: OK');
     const parent = name(launcher);
-    if (process.env.NXVM_DESKTOP_LAUNCHER) assert.match(parent, /^nxvm-probe-/);
-    assert.match(record.desktop, /^nxvm-probe-/);
+    if (process.env.NXVM_DESKTOP_LAUNCHER) assert.match(parent, /^test-probe-/);
+    assert.match(record.desktop, /^test-probe-/);
     assert.notEqual(parent, record.desktop);
     const inherited = cp.execFileSync(supervisor, ['--tray=false','--timeout','10s','--',launcher,'--desktop-name'],
       {windowsHide:true,encoding:'utf8'}).trim();
     assert.equal(inherited, parent);
     console.log('supervised desktop', inherited, 'nested desktop', record.desktop);
+    for (const mode of ['missing', 'quick', 'crash', 'pipe', 'kill']) {
+      const start = performance.now();
+      await Promise.all(Array.from({length: 3}, async (_, i) => {
+        const marker = path.join(work, mode + i + '.pid');
+        const args = mode === 'missing' ? [marker + '.exe'] :
+          mode === 'kill' ? [process.execPath, self, 'child', marker, 'wait'] :
+          [process.execPath, '-e', {
+            quick: 'process.exit(23)',
+            crash: 'process.abort()',
+            pipe: "process.stdout.on('error',()=>process.exit(44)); process.stdout.write(Buffer.alloc(1048576))"
+          }[mode]];
+        const child = cp.spawn(launcher, args, {windowsHide:true, stdio:['ignore','pipe','pipe'], timeout:10000});
+        if (mode === 'pipe') child.stdout.destroy();
+        const done = collect(child);
+        let pid;
+        if (mode === 'kill') {
+          pid = await waitPid(marker);
+          assert(child.kill());
+        }
+        const result = await done;
+        if (mode === 'kill') {
+          assert(result.signal);
+          await waitDead(pid);
+        } else {
+          assert.equal(result.signal, null);
+          if (mode === 'crash') assert(result.code && result.code !== 1);
+          else assert.equal(result.code, {missing:1, quick:23, pipe:44}[mode]);
+        }
+      }));
+      console.log(mode, 'x3 closed in', Math.round(performance.now()-start), 'ms');
+    }
     for(const test of ['timeout','direct-exit','supervisor-killed']) {
       const marker=path.join(work,test+'.pid');
       const args=['--tray=false','--timeout',test==='timeout'?'2s':'20s','--',launcher,process.execPath,self,'child',marker,test==='direct-exit'?'exit':'wait'];

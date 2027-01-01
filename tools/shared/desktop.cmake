@@ -1,29 +1,8 @@
 cmake_minimum_required(VERSION 4.4.1)
-
-# Bootstrap before the selected product graph exists. Never publish this tool.
-function(nxvm_windows_probe output name)
-    set(source "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../test/tools/${name}.c")
-    string(REPLACE "_" "-" folder "${name}")
-    set(dir "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../build/.ninja/${folder}")
-    find_program(compiler NAMES gcc REQUIRED NO_CACHE)
-    file(SHA256 "${source}" key)
-    if(name STREQUAL "private_desktop")
-        file(SHA256 "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../test/setup/private_console_interface.h" policy)
-        string(SHA256 key "${key}${policy}")
-    endif()
-    set(image "${dir}/${key}.exe")
-    file(MAKE_DIRECTORY "${dir}")
-    file(LOCK "${dir}/compile.lock" GUARD FUNCTION TIMEOUT 30)
-    if(NOT EXISTS "${image}")
-        execute_process(COMMAND "${compiler}" -std=c11 -Wall -Wextra -Werror
-            -municode "${source}" -o "${image}" -luser32 COMMAND_ERROR_IS_FATAL ANY)
-    endif()
-    file(REAL_PATH "${image}" absolute)
-    set(${output} "${absolute}" PARENT_SCOPE)
-endfunction()
+include("${CMAKE_CURRENT_LIST_DIR}/../test-launcher/bootstrap.cmake")
 
 function(nxvm_private_desktop output)
-    nxvm_windows_probe(image private_desktop)
+    test_launcher(image "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../build/.ninja/private-desktop")
     set(${output} "${image}" PARENT_SCOPE)
 endfunction()
 
@@ -31,17 +10,22 @@ function(nxvm_private_console_command output target)
     get_property(image GLOBAL PROPERTY nxvm_console_launcher)
     if(NOT image)
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-            "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../test/tools/private_desktop.c"
-            "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../../test/setup/private_console_interface.h")
+            "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../test-launcher/launcher.c"
+            "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../test-launcher/private_console_interface.h")
         nxvm_private_desktop(image)
         set_property(GLOBAL PROPERTY nxvm_console_launcher "${image}")
     endif()
-    set(${output} "${image}" "$<TARGET_FILE:${target}>" --private-console PARENT_SCOPE)
+    set(mode --private-console)
+    if(ARGC GREATER 2)
+        set(mode "${ARGV2}")
+    endif()
+    set(${output} "${image}" "$<TARGET_FILE:${target}>" "${mode}" PARENT_SCOPE)
 endfunction()
 
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
     if(WORKSPACE_USAGE)
-        nxvm_windows_probe(image workspace_usage)
+        test_launcher_build(image "${CMAKE_CURRENT_LIST_DIR}/../../build/.ninja/workspace-usage"
+            "${CMAKE_CURRENT_LIST_DIR}/../../test/tools/workspace_usage.c")
     else()
         nxvm_private_desktop(image)
     endif()

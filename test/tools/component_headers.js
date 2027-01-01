@@ -58,7 +58,6 @@ function isTest(file) {
 }
 
 const hostFixtures = {
-    'setup/private_console': ['lib_console_broker_display', 'kvm_console_broker_display', 'kvm_frontend'],
     'lib/console-broker/display': ['lib_console_broker_display', 'kvm_console_broker_display'],
     'lib/window/desktop': ['kvm_frontend', 'kvm_window_modal'],
     'kvm/fixtures/window_frame': ['kvm_window_modal', 'kvm_window_retirement'],
@@ -87,6 +86,13 @@ function launchEdge(file, from, target, policy) {
 }
 
 function verify(file, from, target, policy) {
+    if (target.startsWith('tools/test-launcher/') && !file.startsWith('tools/test-launcher/')) {
+        if (target !== 'tools/test-launcher/private_console_interface.h' || !isTest(file) ||
+            (file.startsWith('test/integration/shared/') &&
+            !/^test\/integration\/shared\/(lib_console_broker_display|kvm_console_broker_display|kvm_frontend)_smoke\.c$/.test(file)))
+            throw Error('unauthorized test launcher import');
+        return;
+    }
     if (file.startsWith('test/integration/shared/') && isTest(target)) {
         const allowed = Object.entries(hostFixtures).some(([fixture, consumers]) =>
             target === 'test/' + fixture + '_interface.h' &&
@@ -140,7 +146,7 @@ function verifyBindings(files) {
 }
 
 function check(files, file, source) {
-    if (file.startsWith("test/") && file !== "test/setup/private_console_interface.h" &&
+    if (file.startsWith("test/") &&
         /\b(?:AllocConsole|lib_win32_alloc_console|CREATE_NEW_CONSOLE|CreateDesktop[AW]|SwitchDesktop)\b/.test(source))
         throw Error("Use the shared private desktop and console launcher");
     if (/^src\/(?:app-[^/]+|ibmpc-(?:machine|product))\//.test(file) &&

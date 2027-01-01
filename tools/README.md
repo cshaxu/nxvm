@@ -1,5 +1,6 @@
 # Windows root verification
 
+Use the [portable test launcher](test-launcher/README.md) for private Windows execution.
 Run from CMD in the repository. See the [entry boundaries](../docs/rules/ARCHITECTURE.md#windows-entry-ownership)
 and [delivery contract](../docs/rules/EXECUTION.md#verification-tiers).
 Use one writer per workspace. The commands report a run-* ID.
