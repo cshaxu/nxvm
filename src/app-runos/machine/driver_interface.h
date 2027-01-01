@@ -128,6 +128,7 @@ typedef struct app_runos_machine_engine {
     struct app_runos_board_power *power;
     lib_win32_handle wake;
     lib_win32_handle timer;
+    lib_bool timer_period;
     PTP_WAIT listener, render_listener;
     lib_base_sync_event *transition;
     lib_atomic_i32 stop;

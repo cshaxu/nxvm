@@ -4666,3 +4666,76 @@ Issue to Flip p50/p95 7.578/9.038 ms. QPC error -0.02585
 percent. Process CPU 39.328 s. Probe only. No permanent
 code or release changes in this step. Verify the running
 lifetime, both marker filters and both guests next.
+
+### S28 P46 Run-scoped timer resolution
+
+Request a [one millisecond host timer period](https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod)
+in RunOS on entry to active execution. Pair successful requests
+with timeEndPeriod on pause, stop or error through the same
+heartbeat callback. A failed request retains existing waits.
+The private flag belongs to the engine, surviving in-run CF9
+epoch replacement. No change to QPC, RTC, guest rate, priority,
+VP count, clock source or the high resolution waitable timer.
+Higher resolution can increase host power use and is not
+guaranteed for hidden windows.
+
+First focused control link failed the power button assertion at
+control.c line 280. The manual object selection reused board
+power from before the P29 layout change. Rebuilt all RunOS
+units in that test with the current headers. Both halt and
+active controls passed including released timer ownership
+on paused and stopped observations. The performance DLL rebuild
+already included power.c through its header dependency check.
+The arm marker generator also rejected two possible call sites.
+Selected only the running VP arm. No assertion removed.
+
+Single VP, separate installed disk Overlays, WDDM 1.18,
+native 1080p 60 Hz, Glass, same overlapping motion. Central
+60 s with the host recorder, outer five-second windows as P45.
+Each 4560 moves, DWM on, zero timing errors, normal shutdown.
+Both traces have one acquired and one released period marker.
+The release marker reports cleared ownership, not an OS query.
+
+| Metric | Win7 beat46w | Vista beat46v |
+| --- | ---: | ---: |
+| Merges before / central / after | 14/51/25 | 6/95/2 |
+| Flips before / central / after | 189/3439/277 | 279/3437/300 |
+| Central DWM frames / refreshes | 3599/3599 | 3600/3600 |
+| Region changes/s | 57.10 | 57.20 |
+| Gap p50/p95/p99/max ms | 16.720/25.390/40.272/75.677 | 16.694/19.031/33.997/200.607 |
+| Over 33.3/50 ms | 83/5 | 88/7 |
+| Issue to Flip median/p95 ms | 7.724/9.026 | 7.662/9.248 |
+| Process CPU seconds | 46.078 | 44.688 |
+| QPC error percent | -0.01881 | -0.000003 |
+| Timer lateness p50/p95/p99 ms | 0.368/0.672/0.870 | 0.360/0.694/0.872 |
+| Head/posted writes | 21488/9293 | 14971/8928 |
+| Separate count writes | 0 | 0 |
+
+Lateness includes timer setup and scheduling from just before
+arming to callback entry minus requested delay. The corrected
+filter accepts separate packet count markers. Port 70h uses
+the same tag with instruction addresses. No payload in the
+legal 0 through 3640 count range. This supports the packed
+path on these runs only.
+
+Win7 shows an initial half-rate state even with regular RTC.
+In seconds -6 to -3 there are 179 movement calls. In all three
+seconds the first to last observation shows exactly two refreshes
+per frame. Restrict to five readback initiations per Flip interval
+with a completion ACK between the fourth initiation and the last
+issue preceding the fifth. In 88 of 89 such early intervals VSync
+ACK intervenes between that last completion ACK and that issue.
+Median gap 10.487 ms. In 1089 such intervals in the central
+minute, zero intervening VSync ACK and median 0.256 ms. Vista
+early 0/134 and 0.199 ms. This is a subset, not a mapping from
+every DMA operation to a single draw. The initial Win7 transition
+precedes recorder start. Trace the guest side of the fifth group.
+
+Retain the improvement outside sampling. No sustained central
+gain claimed. Win7 CPU and p95 increased and Vista has a long
+stall. Probe adds arm and port events. Review covered host timer
+ownership and fallback, release on lifecycle transitions,
+single-owner WinMM linkage in the product and relevant tests,
+no guest policy or new wait loop and matching control checks.
+Production C and headers +10 lines, tests +1, three CMake lines
+updated. No frozen or installed disk change. S28 open.

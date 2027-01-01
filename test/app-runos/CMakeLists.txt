@@ -83,7 +83,7 @@ if(TARGET app-runos)
     app_runos_test_integration(control $<TARGET_OBJECTS:app-runos-devices-objects>
         $<TARGET_OBJECTS:app-runos-capture-objects> $<TARGET_OBJECTS:app-runos-control-objects> $<TARGET_OBJECTS:app-runos-gpu-objects> $<TARGET_OBJECTS:app-runos-power-objects>
         $<TARGET_OBJECTS:app-runos-scanout-objects> $<TARGET_OBJECTS:app-runos-bus-objects> ${display_objects})
-    target_link_libraries(app-runos-test-control-check PRIVATE d3d11 ibmpc-hardware-adapter ibmpc-hardware-chip-optical ibmpc-hardware-chip-svga ibmpc-hardware-chip-uart16550 ibmpc-hardware-ata-dma emulator-machine kvm-base ibmpc-hardware-board-base)
+    target_link_libraries(app-runos-test-control-check PRIVATE d3d11 winmm ibmpc-hardware-adapter ibmpc-hardware-chip-optical ibmpc-hardware-chip-svga ibmpc-hardware-chip-uart16550 ibmpc-hardware-ata-dma emulator-machine kvm-base ibmpc-hardware-board-base)
     target_link_libraries(app-runos-test-service-check PRIVATE ibmpc-hardware-chip-svga ibmpc-hardware-board-base ibmpc-hardware-chip-uart16550)
 
     find_program(runos_nasm nasm REQUIRED)
@@ -215,7 +215,7 @@ if(TARGET app-runos)
         if(TARGET ${probe})
             target_sources(${probe} PRIVATE integration/product/main.c)
             target_link_libraries(${probe} PRIVATE exe-nxvm-config exe-nxvm-product)
-            target_link_libraries(${probe} PRIVATE d3d11 cfgmgr32 ibmpc-hardware-chip-optical
+            target_link_libraries(${probe} PRIVATE d3d11 winmm cfgmgr32 ibmpc-hardware-chip-optical
                 ibmpc-hardware-chip-svga ibmpc-hardware-ata-dma ibmpc-hardware-chip-uart16550
                 lib-storage exe-nxvm-storage lib-ini lib-base x86-core-machine-api emulator-product ibmpc-product-hotkey
                 ibmpc-hardware-board-base ibmpc-hardware-adapter)

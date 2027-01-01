@@ -79,6 +79,7 @@ static lib_u64 app_runos_test_integration_machine_check_time(app_runos_machine_e
     const lib_u64 elapsed = app_runos_test_integration_machine_guest_ticks(engine);
     lib_test_assert(engine->clock.status == LIB_STATUS_OK);
     lib_test_assert(!engine->clock.enabled);
+    lib_test_assert(!engine->timer_period);
     lib_test_assert(app_runos_test_integration_machine_beats == elapsed / 10000000u);
     lib_test_assert(elapsed <= engine->clock.target_ticks);
     return elapsed;

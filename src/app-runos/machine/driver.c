@@ -5,6 +5,7 @@
 #include "../board/resources_interface.h"
 #include "lib/types/file_interface.h"
 #include "driver_interface.h"
+#include <mmsystem.h>
 
 /* The timer and GPU only wake the executor. The heartbeat and GPU
  * query still decide which guest interrupts are due. */
@@ -161,6 +162,14 @@ static void app_runos_machine_request_stop(void *context)
 static void app_runos_machine_set_heartbeat(void *context, lib_bool enabled)
 {
     app_runos_machine_engine *engine = context;
+    /* Keep sub-frame timer delivery independent of other active host
+     * applications. A guest reset replaces the epoch, not this request. */
+    if (enabled && !engine->timer_period)
+        engine->timer_period = timeBeginPeriod(1u) == TIMERR_NOERROR;
+    else if (!enabled && engine->timer_period) {
+        (void)timeEndPeriod(1u);
+        engine->timer_period = LIB_FALSE;
+    }
     app_runos_machine_heartbeat_set(&engine->clock, enabled);
     const lib_status status = x86_core_base_machine_set_session_active(engine->core, enabled);
     if (engine->clock.status == LIB_STATUS_OK) engine->clock.status = status;
