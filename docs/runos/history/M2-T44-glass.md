@@ -5864,3 +5864,40 @@ Vista move 2063 at 27162.947 to 27355.477 ms overlaps the
 Win7 maximum Flip interval 38.750 ms. ROI is a 120 Hz window
 region sample, not panel timing. No sustained motion improvement
 claimed. Keep cadence, input, idle and clock gates open.
+
+### S28 P69 - reversal loss before host presentation
+
+Reconcile P68 boot68w and boot68v unchanged central intervals.
+For each ROI gap above 33.3 ms, locate the last paint E at or
+before each endpoint and the last scan S at or before each E.
+Count F between those scans, excluding the first scan. All 59
+and 57 gaps span exactly one new E and at least two scan
+periods. 53 and 48 span one Flip. The remaining 6 and 9 span
+two Flips, with nonempty Y damage but no produced image V after
+the first Flip. These include 5/5 and 7/10 gaps above 50 ms.
+All 15 start with sampled position 1 or 19 of 0..20 and lack
+the extreme position before returning inward. No intervening
+host paint to blame on 120 Hz sampling in these intervals.
+
+Check all 179 complete reversals per guest, from SetWindowPos
+entry at each extreme through the start of the opposite turn.
+Look for that extreme in X from produced scans. Count the first
+B/P after a Flip inside the narrower interval from return at the
+extreme through entry of the next move.
+
+| Turn observations | Win7 | Vista SP2 |
+| --- | ---: | ---: |
+| First submission in interval, extreme visible | 168 | 166 |
+| First submission in interval, extreme absent | 0 | 0 |
+| No such submission, extreme visible | 4 | 4 |
+| No such submission, extreme absent | 7 | 9 |
+| Of absent, no VSync ACK in interval | 4 | 7 |
+
+All 15 double-Flip tails coincide with absent extremes. A skipped
+turn can bring the window back to the identical previous position,
+lengthening the visible gap even when two Flips complete. ACK
+does not timestamp DWM taking a snapshot and B/P can occur later
+than that snapshot. Do not infer causality from marker order
+alone. Prioritize the phase of application wake and DWM sampling
+ahead of first submission. Keep the workload, all tails and
+thresholds. No new guest run or performance gain claimed.
