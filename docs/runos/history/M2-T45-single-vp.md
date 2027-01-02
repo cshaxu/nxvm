@@ -1972,7 +1972,7 @@ the time an outstanding device request spends waiting.
 
 DWM on, 4560 moves, zero query errors. Move 2362 started at
 estimated guest uptime 105.882 s. To the next move 250.724 ms,
-3.731 in SetWindowPos and 246.879 across Sleep calls by TSC.
+3.731 in SetWindowPos and 246.875 across Sleep calls by TSC.
 That includes scheduling delay. Longest Flip interval 250.259 ms,
 including 242.475 before first board submission at the end of
 the gap starting 31.296 s into the host window. No sampler gap
@@ -2013,3 +2013,64 @@ without new work and 3 unfinished. Submit to Flip median and p95
 max 19.257, 34.201 and 248.552 ms. 88 over 33.3 and 7 over 50 ms.
 Maximum sampling gap elsewhere 35.223 ms. Process CPU 46.688 s.
 60 keys p95 36.775 ms. Normal exit after X. No release claim.
+
+## S8 P15 Vista caller and host CPU attribution
+
+P14 workload at 10d17d2fa0. Two independent temporary Vista
+SP2 Overlay captures. First sampled the PM exit IP, top return
+and up to eight bounded increasing frame returns every 61st PM
+exit. Second also enumerated 118 loaded driver bases and names
+in the guest after motion, using EnumDeviceDrivers and
+GetDeviceDriverBaseNameA. Reused export space after the central
+movement range. Match addresses only within that boot. Nearest
+lower base and frame walks are evidence for module attribution,
+not symbols, proof of an individual function or a time weighting.
+
+| Longest pre-submit gap | Caller sample | With modules |
+| --- | ---: | ---: |
+| Estimated mover uptime s | 102.714 | 103.811 |
+| SetWindowPos ms | 0.573 | 5.901 |
+| Across Sleep calls ms including scheduling | 240.886 | 248.780 |
+| Flip to next board submit ms | 243.704 | 258.606 |
+| Whole counter intervals ms | 237.504 | 254.753 |
+| Machine thread kernel / user ms | 78.125 / 140.625 | 46.875 / 156.250 |
+| RunVP wall / runtime / hypervisor ms | 160.796 / 102.982 / 61.614 | 172.558 / 111.280 / 66.467 |
+| I/O intercept ms | 58.654 | 63.401 |
+| PM / port exits | 13001 / 13703 | 13034 / 13743 |
+| HLT intercepts | 3 | 5 |
+| IDE service ms | 8.613 | 9.192 |
+| Two dominant return chains / PM samples | 174 / 214 | 171 / 214 |
+
+GetThreadTimes includes nested activity and has coarse 15.625 ms
+increments. Do not add its CPU time to VP figures. The Machine
+thread consumed substantial CPU in both gaps. Treating RunVP
+wall minus runtime as starvation would not follow from these
+measurements. The difference still includes transition overhead.
+
+In the second gap, 172 of 214 samples included fileinfo.sys,
+versus 62 of 6583 outside it in the same minute. Two paths
+through fileinfo offsets 6f2b and 66d2 returned at 5f51 and
+5fb1 (88 and 83 samples). Both lead through ntkrnlpa and HAL
+to hal.dll+15da0. Consistent with the earlier image rundown
+and name queries. No simultaneous ETW trace proves their exact
+initiator. No RunWDM or dxgkrnl frames in those 214 samples.
+Outside the gap 514 samples included RunWDM, 391 returning at
+2af4 and 51 at 2a16. The P8 Vista binary hash matches. These
+sites follow the DMA and VSync interrupt notifications. Preserve
+both. No justification for suppressing guest diagnostics, skipping
+timer reads or dropping completion notifications.
+
+| Central minute except keys | Caller sample | With modules |
+| --- | ---: | ---: |
+| Visible changes/s | 56.47 | 56.48 |
+| Gap p95 / p99 / max ms | 23.195 / 35.193 / 249.081 | 19.115 / 48.981 / 265.227 |
+| Over 33.3 / 50 ms | 96 / 17 | 90 / 23 |
+| Max sampler interval ms | 27.578 | 48.831 |
+| Submit to Flip median / p95 ms | 7.147 / 9.182 | 7.341 / 9.487 |
+| No new submission / unfinished | 198 / 2 | 197 / 4 |
+| Key marker p95 ms | 36.460 | 36.265 |
+
+Both DWM on, 4560 moves, zero query errors, 60 keys and normal
+exit after X. Sampling can distort tails. The large gap accounts
+for only part of the missing updates. Investigate the remaining
+clusters separately. These are diagnostic results only.
