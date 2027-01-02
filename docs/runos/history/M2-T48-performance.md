@@ -1382,3 +1382,56 @@ Verified 65 retained records in archive/t48-s8-cost/records.json.gz,
 c8a028769de8ed8c4545621712a35348a9f7b51001369b222b0cd73176f5baa3.
 Removed 148 owned scratch files, 127453539 bytes, after normal exits.
 No production edits, new release, historical control or acceptance.
+
+## S8 combined access trial
+
+P11 regrouped by exact 4 KiB frame within each grant has 4895
+read/write to execute pairs. One is in a large mapping outside
+the 4894 small-leaf pairs. All mixed directions together cost
+39.491 ms of translation calls. One small frame contributed
+36.970 ms. Do not identify guest pages by address in production.
+
+Separate local WHP partition, 32-bit PAE with WP and NXE, one VP.
+Checked masks 1 through 7 against RWX, RX, RW with NX, R with NX
+and absent pages. All 35 results matched the required permissions
+and each successful translation returned the exact GPA and offset.
+This checks the host API, not the whole continuation path.
+
+Scratch XP candidate requested explicit combined read/write/execute
+on eligible dirty writable small PAE pages without NX in the scalar
+port path. Retried the requested single right on rejection. Secondary
+fetch required the same linear frame, granted execute, unchanged
+walk and normal pending-write checks. No cross-grant authority.
+Restored the missing instrumented IDE source to the scratch build
+before launch. One fresh private Overlay, same B, normal exit at
+118.587 s, parent hash unchanged. Payload checks passed, 100 echoes,
+4194304 TCP bytes. 1764935 events. Exclude four network pending
+markers with value 2 from the 9563 Y markers. All 9559 remaining
+reuse events identify the same aligned frame.
+
+| XP optical diagnostic | P11 walk trace | Trial |
+| --- | ---: | ---: |
+| DVD MiB/s | 12.68 | 11.97 |
+| Controller span ms | 2525.817 | 2734.685 |
+| Native port exits | 78121 | 49231 |
+| WHP translations | 121858 | 157541 |
+| Translation interval sum ms | 895.628 | 1165.534 |
+| Native C054h reads | 10661 | 10496 |
+| Full grants following those reads | 4107 | 7895 |
+| Translation calls following those reads | 39761 | 70278 |
+
+Assign grants and calls to the most recent native I/O until the
+next native I/O. This is context, not device-handler time. All
+17089 combined calls succeeded. There was no denial storm. Each
+avoided translation also removes 64 work units from continuation
+pricing. The mix shifted toward more software execution even though
+the native C054h count barely changed. Separate samples cannot
+isolate how much of that shift was induced by pricing. Reject the
+candidate. Do not assign a saving to fewer native exits or raise
+the software budget on this evidence. No production or release
+change. The XP and Vista holds remain open.
+
+Verified 27 records in archive/t48-s8-access/records.json.gz,
+9079552 bytes, SHA-256
+854381eee38adcb304e787fbecf33c2798a8e3ac4c3f2a7a97163db4a5a227e5.
+Removed 56 owned scratch files totaling 72605374 bytes.
