@@ -182,6 +182,21 @@ Functional delivery published through f92f3b1f45. Performance acceptance
 held for REP, XP reads and Vista TCP attribution. Preserve the remaining
 peer and display gaps. No historical control or successor admitted.
 
+### S8 focused repair
+
+Resume only the explained REP path within S8. One optional population
+hint delayed per incomplete page transfer in Class C x86-core-whp.
+No change to REP retirement, demand mapping, guest time or the public
+ABI. Check one-shot deferral, reset and independent deadlines. Keep
+[the released sample](../history/M2-T48-performance.md#s8-publication)
+and prior failures. One revised T47 synthetic workload on the resulting
+release, eight passes of 32000 words, same private desktop, checksums,
+zero read and fill errors, 60 second limit. Preserve scalar advantages,
+beat 103.90 ns per word and compare to 79.86 and 80.72 without claiming
+sustained parity from one timing. Keep per-page diagnostic attribution
+separate. Requalify the affected union once after corrections. Other
+unexplained samples stay open. No historical binaries.
+
 ## Completed M2 packets
 
 ### M2 T48 S7 Clock accuracy and recovery
