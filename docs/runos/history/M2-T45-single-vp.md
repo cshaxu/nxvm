@@ -2531,3 +2531,48 @@ Both populations exceed one nominal period between move entries.
 The two-increment group does so even with short previous calls.
 A cFrame increment alone cannot stand in for a changed surface.
 No clock, application cadence or presentation change adopted.
+
+### S8 P26 Periodic requests at the display boundary
+
+At b5638e95d1 build a private diagnostic DLL on Z. Keep the
+P17 TSC brackets and P22 motion line. Record accepted WHP
+interrupt requests, CMOS index and data transfers including
+continuations, device deadlines and display acknowledgements.
+No production, frozen source, guest, scheduling or timer change.
+An initial launcher returned 5 before the taskbar with a mixed
+set of cached and current objects. Rebuild the full affected
+object set, including the product, session, scanout and GPU.
+The status is from the launcher, not a diagnosis of a WHP call.
+The first Win7 trace omitted APIC requests and software port
+continuations. Reject it for attribution. Keep both failures.
+
+Serial Win7 SP1 and Vista SP2 Overlays on installed 1.18,
+one VP, isolated network, ambient 150% scale, 664 by 521 client.
+Original 4560 moves per 76 s and 60 separate keys. DWM on, no
+timing API errors, normal shutdown. Win7 export errors start
+at byte 291751 beyond the analysed records. Vista export intact.
+All client samples had at least one covered test point. None
+were minimized. Do not claim unobscured visible performance.
+
+| Central host minute unless noted | Win7 | Vista |
+| --- | ---: | ---: |
+| Flips / changed scans | 3507 / 3503 | 3409 / 3403 |
+| Scan gap p50 / p95 / p99 / max ms | 16.674 / 17.200 / 33.457 / 50.060 | 16.679 / 17.488 / 33.574 / 233.565 |
+| Scan gaps over 33.3 / 50 ms | 51 / 1 | 86 / 12 |
+| Process CPU s / separate key p95 ms | 43.828 / 35.473 | 38.984 / 36.425 |
+| Vector 209 requests / register C reads with PF, padded 61 s | 62317 / 62317 | 62358 / 62358 |
+| Request to PF read p50 / p95 / p99 / max ms | 0.066 / 0.104 / 0.164 / 1.902 | 0.062 / 0.104 / 0.174 / 2.346 |
+| VSync ACKs / no B or P through next ACK | 3600 / 93 | 3600 / 190 |
+| Of those, next move returned within 3 ms | 84 | 123 |
+| Of these quick returns, PF read between scan start and ACK | 74 | 102 |
+| Scan start to ACK median ms for quick returns | 0.446 | 0.483 |
+
+Pad by 500 ms on each side for pairing. Exactly one accepted
+209 per PF read including the first, none left over. Use only
+complete inter-read intervals for latency. At all 3600 ACKs
+on each guest the latest accepted 209 already had its PF read.
+This measures service after WHP accepts the request, not time
+from the oscillator edge. The next board deadline is not tagged
+by source. Neither merged periodic edges nor delayed guest
+thread dispatch are excluded. No case for advancing VSync or
+changing interrupt priority. S8 remains open.
