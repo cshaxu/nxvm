@@ -156,6 +156,29 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T48 S4 Runnable threads and long frames
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S3](../history/M2-T48-performance.md#s3-residual-work) 00294d43e1. |
+| Admission And Approval | T48 owner approval. Keep single VP and ambient host DPI. |
+| Original Owner Request | Close measured gaps while preserving faster paths. |
+| Objective | Separate missing movement, guest dispatch, compositor phase, submission, scan and client observation. Identify avoidable waits and protect input. |
+| Non-goals | No guest policy, display clock, frozen code, priority or workload changes. No old binary comparisons. |
+| Reference Baseline | [T45 movement](../history/M2-T45-single-vp.md#s8-p24-long-scans-and-guest-position-delivery) and [S2](../history/M2-T48-performance.md#nt6-attribution-pass). |
+| Candidate Proposal | [S4](../proposals/m2-performance-gaps.md#admission-and-ranking). |
+| Files And ABI Surface | RunOS Machine internal scheduling and matching tests if justified, local probes and RunOS records. No ABI changes. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [performance](../design/PERFORMANCE.md), [media](../etc/operations/policy/source-policy.md#local-test-disks). |
+| Verification | Reuse event records first. Validate changes on Win7 SP1 and Vista SP2 in separate installed Overlays. Joint acceptance after code completion. |
+| Expected Markers | Account long frames by stage. Preserve 60 Hz and hardware composition. Report absolute interval tails, observation gaps and input. |
+| Asset Needs | Private desktop. Installed parents read only. One VP, 2 GiB, NAT for product measurements. No optical media or personal VM. |
+| Reporting Requirements | Distinguish guest, VP, host and sampling. No CPU attribution from wall alone. Preserve failures. |
+| Stop Conditions | Stop the affected path on uncertain ownership, altered digest or lost event ordering. |
+| Exit Criteria | Document supported remedies and measured limits. Retain only proven changes. Revisit gaps at S8. |
+| Similar-Issue Sweep | Inspect deadline, wake, IRQ, scan and overlap on both NT6 profiles. |
+
+## Completed M2 packets
+
 ### M2 T48 S3 Storage and residual comparison costs
 
 | Field | Required record |
@@ -178,8 +201,6 @@ Closed with this planning delivery. T44 remains active.
 | Similar-Issue Sweep | Check LBA28/48, CHS, PIO, optical, record metadata, partial failures, reset, cancel, read-only and footer bounds. |
 
 Closed with [S3 residual work](../history/M2-T48-performance.md#s3-residual-work) after f9f36095ef. Joint release pending S8.
-
-## Completed M2 packets
 
 ### M2 T48 S2 Idle CPU and wake attribution
 
