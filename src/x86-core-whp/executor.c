@@ -3,6 +3,7 @@
 #include "x86-core-whp/management.h"
 #include "x86-core-whp/scalar.h"
 #include "x86-core-whp/observation.h"
+#include "x86-core-whp/population.h"
 #include "x86-core-base/machine/memory_map_interface.h"
 #include "x86-core-base/machine/clock_interface.h"
 #include "lib/types/win32/clock_interface.h"
@@ -31,6 +32,9 @@ typedef enum x86_core_whp_readiness {
 
 struct x86_core_base_executor {
     WHV_PARTITION_HANDLE partition;
+    HRESULT (LIB_WIN32_WINAPI *advise)(WHV_PARTITION_HANDLE, const WHV_MEMORY_RANGE_ENTRY *,
+        UINT32, WHV_ADVISE_GPA_RANGE_CODE, const void *, UINT32);
+    x86_core_whp_population population;
     lib_u16 cs;
     lib_u16 ip;
     lib_u32 cs_base;
@@ -72,27 +76,81 @@ struct x86_core_base_executor {
     x86_core_whp_store store;
 };
 
-/* Populate only newly mapped, ordinary RAM. An advisory failure leaves
- * the successful mapping demand-paged. Older WHP hosts lack this export. */
-static void x86_core_whp_populate(x86_core_base_executor *executor, const x86_core_base_region *region)
+/* Sample on existing VP grants at most 32 times per second. */
+static void x86_core_whp_pressure(x86_core_base_executor *executor, lib_u64 now)
 {
-    if (!region->writable || region->parity_map || region->bytes < 2u * 1024u * 1024u)
+    x86_core_whp_population *state = &executor->population;
+    struct WHV_PROCESSOR_INTERCEPT_COUNTERS counters;
+    if (FAILED(WHvGetVirtualProcessorCounters(executor->partition, 0u,
+            WHvProcessorCounterSetIntercepts, &counters, sizeof(counters), LIB_NULL))) {
+        state->due = LIB_UINT64_MAX;
         return;
-    const x86_core_base_region ram = x86_core_base_machine_memory_map_storage(executor->memory);
-    if (region->address + region->bytes > ram.bytes ||
-        region->backing != ram.backing + region->address) return;
+    }
+    x86_core_whp_population_sample(state, now, executor->service_clock.denominator,
+        counters.NestedPageFaultIntercepts.Time100ns);
+}
 
-    const lib_win32_farproc entry = lib_win32_get_proc_address(
-        lib_win32_get_module_handle_a("WinHvPlatform.dll"),
-        "WHvAdviseGpaRange");
-    if (!entry) return;
-    HRESULT (LIB_WIN32_WINAPI *advise)(WHV_PARTITION_HANDLE, const WHV_MEMORY_RANGE_ENTRY *,
-        UINT32, WHV_ADVISE_GPA_RANGE_CODE, const void *, UINT32);
-    lib_memory_copy(&advise, &entry, sizeof(advise));
-    const WHV_MEMORY_RANGE_ENTRY range = {region->address, region->bytes};
+/* Walk the current loans, never a saved pointer. The map builder has
+ * already removed explicit aliases. Skip folded address lines too. */
+static void x86_core_whp_populate(x86_core_base_executor *executor, lib_u32 budget_us, lib_u64 now)
+{
+    x86_core_whp_population *state = &executor->population;
+    const lib_u64 window = executor->service_clock.denominator / 32u;
+    if (state->refresh || state->cursor == LIB_UINT64_MAX) {
+        if (now - state->sample >= window) x86_core_whp_pressure(executor, now);
+        if (state->due > now) return;
+        if (state->cursor == LIB_UINT64_MAX) {
+            state->due = state->sample + window;
+            return;
+        }
+    }
+    if (x86_core_base_machine_memory_map_mask(executor->memory)) return;
+    const x86_core_base_region ram = x86_core_base_machine_memory_map_storage(executor->memory);
+    WHV_MEMORY_RANGE_ENTRY range = {0};
+    for (lib_size i = 0u; i < executor->count; ++i) {
+        const x86_core_base_region *region = &executor->regions[i];
+        if (state->cursor < region->address) state->cursor = region->address;
+        range.SizeInBytes = x86_core_whp_population_slice(&ram, region, state->cursor, budget_us);
+        if (range.SizeInBytes) break;
+    }
+    if (!range.SizeInBytes) {
+        state->cursor = LIB_UINT64_MAX;
+        if (state->refresh) state->due = LIB_UINT64_MAX;
+        return;
+    }
+    range.GuestAddress = state->cursor;
     const WHV_ADVISE_GPA_RANGE_POPULATE options = {.AccessType = WHvMemoryAccessWrite};
-    (void)advise(executor->partition, &range, 1u, WHvAdviseGpaRangeCodePopulate,
+    const HRESULT result = executor->advise(executor->partition, &range, 1u, WHvAdviseGpaRangeCodePopulate,
         &options, sizeof(options));
+    if (FAILED(result)) state->due = LIB_UINT64_MAX;
+    state->cursor += range.SizeInBytes;
+}
+
+/* Only an active Machine grant lends time to the optional hint.
+ * Charge elapsed work even if a wake arrives during the host call. */
+static lib_u32 x86_core_whp_prepare(x86_core_base_executor *executor, lib_u32 budget_us,
+    const lib_atomic_i32 *yield_budget, lib_u64 start)
+{
+    x86_core_whp_population *state = &executor->population;
+    if (start < state->due || !executor->advise || budget_us < X86_CORE_WHP_POPULATION_MIN_US ||
+        !yield_budget || lib_atomic_i32_load_explicit(yield_budget, LIB_MEMORY_ORDER_ACQUIRE) ||
+        executor->management.active || executor->window_requested || executor->debug_event)
+        return budget_us;
+    lib_win32_counter before, after;
+    lib_win32_query_performance_counter(&before);
+    const lib_u64 frequency = executor->service_clock.denominator;
+    const lib_u64 used = ((before.QuadPart - start) * 1000000u + frequency - 1u) / frequency;
+    if (used + X86_CORE_WHP_POPULATION_MIN_US > budget_us) return budget_us;
+    x86_core_whp_populate(executor, budget_us - (lib_u32)used, before.QuadPart);
+    lib_win32_query_performance_counter(&after);
+    const lib_u64 cost = after.QuadPart - before.QuadPart;
+    /* Initial mapping replaces eager population. Leave at least an
+     * equal interval for execution. Speculative refresh has only the
+     * one-eighth share that qualified it. */
+    if (state->due <= (lib_u64)before.QuadPart)
+        state->due = after.QuadPart + (state->refresh ? 7u : 1u) * cost;
+    const lib_u64 elapsed = ((after.QuadPart - start) * 1000000u + frequency - 1u) / frequency;
+    return elapsed < budget_us ? budget_us - (lib_u32)elapsed : 0u;
 }
 
 static lib_status x86_core_whp_map(x86_core_base_executor *executor,
@@ -111,7 +169,6 @@ static lib_status x86_core_whp_map(x86_core_base_executor *executor,
     if (region->parity_map != LIB_NULL) flags |= WHvMapGpaRangeFlagTrackDirtyPages;
     if (FAILED(WHvMapGpaRange(executor->partition, lib_uptr_to_pointer(region->backing),
         region->address, region->bytes, flags))) return LIB_STATUS_IO_ERROR;
-    x86_core_whp_populate(executor, region);
     return LIB_STATUS_OK;
 }
 
@@ -306,6 +363,7 @@ lib_status x86_core_base_executor_reset(x86_core_base_executor *executor)
     if (FAILED(WHvCreateVirtualProcessor(executor->partition, 0u, 0u)))
         return LIB_STATUS_IO_ERROR;
     executor->created = LIB_TRUE;
+    executor->population = (x86_core_whp_population){0};
     executor->store.remaining = 0u;
     executor->cursor_valid = LIB_FALSE;
     executor->window_requested = LIB_FALSE;
@@ -874,6 +932,9 @@ static lib_status x86_core_whp_setup(x86_core_base_executor *executor, const x86
     }
     if (FAILED(WHvSetupPartition(executor->partition))) return LIB_STATUS_IO_ERROR;
     executor->memory = plan->memory;
+    const lib_win32_farproc entry = lib_win32_get_proc_address(
+        lib_win32_get_module_handle_a("WinHvPlatform.dll"), "WHvAdviseGpaRange");
+    lib_memory_copy(&executor->advise, &entry, sizeof(executor->advise));
     status = x86_core_whp_refresh(executor);
     if (status != LIB_STATUS_OK) return status;
     executor->devices = plan->devices;
@@ -1257,9 +1318,15 @@ static lib_status x86_core_whp_run_interval(x86_core_base_executor *executor, li
             start.QuadPart += after.QuadPart - before.QuadPart;
         }
         if (status != LIB_STATUS_OK) return status;
-        if (!x86_core_whp_begin(executor, budget_us, yield_budget)) {
+        const lib_u32 grant_us = x86_core_whp_prepare(executor, budget_us, yield_budget, start.QuadPart);
+        if (!grant_us || !x86_core_whp_begin(executor, grant_us, yield_budget)) {
             executor->readiness = X86_CORE_WHP_READY;
             *out = (x86_core_base_run_result){X86_CORE_BASE_EXIT_CANCELLED, 0u, LIB_FALSE};
+            if (grant_us != budget_us) {
+                lib_win32_query_performance_counter(&end);
+                out->service_ticks = x86_core_base_machine_clock_domain_advance(
+                    &executor->service_clock, (lib_u64)(end.QuadPart - start.QuadPart));
+            }
             return LIB_STATUS_OK;
         }
         status = x86_core_whp_enter(executor, &event);

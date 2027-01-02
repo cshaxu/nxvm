@@ -8,6 +8,7 @@ if(NOT TARGET x86-core-whp)
 endif()
 include(../register.cmake)
 repository_test_package(x86-core-whp)
+lib_test_register(x86-core-whp population x86-core-whp lib-base)
 if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     lib_test_register(x86-core-whp store x86-core-whp lib-base)
     target_link_options(x86-core-whp-test-store PRIVATE
