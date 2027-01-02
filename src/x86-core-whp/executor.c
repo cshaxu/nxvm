@@ -132,8 +132,9 @@ static lib_u32 x86_core_whp_prepare(x86_core_base_executor *executor, lib_u32 bu
     const lib_atomic_i32 *yield_budget, lib_u64 start)
 {
     x86_core_whp_population *state = &executor->population;
-    if (start < state->due || !executor->advise || budget_us < X86_CORE_WHP_POPULATION_MIN_US ||
-        !yield_budget || lib_atomic_i32_load_explicit(yield_budget, LIB_MEMORY_ORDER_ACQUIRE) ||
+    if (!x86_core_whp_population_due(state, start) || !executor->advise ||
+        budget_us < X86_CORE_WHP_POPULATION_MIN_US || !yield_budget ||
+        lib_atomic_i32_load_explicit(yield_budget, LIB_MEMORY_ORDER_ACQUIRE) ||
         executor->management.active || executor->window_requested || executor->debug_event)
         return budget_us;
     lib_win32_counter before, after;
@@ -588,7 +589,10 @@ static lib_status x86_core_whp_transfer_string(x86_core_whp_access *call, const 
         source += plan->step;
         target += plan->step;
     }
-    if (plan->values[0].Reg32 == call->event->VpContext.Rip) ex->store.remaining = 0u;
+    if (plan->values[0].Reg32 == call->event->VpContext.Rip) {
+        ex->store.remaining = 0u;
+        ex->population.resume_string = LIB_TRUE;
+    }
     if (FAILED(WHvSetVirtualProcessorRegisters(ex->partition, 0u, plan->ids,
             plan->used, plan->values))) return LIB_STATUS_IO_ERROR;
     x86_core_whp_remember_transfer(ex, &call->event->VpContext, plan->values[0].Reg32);

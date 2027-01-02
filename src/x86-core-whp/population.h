@@ -14,7 +14,17 @@ typedef struct x86_core_whp_population {
     lib_u64 nested;
     lib_bool pressure;
     lib_bool refresh;
+    lib_bool resume_string;
 } x86_core_whp_population;
+
+/* A page boundary can return to WHP in the middle of one REP.
+ * Defer only the next optional hint. The VP still takes normal faults. */
+static inline lib_bool x86_core_whp_population_due(x86_core_whp_population *state, lib_u64 now)
+{
+    const lib_bool resume = state->resume_string;
+    state->resume_string = LIB_FALSE;
+    return !resume && now >= state->due;
+}
 
 /* Permit a single follow-up pass after two busy samples. Stop on the
  * first cold sample. VP counters are cumulative in 100 ns units. */

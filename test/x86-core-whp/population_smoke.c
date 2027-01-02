@@ -5,6 +5,16 @@
 int main(void)
 {
     x86_core_whp_population state = {.cursor = LIB_UINT64_MAX};
+    state.resume_string = LIB_TRUE;
+    lib_test_assert(!x86_core_whp_population_due(&state, 0u));
+    lib_test_assert(x86_core_whp_population_due(&state, 0u));
+    state.due = 2u;
+    state.resume_string = LIB_TRUE;
+    lib_test_assert(!x86_core_whp_population_due(&state, 1u));
+    lib_test_assert(!x86_core_whp_population_due(&state, 1u));
+    lib_test_assert(x86_core_whp_population_due(&state, 2u));
+    state.due = 0u;
+
     const lib_u64 frequency = 10000000u;
     const lib_u64 window = frequency / 32u;
     x86_core_whp_population_sample(&state, window, frequency, window);
