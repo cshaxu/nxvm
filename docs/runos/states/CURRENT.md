@@ -156,7 +156,26 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
-No active packet. M2 T48 open. [S1 measured](../history/M2-T48-performance.md#s1-disposition) at 28e5c7ab61. Next S2 idle and wake attribution.
+### M2 T48 S2 Idle CPU and wake attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S1](../history/M2-T48-performance.md#s1-disposition) 2177be9c25. |
+| Admission And Approval | Owner approved T48 and directed closing known performance gaps while retaining advantages. No new exception. |
+| Original Owner Request | Close the performance gaps to other emulators and keep the faster paths. |
+| Objective | Separate active guest work, PM reads, internal halt, wake callbacks, scan cost and host overhead. Remove proven redundant work and verify the retained path. |
+| Non-goals | No guest service changes, masked interrupt shortcuts, suppressed reads, time scaling, dual VP, frozen edits or unrelated desktop changes. |
+| Reference Baseline | S1, T45 S6 diagnostic, T46 and T47 installed guest measurements. Keep isolated and NAT samples separate. |
+| Candidate Proposal | [Performance gaps](../proposals/m2-performance-gaps.md#starting-evidence-and-targets). |
+| Files And ABI Surface | RunOS private Machine, Board and matching tests if indicated, task records and disposable probes. No public ABI change. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), [execution](../../rules/EXECUTION.md), [coding](../design/CODING.md), [architecture](../design/ARCHITECTURE.md), [performance](../design/PERFORMANCE.md) and [disks](../etc/operations/policy/source-policy.md#local-test-disks). |
+| Verification | Select private desktop. Measure 60 s with no input from 20 s after taskbar and a second settled minute on the same boot. Group callbacks, VP time, exits, PM and actual display work. Reuse valid earlier traces. Exercise relevant focused checks before joint delivery. Run four documentation gates and RunOS check. |
+| Expected Markers | CPU seconds per minute, single-core percent versus 2%, wake counts and costs, PM and actual frame counts. Exclude setup, failed desktop detection and unverified login. Separate real changes from duplicate transfers. |
+| Asset Needs | Protected installed Overlay, one VP, 2 GiB, NAT, no optical media, ambient DPI, Vista SP2 and Win7 SP1 first. No personal machines. |
+| Reporting Requirements | Report diagnosis before changes, cost, outcome, open limits and any regression. Separate diagnostic from deployed numbers. |
+| Stop Conditions | Stop affected runs on lost isolation, unverified backing, time or IRQ inconsistency, broken input, reset or resource lifetime. |
+| Exit Criteria | Account measured causes and unresolved share. Retain only justified fixes. Carry misses into joint acceptance without parity claims. |
+| Similar-Issue Sweep | Check GPU and routed-link waits, early returns, device deadlines, HLT and PM source across all four profiles. Preserve T47 wake delivery, direct writes and reset. |
 
 ## Completed M2 packets
 

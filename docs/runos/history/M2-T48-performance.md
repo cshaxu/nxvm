@@ -82,3 +82,142 @@ unmeasured parity, host dispatch or a different guest driver.
 S1 accepted at 28e5c7ab61 after c64a0b022d. Four documentation gates,
 RunOS check, table, checked outputs and diff reviewed. No production
 change or new release. Keep clock and reference limitations above.
+
+## S2 Idle CPU and wake attribution
+
+One VP, 2 GiB, one NAT link, no optical medium, private desktop,
+ambient DPI and 664 by 521 client. Installed parent digests
+from [T46](M2-T46-nested.md) checked before and after Overlay.
+Local diagnostic DLL from the release graph, linked with instrumented
+Machine, scanout and WHP executor objects. No deployment. Start menu
+checked, then dismissed. Sample A starts 20 seconds after taskbar
+and B immediately after A. Each spans 60 s without further input.
+CPU is process time as percent of one logical processor. Menu and
+taskbar are seconds from creation. Exit follows the second interval,
+not an early shutdown test.
+
+| Guest | Bar | Menu | A CPU s / % | B CPU s / % | X to exit s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vista SP2 | 18.833 | 19.410 | 17.547 / 29.24 | 5.250 / 8.75 | 5.381 |
+| 7 SP1 | 16.942 | 17.570 | 3.453 / 5.76 | 3.891 / 6.48 | 4.272 |
+| 2000 SP2 | 17.285 | 17.788 | 2.641 / 4.40 | 2.656 / 4.43 | 0.588 |
+| XP SP3 | 6.224 | 6.724 | 3.875 / 6.46 | 3.281 / 5.47 | 4.244 |
+
+### Inside the idle minute
+
+Only full deltas between interior Machine samples at least 500 ms
+apart. All times in seconds except the final column. VP runtime
+includes Hypervisor. I/O intercept time overlaps it. VP call wall
+includes guest execution and internal waits. None of these are
+additive to process or Machine thread CPU. Prep includes GPU resume
+and listener setup. Drain covers both waits. The last column divides
+prep plus drain wall by Machine iterations, not cancellation count.
+
+| Guest | Span | Machine CPU | VP / Hypervisor | I/O time | Services wall | Prep / drain | us per iteration |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vista A | 59.803 | 17.125 | 7.897 / 3.515 | 2.808 | 3.572 | .213 / .177 | 10.02 |
+| Vista B | 59.389 | 4.906 | 2.475 / 1.076 | .472 | .239 | .092 / .089 | 14.82 |
+| 7 A | 59.413 | 2.984 | 2.024 / .802 | .209 | .539 | .093 / .092 | 14.58 |
+| 7 B | 59.351 | 3.438 | 2.315 / .931 | .293 | .640 | .117 / .126 | 16.77 |
+| 2000 SP2 A | 59.586 | 2.078 | 0.553 / 0.426 | 0.100 | 0.310 | 0.058 / 0.059 | 12.66 |
+| 2000 SP2 B | 59.596 | 2.125 | 0.466 / 0.395 | 0.085 | 0.278 | 0.052 / 0.065 | 13.09 |
+| XP SP3 A | 59.605 | 3.313 | 1.134 / 0.794 | 0.430 | 0.262 | 0.074 / 0.052 | 11.60 |
+| XP SP3 B | 59.596 | 2.813 | 0.730 / 0.551 | 0.209 | 0.219 | 0.059 / 0.078 | 15.24 |
+
+| Guest | VP entries | Internal HLT | I/O / PM | App timer | WHP timer / cancel calls | Cancel exits | Changed scans |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vista A | 532420 | 6838 | 506099 / 207473 | 8647 | 3843 / 2272 | 10523 | 6 |
+| Vista B | 127667 | 7226 | 100053 / 85239 | 9266 | 3816 / 2943 | 11921 | 6 |
+| 7 A | 53067 | 7118 | 25800 / 21 | 9233 | 3815 / 3098 | 11891 | 1 |
+| 7 B | 75702 | 7937 | 47760 / 25 | 10082 | 3813 / 3036 | 12536 | 1 |
+| 2000 SP2 A | 26410 | 6114 | 15728 / 220 | 6958 | 3826 / 3285 | 10036 | 185 |
+| 2000 SP2 B | 23497 | 6019 | 13128 / 217 | 6782 | 3830 / 3358 | 9879 | 3 |
+| XP SP3 A | 74167 | 6650 | 62265 / 19039 | 7303 | 3828 / 3260 | 10332 | 6 |
+| XP SP3 B | 37324 | 6035 | 26909 / 12708 | 6762 | 3831 / 3315 | 9849 | 1 |
+
+Vista A spent 11.14 process CPU seconds in the sampled portions of
+two ten-second bins starting 40 and 50 s after taskbar. B had more
+cancellations but under a third of A's CPU. Win7 B had a burst of
+34903 port exits including only four PM reads. NT6 instrumented row checks before the final writer copy
+totaled at most 1.83 ms in a minute. Changed scans count produced scans, not all interrupts or frames. No positive routed receive
+service results in these intervals. This does not exclude TX.
+
+Windows 2000 showed the welcome panel. Its first minute was not
+static. The quick X exit remains excluded from performance claims.
+No external Machine halted waits in any row. Dividing inner process
+CPU by canceled exits gives A/B microseconds 263/267 for 2000,
+375/332 XP, 1667/436 Vista, 289/309 Win7. These include all guest
+and host activity, not exclusive callback cost. The 2% goal was
+missed on every profile. No login screen measurement.
+
+### NT6 attribution pass
+
+Second diagnostic, not a replacement for A and B. A read-only
+FAT12 kit supplied a process sampler. Use a ready marker, wait
+12.5 s, collect three system and process snapshots 60 s apart.
+Read results from the desktop only after both intervals, verify
+the XOR and the two elapsed spans. Ignore the observer's short
+setup line and negative launch sentinel. Align host to first
+visible ready marker plus 12.5 s, approximate because of startup,
+clock granularity, DWM and interior sampling. GetSystemTimes kernel
+includes idle, removed below. Process deltas require readable
+times, matching PID and creation time at both boundaries. This
+omits protected, short lived and newly created tasks. Do not assign
+system time to a service or infer bytes from port counts.
+
+| Guest | Idle / kernel busy / user s | Host span s | PM / IDE / C0xx exits | Link / GPU+IDE+SCSI / OHCI wall ms |
+| --- | ---: | ---: | ---: | ---: |
+| Vista A | 44.453 / 14.953 / .594 | 59.812 | 205903 / 107195 / 181903 | 39 / 3508 / 98 |
+| Vista B | 58.188 / 1.406 / .406 | 59.071 | 85543 / 3845 / 5919 | 23 / 420 / 91 |
+| 7 A | 58.203 / 1.359 / .438 | 59.389 | 21 / 10099 / 11275 | 268 / 231 / 9 |
+| 7 B | 58.188 / 1.281 / .531 | 59.355 | 24 / 22256 / 18974 | 243 / 264 / 9 |
+
+IDE counts primary 1F0-1F7 and 3F6. C0xx buckets high ports in
+256-port groups modulo twelve starting at C000, not a unique
+DMA identifier. Vista DWM deltas 31 and 63 ms. Large kernel work
+and high storage activity coincide. Neither DWM nor network service
+wall explains the peak. No inference that the entire VP interval
+before a PM exit was timer handling. The 2% bound is 1.2 process
+seconds per minute. Guest ticks and host CPU accounting differ.
+
+Excluded Vista launches preserved. The first probe imported a
+missing CRT helper. Limit imports to Kernel32, User32 and GDI32.
+Second stayed at search results. Delay Enter until search has
+settled and require the probe's own ready word before timing.
+Both returned normally on close with unchanged parent digests.
+
+Win7 A had no positive delta among matched accessible processes,
+B only Explorer at 47 ms. This process view is incomplete.
+The extra workload also showed non-Machine CPU of 3.000 / 2.641 s
+in Win7 versus .453 / .438 s in the original idle intervals.
+Treat the difference as unresolved host activity. Do not pool these
+samples. NT6 link service wall with no positive receive is measurable
+but does not on its own prove a redundant call. In particular, a
+prior missed receive wake is a [known regression risk](M2-T47-comparison.md).
+
+### Decision
+
+Retain the listener and watchdog. The high resolution deadline
+covers display and device edges, the core timer bounds execution,
+and the routed listener covers replies during an active VP slice.
+A WHP timer callback may rearm or cancel. It need not correspond to
+a canceled return. Internal HLT is not Machine's external halted
+wait. Removing the timer or the listener on the basis of an idle
+sample would lose wake guarantees. Preserve IRQs, PM reads, direct
+CPU and DMA visibility, card service and polling for optical changes.
+This pass finds no measured redundant scan submission to suppress.
+No release gain claimed. Keep the 2% target open, including login.
+
+Promote the NT6 DMA work from planned S6 to S3. It affects both
+Vista background traffic and a direct shortfall against VirtualBox
+in T47. The HDC loop asks for a record at a time, including binding,
+geometry and copying. A new Overlay page sees a 512-byte first write
+and needs parent bytes even when a whole page follows. Check actual
+cost before changing any interface. Preserve complete DMA preflight,
+partial errors, cancellation, real VP write opportunity and IRQ14.
+Keep other comparison costs in S3 after storage. S4 takes motion
+and dispatch, S5 input and resize, S6 lifecycle, S7 clock checks,
+then S8 joint delivery.
+
+Verified archive t48-s2/records.json.gz, 33 entries, 1436373 bytes,
+SHA-256 6e43e79fba4eb8329112fc2ad136e503dc9cf19249424182fa4f163668529734.
