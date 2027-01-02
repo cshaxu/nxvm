@@ -376,6 +376,47 @@ static lib_bool x86_core_whp_test_read_words(void *owner, lib_u16 port, lib_u32 
     return x86_core_whp_test_accept_words;
 }
 
+static void x86_core_whp_test_device_flags(x86_core_base_machine_memory_map *map, lib_u8 *ram)
+{
+    x86_core_whp_store store = {0};
+    x86_core_whp_test_seed(&store);
+    WHV_RUN_VP_EXIT_CONTEXT event = {0};
+    event.ExitReason = WHvRunVpExitReasonMemoryAccess;
+    event.VpContext.Cs.Attributes = 0x9bu;
+    event.VpContext.Cs.Limit = 65535u;
+    event.VpContext.Rip = 0x100u;
+    event.MemoryAccess.AccessInfo.GpaUnmapped = 1u;
+    event.MemoryAccess.Gpa = 0xa0050u;
+    WHV_REGISTER_VALUE *v = x86_core_whp_test_registers;
+    v[X86_CORE_WHP_CR0].Reg64 = 0u;
+    v[X86_CORE_WHP_DS].Segment = (WHV_X64_SEGMENT_REGISTER){.Attributes = 0x93u, .Limit = 65535u};
+    v[X86_CORE_WHP_SS] = v[X86_CORE_WHP_DS];
+    v[X86_CORE_WHP_ES].Segment = (WHV_X64_SEGMENT_REGISTER){.Attributes = 0x93u, .Limit = 65535u,
+        .Selector = 0xa000u, .Base = 0xa0000u};
+    v[7].Reg64 = 80u;
+    /* Both orders of CMP and a disjoint TEST against the device byte A5. */
+    static const lib_u8 code[][3] = {{0x26,0x38,5},{0x26,0x3a,5},{0x26,0x84,5}};
+    static const lib_u8 flags[] = {1u,0u,0x40u};
+    for (lib_u8 i = 0; i < 3u; ++i) {
+        v[0].Reg64 = i == 2u ? 0x5au : 0xa6u;
+        v[X86_CORE_WHP_IP].Reg64 = 0x103u;
+        x86_core_whp_test_address = 0xa0000u;
+        x86_core_whp_test_transfers = 0u;
+        event.MemoryAccess.InstructionByteCount = 3u;
+        lib_memory_copy(event.MemoryAccess.InstructionBytes, code[i], 3u);
+        lib_memory_copy(ram + 0x103u, code[i], 3u);
+        x86_core_whp_store_observe(&store, &event);
+        const x86_core_base_devices bus = {.memory = x86_core_whp_test_memory};
+        lib_bool hit = LIB_FALSE;
+        lib_test_assert(x86_core_whp_store_next(&store, LIB_NULL, map, &bus, LIB_NULL, &hit) == LIB_STATUS_OK);
+        lib_test_assert(hit && x86_core_whp_test_transfers == 1u && store.dirty && v[X86_CORE_WHP_IP].Reg32 == 0x103u);
+        lib_test_assert(store.remaining == 1022u);
+        lib_test_assert(x86_core_whp_store_flush(&store, LIB_NULL) == LIB_STATUS_OK && !store.dirty);
+        lib_test_assert((v[X86_CORE_WHP_FLAGS].Reg32 & 0x41u) == flags[i]);
+        lib_test_assert(v[X86_CORE_WHP_IP].Reg32 == 0x106u && v[0].Reg64 == (i == 2u ? 0x5au : 0xa6u));
+    }
+}
+
 static void x86_core_whp_test_real_outputs(x86_core_base_machine_memory_map *map, lib_u8 *ram)
 {
     const x86_core_base_port_bus ports = {x86_core_whp_test_immediate_io, x86_core_whp_test_immediate_complete};
@@ -406,8 +447,15 @@ static void x86_core_whp_test_real_outputs(x86_core_base_machine_memory_map *map
      * loop iteration, and commit the taken branch only with the read. */
     const x86_core_base_port_bus reads = {x86_core_whp_test_input, x86_core_whp_test_complete};
     store.bus = &reads;
+    event.VpContext.Rflags = x86_core_whp_test_registers[X86_CORE_WHP_FLAGS].Reg64 = 0x202u;
+    x86_core_whp_store_observe(&store, &event);
+    lib_test_assert(!store.remaining);
     event.IoPortAccess.AccessInfo.IsWrite = 0u;
     event.IoPortAccess.PortNumber = 0x310u;
+    event.VpContext.ExecutionState.InterruptShadow = 1u;
+    x86_core_whp_store_observe(&store, &event);
+    lib_test_assert(!store.remaining);
+    event.VpContext.ExecutionState.InterruptShadow = 0u;
     static const lib_u8 poll[] = {0xec,0xa8,0x01,0x75,0xfb,0xf4};
     lib_memory_copy(ram + 0x108u, poll, sizeof(poll));
     x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x109u;
@@ -419,6 +467,8 @@ static void x86_core_whp_test_real_outputs(x86_core_base_machine_memory_map *map
     lib_test_assert(x86_core_whp_test_next(&store, map) && x86_core_whp_test_transfers == 2u && x86_core_whp_test_completions == 2u);
     ram[0x10au] = 2u;
     lib_test_assert(!x86_core_whp_test_next(&store, map) && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == 0x109u && x86_core_whp_test_transfers == 2u);
+    lib_test_assert(x86_core_whp_test_registers[X86_CORE_WHP_FLAGS].Reg32 & 0x200u);
+    event.VpContext.Rflags = x86_core_whp_test_registers[X86_CORE_WHP_FLAGS].Reg64 = 2u;
     /* Near CALL across pages with 32-bit operands and a 16-bit stack.
      * Only the next device operation may publish the stack and ES. */
     static const lib_u8 call[] = {0x66,0xe8,0xf1,0x0f,0,0,0xec};
@@ -1604,6 +1654,8 @@ int main(void)
     x86_core_whp_test_split_helper(map, ram);
     x86_core_whp_test_boundary(map, ram);
     x86_core_whp_test_segmented(map, (lib_u8 *)ram);
+    x86_core_whp_test_reload = LIB_FALSE;
+    x86_core_whp_test_device_flags(map, (lib_u8 *)ram);
     x86_core_base_machine_memory_map_destroy(map);
     return 0;
 }

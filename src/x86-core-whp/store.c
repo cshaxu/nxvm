@@ -218,6 +218,13 @@ static lib_bool x86_core_whp_memory_candidate(const WHV_MEMORY_ACCESS_CONTEXT *m
     const lib_u8 count = memory->InstructionByteCount;
     if (!count || memory->AccessInfo.AccessType == WHvMemoryAccessExecute) return LIB_FALSE;
     if (op[0] == 0xf3u) return LIB_TRUE;
+    if (real && memory->AccessInfo.AccessType == WHvMemoryAccessRead) {
+        x86_core_base_cpu_decode_instruction d;
+        if (x86_core_whp_scalar_decode(&d, op, count, real) && !d.extended &&
+            ((d.opcode & 0xfcu) == 0x38u || (d.opcode & 0xfeu) == 0x84u ||
+             ((d.opcode & 0xfcu) == 0x80u && x86_core_base_cpu_decode_reg(d.operand.modrm) == 7u) ||
+             ((d.opcode & 0xfeu) == 0xf6u && !x86_core_base_cpu_decode_reg(d.operand.modrm)))) return LIB_TRUE;
+    }
     if (memory->AccessInfo.AccessType == WHvMemoryAccessRead)
         return (op[0] & 0xfeu) == 0xacu || (count >= 2u && (op[0] & 0xfeu) == 0x8au &&
             (op[1] & 0xc0u) == 0u && (!real || (count >= 3u && (op[2] & 0xf0u) == 0x40u)));
@@ -267,9 +274,9 @@ void x86_core_whp_store_observe(x86_core_whp_store *store, const WHV_RUN_VP_EXIT
         const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &event->IoPortAccess;
         if (!store->bus) return;
         if (store->real) {
-            if (vp->Rflags & 0x200u) return;
             store->real_dx = !io->AccessInfo.StringOp &&
                 (io->AccessInfo.IsWrite || io->PortNumber > 255u);
+            if ((vp->Rflags & 0x200u) && (!store->real_dx || io->AccessInfo.IsWrite)) return;
             store->after_ins = io->AccessInfo.StringOp;
             store->length = 0u;
             if (store->after_ins && (io->AccessInfo.IsWrite || !io->AccessInfo.RepPrefix))
@@ -939,7 +946,7 @@ static lib_bool x86_core_whp_short_operand(x86_core_whp_store *s, WHV_PARTITION_
     return LIB_FALSE;
 }
 
-static lib_status x86_core_whp_commit_operand(x86_core_whp_store *s, WHV_PARTITION_HANDLE partition,
+static lib_status x86_core_whp_commit_operand(x86_core_whp_store *s,
     const x86_core_base_devices *devices, void *owner, x86_core_whp_operand *op,
     lib_u8 *destination, lib_bool *completed)
 {
@@ -959,16 +966,15 @@ static lib_status x86_core_whp_commit_operand(x86_core_whp_store *s, WHV_PARTITI
         x86_core_whp_store_commit(s);
         return LIB_STATUS_OK;
     }
-    if (op->action == X86_CORE_WHP_OPERAND_COMPARE) {
-        op->mask = op->value;
-        op->value = 0u;
-    }
-    lib_status status = op->port ?
-        s->bus->transfer(owner, port, op->bytes, op->write, &op->value) :
-        devices->memory(owner, op->address, op->bytes, op->write, (lib_u8 *)&op->value);
+    /* Keep the decoded RHS distinct from the bytes returned by the bus. */
+    if (op->action == X86_CORE_WHP_OPERAND_COMPARE) op->mask = op->value;
+    lib_u32 data = op->write ? op->value : 0u;
+    const lib_status status = op->port ?
+        s->bus->transfer(owner, port, op->bytes, op->write, &data) :
+        devices->memory(owner, op->address, op->bytes, op->write, (lib_u8 *)&data);
     if (status != LIB_STATUS_OK) return status;
-    if (destination) lib_memory_copy(destination, &op->value, op->bytes);
-    else if (!op->write) x86_core_whp_scalar_result(s->registers, op, op->value);
+    if (destination) lib_memory_copy(destination, &data, op->bytes);
+    else if (!op->write) x86_core_whp_scalar_result(s->registers, op, data);
     s->partial = s->kind == X86_CORE_WHP_STORE_PAIR;
     if (s->partial) {
         s->committed[0] = s->registers[0];
@@ -976,9 +982,7 @@ static lib_status x86_core_whp_commit_operand(x86_core_whp_store *s, WHV_PARTITI
         s->committed[X86_CORE_WHP_FLAGS] = s->registers[X86_CORE_WHP_FLAGS];
         s->dirty = LIB_TRUE;
     } else x86_core_whp_store_commit(s);
-    if (s->real && !s->port) status = x86_core_whp_store_flush(s, partition);
     if (op->port) s->bus->complete(owner, port, op->bytes, op->write);
-    if (status != LIB_STATUS_OK) return status;
     *completed = LIB_TRUE;
     return LIB_STATUS_OK;
 }
@@ -1196,7 +1200,10 @@ static enum x86_core_whp_operand_route x86_core_whp_route_memory(x86_core_whp_st
     const lib_bool original = !s->port && !((op->address ^ s->destination) & ~4095u);
     if (original || (mixed && !walk->region.backing)) {
         if (op->stack) return X86_CORE_WHP_STOP_GRANT;
-        return op->action == X86_CORE_WHP_OPERAND_MOV || (!op->write && op->action == X86_CORE_WHP_OPERAND_COMPARE) ?
+        const lib_bool compare = op->action == X86_CORE_WHP_OPERAND_COMPARE ||
+            (s->real && (op->action == X86_CORE_WHP_OPERAND_CMP_IMM || op->action == X86_CORE_WHP_OPERAND_TEST_IMM ||
+                (op->action == X86_CORE_WHP_OPERAND_REG_ALU && op->value >= 7u)));
+        return op->action == X86_CORE_WHP_OPERAND_MOV || (!op->write && compare) ?
             X86_CORE_WHP_DEVICE_OPERAND : X86_CORE_WHP_STOP_GRANT;
     }
     if (op->from_ram || op->action == X86_CORE_WHP_OPERAND_COMPARE) return X86_CORE_WHP_STOP_GRANT;
@@ -1268,6 +1275,10 @@ static lib_status x86_core_whp_scalar_transfer(x86_core_whp_store *s, WHV_PARTIT
         if (!op.bytes) continue;
         lib_u8 *destination = LIB_NULL;
         if (op.port) {
+            /* An interruptible real-mode poll may only continue through
+             * scalar reads. Machine arbitrates IRQs between transfers. */
+            if (s->real && (v[X86_CORE_WHP_FLAGS].Reg32 & 0x200u) &&
+                (op.write || op.action != X86_CORE_WHP_OPERAND_MOV || op.to_ram)) break;
             if (op.action == X86_CORE_WHP_OPERAND_INPUT_WORDS) {
                 if (!s->real_dx || !s->input_words || v[2].Reg16 == 65535u) break;
             } else if (s->real_dx) {
@@ -1320,7 +1331,7 @@ static lib_status x86_core_whp_scalar_transfer(x86_core_whp_store *s, WHV_PARTIT
         s->steps += attempts;
         if (s->scalar_port && s->partial && op.action == X86_CORE_WHP_OPERAND_IMMEDIATE_PORT && !count && attempts <= 4u)
             s->origin[s->site].delay = X86_CORE_WHP_PAIR_HINT;
-        return x86_core_whp_commit_operand(s, partition, devices, owner, &op, destination, completed);
+        return x86_core_whp_commit_operand(s, devices, owner, &op, destination, completed);
     }
     s->steps += attempts;
     return LIB_STATUS_OK;
@@ -1438,7 +1449,7 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
             return LIB_STATUS_OK;
         }
         store->kind = X86_CORE_WHP_STORE_PAIR;
-        return x86_core_whp_commit_operand(store, partition, devices, owner, &op, LIB_NULL, completed);
+        return x86_core_whp_commit_operand(store, devices, owner, &op, LIB_NULL, completed);
     }
     if (available == X86_CORE_WHP_STORE_LIMIT ? !x86_core_whp_begin_store(store, partition, map) : !x86_core_whp_still_valid(store, map)) {
         if (store->scalar_port || store->real_dx) store->origin[store->site].delay = 127u;
@@ -1470,8 +1481,9 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
     if (store->real && store->port && store->after_ins) return status;
     if (store->scalar_port && done && origin->delay == X86_CORE_WHP_PAIR_HINT)
         origin->delay = 0u;
-    /* A real-mode DX stream can span a whole multi-sector read. Keep
-     * the full scalar budget, returning to Machine after every transfer. */
-    store->remaining = !price && !store->real_dx && !done ? 62u : available - 1u;
+    /* Scalar MMIO and DX both return to Machine per transfer. A real
+     * aperture also stops on crossing the original device page. */
+    const lib_bool short_grant = !scalar || (store->real && store->port && !store->real_dx);
+    store->remaining = short_grant && !done ? 62u : available - 1u;
     return status;
 }
