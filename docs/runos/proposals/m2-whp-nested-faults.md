@@ -1,7 +1,7 @@
 # WHP nested page fault reduction
 
-Queue immediately after [T45](m2-single-vp-performance.md), before the
-[VM comparison](m2-vm-comparison.md). Allocate the T number at admission.
+T46 follows [T45](m2-single-vp-performance.md), before the
+[VM comparison](m2-vm-comparison.md).
 Reduce the cost of first writes to ordinary guest RAM without stalling
 the machine for a bulk population pass. Keep one VP and the existing
 [performance targets](../design/PERFORMANCE.md).

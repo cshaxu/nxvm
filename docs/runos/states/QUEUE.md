@@ -192,11 +192,13 @@ Carry the recorded timing misses into single-VP work and combined acceptance.
 T45 closed at [S8](../history/M2-T45-single-vp.md#t45-closure).
 Preserve the [open measurements](../proposals/m2-performance-gaps.md#starting-evidence-and-targets).
 
-1. [WHP nested page fault reduction](../proposals/m2-whp-nested-faults.md). Bound memory preparation and measure net gains on Windows 2000, XP, Vista and Windows 7.
-2. [Single-VP comparison with QEMU and VirtualBox](../proposals/m2-vm-comparison.md).
-3. [Single-VP performance gaps by return on effort](../proposals/m2-performance-gaps.md). Resolve remaining execution, idle, desktop and lifecycle costs using the comparison results.
-4. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-5. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
+T46 active. [WHP nested page fault reduction](../proposals/m2-whp-nested-faults.md)
+starts with the [mapping audit](CURRENT.md#active-packet).
+
+1. [Single-VP comparison with QEMU and VirtualBox](../proposals/m2-vm-comparison.md).
+2. [Single-VP performance gaps by return on effort](../proposals/m2-performance-gaps.md). Resolve remaining execution, idle, desktop and lifecycle costs using the comparison results.
+3. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+4. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 

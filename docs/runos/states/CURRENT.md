@@ -156,15 +156,36 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
-No active RunOS T or S. M2 remains open. The owner accepted
+### M2 T46 S1 First-write cost and mapping audit
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after [T45 closure](../history/M2-T45-single-vp.md#t45-closure) c2bd768434. |
+| Admission And Approval | Owner approved the queue head after T45 and delegated parallel implementation and sequencing. |
+| Original Owner Request | Admit and execute the WHP nested fault plan with parallel work where useful. |
+| Objective | Identify avoidable preparation and first-write costs. Establish a bounded policy, evidence limits and per-guest ledger before implementation. |
+| Non-goals | No bulk stalls, guest identification, VHD changes, Soft timing changes, new ABI, frozen edits or old build runs. |
+| Reference Baseline | T45 P28 ead3699f3d release and the private 5ec41c7b90 diagnostic recorded in the proposal. |
+| Candidate Proposal | [Nested faults](../proposals/m2-whp-nested-faults.md). S1 accounting, S2 bounded advice, S3 lifecycle and tests, S4 joint delivery. |
+| Files And ABI Surface | S1 RunOS planning, history and temporary diagnostics. Review Core WHP and its NXVM, MyOB300, MyPC110 and RunOS consumers before Shared work. No public ABI changes. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, architecture, coding, documents, source policy, UI, WDDM and performance. |
+| Verification | Audit saved samples, initial maps, remaps, exclusions and timing ownership. Check documentation and remote. One affected Windows qualification after code completion. |
+| Expected Markers | Distinct host, guest and nested faults, VP runtime, exits, preparation time and scope, deadline budget and uncertainty. |
+| Asset Needs | temp.ini workspace, protected installed x86 Windows 2000 SP2, XP SP3, Vista SP2 and Win7 SP1 in serial Overlay. |
+| Reporting Requirements | Name assumptions, evidence, throughput and tail limits, failures, measured gains and neutral cases separately. |
+| Stop Conditions | Unproven mapping safety, asset interference, invalid evidence, unbounded latency or unexplained regression. |
+| Exit Criteria | Account for existing evidence and specify testable eligibility, scheduling and rejection criteria for S2. |
+| Similar-Issue Sweep | Initial population, repeated mappings, aliases, dirty tracking, ROM, MMIO, framebuffer, parity, cancellation, reset and teardown. |
+
+## Completed M2 packets
+
+The owner accepted
 [T45 S8 closure](../history/M2-T45-single-vp.md#t45-closure)
 using existing measurements and explicit handoffs. P28 ead3699f3d
 published the remaining RunOS changes. P29 reconciles the ledger,
 planning drafts and [known limits](TODO.md#t45-residual-risks).
 The [queue](QUEUE.md) starts with WHP nested page faults.
-No next task admitted.
-
-## Completed M2 packets
+No next task was admitted at that closure.
 
 ### M2 T45 S8 Single VP qualification and recovery
 

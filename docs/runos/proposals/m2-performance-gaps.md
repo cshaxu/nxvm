@@ -1,6 +1,6 @@
 # Single-VP performance gaps by return on effort
 
-Third [M2 candidate](../states/QUEUE.md), after the [VM comparison](m2-vm-comparison.md)
+In the [M2 queue](../states/QUEUE.md), after the [VM comparison](m2-vm-comparison.md)
 and before [combined acceptance](m2-acceptance.md). Assign the T number at
 admission. Keep one VP. Improve useful guest work per host CPU second
 and the time from runnable guest work to a visible result.
