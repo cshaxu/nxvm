@@ -1457,3 +1457,54 @@ After a8a4737328 the owner classified the P3 Win2000 interval of
 no action. Retain the observation without further testing or repair.
 It does not block S8 and does not establish guest shutdown phases.
 Vista SP2's 25.7094 s exit still needs separate attribution.
+
+## S8 P6 Installed desktop input and redraw
+
+After fb2ecd2f98, P3 published host and backend. One VP, 2 GiB,
+256 MiB VRAM, installed Win7 SP1 then Vista SP2 in Overlay,
+isolated network and one temporary FAT12 marker floppy. No driver
+installation, no DPI override. This is separate from P3 NAT boot.
+Rebuilt the S17 guest marker (five popup squares). Launch through
+Start search. Win7's initial synthetic Win+R only opened Start.
+Checked desktop images and host process ownership before sampling.
+No independent guest driver version or composition query in this
+fixture. Do not infer GPU activity or DWM rate from the colours.
+
+Predeclared 20 X down/up pairs per guest then ten maximize and
+restore pairs. Measure host QPC before PostMessage to observing
+the alternating centre colour in the client DC, nominal 1 ms
+poll and 170 ms after observation before next input. Measure
+ShowWindowAsync through GetClientRect and all four repositioned
+guest markers at 1280 by 649 or 664 by 521. Poll with 2 ms sleeps
+then wait 510 ms before next change. Host 150 percent, logical
+1280 by 720. Different timestamps for dimensions and markers,
+same request origin. Small samples, nearest ranks, not panel times.
+
+| Median / p95 / maximum ms | Win7 | Vista |
+| --- | ---: | ---: |
+| Key to colour | 62.371 / 63.644 / 63.761 | 62.697 / 63.524 / 63.915 |
+| Host dimensions | 9.574 / 15.083 / 60.259 | 8.431 / 15.074 / 81.208 |
+| Four markers | 650.188 / 746.669 / 800.227 | 721.092 / 1642.836 / 1857.750 |
+| Maximize markers | 701.967 / 800.227 / 800.227 | 834.458 / 1642.836 / 1642.836 |
+| Restore markers | 629.902 / 713.247 / 713.247 | 652.863 / 1857.750 / 1857.750 |
+| Per-event time after dimensions | 636.330 / 735.438 / 790.699 | 712.430 / 1635.121 / 1848.848 |
+
+No timeout. The marker check requires the new dimensions and
+all corners, not just a changed host size. It does not establish
+every pixel, pointer targeting or the internal stage responsible.
+The 30 and 200 ms targets both fail. All 19 adjacent colour
+changes on each guest were within 1.72 ms of 14 periods at 60 Hz.
+The next key depends on the last visible response.
+
+Separately on the same Vista boot after restoring, 100 keys with
+post-response delays 160 + (7 times zero-based index modulo 17)
+ms gave median 29.794, p95 37.709, p99 38.296, worst 119.048 ms.
+Of 99 observation spacings, nearest 60 Hz periods were 11 ten
+times, 12 eighty-eight times and 17 once. Even the five keys
+following 170 ms waits had median 29.587 ms. The earlier cluster
+cannot be generalized to all input. Uptime, mode changes and
+prior load also differ. No measured improvement attributed to
+code or to phase alone. Retain both samples. Next distinguish
+composition cadence and guest processing from host observation.
+Both overlays closed via X after dismissing the marker. No other
+RunOS module remained loaded. No lifecycle timing claim.
