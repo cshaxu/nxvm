@@ -110,24 +110,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ### M5 T623 S81 Package-owned checks
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after [S80](../history/M5-T623-S80-softpc.md) on e89b2de8c2. |
-| Admission And Approval | Owner approved the proposed S81 import, adaptation and full delivery in this session. |
-| Original Owner Request | Adopt the twelve SoftPC AB trees unchanged and remove redundant NXVM x64 and probe adapters. |
-| Objective | Let each package enforce its contracts. Keep NXVM composition and CD registration checks. |
-| Non-goals | No sibling writes, Linux build, guest changes or interference with T48. |
-| Reference Baseline | SoftPC main da4f837b3e76772c54a4ee2214f6acc57675754c. |
-| Candidate Proposal | Import the six pairs. Separate configured selections from script policy inputs. |
-| Files And ABI Surface | Shared owns packages and repository gates. NXVM owns pin and preflight. Preserve the backend ABI and publish by owner. |
-| Applicable Rules | [Guide](../README.md), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Tree and manifest equality, independent and embedded Windows graphs, scripts and full all. |
-| Expected Markers | One private MinGW64 binding, no local probe injection, selection and ownership enforced. |
-| Asset Needs | Existing Windows toolchains and authorized full-suite inputs. |
-| Reporting Requirements | Inventory changes, timings, quality review, failures and delivery identities. |
-| Stop Conditions | Conflicting edits, lost coverage, unequal trees or failed qualification. |
-| Exit Criteria | Verify published hashes, reviewed commits and actual remote. Keep T623 open. |
-| Similar Issue Sweep | Check host, B probes, CD callers, script mode and width-specific selections. |
+Closed. [Package checks and qualification](../history/M5-T623-S81-softpc.md). T623 remains open.
 
 ### M5 T623 S80 SoftPC public package refresh
 
@@ -356,7 +339,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T620 | [Unified frontend and IBM PC components](../history/M5-T620-unified-product.md#s8-closure). |
 | T622 | [Windows verification layers](../history/M5-T622-verification-layers.md). |
-| T623 | [S80 refresh](../history/M5-T623-S80-softpc.md) closed. [S79 reliability](../history/M5-T623-S79-reliability.md) closed. [S78 test launcher](../history/M5-T623-S78-launcher.md) closed. [S77 archive lifecycle](../history/M5-T623-S77-archive.md) closed. [S66 through S75 repository ownership](../history/M5-T623-S66-S75-ownership.md) closed. [Checker boundaries](../history/M5-T623-S65-checkers.md) closed. [Portable checks and private Windows testing](../history/M5-T623-S64-checks.md) closed.  S57 through S63 [Windows L0](../history/M5-T623-S57-S63-L0.md) closed. S47 through S56 [Windows performance](../history/M5-T623-S47-S56-windows.md) closed. S42 through S46 [Native App delivery](../history/M5-T623-S42-S46-apps.md) closed. S34 through S41 [Qualification tiers](../history/M5-T623-S34-S41-tiers.md) closed. [Assertion ownership](../history/M5-T623-S33-assertions.md) closed. [L1 and L2 ownership](../history/M5-T623-S32-test-ownership.md) closed. [Session refresh](../history/M5-T623-S31-session.md) closed. [S23 through S30 cleanup](../history/M5-T623-S23-S30-cleanup.md) closed. [Defensive review](../history/M5-T623-S22-defensive-review.md) closed. [Lib slot](../history/M5-T623-public-units.md#s21-closure) closed. [Window retirement](../history/M5-T623-public-units.md#s20-closure) closed. S12 through S19 [Eight-slot qualification](../history/M5-T623-public-units.md#s12-through-s19-closure) closed. S11 [Eight slots](../history/M5-T623-public-units.md#s11-closure) closed. S10 [AB import](../history/M5-T623-public-units.md#s10-closure) closed. S9 [CD units](../history/M5-T623-public-units.md#s9-closure) closed. S8 [CD quality](../history/M5-T623-public-units.md#s8-closure) closed. [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
+| T623 | [S81 package checks](../history/M5-T623-S81-softpc.md) closed. [S80 refresh](../history/M5-T623-S80-softpc.md) closed. [S79 reliability](../history/M5-T623-S79-reliability.md) closed. [S78 test launcher](../history/M5-T623-S78-launcher.md) closed. [S77 archive lifecycle](../history/M5-T623-S77-archive.md) closed. [S66 through S75 repository ownership](../history/M5-T623-S66-S75-ownership.md) closed. [Checker boundaries](../history/M5-T623-S65-checkers.md) closed. [Portable checks and private Windows testing](../history/M5-T623-S64-checks.md) closed.  S57 through S63 [Windows L0](../history/M5-T623-S57-S63-L0.md) closed. S47 through S56 [Windows performance](../history/M5-T623-S47-S56-windows.md) closed. S42 through S46 [Native App delivery](../history/M5-T623-S42-S46-apps.md) closed. S34 through S41 [Qualification tiers](../history/M5-T623-S34-S41-tiers.md) closed. [Assertion ownership](../history/M5-T623-S33-assertions.md) closed. [L1 and L2 ownership](../history/M5-T623-S32-test-ownership.md) closed. [Session refresh](../history/M5-T623-S31-session.md) closed. [S23 through S30 cleanup](../history/M5-T623-S23-S30-cleanup.md) closed. [Defensive review](../history/M5-T623-S22-defensive-review.md) closed. [Lib slot](../history/M5-T623-public-units.md#s21-closure) closed. [Window retirement](../history/M5-T623-public-units.md#s20-closure) closed. S12 through S19 [Eight-slot qualification](../history/M5-T623-public-units.md#s12-through-s19-closure) closed. S11 [Eight slots](../history/M5-T623-public-units.md#s11-closure) closed. S10 [AB import](../history/M5-T623-public-units.md#s10-closure) closed. S9 [CD units](../history/M5-T623-public-units.md#s9-closure) closed. S8 [CD quality](../history/M5-T623-public-units.md#s8-closure) closed. [S7 verification I/O](../history/M5-T623-io.md#s7-closure) closed. [S6 host composition](../history/M5-T623-host.md#s6-closure) closed. [S5 Windows isolation](../history/M5-T623-desktop.md#s5-closure) closed. [Public unit boundary](../history/M5-T623-public-units.md). |
 | T619 | [Independent Windows delivery](../history/M5-T619-independent-delivery.md#s7-closure). |
 | T618 | [Unified Windows frontend and VM backends](../history/M5-T618-unified-frontend.md#s15-closure). |
 | T617 | [Task closure](../history/M5-T617-shared.md#task-closure) through S40. |
