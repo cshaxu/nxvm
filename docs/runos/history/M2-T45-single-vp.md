@@ -1814,3 +1814,58 @@ QPC delta misses that stall. The two traces do not identify a
 specific waiting thread or prove the same boot event as P10.
 Investigate work before submission. Keep the long samples and
 the outstanding visible cadence and recovery targets open.
+
+## S8 P12 Overdue render wake trial
+
+First correlate P11 RunOS scans and movement on Win7. For each
+sampled position change within 16 ms after a scan, compare the
+longest flat run's left edge with the expected window position
+plus eight pixels. Use the last move returning the given DWM
+refresh counter. Scan zero matched counter 4553 with unit slope.
+3416 of 3440 comparable positions matched. Either adjacent offset
+matched at most 19. Of 113 no-new-submit intervals, 98 lacked a
+move reporting that counter. In 76 of these 98 the surrounding
+move entries were under 19 ms apart. Median entry gap 18.165 ms,
+accumulated Sleep span 17.617 ms. This is a phase association.
+The counter is queried after the move and repeated positions near
+turns cannot identify individual moves. Do not infer thread state.
+Vista skipped scan periods and even after adjusting for the one
+and two missing periods near indices 335 and 879 only 2730 of
+3117 positions matched. Do not apply the Win7 attribution there.
+
+Tested a Z-only candidate at 463fa1d791. With active VSync and
+submitted GPU work, outside IDE writes, sample live time before
+arming the VP timer if the next device determined the wait. Only
+when the previously future deadline has already elapsed, limit
+that wake to the existing overdue opportunity of 100 us. Keep
+full device budget, actual clock, settlement and IRQ handling.
+Unlike T44 P70, never shorten a still future request.
+
+Same P11 workload and sample boundaries, no old version run.
+Host logical desktop 1280 by 720 then 1280 by 800, both clients
+664 by 521. Both reported composition active, revision 18, 4560
+moves and no DWM errors. Same Win7 export boundary as P11 and
+intact Vista export. Both exited after X.
+
+| Host minute unless specified | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Changed arms / running timer arms | 10365 / 89822 | 8552 / 94415 |
+| Prior requested wake median us | 380 | 354 |
+| Changed arm mark to run return median us | 141 | 127 |
+| Of these, returns within 100 us | 2944 | 2833 |
+| Frame / refresh increments by guest move index | 3602 / 3602 | 3654 / 3654 |
+| Retraces / Flips / produced scans | 3599 / 3493 / 3490 | 3599 / 3387 / 3382 |
+| Empty intervals without / with new submit | 103 / 3 | 203 / 9 |
+| Submit to Flip median / p95 ms | 7.432 / 10.018 | 6.866 / 9.212 |
+| Visible changes/s | 58.15 | 56.07 |
+| Gap p95 / p99 / maximum ms | 24.092 / 33.449 / 66.855 | 31.174 / 44.850 / 207.277 |
+| Above 33.3 / 50 ms | 40 / 5 | 67 / 10 |
+| Process CPU seconds | 33.72 | 35.58 |
+
+Vista move 2381 at estimated uptime 105.495 s preceded a 203.040 ms
+entry gap with 201.525 ms accumulated around Sleep. Same long tail
+in board Flips (205.306 ms) and produced scans (199.94 ms).
+Host sampling gaps reached 25.438 / 40.986 ms. Returns include
+other causes, so shorter requests do not measure saved time.
+No consistent improvement in cadence or tail. Reject the branch,
+retain production behavior and keep S8 open.
