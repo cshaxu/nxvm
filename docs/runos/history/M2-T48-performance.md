@@ -664,3 +664,45 @@ a sustainable change. T45 Vista 25.709 s not reproduced. Neither
 CPU seconds nor an unmatched old run identifies the waiting
 service. T45 status 5 execution and 7 limit are distinct. Keep
 both failures and the existing integration deadlines.
+
+## S6 restart
+
+P2 5c00781158. Independent diagnostic boot, temporary FAT12
+probe, same parents and host shape. In the guest enable the
+current process shutdown privilege for ExitWindowsEx EWX_REBOOT.
+Measure from the observer sending the request key after clock
+sampling. Require disappearance of the taskbar then its return
+and a fresh menu capture. Dismiss menu and request normal X at
+bar plus five seconds. This measures restart through interactive
+Start. It is not a reset API latency or a second cold sample.
+
+The first XP helper had no visible mark and timed out. Preserved
+the failure and added launch captures and setup time. The first
+2000 helper region overlapped Getting Started. No valid stamp.
+Both failed guests exited and matched parent hashes. Move the
+probe above the obstruction and copy the full stamp once before
+reading bits. No saved guest settings changed.
+
+| Guest | Reboot to taskbar s | Reboot to Start s | Early X to exit s |
+| --- | ---: | ---: | ---: |
+| XP | 10.451 | 10.933 | 11.085 |
+| 2000 | 17.510 | 18.016 | 5.385 |
+| Vista SP2 | 20.394 | 20.970 | 6.974 |
+| Win7 SP1 | 16.817 | 17.471 | 4.897 |
+
+Verified the returned menus and normal host exits. Parent hashes
+unchanged. Both NT5 early X samples differ from the no-media
+case, with restart, media and delay all changed. Do not pool
+them or use them to claim a regression or an improvement.
+
+## S6 disposition
+
+Candidate module SHA-256
+41ed34626ac15cfba48b77eae3d224a2b1768c3eb0ec84c349695d163a9ad35b.
+No proven product defect to change here. Keep historic status
+5 and 7, Vista outlier and early X variation visible. Neither
+a successful restart nor a cold boot rules those out. Preserve
+the one-second gate. S7 reuses the guest QPC stamps and checks
+the Machine control boundary. S8 owns formal qualification.
+Verified 19 entries including failed runs in t48-s6/records.json.gz
+(36675 bytes), then removed scratch.
