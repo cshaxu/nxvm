@@ -1435,3 +1435,73 @@ Verified 27 records in archive/t48-s8-access/records.json.gz,
 9079552 bytes, SHA-256
 854381eee38adcb304e787fbecf33c2798a8e3ac4c3f2a7a97163db4a5a227e5.
 Removed 56 owned scratch files totaling 72605374 bytes.
+
+## S8 controller status and continuation pricing
+
+P11 walk trace, same native instruction and port C054h. The first
+continuation after that read averaged 40.4 us, including about five
+walks. The 1459 unsuccessful seventh probes averaged 20.2 us.
+On 1C000h in the trace (write flag plus C000h), the first three
+averaged 32.1, 1.0 and 0.7 us. Most repeated adjacent C054h grant
+shapes were six transactions, seven translations and 104 steps.
+552 units vs a budget of 576 leaves little margin.
+
+P13 XP private Overlay, same B and synthetic DVD. Kept P11 walk
+markers and added actual software ports and C054h read results.
+The first generated instrumentation had a replacement error caught
+by GCC, fixed before launch. DMA status bit 3 denotes exhausted
+work count and bit 4 reflects the chip cause. The read clears
+status and updates the interrupt. Never elide it or reuse its value.
+Group the first grant after a native status read by its result.
+Count cost through the final success or failed search, with nested
+markers, excluding gaps between calls. Over budget means steps plus
+64 times translations exceeded 96 times completed transfers. It
+does not imply that all the time was avoidable or that the origin
+actually backed off.
+
+| Status | Native reads | Grants | Transfers | Over budget | ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 18h | 8192 | 2700 | 18308 | 602 | 209.8 |
+| 10h | 1737 | 843 | 4528 | 843 | 103.8 |
+| 00h | 634 | 46 | 568 | 26 | 12.2 |
+
+Trial in scratch only. Defer protected scalar read history selection
+until actual retirement and include the returned low byte in the
+existing two-way key. No port or OS policy. Same transfer semantics.
+10h fell to 584 grants, 70.9 ms, all over budget. But 18h grew to
+6491 grants, 598.9 ms, 1778 over budget. 00h grew to 581 grants,
+113.1 ms. Isolating expensive reads also removed throttling of
+the more frequent completions. Reject the trial.
+
+| Diagnostic | Status attribution | Split history |
+| --- | ---: | ---: |
+| Read MiB/s, disk / optical | 153.57 / 13.04 | 184.01 / 11.74 |
+| Controller span ms | 2453.906 | 2762.423 |
+| Native ports / software ports | 81434 / 134263 | 54722 / 160723 |
+| Controller ports / 18h reads | 145449 / 8192 | 145481 / 8192 |
+| VP calls ending in port ms | 732.570 | 513.392 |
+| Continuation ms | 1111.849 | 1607.611 |
+| Included translations / ms | 118865 / 844.572 | 167677 / 1218.488 |
+
+Both parent digests stable, checks passed, 100 echoes and 4194304
+TCP bytes each. Exit 0 at 117.606 and 117.625 s. No prior executable.
+Differences include host variation and instrumentation. No production
+change or claim of disk recovery.
+
+Between successive 18h markers in the attribution run, 7444 of
+8191 intervals had 21 port operations including the ending read.
+5079 without immediate continuation had median 204.2 us, 2365
+with it 213.9 us. For 92 operations the corresponding 232 and
+247 samples had medians 1041.9 and 1190.6 us. These are observed
+groups, not assigned controls. In the trial even the 21-operation
+group without immediate continuation averaged 13.11 translations
+instead of 8.85. History at other origins matters too. The peer
+26.13 MiB/s would allow roughly 149.5 us per 4 KiB on average,
+including longer intervals. Investigate the transaction structure
+and interrupt boundaries before adding more history or changing
+global weights. Keep P12, XP read and Vista TCP dispositions.
+
+Verified 47 retained records in archive/t48-s8-status/records.json.gz,
+20672368 bytes, SHA-256
+92bcf1da86f298f092ec22cf7199cb0f3e17cf51e0d00f9e83e3378674c91a59.
+Removed 101 owned scratch files, 118877930 bytes.
