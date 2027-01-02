@@ -69,6 +69,7 @@ lib_status app_runos_storage_vhd_open(const char *path, lib_storage_medium_mode 
 {
     lib_status status = lib_storage_medium_open(path, mode, &disk->medium);
     if (status != LIB_STATUS_OK) return status;
+    disk->overlay = mode == LIB_STORAGE_MEDIUM_OVERLAY;
     status = app_runos_storage_inspect_disk(disk);
     if (status != LIB_STATUS_OK) (void)app_runos_storage_vhd_close(disk);
     return status;
@@ -100,6 +101,33 @@ lib_status app_runos_storage_vhd_read(app_runos_storage_vhd *disk, lib_u32 lba, 
     }
     lib_memory_copy(sector, disk->window[lba - disk->first], APP_RUNOS_STORAGE_VHD_SECTOR_BYTES);
     return LIB_STATUS_OK;
+}
+
+lib_u32 app_runos_storage_vhd_transfer(void *context, lib_u64 lba, lib_u32 count, lib_u8 *data, lib_bool read)
+{
+    app_runos_storage_vhd *disk = context;
+    if (lba >= disk->sectors || count > disk->sectors - lba) return 0u;
+    const lib_size offset = (lib_size)lba * APP_RUNOS_STORAGE_VHD_SECTOR_BYTES;
+    if (read) {
+        const lib_size bytes = (lib_size)count * APP_RUNOS_STORAGE_VHD_SECTOR_BYTES;
+        return lib_storage_medium_read_at(disk->medium, offset, bytes, data) == LIB_STATUS_OK ? count : 0u;
+    }
+    /* Direct flush errors can follow a committed write. Never replay it.
+     * An Overlay page is acquired before its bytes are modified. Keep each
+     * write inside one page so a failure leaves the next sector untouched. */
+    if (!disk->overlay) return 0u;
+    const lib_size page = 4096u;
+    lib_u32 done = 0u;
+    disk->count = 0u;
+    while (done < count) {
+        const lib_size pos = (lib_size)done * APP_RUNOS_STORAGE_VHD_SECTOR_BYTES;
+        const lib_u32 room = (lib_u32)((page - (offset + pos) % page) / APP_RUNOS_STORAGE_VHD_SECTOR_BYTES);
+        const lib_u32 sectors = count - done < room ? count - done : room;
+        if (lib_storage_medium_write_at(disk->medium, offset + pos, data + pos,
+                sectors * APP_RUNOS_STORAGE_VHD_SECTOR_BYTES) != LIB_STATUS_OK) break;
+        done += sectors;
+    }
+    return done;
 }
 
 lib_status app_runos_storage_vhd_write(app_runos_storage_vhd *disk, lib_u32 lba, const void *sector)

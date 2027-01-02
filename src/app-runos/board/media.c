@@ -66,7 +66,8 @@ lib_status app_runos_board_media_create(app_runos_storage_vhd *disk, lib_u8 *kit
 {
     static const ibmpc_hardware_board_base_media_provider floppy = {.query = app_runos_board_kit_info, .read_bytes = app_runos_board_read_kit};
     static const ibmpc_hardware_board_base_media_provider provider = {
-        .query = app_runos_board_query, .read_bytes = app_runos_board_read_disk, .write_bytes = app_runos_board_write_disk
+        .query = app_runos_board_query, .read_bytes = app_runos_board_read_disk, .write_bytes = app_runos_board_write_disk,
+        .transfer_records = app_runos_storage_vhd_transfer
     };
     lib_status status = ibmpc_hardware_board_base_media_registry_create(out);
     if (status != LIB_STATUS_OK) return status;

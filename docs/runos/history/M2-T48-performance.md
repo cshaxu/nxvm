@@ -267,3 +267,78 @@ exact data, progress, errors and final task registers. Check actual
 parent reads removed and controller time independently of throughput.
 Even removing all controller time alone would leave both writes
 behind the T47 VBox sample. Keep the grant and gap investigations open.
+
+## S3 P2 and P3 Contiguous ATA records
+
+Shared P2 fc53b2e6a4. Only the RunOS fixed disk opts into plain
+512-byte records. DMA resolves the start and checks the entire range
+before dispatch. The task file advances by the committed prefix.
+A short result resumes at the first untouched record. End-of-range
+commands retain scalar advancement and errors. No change to the PRD,
+IRQ, cancel, PIO, Xebec, optical, metadata or Setup write opportunity.
+Direct writes retain sector service because a flush error can occur
+after modification. No replay of a committed Direct write.
+
+The initial LBA-only candidate transferred zero records in batches
+on both NT6 systems. A separate Win7 diagnostic found bit 6 clear
+in every matched Drive/Head value despite LBA capability. All 261
+requests in each direction used CHS. Also resolve CHS with the
+current geometry, including cylinder rollover. Do not assume a
+particular geometry or address mode from disk size. No guest change.
+
+P3 VHD reads address the requested span. Overlay writes invalidate
+the read window and acquire one page at a time. Each page acquisition
+precedes mutation. The fixed-media test includes both partial pages,
+bounds and Direct decline. The private synthetic VHD check wrapped
+lib_storage_file_read_exact in the linked library. It counted one
+footer read on open, zero for 128 KiB aligned and two for 17 sectors
+starting at sector 257. The guest DLL fread hooks had no positive
+control and cannot establish physical read counts.
+
+### Diagnostic transfers
+
+Same P1 workload. Wall columns in ms. Controller excludes PRD.
+Slice measures the first write service to dispatch. Between includes
+unrelated guest I/O. Pulse adds timestamps at VP entry and return,
+Machine dispatch, deadline callback and wait drain. Keep the two
+instruments separate. Neither run is a formal release.
+
+| Guest and probe | Direction | Guest ms | MiB/s | Dispatch | Slice or read wait | Controller | PRD | Between | Worst gap |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 7 CHS | write | 296.325 | 107.99 | 5.149 | 168.314 | 18.668 | 6.017 | 83.476 | 1.625 |
+| 7 CHS | read | 80.320 | 398.40 | 0 | 2.496 | 3.765 | 4.713 | 69.161 | 2.883 |
+| Vista CHS | write | 501.239 | 63.84 | 5.974 | 150.814 | 17.922 | 6.366 | 222.777 | 82.989 |
+| Vista CHS | read | 92.175 | 347.17 | 0 | 3.613 | 3.628 | 4.682 | 79.876 | 3.329 |
+| 7 pulse | write | 325.263 | 98.38 | 7.266 | 172.273 | 30.065 | 7.081 | 94.947 | 2.407 |
+| 7 pulse | read | 80.821 | 395.93 | 0 | 2.524 | 3.570 | 4.389 | 70.011 | 2.448 |
+| Vista pulse | write | 338.643 | 94.49 | 4.697 | 151.590 | 19.297 | 6.177 | 152.637 | 6.632 |
+| Vista pulse | read | 88.212 | 362.76 | 0 | 2.645 | 3.632 | 4.508 | 76.932 | 3.470 |
+
+All four samples transferred 65536 records per direction, 8192 full
+Overlay pages per write workload and no partial page. Guest data
+checks passed. Vista pulse issued eight writes outside sequential
+order. Sorting by payload offset confirms complete coverage without
+duplicates, holes or ATA errors. No changes to the parent hashes.
+All exited normally. Four board and chip cases passed on each of x86
+and x64, including crossing, scalar and batch EXT, partial failure
+and reset. The x64 fixed VHD check passed.
+
+Keep the Vista slow result. Its first two 1 MiB calls took 101.05
+and 101.37 ms. The first-to-last command span was 403.853 ms,
+97.386 ms shorter than the file operation. The 82.989 ms gap after
+the eighth write contains two 16 KiB reads and three 16 KiB writes
+occupying 0.763 ms combined. Working set had contracted from a
+2341 MB peak to 776 MB before the test. The later pulse run did
+not show that contraction or the long gap. Neither proves why the
+first calls stalled. No deduction of these intervals from throughput.
+
+All 261 / 265 pulse write slices entered WHP at least once on 7 /
+Vista. Machine run calls took 154.709 / 142.956 ms including VP
+calls of 146.920 / 134.071 ms. Of those slices, 237 / 226 recorded
+a Machine timer callback, with mean arm-to-callback 566 / 531 us
+for a 100 us request. These spans overlap. No inference of CPU busy
+time or a fixed extra delay from wall time. Keep the storage path
+for the consistent controller savings. The 7 read samples exceed
+the comparison rate. Both writes and Vista reads remain short.
+Different controllers and the standalone workload limit comparison.
+Continue service deadline and guest gap attribution before S3 exit.

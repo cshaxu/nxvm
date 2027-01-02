@@ -8,6 +8,7 @@
 typedef struct app_runos_storage_vhd {
     lib_storage_medium *medium;
     lib_u32 sectors;
+    lib_bool overlay;
     /* Single read window owned by this lease, never a write buffer. */
     lib_u32 first, count;
     lib_u8 window[64][APP_RUNOS_STORAGE_VHD_SECTOR_BYTES];
@@ -25,5 +26,9 @@ lib_status app_runos_storage_vhd_close(app_runos_storage_vhd *disk);
  * Supply a 512-byte buffer. Direct writes flush. Overlay writes last until close. */
 lib_status app_runos_storage_vhd_read(app_runos_storage_vhd *disk, lib_u32 lba, void *sector);
 lib_status app_runos_storage_vhd_write(app_runos_storage_vhd *disk, lib_u32 lba, const void *sector);
+
+/* Optional fixed-media DMA prefix, counted in whole sectors. One
+ * synchronous lease. Untransferred records use the sector interface. */
+lib_u32 app_runos_storage_vhd_transfer(void *context, lib_u64 lba, lib_u32 count, lib_u8 *data, lib_bool read);
 
 #endif

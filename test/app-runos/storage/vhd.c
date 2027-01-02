@@ -91,6 +91,20 @@ static void app_runos_test_storage_check_footer(const char *file)
     lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
 }
 
+static void app_runos_test_storage_dma(app_runos_storage_vhd *disk)
+{
+    lib_u8 data[17 * 512], copy[sizeof(data)], sector[512];
+    for (lib_size i = 0; i < sizeof(data); ++i) data[i] = (lib_u8)(1u + i / 512u);
+    lib_test_assert(app_runos_storage_vhd_transfer(disk, 1u, 17u, data, LIB_FALSE) == 17u);
+    lib_test_assert(app_runos_storage_vhd_read(disk, 1u, sector) == LIB_STATUS_OK && sector[0] == 1u);
+    lib_test_assert(app_runos_storage_vhd_transfer(disk, 1u, 17u, copy, LIB_TRUE) == 17u);
+    lib_test_assert(lib_memory_compare(copy, data, sizeof(data)) == 0);
+    lib_test_assert(app_runos_storage_vhd_read(disk, 18u, sector) == LIB_STATUS_OK && sector[0] == 0u);
+    lib_test_assert(app_runos_storage_vhd_transfer(disk, disk->sectors - 1u, 2u, data, LIB_FALSE) == 0u);
+    lib_test_assert(app_runos_storage_vhd_transfer(disk, disk->sectors, 1u, copy, LIB_TRUE) == 0u);
+    lib_test_assert(app_runos_storage_vhd_read(disk, disk->sectors - 1u, sector) == LIB_STATUS_OK && sector[511] == 0xaau);
+}
+
 int main(int argc, char **argv)
 {
     lib_test_assert(argc == 2);
@@ -103,6 +117,7 @@ int main(int argc, char **argv)
     lib_u8 data[512] = {0};
     lib_test_assert(app_runos_storage_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &disk) == LIB_STATUS_OK);
     lib_test_assert(disk.sectors == 10080u);
+    lib_test_assert(app_runos_storage_vhd_transfer(&disk, 0u, 1u, data, LIB_FALSE) == 0u);
     lib_test_assert(app_runos_storage_vhd_open(file, LIB_STORAGE_MEDIUM_DIRECT, &peer) != LIB_STATUS_OK && !peer.medium);
     data[0] = data[510] = 0x55u;
     data[511] = 0xaau;
@@ -116,6 +131,7 @@ int main(int argc, char **argv)
     lib_test_assert(app_runos_storage_vhd_open(file, LIB_STORAGE_MEDIUM_OVERLAY, &disk) == LIB_STATUS_OK);
     lib_test_assert(app_runos_storage_vhd_read(&disk, 0u, data) == LIB_STATUS_OK && data[0] == 0x55u);
     lib_test_assert(app_runos_storage_vhd_read(&disk, 1u, data) == LIB_STATUS_OK && data[0] == 0u);
+    app_runos_test_storage_dma(&disk);
     data[0] = 0x42u;
     lib_test_assert(app_runos_storage_vhd_write(&disk, 0u, data) == LIB_STATUS_OK);
     lib_test_assert(app_runos_storage_vhd_open(file, LIB_STORAGE_MEDIUM_OVERLAY, &peer) == LIB_STATUS_OK);
