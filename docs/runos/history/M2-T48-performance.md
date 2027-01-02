@@ -627,3 +627,13 @@ Internal completion after target 149.32/230.62, host observation
 Viewport p95 4.81 ms vs 407.21 in marks prevents crediting the
 full difference to the driver. Keep both tails. No permanent
 installation. No performance pass on input or complete redraw.
+
+## S5 disposition
+
+Retain P3 44db654e8d for the measured reduction in repeated
+monitor refresh delays. No expansion of mode storage or exported
+interfaces. S8 must recheck full screen, drag, older guests,
+pointer and key across refresh phases, and complete repaint.
+Keep the 200 and 30 ms limits open. Verified 49 records in
+t48-s5/records.json.gz (543864 bytes). Removed staging after
+normal guest exits and parent checks. No release yet.

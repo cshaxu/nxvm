@@ -156,6 +156,29 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T48 S6 Startup reset and shutdown
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S5](../history/M2-T48-performance.md#s5-disposition) 44db654e8d. |
+| Admission And Approval | Owner approved T48 and production fixes. |
+| Original Owner Request | Close measured gaps while preserving faster paths. |
+| Objective | Attribute slow starts and Vista shutdown. Check normal restart, recovery and intermittent launch failure. |
+| Non-goals | No changes to service policy, installed disks, shared frozen components, VP count or DPI. No Windows 2000 early exit change or speed claim. |
+| Reference Baseline | [Published observations](../history/M2-T45-single-vp.md#s8-p3-published-lifecycle-observations) and [comparison](../history/M2-T47-comparison.md). |
+| Candidate Proposal | [Lifecycle](../proposals/m2-performance-gaps.md#admission-and-ranking). |
+| Files And ABI Surface | RunOS board, Machine, product and matching tests only for proved defects. Local diagnostics and records. No ABI changes. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [performance](../design/PERFORMANCE.md), [media](../etc/operations/policy/source-policy.md#local-test-disks). |
+| Verification | Reuse matching records. One serial private desktop Overlay per missing profile. One VP, 2 GiB, NAT, no optical, ambient DPI. Check installed parent hashes. Joint release in S8. |
+| Expected Markers | Process creation to taskbar and visible interactive Start separately. Normal restart to responsive session. Window close 20 seconds after taskbar to process exit. Investigate any regression against comparable T47 samples. |
+| Asset Needs | Windows 2000, XP, Vista SP2 and Win7 SP1 installed parents read only. |
+| Reporting Requirements | Per guest elapsed, CPU, guest and host wait evidence, uncertainty and disposition. |
+| Stop Conditions | Stop affected measurements for parent mismatch, unexpected media, ambiguous interaction or failure to shut down normally. |
+| Exit Criteria | Reconcile measured gaps, retain demonstrated fixes only and flag unresolved or unmatched observations for joint qualification. |
+| Similar-Issue Sweep | Check shutdown versus reboot, control and power transitions, timeout, reset and previous startup failures. |
+
+## Completed M2 packets
+
 ### M2 T48 S5 Input and complete redraw
 
 | Field | Required record |
@@ -177,7 +200,7 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Retain only justified changes without missed transitions. Record unresolved costs and recheck in S8. |
 | Similar-Issue Sweep | Check drag completion, first and later transitions, restore, full screen, bootstrap and older driver fallback. |
 
-## Completed M2 packets
+Closed with [S5 disposition](../history/M2-T48-performance.md#s5-disposition) after 44db654e8d. S8 retains visible latency checks.
 
 ### M2 T48 S4 Runnable threads and long frames
 
