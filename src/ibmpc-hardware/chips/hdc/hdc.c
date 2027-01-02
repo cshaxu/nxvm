@@ -271,7 +271,7 @@ void ibmpc_hardware_chips_hdc_fail(ibmpc_hardware_chips_hdc_device *hdc, lib_u8 
 }
 
 static lib_i32 ibmpc_hardware_chips_hdc_resolve_sector(ibmpc_hardware_chips_hdc_device *hdc,
-    lib_u8 write_to_media, lib_u64 *out_sector)
+    lib_u8 write_to_media, lib_u64 *out_sector, ibmpc_hardware_chips_hdc_geometry *out_geometry)
 {
     ibmpc_hardware_chips_hdc_medium info;
     ibmpc_hardware_chips_hdc_record_result media_result;
@@ -300,6 +300,7 @@ static lib_i32 ibmpc_hardware_chips_hdc_resolve_sector(ibmpc_hardware_chips_hdc_
             ibmpc_hardware_chips_hdc_fail(hdc, IBMPC_HARDWARE_CHIPS_HDC_ERROR_ID_NOT_FOUND);
             return 0;
         }
+        if (out_geometry) *out_geometry = info.geometry;
         *out_sector = lba;
         return 1;
     }
@@ -316,6 +317,7 @@ static lib_i32 ibmpc_hardware_chips_hdc_resolve_sector(ibmpc_hardware_chips_hdc_
         ibmpc_hardware_chips_hdc_fail(hdc, IBMPC_HARDWARE_CHIPS_HDC_ERROR_ID_NOT_FOUND);
         return 0;
     }
+    if (out_geometry) *out_geometry = geometry;
     *out_sector = ((lib_u64)cylinder * geometry.heads + head) *
         geometry.sectors_per_track + (sector - 1u);
     if (*out_sector >= ibmpc_hardware_chips_hdc_sector_capacity(&info)) {
@@ -331,7 +333,7 @@ lib_i32 ibmpc_hardware_chips_hdc_load_sector(ibmpc_hardware_chips_hdc_device *hd
     ibmpc_hardware_chips_hdc_record record = {0};
     lib_u64 sector;
 
-    if (!ibmpc_hardware_chips_hdc_resolve_sector(hdc, LIB_FALSE, &sector)) return 0;
+    if (!ibmpc_hardware_chips_hdc_resolve_sector(hdc, LIB_FALSE, &sector, LIB_NULL)) return 0;
     media_result = hdc->connect.read == LIB_NULL ? IBMPC_HARDWARE_CHIPS_HDC_RECORD_FAILURE :
         hdc->connect.read(hdc->connect.context, ibmpc_hardware_chips_hdc_selected_unit(hdc),
             sector, &record);
@@ -365,7 +367,7 @@ lib_i32 ibmpc_hardware_chips_hdc_store_sector(ibmpc_hardware_chips_hdc_device *h
     ibmpc_hardware_chips_hdc_record record = hdc->data.record;
     lib_u64 sector;
 
-    if (!ibmpc_hardware_chips_hdc_resolve_sector(hdc, LIB_TRUE, &sector)) return 0;
+    if (!ibmpc_hardware_chips_hdc_resolve_sector(hdc, LIB_TRUE, &sector, LIB_NULL)) return 0;
     if (!ibmpc_hardware_chips_hdc_command_is_long(hdc, hdc->data.last_command)) {
         if (hdc->config.protocol == IBMPC_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO) record.ecc_present = LIB_FALSE;
         else ibmpc_hardware_chips_hdc_ecc_encode(&record, ibmpc_hardware_chips_hdc_ecc_polynomial(hdc));
@@ -454,6 +456,14 @@ static void ibmpc_hardware_chips_hdc_identify(ibmpc_hardware_chips_hdc_device *h
     ibmpc_hardware_chips_hdc_raise_irq(hdc);
 }
 
+static void ibmpc_hardware_chips_hdc_set_chs(ibmpc_hardware_chips_hdc_device *hdc, lib_u16 cylinder, lib_u8 head, lib_u8 sector)
+{
+    hdc->data.sector_number = sector;
+    hdc->data.cylinder_low = (lib_u8)cylinder;
+    hdc->data.cylinder_high = (lib_u8)(cylinder >> 8u);
+    ibmpc_hardware_chips_hdc_set_current_head(hdc, head);
+}
+
 static lib_i32 ibmpc_hardware_chips_hdc_advance_chs(ibmpc_hardware_chips_hdc_device *hdc)
 {
     ibmpc_hardware_chips_hdc_medium info;
@@ -485,11 +495,22 @@ static lib_i32 ibmpc_hardware_chips_hdc_advance_chs(ibmpc_hardware_chips_hdc_dev
         ibmpc_hardware_chips_hdc_fail(hdc, IBMPC_HARDWARE_CHIPS_HDC_ERROR_ID_NOT_FOUND);
         return 0;
     }
-    hdc->data.sector_number = sector;
-    hdc->data.cylinder_low = (lib_u8)cylinder;
-    hdc->data.cylinder_high = (lib_u8)(cylinder >> 8u);
-    ibmpc_hardware_chips_hdc_set_current_head(hdc, head);
+    ibmpc_hardware_chips_hdc_set_chs(hdc, cylinder, head, sector);
     return 1;
+}
+
+static void ibmpc_hardware_chips_hdc_set_lba(ibmpc_hardware_chips_hdc_device *hdc, lib_u64 lba)
+{
+    hdc->data.sector_number = (lib_u8)lba;
+    hdc->data.cylinder_low = (lib_u8)(lba >> 8u);
+    hdc->data.cylinder_high = (lib_u8)(lba >> 16u);
+    if (hdc->data.extended) {
+        hdc->data.lba_24 = (lib_u8)(lba >> 24u);
+        hdc->data.lba_32 = (lib_u8)(lba >> 32u);
+        hdc->data.lba_40 = (lib_u8)(lba >> 40u);
+    } else {
+        hdc->data.drive_head = (hdc->data.drive_head & 0xf0u) | (lib_u8)(lba >> 24u);
+    }
 }
 
 static lib_i32 ibmpc_hardware_chips_hdc_advance_lba(ibmpc_hardware_chips_hdc_device *hdc)
@@ -509,17 +530,45 @@ static lib_i32 ibmpc_hardware_chips_hdc_advance_lba(ibmpc_hardware_chips_hdc_dev
         ibmpc_hardware_chips_hdc_fail(hdc, IBMPC_HARDWARE_CHIPS_HDC_ERROR_ID_NOT_FOUND);
         return 0;
     }
-    hdc->data.sector_number = (lib_u8)lba;
-    hdc->data.cylinder_low = (lib_u8)(lba >> 8u);
-    hdc->data.cylinder_high = (lib_u8)(lba >> 16u);
-    if (hdc->data.extended) {
-        hdc->data.lba_24 = (lib_u8)(lba >> 24u);
-        hdc->data.lba_32 = (lib_u8)(lba >> 32u);
-        hdc->data.lba_40 = (lib_u8)(lba >> 40u);
-    } else {
-        hdc->data.drive_head = (hdc->data.drive_head & 0xf0u) | (lib_u8)(lba >> 24u);
-    }
+    ibmpc_hardware_chips_hdc_set_lba(hdc, lba);
     return 1;
+}
+
+lib_status ibmpc_hardware_chips_hdc_dma_prefix(ibmpc_hardware_chips_hdc_device *hdc, lib_u8 **data, lib_bool read)
+{
+    const lib_u32 count = hdc->data.sectors_remaining;
+    if (!hdc->connect.transfer || count < 2u)
+        return LIB_STATUS_OK;
+
+    lib_u64 first;
+    ibmpc_hardware_chips_hdc_geometry geometry;
+    if (!ibmpc_hardware_chips_hdc_resolve_sector(hdc, !read, &first, &geometry)) return LIB_STATUS_IO_ERROR;
+    /* Let ordinary sector advancement report the exact failing address. */
+    const lib_bool lba = ibmpc_hardware_chips_hdc_lba_mode(hdc);
+    lib_u64 limit = (lib_u64)1u << (hdc->data.extended ? 48u : 28u);
+    if (!lba) {
+        if (geometry.heads > 16u || geometry.sectors_per_track > 255u || geometry.cylinders > 65536u)
+            return LIB_STATUS_OK;
+        limit = (lib_u64)geometry.cylinders * geometry.heads * geometry.sectors_per_track;
+    }
+    if (count > geometry.logical_sector_count - first || count > limit - first) return LIB_STATUS_OK;
+    const lib_u32 done = hdc->connect.transfer(hdc->connect.context, ibmpc_hardware_chips_hdc_selected_unit(hdc),
+        first, count, *data, read);
+    if (!done) return LIB_STATUS_OK;
+
+    const lib_size size = sizeof(hdc->data.record.data);
+    *data += done * size;
+    if (read) hdc->data.record = (ibmpc_hardware_chips_hdc_record){0};
+    lib_memory_copy(hdc->data.record.data, *data - size, size);
+    ibmpc_hardware_chips_hdc_complete_data_sectors(hdc, done);
+    const lib_u64 last = first + done - (done == count);
+    if (lba) ibmpc_hardware_chips_hdc_set_lba(hdc, last);
+    else {
+        const lib_u64 track = last / geometry.sectors_per_track;
+        ibmpc_hardware_chips_hdc_set_chs(hdc, (lib_u16)(track / geometry.heads),
+            (lib_u8)(track % geometry.heads), (lib_u8)(last % geometry.sectors_per_track + 1u));
+    }
+    return LIB_STATUS_OK;
 }
 
 lib_i32 ibmpc_hardware_chips_hdc_advance_sector(ibmpc_hardware_chips_hdc_device *hdc)
@@ -528,11 +577,11 @@ lib_i32 ibmpc_hardware_chips_hdc_advance_sector(ibmpc_hardware_chips_hdc_device 
         ibmpc_hardware_chips_hdc_advance_chs(hdc);
 }
 
-void ibmpc_hardware_chips_hdc_complete_data_sector(ibmpc_hardware_chips_hdc_device *hdc)
+void ibmpc_hardware_chips_hdc_complete_data_sectors(ibmpc_hardware_chips_hdc_device *hdc, lib_u32 count)
 {
     if (hdc == LIB_NULL || hdc->data.sectors_remaining == 0u) return;
-    --hdc->data.sectors_remaining;
-    --hdc->data.sector_count;
+    hdc->data.sectors_remaining -= count;
+    hdc->data.sector_count -= (lib_u8)count;
     if (hdc->data.extended) hdc->data.high_count = (lib_u8)(hdc->data.sectors_remaining >> 8u);
 }
 
@@ -544,7 +593,7 @@ static void ibmpc_hardware_chips_hdc_next_read_sector(ibmpc_hardware_chips_hdc_d
         hdc->data.status |= IBMPC_HARDWARE_CHIPS_HDC_STATUS_ERR;
         return;
     }
-    ibmpc_hardware_chips_hdc_complete_data_sector(hdc);
+    ibmpc_hardware_chips_hdc_complete_data_sectors(hdc, 1u);
     if (hdc->data.sectors_remaining == 0u) {
         /* The read-buffer IRQ already notified this final host block. */
         ibmpc_hardware_chips_hdc_complete(hdc, LIB_FALSE);
@@ -565,7 +614,7 @@ static void ibmpc_hardware_chips_hdc_next_write_sector(ibmpc_hardware_chips_hdc_
 {
     if (hdc == LIB_NULL) return;
     if (!ibmpc_hardware_chips_hdc_store_sector(hdc)) return;
-    ibmpc_hardware_chips_hdc_complete_data_sector(hdc);
+    ibmpc_hardware_chips_hdc_complete_data_sectors(hdc, 1u);
     if (hdc->data.sectors_remaining == 0u) {
         ibmpc_hardware_chips_hdc_complete(hdc, LIB_TRUE);
         return;
@@ -630,7 +679,7 @@ static void ibmpc_hardware_chips_hdc_begin_write(ibmpc_hardware_chips_hdc_device
 {
     lib_u64 sector;
 
-    if (!ibmpc_hardware_chips_hdc_resolve_sector(hdc, LIB_TRUE, &sector)) return;
+    if (!ibmpc_hardware_chips_hdc_resolve_sector(hdc, LIB_TRUE, &sector, LIB_NULL)) return;
     hdc->data.phase = IBMPC_HARDWARE_CHIPS_HDC_PHASE_DATA_WRITE;
     hdc->data.sectors_remaining = ibmpc_hardware_chips_hdc_count(hdc);
     hdc->data.data_index = 0u;
@@ -645,7 +694,7 @@ static void ibmpc_hardware_chips_hdc_verify_sectors(ibmpc_hardware_chips_hdc_dev
     hdc->data.sectors_remaining = ibmpc_hardware_chips_hdc_count(hdc);
     while (hdc->data.sectors_remaining != 0u) {
         if (!ibmpc_hardware_chips_hdc_load_sector(hdc)) return;
-        ibmpc_hardware_chips_hdc_complete_data_sector(hdc);
+        ibmpc_hardware_chips_hdc_complete_data_sectors(hdc, 1u);
         if (hdc->data.sectors_remaining != 0u && !ibmpc_hardware_chips_hdc_advance_sector(hdc)) return;
     }
     ibmpc_hardware_chips_hdc_complete(hdc, LIB_TRUE);

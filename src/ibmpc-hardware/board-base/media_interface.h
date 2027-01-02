@@ -103,6 +103,10 @@ typedef struct ibmpc_hardware_board_base_media_provider {
         const ibmpc_hardware_board_base_media_record *record);
     ibmpc_hardware_board_base_media_result (*format_track)(void *context,
         const ibmpc_hardware_board_base_media_track *track);
+    /* Stable 512-byte records without metadata. Only the returned prefix
+     * is transferred. The remaining records must be safe to issue singly. */
+    lib_u32 (*transfer_records)(void *context, lib_u64 sector, lib_u32 count,
+        lib_u8 *data, lib_bool read);
 } ibmpc_hardware_board_base_media_provider;
 
 typedef struct ibmpc_hardware_board_base_media_registry ibmpc_hardware_board_base_media_registry;
@@ -140,6 +144,9 @@ lib_status ibmpc_hardware_board_base_media_get_address_mark(const ibmpc_hardware
 lib_status ibmpc_hardware_board_base_media_set_address_mark(const ibmpc_hardware_board_base_media_registry *registry,
     ibmpc_hardware_board_base_media_id id, lib_u64 logical_sector,
     ibmpc_hardware_board_base_media_address_mark mark, ibmpc_hardware_board_base_media_result *out_result);
+
+lib_u32 ibmpc_hardware_board_base_media_transfer_records(const ibmpc_hardware_board_base_media_registry *registry,
+    ibmpc_hardware_board_base_media_id id, lib_u64 sector, lib_u32 count, lib_u8 *data, lib_bool read);
 
 /* One 512-byte HDD record. Output is published only after a successful read.
  * Byte-only providers have no ECC; writes carrying ECC require record support. */

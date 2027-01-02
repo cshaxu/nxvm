@@ -78,6 +78,14 @@ static ibmpc_hardware_chips_hdc_record_result ibmpc_hardware_board_base_hdc_quer
     return ibmpc_hardware_board_base_hdc_result(status, result);
 }
 
+static lib_u32 ibmpc_hardware_board_base_hdc_transfer(void *context, lib_u8 unit, lib_u64 sector,
+    lib_u32 count, lib_u8 *data, lib_bool read)
+{
+    const ibmpc_hardware_board_base_hdc *hdc = context;
+    return ibmpc_hardware_board_base_media_transfer_records(hdc->connect.media_registry,
+        ibmpc_hardware_board_base_hdc_media(hdc, unit), sector, count, data, read);
+}
+
 static ibmpc_hardware_chips_hdc_record_result ibmpc_hardware_board_base_hdc_read(void *context, lib_u8 unit,
     lib_u64 sector, ibmpc_hardware_chips_hdc_record *out_record)
 {
@@ -279,7 +287,8 @@ static lib_status ibmpc_hardware_board_base_hdc_initialize(ibmpc_hardware_board_
         }
     }
     connection = (ibmpc_hardware_chips_hdc_connection){.query = ibmpc_hardware_board_base_hdc_query, .read = ibmpc_hardware_board_base_hdc_read, .write = ibmpc_hardware_board_base_hdc_write,
-        .irq = ibmpc_hardware_board_base_hdc_irq, .drq = ibmpc_hardware_board_base_hdc_drq, .context = hdc, .format_track = ibmpc_hardware_board_base_hdc_format_track};
+        .irq = ibmpc_hardware_board_base_hdc_irq, .drq = ibmpc_hardware_board_base_hdc_drq, .context = hdc, .format_track = ibmpc_hardware_board_base_hdc_format_track,
+        .transfer = ibmpc_hardware_board_base_hdc_transfer};
     return ibmpc_hardware_chips_hdc_create(&config, &connection, &hdc->chip);
 }
 

@@ -131,6 +131,10 @@ typedef struct ibmpc_hardware_chips_hdc_connection {
     void *context;
     ibmpc_hardware_chips_hdc_record_result (*format_track)(void *context, lib_u8 unit,
         const ibmpc_hardware_chips_hdc_track *track);
+    /* Optional plain ATA transfer at a resolved sector. Return the committed prefix in
+     * sectors. Zero declines. Leave the rest for record-level service. */
+    lib_u32 (*transfer)(void *context, lib_u8 unit, lib_u64 sector, lib_u32 count,
+        lib_u8 *data, lib_bool read);
 } ibmpc_hardware_chips_hdc_connection;
 
 /* Copied diagnostics, not a mutable command or scheduling interface. */

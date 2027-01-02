@@ -98,6 +98,7 @@ void ibmpc_hardware_chips_hdc_complete(ibmpc_hardware_chips_hdc_device *hdc, lib
 void ibmpc_hardware_chips_hdc_fail(ibmpc_hardware_chips_hdc_device *hdc, lib_u8 error);
 lib_i32 ibmpc_hardware_chips_hdc_load_sector(ibmpc_hardware_chips_hdc_device *hdc);
 lib_i32 ibmpc_hardware_chips_hdc_store_sector(ibmpc_hardware_chips_hdc_device *hdc);
+lib_status ibmpc_hardware_chips_hdc_dma_prefix(ibmpc_hardware_chips_hdc_device *hdc, lib_u8 **data, lib_bool read);
 lib_i32 ibmpc_hardware_chips_hdc_advance_sector(ibmpc_hardware_chips_hdc_device *hdc);
-void ibmpc_hardware_chips_hdc_complete_data_sector(ibmpc_hardware_chips_hdc_device *hdc);
+void ibmpc_hardware_chips_hdc_complete_data_sectors(ibmpc_hardware_chips_hdc_device *hdc, lib_u32 count);
 #endif

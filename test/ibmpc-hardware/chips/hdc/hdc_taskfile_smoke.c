@@ -9,7 +9,7 @@ typedef struct ibmpc_hardware_test_chips_hdc_fixture_media {
     lib_u8 ecc[2][4];
     lib_bool ecc_present[2];
     lib_u64 base;
-    lib_u32 query_count;
+    lib_u32 query_count, batches, cylinders;
     lib_u32 read_count;
     lib_u32 write_count;
     lib_bool present;
@@ -33,7 +33,7 @@ static ibmpc_hardware_chips_hdc_record_result ibmpc_hardware_test_chips_hdc_fixt
     out_info->geometry_known = LIB_TRUE;
     out_info->read_only = media->read_only;
     out_info->non_rotating = media->non_rotating;
-    out_info->geometry.cylinders = 1u;
+    out_info->geometry.cylinders = media->cylinders ? media->cylinders : 1u;
     out_info->geometry.heads = 1u;
     out_info->geometry.sectors_per_track = 2u;
     out_info->geometry.bytes_per_sector = 512u;
@@ -390,13 +390,56 @@ static void ibmpc_hardware_test_chips_hdc_fixture_ext_task(ibmpc_hardware_chips_
     }
 }
 
-static lib_i32 ibmpc_hardware_test_chips_hdc_fixture_ext(void)
+static lib_u32 ibmpc_hardware_test_chips_hdc_prefix(void *context, lib_u8 unit, lib_u64 sector,
+    lib_u32 count, lib_u8 *data, lib_bool read)
+{
+    ibmpc_hardware_test_chips_hdc_fixture_media *media = context;
+    if (unit || sector != media->base || count != 2u) return 0u;
+    ++media->batches;
+    if (read) {
+        lib_memory_copy(data, media->sector, sizeof(media->sector));
+        return count;
+    }
+    lib_memory_copy(media->sector[0], data, 512u);
+    ++media->write_count;
+    return 1u;
+}
+
+static lib_i32 ibmpc_hardware_test_chips_hdc_crossing(lib_bool lba)
+{
+    const ibmpc_hardware_chips_hdc_config config = {.protocol = IBMPC_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO,
+        .command_ticks = 3u, .lba28_supported = LIB_TRUE, .ata_dma = LIB_TRUE};
+    ibmpc_hardware_test_chips_hdc_fixture_media media = {.present = LIB_TRUE, .base = 1u, .cylinders = 2u};
+    const ibmpc_hardware_chips_hdc_connection connection = {.context = &media, .query = ibmpc_hardware_test_chips_hdc_fixture_query,
+        .read = ibmpc_hardware_test_chips_hdc_fixture_read_record, .transfer = ibmpc_hardware_test_chips_hdc_prefix};
+    ibmpc_hardware_chips_hdc_device *hdc;
+    lib_u8 staging[1024], data[1024];
+    lib_bool serviced;
+    if (ibmpc_hardware_chips_hdc_create(&config, &connection, &hdc) != LIB_STATUS_OK) return 1;
+    media.sector[1][511] = 0x52u;
+    ibmpc_hardware_test_chips_hdc_fixture_program_chs(hdc);
+    ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_DRIVE_HEAD, lba ? 0xe0u : 0xa0u);
+    ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_NUMBER, lba ? 1u : 2u);
+    ibmpc_hardware_test_chips_hdc_fixture_write(hdc, IBMPC_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, 2u);
+    ibmpc_hardware_test_chips_hdc_fixture_command(hdc, 0xc8u);
+    lib_i32 failed = ibmpc_hardware_chips_hdc_service_ata_dma(hdc, staging, sizeof(staging),
+        ibmpc_hardware_test_chips_hdc_fixture_transfer, data, &serviced) != LIB_STATUS_OK || !serviced;
+    const ibmpc_hardware_chips_hdc_observation end = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= media.batches != 1u || media.read_count || data[1023] != 0x52u ||
+        end.sector_number != (lba ? 2u : 1u) || end.cylinder_low != (lba ? 0u : 1u) ||
+        end.sector_count || !end.irq_pending;
+    ibmpc_hardware_chips_hdc_destroy(hdc);
+    return failed;
+}
+
+static lib_i32 ibmpc_hardware_test_chips_hdc_fixture_ext(lib_bool batch)
 {
     const ibmpc_hardware_chips_hdc_config config = {.protocol = IBMPC_HARDWARE_CHIPS_HDC_PROTOCOL_ATA_PIO,
         .command_ticks = 3u, .lba28_supported = LIB_TRUE, .lba48_supported = LIB_TRUE, .ata_dma = LIB_TRUE};
     ibmpc_hardware_test_chips_hdc_fixture_media media = {.present = LIB_TRUE, .base = ((lib_u64)0x1235u << 32u) - 1u};
     const ibmpc_hardware_chips_hdc_connection connection = {.context = &media, .query = ibmpc_hardware_test_chips_hdc_fixture_query,
-        .read = ibmpc_hardware_test_chips_hdc_fixture_read_record, .write = ibmpc_hardware_test_chips_hdc_fixture_write_record};
+        .read = ibmpc_hardware_test_chips_hdc_fixture_read_record, .write = ibmpc_hardware_test_chips_hdc_fixture_write_record,
+        .transfer = batch ? ibmpc_hardware_test_chips_hdc_prefix : LIB_NULL};
     ibmpc_hardware_chips_hdc_device *hdc;
     lib_u32 high, low;
     lib_u8 staging[1024], data[1024] = {0};
@@ -420,9 +463,21 @@ static lib_i32 ibmpc_hardware_test_chips_hdc_fixture_ext(void)
         failed |= data[0] != 0xacu || data[1023] != 0xbdu;
         lib_memory_set(data, 0, sizeof(data));
     }
+    failed |= media.batches != (batch ? 2u : 0u) || media.read_count != (batch ? 0u : 2u) ||
+        ibmpc_hardware_test_chips_hdc_observe(hdc).sector_number;
     ibmpc_hardware_test_chips_hdc_fixture_ext_task(hdc, media.base + 1u, 2u);
     ibmpc_hardware_test_chips_hdc_fixture_command(hdc, 0x34u);
     failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).error != IBMPC_HARDWARE_CHIPS_HDC_ERROR_ID_NOT_FOUND || media.write_count != 2u;
+    media.forced_write_result = IBMPC_HARDWARE_CHIPS_HDC_RECORD_BAD_TRACK;
+    ibmpc_hardware_test_chips_hdc_fixture_ext_task(hdc, media.base, 2u);
+    ibmpc_hardware_test_chips_hdc_fixture_command(hdc, 0x35u);
+    failed |= ibmpc_hardware_chips_hdc_service_ata_dma(hdc, staging, sizeof(staging),
+        ibmpc_hardware_test_chips_hdc_fixture_transfer, data, &serviced) != LIB_STATUS_IO_ERROR || !serviced;
+    const ibmpc_hardware_chips_hdc_observation failure = ibmpc_hardware_test_chips_hdc_observe(hdc);
+    failed |= failure.error != 0x80u || !ibmpc_hardware_chips_hdc_irq_pending(hdc);
+    if (batch) failed |= media.batches != 3u || media.write_count != 3u ||
+        failure.sector_count != 1u || failure.sector_number != 0u;
+    else failed |= media.write_count != 2u || failure.sector_count != 2u || failure.sector_number != 0xffu;
     ibmpc_hardware_test_chips_hdc_fixture_ext_task(hdc, 0u, 0u);
     ibmpc_hardware_test_chips_hdc_fixture_command(hdc, 0x25u);
     failed |= ibmpc_hardware_test_chips_hdc_observe(hdc).sectors_remaining != 65536u;
@@ -733,7 +788,10 @@ lib_i32 main(void)
         failed |= ibmpc_hardware_test_chips_hdc_fixture_pio_interrupts(IBMPC_HARDWARE_CHIPS_HDC_PROTOCOL_IBM_WD1003_ST506, (lib_bool)write);
     }
     failed |= ibmpc_hardware_test_chips_hdc_fixture_dma();
-    failed |= ibmpc_hardware_test_chips_hdc_fixture_ext();
+    failed |= ibmpc_hardware_test_chips_hdc_crossing(LIB_FALSE);
+    failed |= ibmpc_hardware_test_chips_hdc_crossing(LIB_TRUE);
+    failed |= ibmpc_hardware_test_chips_hdc_fixture_ext(LIB_FALSE);
+    failed |= ibmpc_hardware_test_chips_hdc_fixture_ext(LIB_TRUE);
     failed |= ibmpc_hardware_test_chips_hdc_fixture_identify_capability(LIB_FALSE);
     failed |= ibmpc_hardware_test_chips_hdc_fixture_identify_capability(LIB_TRUE);
     if (failed) lib_c_fprintf(lib_c_stderr,

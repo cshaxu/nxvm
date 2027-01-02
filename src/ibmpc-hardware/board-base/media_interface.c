@@ -210,6 +210,16 @@ static lib_status ibmpc_hardware_board_base_media_get_record_binding(
     return LIB_STATUS_OK;
 }
 
+lib_u32 ibmpc_hardware_board_base_media_transfer_records(const ibmpc_hardware_board_base_media_registry *registry,
+    ibmpc_hardware_board_base_media_id id, lib_u64 sector, lib_u32 count, lib_u8 *data, lib_bool read)
+{
+    const ibmpc_hardware_board_base_media_binding *binding;
+    ibmpc_hardware_board_base_media_result result;
+    if (ibmpc_hardware_board_base_media_get_binding(registry, id, &binding, &result) != LIB_STATUS_OK ||
+        !binding->provider->transfer_records) return 0u;
+    return binding->provider->transfer_records(binding->context, sector, count, data, read);
+}
+
 lib_status ibmpc_hardware_board_base_media_read_record(const ibmpc_hardware_board_base_media_registry *registry,
     ibmpc_hardware_board_base_media_id id, lib_u64 sector, ibmpc_hardware_board_base_media_record *out_record,
     ibmpc_hardware_board_base_media_result *out_result)

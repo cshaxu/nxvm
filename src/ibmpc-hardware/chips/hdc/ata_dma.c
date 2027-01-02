@@ -4,6 +4,7 @@
 static lib_status ibmpc_hardware_chips_hdc_dma_media(ibmpc_hardware_chips_hdc_device *hdc, lib_u8 *data, lib_bool read)
 {
     const lib_size size = sizeof(hdc->data.record.data);
+    if (ibmpc_hardware_chips_hdc_dma_prefix(hdc, &data, read) != LIB_STATUS_OK) return LIB_STATUS_IO_ERROR;
     while (hdc->data.sectors_remaining) {
         if (read) {
             if (!ibmpc_hardware_chips_hdc_load_sector(hdc)) return LIB_STATUS_IO_ERROR;
@@ -13,7 +14,7 @@ static lib_status ibmpc_hardware_chips_hdc_dma_media(ibmpc_hardware_chips_hdc_de
             if (!ibmpc_hardware_chips_hdc_store_sector(hdc)) return LIB_STATUS_IO_ERROR;
         }
         data += size;
-        ibmpc_hardware_chips_hdc_complete_data_sector(hdc);
+        ibmpc_hardware_chips_hdc_complete_data_sectors(hdc, 1u);
         if (hdc->data.sectors_remaining && !ibmpc_hardware_chips_hdc_advance_sector(hdc))
             return LIB_STATUS_IO_ERROR;
     }
