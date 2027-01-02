@@ -60,7 +60,7 @@ and verifying the admitted functionality.
 6. **Match tests to source and run each case once.** Use the
    [test plan](EXECUTION.md#test-ownership-and-execution) to prove coverage, unique
    execution, elapsed time and stop conditions. Check obsolete, missing and misplaced cases,
-   negative controls and registration.
+   negative controls and registration. Apply the [test boundaries](#test-boundaries).
 7. **Execution efficiency.** Reconcile elapsed time, parallel ownership, cache
    reuse, failed attempts and repeated work. Remove preventable waste.
 8. **Architecture and code consistency and symmetry.** Compare peer
@@ -194,18 +194,43 @@ failures. Record arguments, timings, outputs and exit status and propagate
 failure through every parent. Keep permanent positive and isolated negative
 tests for selection, dependencies, candidate freshness, publication recovery,
 protected files, registration drift, result identity and Git handoff.
-Use disposable receivers and local remotes under build for destructive cases.
+Use disposable receivers and local remotes in the configured temporary
+workspace for destructive integration checks.
 
 ## Test Boundaries
 
-- Tests prove an owned behavior or declared boundary. Test setup may exercise
-  a same-module implementation when necessary, but must not create mirror
-  state, a test-only public contract, or product-visible behavior.
+Apply the [ownership rules](ARCHITECTURE.md#test-ownership-within-l0-through-l3)
+to each case, including generated code, doubles, helpers and probes.
+
+- Resolve the production owner down to the subcomponent and platform.
+  A unit linking a production target consumes its interface. A unit
+  compiling that owner's implementation directly inherits only the
+  providers permitted for that implementation. Neither arrangement
+  grants access to a provider's private state. Keep white-box access local.
+- Check resolved includes, compiled sources, objects, direct links,
+  transitive interfaces and link options against the declared contracts.
+  Link only what the case needs. A shared executable cannot pool the
+  permissions of its cases. Keep test-only dependencies private.
+- Test portable decisions through neutral interfaces. Keep SDK types,
+  native calls and platform fault injection with the platform provider.
+  Check width-sensitive layout at its owner. A caller verifies its own
+  use of the result without repeating the provider's input matrix.
+- Keep units in memory. Units and their fixtures must never write to disk,
+  even in a temporary directory. Use controlled inputs and failure injection.
+  Real file reads, writes, reopen failures and persistence belong in L3,
+  as do real windows (including hidden ones), interactive consoles and
+  audio or MIDI endpoints. Build and checker input inspection and runner
+  reports are infrastructure work. They grant no file access to unit cases.
+- Setup may check prerequisites. Keep each assertion with the owner of the
+  behavior. Fixtures must not introduce mirror state, a test-only production
+  interface or product-visible behavior. When ownership moves, move the
+  assertions, fixtures, fault cases, targets, registrations and related
+  checks together. Preserve every distinct failure and observable result.
 - Mirror source ownership in the matching test tree. Map each unit to its
   source component and subpath using the product's declared unit layout.
   Map each integration scenario to the App entry point and participating
   modules. Record source, test path, registered case and distinct behavior.
-  Test a contract at its owner. Integration checks cover interactions.
+  Integration checks cover interactions.
 - Repository components and Apps under src/ use matching roots under
   test/. Mirror `src/app-<machine>/` in `test/app-<machine>/`.
   Keep owner-managed ROM, disk, firmware and media scenarios in the

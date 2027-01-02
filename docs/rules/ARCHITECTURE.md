@@ -57,7 +57,13 @@ and count each obligation once. Apply these rules across repositories.
 
 1. Lib owns reusable checker mechanisms. Integrators invoke the public
    package checks directly with declared inputs, including in joint runs.
-2. Each owner declares only its specific dependencies and constraints.
+2. Each production owner declares its permitted direct providers once,
+   including any platform or ABI differences. Keep declarations independent
+   of the actual edges they constrain. Derive unit permissions from the
+   exact production owner. Declare fixtures and test support separately.
+   The package supplies these facts to the same inward checker in standalone
+   and joint builds. Outer layers select packages and add only their own
+   assembly contracts. Never teach a lower checker its consumers' names.
 3. Inspect real production, test and build inputs.
 4. Do not duplicate portable checks in consumers or repository scanners.
 5. Exercise artificial checker violations when changing the checker,
