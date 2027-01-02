@@ -85,3 +85,78 @@ the differencing layer does not measure cold parent reads.
 Reject failed checksums and unsupported endpoints per metric.
 Keep timer deltas against GetTickCount. Measure the device probe
 outside Windows and never attribute its rates to all Windows drivers.
+
+### A. Lifecycle
+
+S2 admission 63186d839c. Seconds to taskbar / Start / shutdown.
+RunOS reuses T46. VBox uses the WHP NEM worker. QEMU uses WHPX.
+Cross-machine device discovery and different video drivers preclude
+ranking the first boot as a settled boot. The two daily machines
+are outside this ledger.
+
+| x86 | RunOS | VBox no media | QEMU IDE no media |
+| --- | --- | --- | --- |
+| 2000 | 17.164 / 17.695 / 0.469 | 63.921 / invalid / 1.334 | boot logo |
+| XP | 6.887 / 7.367 / 4.365 | 36.192 / 37.001 / 25.997 | 96.670 / 97.353 / 36.519 |
+| Vista | 19.804 / 20.398 / 5.876 | 86.555 / 87.458 / 33.446 | see compatibility |
+| 7 | 15.727 / 16.372 / 3.675 | 67.134 / 68.311 / 7.791 | repair |
+
+Keep the short 2000 exit flagged. VBox 2000 showed welcome at
+67.492, not Start. Next boot with media reached Start at 67.948.
+XP PCnet replaced the unreachable VBox Intel endpoint. Second boot
+with media reached Start at 41.437 and closed in 7.162. DHCP activity
+after the first button complicates attributing the first shutdown.
+VBox 7 with media reached Start at 71.106 and closed in 6.384.
+QEMU XP second boot showed a hardware wizard. Fresh child with media
+reached Start at 104.808. These are separate compatibility observations.
+
+### B through D. Guest screening
+
+One sample per row. Integer in million iterations/s, first write
+in MiB/s, random in ms, write/read/DVD and TCP in MiB/s, UDP median
+in ms. Idle is a percentage of one logical processor from bar plus
+20 to plus 80 s with no synthetic input. Background activity remains.
+
+| Platform | OS | Integer | First write | Random | Write | Read | DVD | UDP | TCP | Idle |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| RunOS | 2000 | 379.55 | 2975 | 37.76 | 92.01 | 335.36 | 21.97 | 9.65 | 35.10 | 5.39 |
+| RunOS | XP | 338.39 | 1037 | 48.57 | 72.52 | 205.14 | 11.01 | 9.53 | 2.30 | 8.18 |
+| RunOS | Vista | 316.65 | 1953 | 37.68 | 51.14 | 266.85 | 593.61 | 1.68 | 42.84 | 34.95 |
+| RunOS | 7 | 301.46 | 1710 | 35.56 | 77.27 | 254.29 | 603.30 | 4.86 | 37.40 | 4.97 |
+| VBox | 2000 | 273.87 | 2067 | 52.97 | 42.09 | 40.74 | 20.08 | 1.74 | 7.53 | 63.0 |
+| VBox | XP | 287.66 | 236 | 57.07 | 37.42 | 44.39 | 26.13 | 4.43 | 2.56 | 47.8 |
+| VBox | Vista | 176.60 | 377 | 59.75 | 119.49 | 479.53 | missing | 0.52 | 23.79 | 96.1 |
+| VBox | 7 | 212.09 | 246 | 71.50 | 164.83 | 394.66 | 73.12 | 0.73 | 23.20 | 21.0 |
+| QEMU | XP | 352.92 | 2395 | 42.66 | 1.61 | 1.62 | 1.87 | offline | offline | 87.36 |
+
+RunOS 2000 idle from first attempt, covered display prevented result
+capture. Discard the contaminated capture attempt. Return the verified
+result after measurement on the private endpoint. Vista RunOS successive
+10 s CPU percentages were 10.5, 19.2, 60.5, 72.6, 32.9 and 12.5.
+VBox peak worker MiB 2405, 2405, 2410 and 2434. NEM port exits
+550338, 390194, 651784 and 77679 over whole runs of different duration.
+No per-test inference from whole-process counters.
+
+All reported integer and random checks passed. The QEMU XP timer
+measured 58.181 s against 47.538 s tick time. Keep this discrepancy
+visible. Other rows agreed within 6 ms. The XP Intel endpoints
+returned 10065 on both reference platforms. VBox Vista reported
+error 2 opening the test file despite a registered optical LUN.
+Different storage adapters and differencing implementations matter.
+The 2000 and XP RunOS PCscsi path and NT6 LSI path do not measure
+the same command and interrupt workload.
+
+### S2 screening
+
+QEMU 2000 stayed on its animated boot screen with 12212 reads,
+6252544 bytes. XP ran. Vista stopped at 0x7B on IDE. Windows 7
+reset into recovery on IDE. LSI SAS 1068 produced 0x7B with status
+C0000034 on both NT6 systems. Do not equate it with VBox LsiLogic.
+No repair, driver policy change or TCG substitution. QMP cleanup
+of failed children is not a normal shutdown measurement.
+
+XP follow-up repeated the UDP and optical deficits at 8.941 ms
+and 11.647 MiB/s. A temporary active-slice wake probe reduced UDP
+to 0.511 ms. S3 must qualify the actual build. Keep TCP receive
+exhaustion, storage, PIO, display and compatibility separate.
+No repository product edits in S1 or S2.
