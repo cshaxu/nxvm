@@ -29,8 +29,6 @@ static lib_base_sync_event *lib_audio_pcm_test_native_wait_entered;
 static lib_base_sync_event *lib_audio_pcm_test_native_wait_release;
 static lib_base_sync_event *lib_audio_pcm_test_clear_entered, *lib_audio_pcm_test_clear_release;
 static lib_bool lib_audio_pcm_test_interrupt_prefix;
-static lib_status lib_audio_pcm_test_signal_status = LIB_STATUS_OK;
-static lib_base_sync_event *lib_audio_pcm_test_failed_signal;
 static lib_bool lib_audio_pcm_test_release_native_on_control_wait;
 static lib_i16 lib_audio_pcm_test_delivered_prefix[6];
 static lib_u32 lib_audio_pcm_test_delivered_count;
@@ -51,36 +49,7 @@ static lib_status lib_audio_pcm_test_notify(void *context)
 }
 
 static lib_base_sync_wait_result lib_audio_pcm_test_wait_any(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index)
-{
-    if (events[0] != lib_audio_pcm_test_worker_wake && lib_audio_pcm_test_clear_entered) {
-        lib_test_assert(lib_base_sync_event_wait(lib_audio_pcm_test_clear_entered, 1000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
-        return LIB_BASE_SYNC_WAIT_FAULT;
-    }
-    if (lib_audio_pcm_test_release_native_on_control_wait && events[0] == lib_audio_pcm_test_failed_signal)
-        lib_test_assert(lib_base_sync_event_signal(lib_audio_pcm_test_native_wait_release) == LIB_STATUS_OK);
-    if (lib_audio_pcm_test_idle_wait_entered != LIB_NULL && task != LIB_NULL &&
-        events[0] == lib_audio_pcm_test_worker_wake) {
-        ++lib_audio_pcm_test_idle_wait_calls;
-        lib_test_assert(lib_base_sync_event_signal(lib_audio_pcm_test_idle_wait_entered) == LIB_STATUS_OK);
-        if (lib_base_sync_wait_any(events, count, task, timeout, out_event_index) ==
-            LIB_BASE_SYNC_WAIT_SIGNALED) return LIB_BASE_SYNC_WAIT_FAULT;
-        return LIB_BASE_SYNC_WAIT_CANCELLED;
-    }
-    return lib_base_sync_wait_any(events, count, task, timeout, out_event_index);
-}
-
-static lib_status lib_audio_pcm_test_event_signal(lib_base_sync_event *event)
-{
-    lib_status status = lib_audio_pcm_test_signal_status;
-
-    if (event == lib_audio_pcm_test_failed_signal) return LIB_STATUS_IO_ERROR;
-    if (status != LIB_STATUS_OK) {
-        lib_audio_pcm_test_signal_status = LIB_STATUS_OK;
-        return status;
-    }
-    return lib_base_sync_event_signal(event);
-}
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index);
 
 lib_status lib_audio_pcm_platform_stream_create(const lib_audio_pcm_stream_options *options,
     lib_audio_pcm_stream_platform **out_platform)
@@ -208,29 +177,8 @@ lib_status lib_audio_pcm_platform_stream_destroy(lib_audio_pcm_stream_platform *
     return lib_audio_pcm_test_destroy_status;
 }
 
-static lib_status lib_audio_pcm_test_task_create(lib_base_sync_task_entry entry,
-    void *context, lib_base_sync_task **out_task);
-
-static lib_status lib_audio_pcm_test_task_destroy(lib_base_sync_task *task)
-{
-    return lib_fixtures_test_lifetime_fault ? LIB_STATUS_IO_ERROR : lib_base_sync_task_destroy(task);
-}
-
-static lib_status lib_audio_pcm_test_reap_status;
-
-static lib_status lib_audio_pcm_test_task_reap(lib_base_sync_task *task, lib_bool wait)
-{
-    lib_test_assert(wait && lib_base_sync_task_cancelled(task));
-    if (lib_audio_pcm_test_reap_status == LIB_STATUS_INTERNAL_ERROR) return LIB_STATUS_INTERNAL_ERROR;
-    lib_test_assert(lib_base_sync_task_reap(task, wait) == LIB_STATUS_OK);
-    return lib_audio_pcm_test_reap_status;
-}
-
-#define lib_base_sync_task_reap lib_audio_pcm_test_task_reap
-#define lib_base_sync_task_destroy lib_audio_pcm_test_task_destroy
-#define lib_base_sync_task_create lib_audio_pcm_test_task_create
-#define lib_base_sync_wait_any lib_audio_pcm_test_wait_any
-#define lib_base_sync_event_signal lib_audio_pcm_test_event_signal
+#include "../../base/sync_probe_interface.h"
+#undef lib_base_sync_mutex_lock
 #include "lib/audio/pcm/stream.c"
 #undef lib_base_sync_event_signal
 #undef lib_base_sync_wait_any
@@ -238,11 +186,29 @@ static lib_status lib_audio_pcm_test_task_reap(lib_base_sync_task *task, lib_boo
 #undef lib_base_sync_task_destroy
 #undef lib_base_sync_task_reap
 
-static lib_status lib_audio_pcm_test_task_create(lib_base_sync_task_entry entry,
-    void *context, lib_base_sync_task **out_task)
+static lib_base_sync_wait_result lib_audio_pcm_test_wait_any(lib_base_sync_event *const *events,
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index)
+{
+    if (events[0] != lib_audio_pcm_test_worker_wake && lib_audio_pcm_test_clear_entered) {
+        lib_test_assert(lib_base_sync_event_wait(lib_audio_pcm_test_clear_entered, 1000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
+        return LIB_BASE_SYNC_WAIT_FAULT;
+    }
+    if (lib_audio_pcm_test_release_native_on_control_wait && events[0] == lib_base_test_sync.reject_signal)
+        lib_test_assert(lib_base_sync_event_signal(lib_audio_pcm_test_native_wait_release) == LIB_STATUS_OK);
+    if (lib_audio_pcm_test_idle_wait_entered != LIB_NULL && task != LIB_NULL &&
+        events[0] == lib_audio_pcm_test_worker_wake) {
+        ++lib_audio_pcm_test_idle_wait_calls;
+        lib_test_assert(lib_base_sync_event_signal(lib_audio_pcm_test_idle_wait_entered) == LIB_STATUS_OK);
+        if (lib_base_sync_wait_any(events, count, task, timeout, out_event_index) ==
+            LIB_BASE_SYNC_WAIT_SIGNALED) return LIB_BASE_SYNC_WAIT_FAULT;
+        return LIB_BASE_SYNC_WAIT_CANCELLED;
+    }
+    return lib_base_sync_wait_any(events, count, task, timeout, out_event_index);
+}
+
+static void lib_audio_pcm_test_watch_start(void *context)
 {
     lib_audio_pcm_test_worker_wake = ((lib_audio_pcm_stream *)context)->wake;
-    return lib_base_sync_task_create(entry, context, out_task);
 }
 
 static void lib_audio_pcm_test_check_ring_wrap(void)
@@ -285,20 +251,20 @@ static void lib_audio_pcm_test_control_completion_failure(void)
     for (operation = 0u; operation < 2u; ++operation) {
         lib_u32 queued, writable;
         lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
-        lib_audio_pcm_test_failed_signal = stream->control_done;
+        lib_base_test_sync.reject_signal = stream->control_done;
         lib_test_assert((operation == 0u ? lib_audio_pcm_stream_clear(stream) :
             lib_audio_pcm_stream_set_gain(stream, gains, 2u)) == LIB_STATUS_IO_ERROR);
         lib_test_assert(lib_base_sync_task_cancelled(stream->worker));
         lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_IO_ERROR);
         lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
-        lib_audio_pcm_test_failed_signal = LIB_NULL;
+        lib_base_test_sync.reject_signal = LIB_NULL;
     }
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
-    lib_audio_pcm_test_failed_signal = stream->wake;
+    lib_base_test_sync.reject_signal = stream->wake;
     lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_IO_ERROR);
     lib_test_assert(lib_base_sync_task_cancelled(stream->worker));
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
-    lib_audio_pcm_test_failed_signal = LIB_NULL;
+    lib_base_test_sync.reject_signal = LIB_NULL;
     {
         const lib_i16 samples[2] = {1, -1};
         lib_u32 accepted;
@@ -307,23 +273,23 @@ static void lib_audio_pcm_test_control_completion_failure(void)
         lib_test_assert(lib_audio_pcm_stream_enqueue(stream, samples, 1u, &accepted) == LIB_STATUS_OK);
         lib_test_assert(accepted == 1u);
         lib_test_assert(lib_base_sync_event_wait(lib_audio_pcm_test_native_wait_entered, 1000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
-        lib_audio_pcm_test_failed_signal = stream->control_done;
+        lib_base_test_sync.reject_signal = stream->control_done;
         lib_audio_pcm_test_release_native_on_control_wait = LIB_TRUE;
         lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_IO_ERROR);
         lib_test_assert(lib_base_sync_task_join(stream->worker) == LIB_STATUS_OK);
         lib_test_assert(stream->progress.submitted_frames == 1u && stream->progress.accepted_frames == 1u);
         lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
-        lib_audio_pcm_test_failed_signal = LIB_NULL;
+        lib_base_test_sync.reject_signal = LIB_NULL;
         lib_audio_pcm_test_release_native_on_control_wait = LIB_FALSE;
         lib_audio_pcm_test_destroy_native_wait();
     }
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
-    lib_audio_pcm_test_failed_signal = stream->space;
+    lib_base_test_sync.reject_signal = stream->space;
     lib_test_assert(lib_audio_pcm_stream_cancel_wait(stream) == LIB_STATUS_IO_ERROR);
     lib_test_assert(lib_base_sync_task_cancelled(stream->worker));
     lib_test_assert(lib_audio_pcm_stream_clear(stream) == LIB_STATUS_IO_ERROR);
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
-    lib_audio_pcm_test_failed_signal = LIB_NULL;
+    lib_base_test_sync.reject_signal = LIB_NULL;
 }
 
 static void lib_audio_pcm_test_unconfirmed_pause(void)
@@ -461,7 +427,7 @@ static void lib_audio_pcm_test_check_failure(void)
     /* Queue ownership transfers before wake-up. A failed wake makes that
      * accepted prefix terminal without inviting the producer to resend it. */
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
-    lib_audio_pcm_test_signal_status = LIB_STATUS_IO_ERROR;
+    lib_base_test_sync.signal_failure = LIB_STATUS_IO_ERROR;
     lib_test_assert(lib_audio_pcm_stream_enqueue(stream, lib_audio_pcm_test_samples, 3u, &accepted) ==
         LIB_STATUS_IO_ERROR && accepted == 3u);
     lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) ==
@@ -509,15 +475,16 @@ static void lib_audio_pcm_test_check_retirement(void)
     /* A failed join retains the worker. A failed handle close consumes it. */
     lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
     /* A cancelled idle worker needs no normal queue notification. */
-    lib_audio_pcm_test_signal_status = LIB_STATUS_IO_ERROR;
-    lib_audio_pcm_test_reap_status = LIB_STATUS_INTERNAL_ERROR;
+    lib_base_test_sync.signal_failure = LIB_STATUS_IO_ERROR;
+    lib_base_test_sync.fail_join = LIB_TRUE;
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_IO_ERROR);
     lib_test_assert(stream && stream->worker && stream->platform == &lib_audio_pcm_test_fake_platform);
-    lib_audio_pcm_test_reap_status = LIB_STATUS_IO_ERROR;
+    lib_base_test_sync.fail_join = LIB_FALSE;
+    lib_base_test_sync.fail_close = LIB_TRUE;
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK && !stream);
-    lib_test_assert(lib_audio_pcm_test_signal_status == LIB_STATUS_IO_ERROR);
-    lib_audio_pcm_test_signal_status = LIB_STATUS_OK;
-    lib_audio_pcm_test_reap_status = LIB_STATUS_OK;
+    lib_test_assert(lib_base_test_sync.signal_failure == LIB_STATUS_IO_ERROR);
+    lib_base_test_sync.signal_failure = LIB_STATUS_OK;
+    lib_base_test_sync.fail_close = LIB_FALSE;
     /* Destroy must interrupt a worker waiting for the native backend before
      * releasing that backend; it may not submit the retained batch afterwards. */
     lib_audio_pcm_test_enqueue_status = LIB_STATUS_OK;
@@ -618,9 +585,9 @@ static void lib_audio_pcm_test_check_formats(void)
         lib_test_assert(lib_audio_pcm_stream_set_active(stream, LIB_FALSE) == LIB_STATUS_OK);
         lib_test_assert(lib_audio_pcm_stream_flush(stream) == LIB_STATUS_INVALID_STATE);
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_OK);
-        lib_audio_pcm_test_failed_signal = stream->wake;
+        lib_base_test_sync.reject_signal = stream->wake;
         lib_test_assert(lib_audio_pcm_stream_set_gain(stream, gains, 2u) == LIB_STATUS_IO_ERROR);
-        lib_audio_pcm_test_failed_signal = LIB_NULL;
+        lib_base_test_sync.reject_signal = LIB_NULL;
         lib_test_assert(lib_audio_pcm_stream_query(stream, &queued, &writable) == LIB_STATUS_IO_ERROR);
     }
     lib_test_assert(lib_audio_pcm_stream_destroy(&stream) == LIB_STATUS_OK);
@@ -634,7 +601,7 @@ static void lib_audio_pcm_test_check_formats(void)
         lib_test_assert(lib_audio_pcm_test_detach_calls == before_detach);
         lib_audio_pcm_test_attach_status = LIB_STATUS_OK;
         lib_audio_pcm_test_destroy_status = LIB_STATUS_OK;
-        lib_audio_pcm_test_signal_status = LIB_STATUS_IO_ERROR;
+        lib_base_test_sync.signal_failure = LIB_STATUS_IO_ERROR;
         lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_IO_ERROR);
         lib_test_assert(stream == LIB_NULL && lib_audio_pcm_test_detach_calls == before_detach + 1u);
         lib_test_assert(lib_audio_pcm_stream_create(&options, &stream) == LIB_STATUS_OK);
@@ -734,11 +701,15 @@ static void lib_audio_pcm_test_check_progress(void)
 
 int main(int argc, char **argv)
 {
+    lib_base_test_sync.schedule = lib_audio_pcm_test_wait_any;
+    lib_base_test_sync.on_start = lib_audio_pcm_test_watch_start;
+    lib_base_test_sync.require_cancel = LIB_TRUE;
     lib_audio_pcm_stream_options options = { 48000u, 2u };
     lib_audio_pcm_stream *stream = LIB_NULL;
     (void)argv;
     if (argc > 1) {
         lib_fixtures_test_lifetime_fault = 1u;
+        lib_base_test_sync.fail_join = LIB_TRUE;
         lib_audio_pcm_test_attach_status = LIB_STATUS_IO_ERROR;
         lib_test_assert(lib_test_at_exit(lib_fixtures_test_unexpected_cleanup) == 0);
         (void)lib_audio_pcm_stream_create(&options, &stream);

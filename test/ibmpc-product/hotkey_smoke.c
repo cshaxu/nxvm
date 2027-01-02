@@ -1,19 +1,8 @@
 #include "ibmpc-product/hotkey_interface.h"
 
-static kvm_types_input_event ibmpc_product_test_events[6];
-static lib_size ibmpc_product_test_attempts, ibmpc_product_test_event_count;
-static lib_size ibmpc_product_test_event_limit = 6u;
-static lib_status ibmpc_product_test_rejection = LIB_STATUS_LIMIT_EXCEEDED;
+#include "../emulator/machine/input_probe_interface.h"
 
-lib_status emulator_machine_enqueue_input(emulator_machine *machine,
-    const kvm_types_input_event *event)
-{
-    (void)machine;
-    ++ibmpc_product_test_attempts;
-    if (ibmpc_product_test_event_count >= ibmpc_product_test_event_limit) return ibmpc_product_test_rejection;
-    ibmpc_product_test_events[ibmpc_product_test_event_count++] = *event;
-    return LIB_STATUS_OK;
-}
+static emulator_machine *ibmpc_product_test_machine;
 
 typedef struct {
     lib_key key;
@@ -26,21 +15,21 @@ static lib_bool ibmpc_product_test_chord(const char *identifier, const ibmpc_pro
     lib_size limit, lib_status status, lib_size expected_attempts)
 {
     emulator_session_command_result result = {0};
-    ibmpc_product_test_attempts = ibmpc_product_test_event_count = 0u;
-    ibmpc_product_test_event_limit = limit;
-    ibmpc_product_test_rejection = status;
-    lib_bool handled = ibmpc_product_hotkey_handle((emulator_machine *)&ibmpc_product_test_events,
+    emulator_machine_test_admit(ibmpc_product_test_machine, limit, status);
+    lib_bool handled = ibmpc_product_hotkey_handle(ibmpc_product_test_machine,
         EMULATOR_SESSION_MACHINE_RUNNING, (const lib_u8 *)identifier, &result);
     if (handled != (status != LIB_STATUS_LIMIT_EXCEEDED) ||
-        ibmpc_product_test_attempts != expected_attempts || ibmpc_product_test_event_count != limit) return LIB_FALSE;
+        emulator_machine_test_attempts() != expected_attempts) return LIB_FALSE;
+    kvm_types_input_event input;
     for (lib_size i = 0; i < limit; ++i) {
-        const kvm_types_input_event *event = &ibmpc_product_test_events[i];
+        const kvm_types_input_event *event = &input;
+        if (!emulator_machine_test_take(ibmpc_product_test_machine, &input)) return LIB_FALSE;
         if (event->origin.source != KVM_TYPES_INPUT_SYNTHETIC || event->origin.identity ||
             event->type != KVM_TYPES_EVENT_KEY || event->data.key.key != keys[i].key ||
             event->data.key.scan_code != keys[i].scan || event->data.key.flags != keys[i].flags ||
             event->data.key.pressed != keys[i].pressed) return LIB_FALSE;
     }
-    return LIB_TRUE;
+    return !emulator_machine_test_take(ibmpc_product_test_machine, &input);
 }
 
 lib_i32 main(void)
@@ -63,6 +52,7 @@ lib_i32 main(void)
         { "send-ctrl-alt-del", cad }, { "send-alt-tab", tab }
     };
     emulator_session_command_result result;
+    ibmpc_product_test_machine = emulator_machine_test_stopped((emulator_machine_driver){0});
     for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
         const char *id = cases[i].identifier;
         const ibmpc_product_test_expected_key *keys = cases[i].sequence;
@@ -72,11 +62,11 @@ lib_i32 main(void)
             if (!ibmpc_product_test_chord(id, keys, limit, LIB_STATUS_INVALID_STATE, 6u)) return 6;
         }
     }
-    ibmpc_product_test_attempts = 0u;
-    if (!ibmpc_product_hotkey_handle(LIB_NULL, EMULATOR_SESSION_MACHINE_RUNNING,
+    emulator_machine_test_admit(ibmpc_product_test_machine, 6u, LIB_STATUS_OK);
+    if (!ibmpc_product_hotkey_handle(ibmpc_product_test_machine, EMULATOR_SESSION_MACHINE_RUNNING,
             (const lib_u8 *)"release-window-mouse", &result) ||
-        result.request != EMULATOR_SESSION_REQUEST_NONE || ibmpc_product_test_attempts != 0u) return 5;
-    if (!ibmpc_product_hotkey_handle(LIB_NULL, EMULATOR_SESSION_MACHINE_PAUSED,
-            (const lib_u8 *)"send-alt-tab", &result) || ibmpc_product_test_attempts != 0u) return 7;
-    return 0;
+        result.request != EMULATOR_SESSION_REQUEST_NONE || emulator_machine_test_attempts() != 0u) return 5;
+    if (!ibmpc_product_hotkey_handle(ibmpc_product_test_machine, EMULATOR_SESSION_MACHINE_PAUSED,
+            (const lib_u8 *)"send-alt-tab", &result) || emulator_machine_test_attempts() != 0u) return 7;
+    return emulator_machine_destroy(ibmpc_product_test_machine) != LIB_STATUS_OK;
 }

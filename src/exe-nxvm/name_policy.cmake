@@ -1,0 +1,8 @@
+set(exe-nxvm_target_pattern "exe-nxvm(-(config|storage|product|build-stamp|imports|services))?|candidate-host")
+set(exe-nxvm_provider_main.c exe-nxvm)
+set(exe-nxvm_provider_services.def exe-nxvm)
+set(exe-nxvm_provider_config.c exe-nxvm-config)
+set(exe-nxvm_provider_storage.c exe-nxvm-storage)
+set(exe-nxvm_provider_product.c exe-nxvm-product)
+set(exe-nxvm_objects exe-nxvm-config exe-nxvm-product)
+set(exe-nxvm_test_drivers config.c presentation.c)

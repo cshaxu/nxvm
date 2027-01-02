@@ -3,33 +3,10 @@
 #include "kvm/base/frame_exchange_interface.h"
 #include "lib/base/sync_interface.h"
 
-static lib_u32 kvm_base_test_allocation, kvm_base_test_fail_at, kvm_base_test_live_allocations;
-static lib_bool kvm_base_test_fail_mutex;
-static lib_status kvm_base_test_create_mutex(lib_base_sync_mutex **out_mutex)
-{
-    if (!kvm_base_test_fail_mutex) return lib_base_sync_mutex_create(out_mutex);
-    *out_mutex = LIB_NULL;
-    return LIB_STATUS_IO_ERROR;
-}
-static void *kvm_base_test_allocate_frame(lib_size count, lib_size size)
-{
-    if (++kvm_base_test_allocation == kvm_base_test_fail_at) return LIB_NULL;
-    void *memory = lib_allocate_zero(count, size);
-    if (memory != LIB_NULL) ++kvm_base_test_live_allocations;
-    return memory;
-}
-static void kvm_base_test_release_frame(void *memory)
-{
-    if (memory != LIB_NULL) { lib_test_assert(kvm_base_test_live_allocations > 0u); --kvm_base_test_live_allocations; }
-    lib_release(memory);
-}
-#define lib_allocate_zero kvm_base_test_allocate_frame
-#define lib_release kvm_base_test_release_frame
-#define lib_base_sync_mutex_create kvm_base_test_create_mutex
+#include "../../lib/types/allocation_interface.h"
+#include "../../lib/base/sync_probe_interface.h"
 #include "kvm/base/frame_exchange.c"
 #undef lib_base_sync_mutex_create
-#undef lib_allocate_zero
-#undef lib_release
 
 typedef struct kvm_base_test_frame { lib_u32 serial, complement; } kvm_base_test_frame;
 
@@ -81,7 +58,7 @@ static void kvm_base_test_exercise(void)
     lib_u32 count = 0u;
     lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_base_test_frame), LIB_NULL,
         &exchange) == LIB_STATUS_OK);
-    lib_u32 initial_allocations = kvm_base_test_allocation;
+    lib_size initial_allocations = lib_types_test_memory.attempts;
     lib_test_assert(kvm_base_frame_exchange_take(exchange, LIB_NULL) == LIB_NULL);
     lib_test_assert(!kvm_base_frame_exchange_observe_latest(exchange, kvm_base_test_check_latest, LIB_NULL));
     kvm_base_test_publish(exchange, 1u);
@@ -148,7 +125,7 @@ static void kvm_base_test_exercise(void)
     kvm_base_test_check(kvm_base_frame_exchange_take(exchange, LIB_NULL), 10003u);
     kvm_base_frame_exchange_finish(exchange, LIB_TRUE);
     kvm_base_frame_exchange_detach(exchange);
-    lib_test_assert(kvm_base_test_allocation == initial_allocations);
+    lib_test_assert(lib_types_test_memory.attempts == initial_allocations);
     kvm_base_frame_exchange_destroy(exchange);
 }
 
@@ -174,7 +151,7 @@ static void kvm_base_test_concurrent_exchange(void)
     const kvm_base_test_frame *displayed, *processing;
     lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_base_test_frame), LIB_NULL,
         &test.exchange) == LIB_STATUS_OK);
-    lib_u32 initial_allocations = kvm_base_test_allocation;
+    lib_size initial_allocations = lib_types_test_memory.attempts;
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.held) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.produced) == LIB_STATUS_OK);
     kvm_base_test_publish(test.exchange, 1u);
@@ -199,7 +176,7 @@ static void kvm_base_test_concurrent_exchange(void)
     kvm_base_frame_exchange_finish(test.exchange, LIB_TRUE);
     lib_base_sync_event_destroy(test.held);
     lib_base_sync_event_destroy(test.produced);
-    lib_test_assert(kvm_base_test_allocation == initial_allocations);
+    lib_test_assert(lib_types_test_memory.attempts == initial_allocations);
     kvm_base_frame_exchange_destroy(test.exchange);
 }
 
@@ -227,7 +204,7 @@ static void kvm_base_test_concurrent_turnover(void)
     lib_bool previous_failed = LIB_FALSE;
     lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_base_test_frame), LIB_NULL,
         &test.exchange) == LIB_STATUS_OK);
-    lib_u32 initial_allocations = kvm_base_test_allocation;
+    lib_size initial_allocations = lib_types_test_memory.attempts;
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.held) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.produced) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_task_create(kvm_base_test_produce_turnover, &test, &producer) == LIB_STATUS_OK);
@@ -273,7 +250,7 @@ static void kvm_base_test_concurrent_turnover(void)
     kvm_base_frame_exchange_finish(test.exchange, LIB_TRUE);
     lib_base_sync_event_destroy(test.held);
     lib_base_sync_event_destroy(test.produced);
-    lib_test_assert(kvm_base_test_allocation == initial_allocations);
+    lib_test_assert(lib_types_test_memory.attempts == initial_allocations);
     kvm_base_frame_exchange_destroy(test.exchange);
 }
 
@@ -341,31 +318,32 @@ int main(void)
     lib_test_assert(kvm_base_frame_exchange_create(0u, LIB_NULL, &exchange) ==
         LIB_STATUS_INVALID_ARGUMENT && exchange == LIB_NULL);
     kvm_base_frame_exchange_destroy(LIB_NULL);
-    for (kvm_base_test_fail_at = 1u; kvm_base_test_fail_at <= 5u; ++kvm_base_test_fail_at) {
-        kvm_base_test_allocation = 0u;
+    for (lib_types_test_memory.fail_at = 1u; lib_types_test_memory.fail_at <= 5u; ++lib_types_test_memory.fail_at) {
+        lib_types_test_memory.attempts = 0u;
         lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_base_test_frame), LIB_NULL, &exchange) ==
             LIB_STATUS_NO_MEMORY);
-        lib_test_assert(exchange == LIB_NULL && kvm_base_test_live_allocations == 0u);
+        lib_test_assert(exchange == LIB_NULL && lib_types_test_live() == 0u);
     }
-    for (kvm_base_test_fail_at = 1u; kvm_base_test_fail_at <= 12u; ++kvm_base_test_fail_at) {
+    for (lib_types_test_memory.fail_at = 1u; lib_types_test_memory.fail_at <= 12u; ++lib_types_test_memory.fail_at) {
         kvm_base_frame_exchange *secondary;
-        kvm_base_test_allocation = 0u;
+        lib_types_test_memory.attempts = 0u;
         lib_test_assert(kvm_base_frame_exchange_create_pair(sizeof(kvm_base_test_frame), LIB_NULL,
             sizeof(lib_u32), LIB_NULL, &exchange, &secondary) == LIB_STATUS_NO_MEMORY);
-        lib_test_assert(!exchange && !secondary && !kvm_base_test_live_allocations);
+        lib_test_assert(!exchange && !secondary && !lib_types_test_live());
     }
-    kvm_base_test_fail_at = 0u;
-    kvm_base_test_fail_mutex = LIB_TRUE;
+    lib_types_test_memory.fail_at = 0u;
+    lib_base_test_sync.mutex_failure = LIB_STATUS_IO_ERROR;
+    lib_base_test_sync.fail_mutex_at = lib_base_test_sync.mutex_ordinal + 1;
     exchange = (kvm_base_frame_exchange *)1;
     lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_base_test_frame), LIB_NULL, &exchange) ==
         LIB_STATUS_IO_ERROR);
-    lib_test_assert(exchange == LIB_NULL && kvm_base_test_live_allocations == 0u);
-    kvm_base_test_fail_mutex = LIB_FALSE;
+    lib_test_assert(exchange == LIB_NULL && lib_types_test_live() == 0u);
+    lib_base_test_sync.fail_mutex_at = 0;
     kvm_base_test_exercise();
     kvm_base_test_stalled_pair(LIB_FALSE);
     kvm_base_test_stalled_pair(LIB_TRUE);
     kvm_base_test_concurrent_exchange();
     kvm_base_test_concurrent_turnover();
-    lib_test_assert(kvm_base_test_live_allocations == 0u);
+    lib_test_assert(lib_types_test_live() == 0u);
     return 0;
 }

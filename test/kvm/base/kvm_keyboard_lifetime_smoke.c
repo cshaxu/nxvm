@@ -2,12 +2,8 @@
 #include "lib/types/test_interface.h"
 #include "kvm/base/hotkey_interface.h"
 
-static lib_bool kvm_base_test_allocation_failure;
-static void *kvm_base_test_reallocate(void *memory, lib_size size)
-{ return kvm_base_test_allocation_failure ? LIB_NULL : lib_reallocate(memory, size); }
-#define lib_reallocate kvm_base_test_reallocate
+#include "../../lib/types/allocation_interface.h"
 #include "kvm/base/hotkey.c"
-#undef lib_reallocate
 
 #include "kvm/base/input_interface.h"
 
@@ -85,9 +81,9 @@ static void kvm_base_test_failure_paths(void)
     lib_test_assert(kvm_base_hotkey_registry_register(&registry,
         &(kvm_base_hotkey_registration){ 'P', 3, "action", LIB_FALSE }) == LIB_STATUS_OK);
     kvm_base_hotkey_matcher_initialize(&matcher, &registry);
-    kvm_base_test_allocation_failure = LIB_TRUE;
+    lib_types_test_memory.fail = LIB_TRUE;
     lib_test_assert(!kvm_base_test_submit(&matcher, &c, 'A', 0x1e, 0, 0, 1));
-    kvm_base_test_allocation_failure = LIB_FALSE;
+    lib_types_test_memory.fail = LIB_FALSE;
     lib_test_assert(!kvm_base_test_submit(&matcher, &c, 'A', 0x1e, 0, 0, 1));
     lib_test_assert(c.count == 0);
     kvm_base_hotkey_matcher_discard(&matcher);

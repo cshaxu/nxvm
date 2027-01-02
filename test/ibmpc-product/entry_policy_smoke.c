@@ -1,6 +1,7 @@
 #include "lib/types/text_interface.h"
 #include "ibmpc-product/entry_interface.h"
 #include "command_fixture.h"
+#include "../emulator/machine/input_probe_interface.h"
 
 static lib_u32 ibmpc_product_test_hotkey_submissions;
 
@@ -26,7 +27,8 @@ static lib_bool ibmpc_product_test_check_hotkey_order(const char *text)
     return LIB_TRUE;
 }
 
-static lib_i32 ibmpc_product_test_check_optional_extensions(const ibmpc_product_extensions *extensions)
+static lib_i32 ibmpc_product_test_check_optional_extensions(emulator_machine *machine,
+    const ibmpc_product_extensions *extensions)
 {
     ibmpc_product_context unsupported = {0};
     emulator_session_command_provider provider = {0};
@@ -34,17 +36,16 @@ static lib_i32 ibmpc_product_test_check_optional_extensions(const ibmpc_product_
     ibmpc_product_extensions conflicting = *extensions;
 
     conflicting.hotkey.submit_hotkey = LIB_NULL;
-    if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
+    if (ibmpc_product_initialize(&unsupported, machine,
             &conflicting, &provider) != LIB_STATUS_INVALID_ARGUMENT || provider.context != LIB_NULL)
         return 34;
     conflicting.hotkey.hotkeys = &extensions->hotkey.hotkeys[1];
     conflicting.hotkey.hotkey_count = 1u;
-    if (ibmpc_product_initialize(&unsupported, (emulator_machine *)&unsupported,
+    if (ibmpc_product_initialize(&unsupported, machine,
             &conflicting, &provider) != LIB_STATUS_OK) return 35;
     ibmpc_product_dispose(&unsupported);
     if (ibmpc_product_initialize(&unsupported,
-            (emulator_machine *)&unsupported,
-            LIB_NULL, &provider) != LIB_STATUS_OK) return 14;
+            machine, LIB_NULL, &provider) != LIB_STATUS_OK) return 14;
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
         "load \"state file.bin\"", &result);
     if (lib_text_find_substring(result.text, "Feature not implemented.") == LIB_NULL ||
@@ -102,6 +103,7 @@ static lib_i32 ibmpc_product_test_check_help(emulator_session_command_provider p
 
 lib_i32 main(void)
 {
+    emulator_machine *machine = emulator_machine_test_stopped((emulator_machine_driver){0});
     static const ibmpc_product_hotkey hotkeys[] = {
         {{"Ctrl+Alt+W", "fixture action"},
             {'W', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "fixture-action", LIB_FALSE}},
@@ -110,21 +112,22 @@ lib_i32 main(void)
     ibmpc_product_context product = {0};
     emulator_session_command_provider provider = {0};
     const ibmpc_product_extensions extensions = {
-        .command = ibmpc_product_test_commands(&product),
+        .command = ibmpc_product_test_commands(machine),
         .hotkey = {
-            .context = &product,
+            .context = machine,
             .hotkeys = hotkeys,
             .hotkey_count = sizeof(hotkeys) / sizeof(hotkeys[0]),
             .submit_hotkey = ibmpc_product_test_fixture_hotkey
         }
     };
-    lib_i32 status = ibmpc_product_test_check_optional_extensions(&extensions);
+    lib_i32 status = ibmpc_product_test_check_optional_extensions(machine, &extensions);
 
     if (status) return status;
-    if (ibmpc_product_initialize(&product, (emulator_machine *)&product,
+    if (ibmpc_product_initialize(&product, machine,
             &extensions, &provider) != LIB_STATUS_OK) return 16;
     status = ibmpc_product_test_check_delivery(provider);
     if (!status) status = ibmpc_product_test_check_help(provider);
     ibmpc_product_dispose(&product);
+    if (emulator_machine_destroy(machine) != LIB_STATUS_OK) return 41;
     return status;
 }

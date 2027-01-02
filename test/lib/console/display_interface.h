@@ -4,16 +4,16 @@
 #include "lib/console/backend_interface.h"
 #include "lib/base/sync_interface.h"
 
+#include "../fixtures/blocking_gate_interface.h"
+
 typedef enum lib_console_test_display_slot { LIB_CONSOLE_TEST_DISPLAY_BEFORE, LIB_CONSOLE_TEST_DISPLAY_RAW, LIB_CONSOLE_TEST_DISPLAY_AFTER } lib_console_test_display_slot;
 typedef struct lib_console_test_display_probe_state {
-    lib_u32 mutex_creates, fail_mutex, live_mutexes;
+    lib_fixtures_test_mutex_probe mutex;
     lib_i32 fail_allocate, fail_select, fail_reader, fail_query, fail_restore;
     lib_i32 fail_resize, ignore_resize;
 } lib_console_test_display_probe_state;
 extern lib_console_test_display_probe_state lib_console_test_display_probe;
 
-lib_status lib_console_test_display_create_mutex(lib_base_sync_mutex **out_mutex);
-void lib_console_test_display_destroy_mutex(lib_base_sync_mutex *mutex);
 void lib_console_test_display_prepare(lib_i16 columns, lib_i16 rows, lib_i32 scrolled);
 void lib_console_test_display_origin(lib_console_backend *backend);
 void lib_console_test_display_repair(lib_console_backend *backend, const lib_console_text_frame *frame,

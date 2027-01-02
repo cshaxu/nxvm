@@ -4,15 +4,16 @@
 #include "lib/types/file_interface.h"
 #include "kvm/base/publisher_interface.h"
 #include "emulator/product/composition_interface.h"
+#include "../machine/input_probe_interface.h"
+#include "../session/composition_probe_interface.h"
+#include "../../kvm/base/publisher_probe_interface.h"
+#include "../../lib/types/allocation_interface.h"
+#include "emulator/product/composition.c"
 
 struct emulator_product_test_fixture_machine { emulator_machine *bound; lib_bool live; };
-struct emulator_machine { lib_bool live; };
-struct emulator_session { lib_bool live; };
 
 typedef enum emulator_product_test_composition_failure {
     EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE,
-    EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_PUBLISHER,
-    EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE,
     EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_BIND,
     EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_UNBIND,
     EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_CONFIGURE,
@@ -23,48 +24,15 @@ typedef enum emulator_product_test_composition_failure {
 typedef struct emulator_product_test_composition_fixture {
     emulator_product_test_composition_failure failure;
     struct emulator_product_test_fixture_machine machine;
-    struct emulator_machine emulator_machine;
-    kvm_base_publisher *publisher;
-    void *state_context;
-    struct emulator_session session;
+    emulator_product *owner;
+    lib_u32 initial_disposals;
+    lib_bool fail_cleanup;
     lib_u32 machine_destroy_count;
-    lib_u32 emulator_machine_destroy_count;
-    lib_u32 session_destroy_count;
-    lib_u32 teardown_sequence;
     lib_u32 unbind_attempt_count;
-    lib_u32 unbind_sequence;
-    lib_u32 emulator_machine_destroy_sequence;
     lib_u32 unconfigure_count;
-    lib_u32 shutdown_count;
-    lib_status shutdown_status;
-    lib_status session_destroy_status;
-    lib_status machine_destroy_status;
-    emulator_machine_state initial_state;
-    lib_u32 completions;
 } emulator_product_test_composition_fixture;
 
 static emulator_product_test_composition_fixture emulator_product_test_fixture;
-lib_status kvm_base_publisher_initialize(kvm_base_publisher *publisher)
-{
-    lib_test_assert(publisher != LIB_NULL && emulator_product_test_fixture.publisher == LIB_NULL);
-    if (emulator_product_test_fixture.failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_PUBLISHER) return LIB_STATUS_NO_MEMORY;
-    emulator_product_test_fixture.publisher = publisher;
-    return LIB_STATUS_OK;
-}
-
-void kvm_base_publisher_dispose(kvm_base_publisher *publisher)
-{
-    lib_test_assert(publisher == emulator_product_test_fixture.publisher &&
-        !emulator_product_test_fixture.emulator_machine.live);
-    emulator_product_test_fixture.publisher = LIB_NULL;
-}
-
-kvm_types_frame_output kvm_base_publisher_output(kvm_base_publisher *publisher)
-{
-    lib_test_assert(publisher == emulator_product_test_fixture.publisher);
-    return (kvm_types_frame_output){ .context = publisher };
-}
-
 static char emulator_product_test_opening[256];
 
 int emulator_product_test_composition_smoke_printf(const char *format, ...)
@@ -82,24 +50,23 @@ static void emulator_product_test_composition_fixture_reset(emulator_product_tes
 {
     lib_memory_set(&emulator_product_test_fixture, 0, sizeof(emulator_product_test_fixture));
     emulator_product_test_fixture.failure = failure;
-    emulator_product_test_fixture.shutdown_status = LIB_STATUS_OK;
-    emulator_product_test_fixture.session_destroy_status = LIB_STATUS_OK;
-    emulator_product_test_fixture.machine_destroy_status = LIB_STATUS_OK;
-    emulator_product_test_fixture.initial_state = EMULATOR_MACHINE_STOPPED;
+    emulator_product_test_fixture.initial_disposals = emulator_session_test_disposals();
+    emulator_session_test_fail_cleanup(LIB_STATUS_OK);
     emulator_product_test_fixture.machine.live = LIB_TRUE;
 }
 
-static lib_i32 emulator_product_test_composition_fixture_clean(void)
+
+static lib_bool emulator_product_test_composition_fixture_clean(void)
 {
-    return emulator_product_test_fixture.publisher == LIB_NULL && !emulator_product_test_fixture.machine.live && !emulator_product_test_fixture.emulator_machine.live &&
-        !emulator_product_test_fixture.session.live &&
-        emulator_product_test_fixture.machine.bound == LIB_NULL;
+    return !lib_types_test_live() && !emulator_machine_test_live() &&
+        !emulator_product_test_fixture.machine.live && !emulator_product_test_fixture.machine.bound;
 }
 
 static lib_status emulator_product_test_destroy(void *opaque)
 {
     struct emulator_product_test_fixture_machine *machine = opaque;
     if (machine == LIB_NULL) return LIB_STATUS_OK;
+    lib_test_assert(!emulator_machine_test_live());
     ++emulator_product_test_fixture.machine_destroy_count;
     machine->bound = LIB_NULL;
     machine->live = LIB_FALSE;
@@ -110,266 +77,111 @@ static lib_status emulator_product_test_bind(void *opaque, emulator_machine *emu
 {
     struct emulator_product_test_fixture_machine *machine = opaque;
     if (machine == LIB_NULL || !machine->live) return LIB_STATUS_INVALID_STATE;
+    if (emulator && emulator_product_test_fixture.fail_cleanup &&
+        emulator_product_test_fixture.failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_BIND) emulator_machine_test_fail_cleanup(emulator);
     if (emulator != LIB_NULL && emulator_product_test_fixture.failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_BIND)
         return LIB_STATUS_INVALID_STATE;
     if (emulator == LIB_NULL) {
         ++emulator_product_test_fixture.unbind_attempt_count;
         if (emulator_product_test_fixture.failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_UNBIND)
             return LIB_STATUS_IO_ERROR;
-        emulator_product_test_fixture.unbind_sequence = ++emulator_product_test_fixture.teardown_sequence;
+        if (machine->bound) lib_test_assert(emulator_machine_test_live() == 1u);
     }
     machine->bound = emulator;
     return LIB_STATUS_OK;
 }
 
-static const emulator_product_machine emulator_product_test_composition_machine = {
+static emulator_product_machine emulator_product_test_composition_machine = {
     .machine = &emulator_product_test_fixture.machine, .bind = emulator_product_test_bind, .destroy = emulator_product_test_destroy
 };
 
-lib_status emulator_machine_create(const emulator_machine_driver *driver,
-    kvm_types_frame_output output, emulator_machine **out_machine)
+static void emulator_product_test_open(void *context, emulator_session_command_result *result)
 {
-    lib_test_assert(output.context != LIB_NULL && output.context == emulator_product_test_fixture.publisher);
-    if (out_machine == LIB_NULL || driver == LIB_NULL || emulator_product_test_fixture.emulator_machine.live ||
-        emulator_product_test_fixture.failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    emulator_product_test_fixture.emulator_machine.live = LIB_TRUE;
-    *out_machine = &emulator_product_test_fixture.emulator_machine;
-    return LIB_STATUS_OK;
+    (void)context;
+    if (emulator_product_test_fixture.failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_SESSION_RUN)
+        result->request = EMULATOR_SESSION_REQUEST_PAUSE;
+    else result->exit_requested = LIB_TRUE;
 }
 
-lib_status emulator_machine_shutdown(emulator_machine *machine)
+static void emulator_product_test_submit(void *context, emulator_session_machine_state state,
+    const char *line, emulator_session_command_result *result)
 {
-    (void)machine;
-    ++emulator_product_test_fixture.shutdown_count;
-    return emulator_product_test_fixture.shutdown_status;
+    (void)context; (void)state; (void)line; (void)result;
+    lib_test_assert(LIB_FALSE);
 }
 
-lib_status emulator_machine_destroy(emulator_machine *machine)
+static void emulator_product_test_note(void *context, emulator_session_machine_state prior,
+    emulator_session_machine_state current, emulator_session_command_result *result)
 {
-    if (machine == LIB_NULL) return LIB_STATUS_OK;
-    if (emulator_product_test_fixture.session.live) return LIB_STATUS_INTERNAL_ERROR;
-    emulator_product_test_fixture.emulator_machine_destroy_sequence = ++emulator_product_test_fixture.teardown_sequence;
-    ++emulator_product_test_fixture.emulator_machine_destroy_count;
-    if (emulator_product_test_fixture.machine_destroy_status != LIB_STATUS_OK)
-        return emulator_product_test_fixture.machine_destroy_status;
-    machine->live = LIB_FALSE;
-    return LIB_STATUS_OK;
+    (void)context; (void)prior; (void)current; (void)result;
+    lib_test_assert(LIB_FALSE);
 }
 
-void emulator_machine_set_state_sink(emulator_machine *machine,
-    emulator_machine_state_sink sink, void *context)
+static emulator_session_options emulator_product_test_options(void)
 {
-    lib_test_assert(machine == emulator_product_test_fixture.machine.bound);
-    emulator_product_test_fixture.state_context = context;
-    for (lib_u32 i = 0; i <= EMULATOR_MACHINE_RESET_COMPLETED; ++i)
-        sink(context, (emulator_machine_state)i, 17u + i);
+    return (emulator_session_options){
+        .command = { .open = emulator_product_test_open, .reject_line = emulator_product_test_open,
+            .submit_line = emulator_product_test_submit, .note_runtime = emulator_product_test_note },
+        .presentation = { .running_window_title = "Running", .paused_window_title = "Paused" }
+    };
 }
 
-void emulator_machine_set_frame_sink(emulator_machine *machine,
-    emulator_machine_frame_sink sink, void *context)
+static void emulator_product_test_stages(void)
 {
-    lib_test_assert(machine == emulator_product_test_fixture.machine.bound);
-    sink(context, 1u, LIB_TRUE, 17u);
-}
+    emulator_product *app = LIB_NULL;
+    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
+    kvm_base_test_fail_publisher();
+    lib_test_assert(emulator_product_create(&emulator_product_test_composition_machine, &app) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(!app && !lib_types_test_live() && emulator_product_test_fixture.machine.live);
+    lib_test_assert(emulator_product_create(&emulator_product_test_composition_machine, &app) == LIB_STATUS_OK);
+    lib_test_assert(emulator_product_destroy(app) == LIB_STATUS_OK && emulator_product_test_composition_fixture_clean());
+    lib_test_assert(emulator_product_test_fixture.machine_destroy_count == 1u);
 
-emulator_machine_state emulator_machine_state_get(const emulator_machine *machine)
-{ (void)machine; return emulator_product_test_fixture.initial_state; }
-
-lib_u32 emulator_machine_run_generation(const emulator_machine *machine)
-{ (void)machine; return 0u; }
-
-lib_status emulator_session_create(const emulator_session_options *options,
-    emulator_session **out_session)
-{
-    if (out_session == LIB_NULL || options == LIB_NULL || emulator_product_test_fixture.session.live ||
-        emulator_product_test_fixture.failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_SESSION_CREATE)
-        return LIB_STATUS_INVALID_ARGUMENT;
-    lib_test_assert(options->presentation.publisher == emulator_product_test_fixture.publisher);
-    lib_test_assert(options->machine == emulator_product_test_fixture.machine.bound);
-    lib_test_assert(options->initial_state == EMULATOR_SESSION_MACHINE_STOPPED);
-    emulator_product_test_fixture.session.live = LIB_TRUE;
-    *out_session = &emulator_product_test_fixture.session;
-    return LIB_STATUS_OK;
-}
-
-lib_status emulator_session_destroy(emulator_session *session)
-{
-    if (session == LIB_NULL) return LIB_STATUS_OK;
-    ++emulator_product_test_fixture.session_destroy_count;
-    session->live = LIB_FALSE;
-    return emulator_product_test_fixture.session_destroy_status;
-}
-
-lib_bool emulator_session_enqueue_runtime_completed(emulator_session *session,
-    emulator_session_machine_state state, lib_u32 generation)
-{
+    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_BIND);
+    lib_test_assert(emulator_product_create(&emulator_product_test_composition_machine, &app) == LIB_STATUS_OK);
+    emulator_machine_test_fail_start(LIB_STATUS_IO_ERROR);
+    lib_test_assert(emulator_product_compose_machine(app) == LIB_STATUS_IO_ERROR);
+    emulator_machine_test_fail_start(LIB_STATUS_OK);
+    lib_test_assert(!app->emulator_machine && !emulator_machine_test_live());
+    lib_test_assert(emulator_product_compose_machine(app) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(!app->emulator_machine && !emulator_machine_test_live() && !emulator_product_test_fixture.unbind_attempt_count);
+    emulator_product_test_fixture.failure = EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE;
+    lib_test_assert(emulator_product_compose_machine(app) == LIB_STATUS_OK);
+    emulator_session_options options = {0};
+    emulator_machine_test_stage(app->emulator_machine, EMULATOR_MACHINE_RUNNING, 0u);
+    lib_test_assert(emulator_product_compose_session(app, &options) == LIB_STATUS_INVALID_STATE);
+    emulator_machine_test_stage(app->emulator_machine, EMULATOR_MACHINE_STOPPED, 0u);
+    lib_test_assert(emulator_product_compose_session(app, &options) == LIB_STATUS_INVALID_ARGUMENT && !app->session);
+    options = emulator_product_test_options();
+    lib_test_assert(emulator_product_compose_session(app, &options) == LIB_STATUS_OK);
+    lib_test_assert(options.machine == emulator_product_test_fixture.machine.bound && options.presentation.publisher == &app->publisher);
+    lib_test_assert(options.initial_state == EMULATOR_SESSION_MACHINE_STOPPED);
     static const emulator_session_machine_state expected[] = {
         EMULATOR_SESSION_MACHINE_STOPPED, EMULATOR_SESSION_MACHINE_INIT,
         EMULATOR_SESSION_MACHINE_RUNNING, EMULATOR_SESSION_MACHINE_PAUSED,
         EMULATOR_SESSION_MACHINE_ERROR, EMULATOR_SESSION_MACHINE_RESET_COMPLETED
     };
-    lib_u32 index = emulator_product_test_fixture.completions++;
-    lib_test_assert(session == &emulator_product_test_fixture.session && session->live);
-    lib_test_assert(index < sizeof(expected) / sizeof(expected[0]));
-    lib_test_assert(state == expected[index] && generation == 17u + index);
-    return LIB_TRUE;
-}
-
-lib_bool emulator_session_enqueue_frame_completed(emulator_session *session,
-    lib_u32 generation)
-{
-    lib_test_assert(session == &emulator_product_test_fixture.session && session->live && generation == 17u);
-    return LIB_TRUE;
-}
-
-lib_bool emulator_session_run(emulator_session *session)
-{ (void)session; return emulator_product_test_fixture.failure != EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_SESSION_RUN; }
-
-/* Staged assembly is implementation-private. Include this component's source
- * in its owner-local fixture to retain teardown-order coverage without making
- * the individual stages public API. */
-#include "emulator/product/composition.c"
-
-static lib_i32 emulator_product_test_composition_machine_failure_recovers(emulator_product_test_composition_failure failure)
-{
-    emulator_product *app = LIB_NULL;
-
-    emulator_product_test_composition_fixture_reset(failure);
-    if (emulator_product_create(&emulator_product_test_composition_machine, &app) != LIB_STATUS_OK ||
-        emulator_product_compose_machine(app) == LIB_STATUS_OK ||
-        emulator_product_test_fixture.emulator_machine.live || !emulator_product_test_fixture.machine.live ||
-        (failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_BIND && emulator_product_test_fixture.unbind_attempt_count != 0u))
-        return 0;
-    emulator_product_test_fixture.failure = EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE;
-    if (emulator_product_compose_machine(app) != LIB_STATUS_OK ||
-        !emulator_product_test_fixture.emulator_machine.live) return 0;
-    return emulator_product_destroy(app) == LIB_STATUS_OK && emulator_product_test_composition_fixture_clean();
-}
-
-static lib_i32 emulator_product_test_composition_destroy_before_compose(void)
-{
-    emulator_product *app = LIB_NULL;
-
-    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
-    if (emulator_product_create(&emulator_product_test_composition_machine, &app) != LIB_STATUS_OK ||
-        emulator_product_destroy(app) != LIB_STATUS_OK || !emulator_product_test_composition_fixture_clean())
-        return 0;
-    return emulator_product_test_fixture.machine_destroy_count == 1u &&
-        emulator_product_test_fixture.emulator_machine_destroy_count == 0u &&
-        emulator_product_test_fixture.session_destroy_count == 0u;
-}
-
-static lib_i32 emulator_product_test_composition_destroy_unbinds_before_wrapper(void)
-{
-    emulator_product *app = LIB_NULL;
-
-    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
-    if (emulator_product_create(&emulator_product_test_composition_machine, &app) != LIB_STATUS_OK ||
-        emulator_product_compose_machine(app) != LIB_STATUS_OK ||
-        emulator_product_destroy(app) != LIB_STATUS_OK || !emulator_product_test_composition_fixture_clean())
-        return 0;
-    return emulator_product_test_fixture.unbind_sequence != 0u &&
-        emulator_product_test_fixture.emulator_machine_destroy_sequence != 0u &&
-        emulator_product_test_fixture.unbind_sequence < emulator_product_test_fixture.emulator_machine_destroy_sequence;
-}
-
-static lib_i32 emulator_product_test_composition_destroy_unbind_failure_recovers(void)
-{
-    emulator_product *app = LIB_NULL;
-
-    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
-    if (emulator_product_create(&emulator_product_test_composition_machine, &app) != LIB_STATUS_OK ||
-        emulator_product_compose_machine(app) != LIB_STATUS_OK) return 0;
-    emulator_product_test_fixture.failure = EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_UNBIND;
-    if (emulator_product_destroy(app) != LIB_STATUS_IO_ERROR || !emulator_product_test_fixture.machine.live ||
-        !emulator_product_test_fixture.emulator_machine.live ||
-        emulator_product_test_fixture.machine.bound != &emulator_product_test_fixture.emulator_machine ||
-        emulator_product_test_fixture.machine_destroy_count != 0u ||
-        emulator_product_test_fixture.emulator_machine_destroy_count != 0u) return 0;
-    emulator_product_test_fixture.failure = EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE;
-    return emulator_product_destroy(app) == LIB_STATUS_OK && emulator_product_test_composition_fixture_clean() &&
-        emulator_product_test_fixture.machine_destroy_count == 1u &&
-        emulator_product_test_fixture.emulator_machine_destroy_count == 1u;
-}
-
-static lib_i32 emulator_product_test_composition_session_failure_recovers(void)
-{
-    emulator_product *app = LIB_NULL;
-    emulator_session_options options = {0};
-
-    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_SESSION_CREATE);
-    if (emulator_product_create(&emulator_product_test_composition_machine, &app) != LIB_STATUS_OK ||
-        emulator_product_compose_machine(app) != LIB_STATUS_OK ||
-        emulator_product_compose_session(app, &options) != LIB_STATUS_INVALID_ARGUMENT ||
-        !emulator_product_test_fixture.machine.live ||
-        !emulator_product_test_fixture.emulator_machine.live || emulator_product_test_fixture.session.live) return 0;
-    emulator_product_test_fixture.failure = EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE;
-    if (emulator_product_compose_session(app, &options) != LIB_STATUS_OK ||
-        !emulator_product_test_fixture.session.live) return 0;
-    return emulator_product_destroy(app) == LIB_STATUS_OK && emulator_product_test_composition_fixture_clean();
-}
-
-static lib_i32 emulator_product_test_composition_destroy_failure_recovers(void)
-{
-    emulator_product *app = LIB_NULL;
-    emulator_session_options session_options = {0};
-
-    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
-    if (emulator_product_create(&emulator_product_test_composition_machine, &app) != LIB_STATUS_OK ||
-        emulator_product_compose_machine(app) != LIB_STATUS_OK ||
-        emulator_product_compose_session(app, &session_options) != LIB_STATUS_OK) return 0;
-    emulator_product_test_fixture.shutdown_status = LIB_STATUS_IO_ERROR;
-    if (emulator_product_destroy(app) != LIB_STATUS_IO_ERROR || !emulator_product_test_fixture.machine.live ||
-        !emulator_product_test_fixture.emulator_machine.live || !emulator_product_test_fixture.session.live ||
-        emulator_product_test_fixture.machine_destroy_count != 0u || emulator_product_test_fixture.emulator_machine_destroy_count != 0u ||
-        emulator_product_test_fixture.session_destroy_count != 0u) return 0;
-    emulator_product_test_fixture.shutdown_status = LIB_STATUS_OK;
-    return emulator_product_destroy(app) == LIB_STATUS_OK && emulator_product_test_composition_fixture_clean();
-}
-
-static lib_i32 emulator_product_test_composition_initial_state_checked(void)
-{
-    emulator_product *app = LIB_NULL;
-    emulator_session_options options = {0};
-
-    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
-    emulator_product_test_fixture.initial_state = EMULATOR_MACHINE_RUNNING;
-    return emulator_product_create(&emulator_product_test_composition_machine, &app) == LIB_STATUS_OK &&
-        emulator_product_compose_machine(app) == LIB_STATUS_OK &&
-        emulator_product_compose_session(app, &options) == LIB_STATUS_INVALID_STATE &&
-        !emulator_product_test_fixture.session.live && emulator_product_destroy(app) == LIB_STATUS_OK &&
-        emulator_product_test_composition_fixture_clean();
-}
-
-static lib_i32 emulator_product_test_composition_machine_cleanup_failure_recovers(void)
-{
-    emulator_product *app = LIB_NULL;
+    lib_u32 generation;
+    emulator_session_machine_state state;
+    lib_test_assert(emulator_session_test_take_completion(app->session, &generation, &state));
+    lib_test_assert(!generation && state == EMULATOR_SESSION_MACHINE_STOPPED);
+    lib_test_assert(emulator_machine_test_sinks(options.machine) == app);
+    lib_test_assert(emulator_session_test_take_completion(app->session, &generation, LIB_NULL) && generation == 17u);
+    for (lib_size i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) {
+        lib_test_assert(emulator_session_test_take_completion(app->session, &generation, &state));
+        lib_test_assert(state == expected[i] && generation == 17u + i);
+    }
+    emulator_session_test_fail_cleanup(LIB_STATUS_IO_ERROR);
+    lib_test_assert(emulator_product_destroy(app) == LIB_STATUS_IO_ERROR && emulator_product_test_composition_fixture_clean());
+    lib_test_assert(emulator_session_test_disposals() == emulator_product_test_fixture.initial_disposals + 1u);
 
     emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_BIND);
-    emulator_product_test_fixture.machine_destroy_status = LIB_STATUS_IO_ERROR;
-    if (emulator_product_create(&emulator_product_test_composition_machine, &app) != LIB_STATUS_OK ||
-        emulator_product_compose_machine(app) != LIB_STATUS_IO_ERROR ||
-        !emulator_product_test_fixture.emulator_machine.live || !emulator_product_test_fixture.machine.live ||
-        emulator_product_test_fixture.machine_destroy_count != 0u) return 0;
-    emulator_product_test_fixture.machine_destroy_status = LIB_STATUS_OK;
-    return emulator_product_destroy(app) == LIB_STATUS_OK && emulator_product_test_composition_fixture_clean() &&
-        emulator_product_test_fixture.emulator_machine_destroy_count == 2u && emulator_product_test_fixture.machine_destroy_count == 1u;
-}
-
-static lib_i32 emulator_product_test_composition_session_destroy_failure_consumes(void)
-{
-    emulator_product *app = LIB_NULL;
-    emulator_session_options options = {0};
-
-    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
-    emulator_product_test_fixture.session_destroy_status = LIB_STATUS_IO_ERROR;
-    return emulator_product_create(&emulator_product_test_composition_machine, &app) == LIB_STATUS_OK &&
-        emulator_product_compose_machine(app) == LIB_STATUS_OK &&
-        emulator_product_compose_session(app, &options) == LIB_STATUS_OK &&
-        emulator_product_destroy(app) == LIB_STATUS_IO_ERROR && emulator_product_test_composition_fixture_clean() &&
-        emulator_product_test_fixture.session_destroy_count == 1u && emulator_product_test_fixture.emulator_machine_destroy_count == 1u &&
-        emulator_product_test_fixture.machine_destroy_count == 1u;
+    emulator_product_test_fixture.fail_cleanup = LIB_TRUE;
+    lib_test_assert(emulator_product_create(&emulator_product_test_composition_machine, &app) == LIB_STATUS_OK);
+    lib_test_assert(emulator_product_compose_machine(app) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(app->emulator_machine && emulator_machine_test_live() && !emulator_product_test_fixture.machine_destroy_count);
+    emulator_machine_test_fail_cleanup(LIB_NULL);
+    lib_test_assert(emulator_product_destroy(app) == LIB_STATUS_OK && emulator_product_test_composition_fixture_clean());
 }
 
 static lib_status emulator_product_test_composition_configure(void *context,
@@ -377,14 +189,17 @@ static lib_status emulator_product_test_composition_configure(void *context,
 {
     (void)context;
     if (machine == LIB_NULL || out_options == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_options = (emulator_session_options){0};
+    if (emulator_product_test_fixture.failure != EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_SESSION_CREATE) *out_options = emulator_product_test_options();
     return emulator_product_test_fixture.failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_CONFIGURE ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
 static void emulator_product_test_composition_unconfigure(void *context)
 {
-    lib_test_assert(context == &emulator_product_test_fixture && emulator_product_test_fixture.machine.bound == &emulator_product_test_fixture.emulator_machine &&
-        emulator_product_test_fixture.emulator_machine.live && !emulator_product_test_fixture.shutdown_count);
+    emulator_machine *machine = emulator_product_test_fixture.machine.bound;
+    lib_test_assert(context == &emulator_product_test_fixture && machine && emulator_machine_test_live());
+    if (emulator_product_test_fixture.failure != EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_CONFIGURE && emulator_product_test_fixture.failure != EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_SESSION_CREATE)
+        emulator_product_test_fixture.owner = emulator_machine_test_sinks(machine);
+    if (emulator_product_test_fixture.fail_cleanup) emulator_machine_test_fail_cleanup(machine);
     ++emulator_product_test_fixture.unconfigure_count;
 }
 
@@ -394,20 +209,17 @@ static void emulator_product_test_check_public_teardown(const emulator_product_d
     /* A failed join retains every borrower. A failed unbind happens later,
      * once Session is consumed. The public entry must never retry either. */
     emulator_product_test_composition_fixture_reset(joined ? EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_UNBIND : EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
-    if (!joined) emulator_product_test_fixture.shutdown_status = LIB_STATUS_IO_ERROR;
-    lib_test_assert(emulator_product_run(definition) != 0 && emulator_product_test_fixture.shutdown_count == 1u);
-    lib_test_assert(emulator_product_test_fixture.unconfigure_count == 1u);
-    lib_test_assert(emulator_product_test_fixture.publisher && emulator_product_test_fixture.machine.live &&
-        emulator_product_test_fixture.machine.bound == &emulator_product_test_fixture.emulator_machine && emulator_product_test_fixture.emulator_machine.live);
-    lib_test_assert(emulator_product_test_fixture.session.live == !joined && emulator_product_test_fixture.session_destroy_count == joined &&
-        emulator_product_test_fixture.unbind_attempt_count == joined && !emulator_product_test_fixture.emulator_machine_destroy_count &&
-        !emulator_product_test_fixture.machine_destroy_count);
-
-    /* Only the white-box fixture can reclaim this retained composition. */
-    emulator_product_test_fixture.shutdown_status = LIB_STATUS_OK;
+    emulator_product_test_fixture.fail_cleanup = !joined;
+    lib_test_assert(emulator_product_run(definition) != 0 && emulator_product_test_fixture.unconfigure_count == 1u);
+    emulator_product *app = emulator_product_test_fixture.owner;
+    lib_test_assert(app && app->emulator_machine == emulator_product_test_fixture.machine.bound && emulator_machine_test_live());
+    lib_test_assert((app->session == LIB_NULL) == joined && emulator_product_test_fixture.unbind_attempt_count == joined);
+    lib_test_assert(emulator_session_test_disposals() == emulator_product_test_fixture.initial_disposals + joined);
+    lib_test_assert(!emulator_product_test_fixture.machine_destroy_count);
+    emulator_machine_test_fail_cleanup(LIB_NULL);
     emulator_product_test_fixture.failure = EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE;
-    lib_test_assert(emulator_product_destroy(emulator_product_test_fixture.state_context) == LIB_STATUS_OK);
-    lib_test_assert(emulator_product_test_composition_fixture_clean() && emulator_product_test_fixture.session_destroy_count == 1u);
+    lib_test_assert(emulator_product_destroy(app) == LIB_STATUS_OK && emulator_product_test_composition_fixture_clean());
+    lib_test_assert(emulator_session_test_disposals() == emulator_product_test_fixture.initial_disposals + 1u);
 }
 
 static lib_i32 emulator_product_test_composition_run_formats_app_opening(void)
@@ -440,29 +252,15 @@ static lib_i32 emulator_product_test_composition_run_formats_app_opening(void)
     emulator_product_test_check_public_teardown(&definition, LIB_TRUE);
     definition.unconfigure = LIB_NULL;
     emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_NONE);
-    if (emulator_product_run(&definition) != 0 || emulator_product_test_fixture.completions != 6u ||
-        !emulator_product_test_composition_fixture_clean())
-        return 0;
+    if (emulator_product_run(&definition) != 0 || !emulator_product_test_composition_fixture_clean()) return 0;
     return lib_text_compare(emulator_product_test_opening,
         "Fixture Emulator\nCopyright (C) 2026 Fixture.\n\nBuilt on Jan  1 2026 12:34:56\n\n") == 0;
 }
 
 lib_i32 main(void)
 {
-    lib_test_assert(emulator_product_test_composition_machine_failure_recovers(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_EMULATOR_MACHINE_CREATE));
-    lib_test_assert(emulator_product_test_composition_machine_failure_recovers(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_MACHINE_BIND));
-    emulator_product *app = LIB_NULL;
-    emulator_product_test_composition_fixture_reset(EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_PUBLISHER);
-    lib_test_assert(emulator_product_create(&emulator_product_test_composition_machine, &app) == LIB_STATUS_NO_MEMORY);
-    lib_test_assert(app == LIB_NULL && emulator_product_test_fixture.publisher == LIB_NULL && emulator_product_test_fixture.machine.live);
-    lib_test_assert(emulator_product_test_composition_destroy_before_compose());
-    lib_test_assert(emulator_product_test_composition_destroy_unbinds_before_wrapper());
-    lib_test_assert(emulator_product_test_composition_destroy_unbind_failure_recovers());
-    lib_test_assert(emulator_product_test_composition_session_failure_recovers());
-    lib_test_assert(emulator_product_test_composition_destroy_failure_recovers());
-    lib_test_assert(emulator_product_test_composition_initial_state_checked());
-    lib_test_assert(emulator_product_test_composition_machine_cleanup_failure_recovers());
-    lib_test_assert(emulator_product_test_composition_session_destroy_failure_consumes());
+    emulator_product_test_composition_machine.driver = emulator_machine_test_driver((emulator_machine_driver){0});
+    emulator_product_test_stages();
     lib_test_assert(emulator_product_test_composition_run_formats_app_opening());
     lib_c_printf("APP-COMPOSITION-ATOMICITY:OK\n");
     return 0;

@@ -1,9 +1,5 @@
-#include "lib/types/memory_interface.h"
-static lib_bool kvm_window_test_fail_frame_allocation;
-#define lib_allocate_zero(count, bytes) \
-    (kvm_window_test_fail_frame_allocation ? LIB_NULL : lib_allocate_zero(count, bytes))
+#include "../../lib/types/allocation_interface.h"
 #include "../fixtures/window_frame_interface.h"
-#undef lib_allocate_zero
 static kvm_base_frame_exchange *kvm_window_test_frames;
 #include "lib/types/test_interface.h"
 #include "kvm/window/window.h"
@@ -30,9 +26,9 @@ static void kvm_window_test_damage(void)
     kvm_window_test_frame.data.graphics->width = kvm_window_test_frame.data.graphics->stride = 4u;
     kvm_window_test_frame.data.graphics->height = 4u;
     /* Producer copy failure leaves the Window mailbox untouched. */
-    kvm_window_test_fail_frame_allocation = LIB_TRUE;
+    lib_types_test_memory.fail = LIB_TRUE;
     lib_test_assert(kvm_fixtures_test_window_frame(&kvm_window_test_window, kvm_window_test_frames, &kvm_window_test_frame.frame) == LIB_STATUS_NO_MEMORY);
-    kvm_window_test_fail_frame_allocation = LIB_FALSE;
+    lib_types_test_memory.fail = LIB_FALSE;
     lib_test_assert(kvm_base_frame_exchange_take(kvm_window_test_frames, LIB_NULL) == LIB_NULL);
     lib_test_assert(lib_base_sync_event_wait(kvm_window_test_window.base.mailboxes.wake, 0u) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
     lib_test_assert(kvm_fixtures_test_window_frame(&kvm_window_test_window, kvm_window_test_frames, &kvm_window_test_frame.frame) == LIB_STATUS_OK);

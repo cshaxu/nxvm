@@ -1,4 +1,4 @@
-#include "exe-nxvm/product_interface.h"
+#include "exe-nxvm/product.c"
 #include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
 #include "lib/types/text_interface.h"
@@ -77,13 +77,14 @@ static void exe_nxvm_test_pause(emulator_session_command_provider *command)
 }
 
 /* Observe the actual host definition without opening a native session. */
-lib_i32 emulator_product_run(const emulator_product_definition *definition)
+static lib_i32 exe_nxvm_test_present(const struct exe_nxvm_host *host, const nxvm_backend_definition *definition)
 {
+    exe_nxvm_presentation presentation = { .host = host, .definition = definition };
     emulator_session_options session = {0};
-    lib_test_assert(lib_text_find_substring(definition->banner, NXVM_BACKEND_ABI));
-    lib_test_assert(!lib_text_compare(definition->build_timestamp, "test"));
-    lib_test_assert(definition->machine.machine == &exe_nxvm_test_monitor);
-    lib_status status = definition->configure(definition->context,
+    lib_test_assert(lib_text_find_substring(EXE_NXVM_BANNER, NXVM_BACKEND_ABI));
+    lib_test_assert(!lib_text_compare(host->build_timestamp, "test"));
+    lib_test_assert(definition->machine->machine == &exe_nxvm_test_monitor);
+    lib_status status = exe_nxvm_configure(&presentation,
         (emulator_machine *)&exe_nxvm_test_monitor, &session);
     lib_test_assert(status == exe_nxvm_test_expected[exe_nxvm_test_case]);
     if (exe_nxvm_test_case == EXE_NXVM_TEST_HANDLER)
@@ -116,7 +117,7 @@ lib_i32 emulator_product_run(const emulator_product_definition *definition)
             exe_nxvm_test_pause(&session.command);
         }
     }
-    definition->unconfigure(definition->context);
+    exe_nxvm_unconfigure(&presentation);
     return status != LIB_STATUS_OK;
 }
 
@@ -135,7 +136,8 @@ static lib_i32 exe_nxvm_test_launch(const nxvm_backend_request *request)
             .auto_start = start, .adaptive = exe_nxvm_test_option->adaptive,
             .keep_capture = exe_nxvm_test_option->capture};
         exe_nxvm_test_disposed = 0;
-        lib_test_assert(product->run(product->host, &definition) ==
+        lib_test_assert(product->run == exe_nxvm_run);
+        lib_test_assert(exe_nxvm_test_present(product->host, &definition) ==
             (exe_nxvm_test_expected[exe_nxvm_test_case] != LIB_STATUS_OK));
         lib_test_assert(exe_nxvm_test_disposed == 1);
     }

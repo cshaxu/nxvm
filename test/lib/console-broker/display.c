@@ -3,8 +3,8 @@
 #include "display_interface.h"
 #include "../console/display_interface.h"
 
-#define lib_base_sync_mutex_create lib_console_test_display_create_mutex
-#define lib_base_sync_mutex_destroy lib_console_test_display_destroy_mutex
+#define lib_base_sync_mutex_create(m) lib_fixtures_test_tracked_create(&lib_console_test_display_probe.mutex, m)
+#define lib_base_sync_mutex_destroy(m) lib_fixtures_test_tracked_destroy(&lib_console_test_display_probe.mutex, m)
 #include "lib/console-broker/console.c"
 #undef lib_base_sync_mutex_create
 #undef lib_base_sync_mutex_destroy
@@ -100,16 +100,16 @@ void lib_console_broker_test_display_check(void)
         .cells = cells};
     /* The integration driver supplies an exclusive hidden console. */
     lib_test_assert(lib_console_create(&cooked) == 0);
-    for (lib_console_test_display_probe.fail_mutex = 1; lib_console_test_display_probe.fail_mutex <= 2; ++lib_console_test_display_probe.fail_mutex) {
+    for (lib_console_test_display_probe.mutex.fail_at = 1; lib_console_test_display_probe.mutex.fail_at <= 2; ++lib_console_test_display_probe.mutex.fail_at) {
         lib_console_broker *failed = LIB_NULL;
         lib_u32 handles_before = lib_console_test_display_handle_count();
-        lib_console_test_display_probe.mutex_creates = 0;
+        lib_console_test_display_probe.mutex.creates = 0;
         lib_test_assert(lib_console_broker_create(cooked, LIB_CONSOLE_COOKED_LINES,
             &failed) == LIB_STATUS_NO_MEMORY);
-        lib_test_assert(failed == LIB_NULL && lib_console_test_display_probe.live_mutexes == 0);
+        lib_test_assert(failed == LIB_NULL && lib_console_test_display_probe.mutex.live == 0);
         lib_test_assert(handles_before == lib_console_test_display_handle_count());
     }
-    lib_console_test_display_probe.fail_mutex = 0;
+    lib_console_test_display_probe.mutex.fail_at = 0;
     lib_test_assert(lib_console_create(&raw) == 0);
     lib_test_assert(lib_console_create(&other) == 0);
     lib_console_test_display_prepare(120, 60, 0);

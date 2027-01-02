@@ -143,12 +143,12 @@ static lib_bool lib_window_win32_paint(lib_window *context,
     lib_win32_hdc dc)
 {
     lib_window_paint paint;
-    if (!context->surface.dc || !context->callbacks->paint(context->context, &paint))
-        return LIB_TRUE;
-    const lib_window_rect display = paint.display;
-    /* The paint DC clips overflow. Side strips own the corners. */
     const lib_i32 width = context->geometry.client_width;
     const lib_i32 height = context->geometry.client_height;
+    if (!context->surface.valid || !context->callbacks->paint(context->context, &paint))
+        return lib_win32_pat_blt(dc, 0, 0, width, height, LIB_WIN32_BLACKNESS);
+    const lib_window_rect display = paint.display;
+    /* The paint DC clips overflow. Side strips own the corners. */
     const lib_i32 span = display.right - display.left;
     if (display.left > 0 && !lib_win32_pat_blt(dc, 0, 0,
             display.left, height, LIB_WIN32_BLACKNESS)) return LIB_FALSE;

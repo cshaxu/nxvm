@@ -3,22 +3,17 @@
 #include "lib/types/test_interface.h"
 #include "x86-debug/product/debug_interface.h"
 
+#include "driver.h"
+#include "../../emulator/machine/input_probe_interface.h"
+
 static lib_u8 x86_debug_product_test_memory[0x110000];
 static lib_u32 x86_debug_product_test_memory_base;
 static lib_u16 x86_debug_product_test_code_segment, x86_debug_product_test_data_segment;
 static lib_u32 x86_debug_product_test_reads, x86_debug_product_test_writes, x86_debug_product_test_transfers;
 static lib_bool x86_debug_product_test_short_response, x86_debug_product_test_resume_after_batch;
-static lib_status x86_debug_product_test_acquire(emulator_machine *m, emulator_machine_debug_lease *out_lease)
-{
-    (void)m;
-    *out_lease = (emulator_machine_debug_lease){0};
-    return x86_debug_product_test_resume_after_batch && x86_debug_product_test_transfers ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
-}
-static void x86_debug_product_test_cancel(emulator_machine *m) { (void)m; }
-static lib_status x86_debug_product_test_execute_x86(emulator_machine *m, const emulator_machine_debug_lease *lease,
+static lib_status x86_debug_product_test_execute_x86(
     const x86_debug_request *request, x86_debug_response *out_response)
 {
-    (void)m; (void)lease;
     *out_response = (x86_debug_response){0};
     if (request->operation == X86_DEBUG_READ_REGISTER) {
         if (request->register_id == X86_DEBUG_CS) out_response->value = x86_debug_product_test_code_segment;
@@ -83,21 +78,20 @@ static lib_status x86_debug_product_test_execute_x86(emulator_machine *m, const 
     }
     return LIB_STATUS_OK;
 }
-static lib_status x86_debug_product_test_execute(emulator_machine *m, const emulator_machine_debug_lease *lease,
+static lib_status x86_debug_product_test_execute(void *opaque,
     const void *bytes, lib_size size, void *out_response, lib_size capacity, lib_size *out_response_size)
 {
     x86_debug_request request;
     x86_debug_response result;
     lib_test_assert(size == sizeof(request) && capacity == sizeof(result));
     lib_memory_copy(&request, bytes, size);
-    lib_status status = x86_debug_product_test_execute_x86(m, lease, &request, &result);
+    lib_status status = x86_debug_product_test_execute_x86( &request, &result);
     lib_memory_copy(out_response, &result, sizeof(result));
+    if (x86_debug_product_test_resume_after_batch && x86_debug_product_test_transfers)
+        lib_test_assert(emulator_machine_resume(opaque));
     *out_response_size = x86_debug_product_test_short_response ? sizeof(result) - 1u : sizeof(result);
     return status;
 }
-#define emulator_machine_debug_acquire x86_debug_product_test_acquire
-#define emulator_machine_debug_execute_with_lease x86_debug_product_test_execute
-#define emulator_machine_debug_cancel x86_debug_product_test_cancel
 #include "x86-debug/product/command.c"
 
 static x86_debug *x86_debug_product_test_debug;
@@ -111,13 +105,27 @@ static const char *x86_debug_product_test_submit(const char *line)
 
 int main(void)
 {
+    x86_debug_product_test_machine_fake fake = { 0 };
+    emulator_machine_driver driver;
+    emulator_machine *machine;
+    x86_debug_product_test_machine_fake_initialize(&fake, &driver);
+    lib_test_assert(emulator_machine_create(&driver, (kvm_types_frame_output){ .capture = x86_debug_product_test_capture, .invalidate = x86_debug_product_test_invalidate },
+        &machine) == LIB_STATUS_OK);
+    fake.debug_context = machine;
+    fake.debug = x86_debug_product_test_execute;
+    emulator_machine_set_state_sink(machine, x86_debug_product_test_machine_fake_note_state, &fake);
+    lib_test_assert(emulator_machine_start(machine));
+    lib_test_assert(lib_base_sync_event_wait(fake.running, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
+    lib_base_sync_event_reset(fake.reset_completed);
+    lib_test_assert(emulator_machine_reset(machine));
+    lib_test_assert(lib_base_sync_event_wait(fake.reset_completed, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     const char *invalid[] = {
         "xm ffffffff 0 2", "xm 0 ffffffff 2", "xc ffffffff 0 2",
         "xc 0 ffffffff 2", "xd ffffffff 2", "xe ffffffff 11 22",
         "xf ffffffff 2 11", "xs ffffffff 2 11"
     };
     lib_test_assert(x86_debug_create(&x86_debug_product_test_debug) == LIB_STATUS_OK);
-    lib_test_assert(x86_debug_open(x86_debug_product_test_debug, (emulator_machine *)x86_debug_product_test_debug) == LIB_STATUS_OK);
+    lib_test_assert(x86_debug_open(x86_debug_product_test_debug, machine) == LIB_STATUS_OK);
 
     x86_debug_response response;
     x86_debug_product_test_short_response = LIB_TRUE;
@@ -125,7 +133,7 @@ int main(void)
         .operation = X86_DEBUG_GET_CODE_DEFAULT_SIZE }, &response) != 0);
     lib_test_assert(x86_debug_product_test_debug->access_status == LIB_STATUS_IO_ERROR && response.value == 0u);
     x86_debug_product_test_short_response = LIB_FALSE;
-    lib_test_assert(x86_debug_open(x86_debug_product_test_debug, (emulator_machine *)x86_debug_product_test_debug) == LIB_STATUS_OK);
+    lib_test_assert(x86_debug_open(x86_debug_product_test_debug, machine) == LIB_STATUS_OK);
 
     lib_memory_copy(x86_debug_product_test_memory, "ABCDE", 5);
     lib_test_assert(lib_text_compare(x86_debug_product_test_submit("xm 0 1 4"), "") == 0);
@@ -141,10 +149,21 @@ int main(void)
     x86_debug_product_test_submit("xm 0 10 0"); lib_test_assert(x86_debug_product_test_reads == 0 && x86_debug_product_test_writes == 0);
     x86_debug_product_test_submit("xm 0 10 4"); lib_test_assert(lib_memory_compare(x86_debug_product_test_memory, x86_debug_product_test_memory + 0x10, 4) == 0);
 
+    lib_base_sync_event_reset(fake.running);
     x86_debug_product_test_resume_after_batch = LIB_TRUE;
     lib_test_assert(lib_text_find_substring(x86_debug_product_test_submit("xf 100 23 41"), "must be paused"));
     lib_test_assert(x86_debug_product_test_transfers == 1 && x86_debug_product_test_writes == 16 && x86_debug_product_test_memory[0x10f] == 'A' && !x86_debug_product_test_memory[0x110]);
     x86_debug_product_test_resume_after_batch = LIB_FALSE;
+    lib_test_assert(lib_base_sync_event_wait(fake.running, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
+    lib_base_sync_event_reset(fake.reset_completed);
+    lib_test_assert(emulator_machine_reset(machine));
+    lib_test_assert(lib_base_sync_event_wait(fake.reset_completed, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
+    x86_debug_destroy(x86_debug_product_test_debug);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    driver.execute_debug = x86_debug_product_test_execute;
+    machine = emulator_machine_test_debug_loop(driver);
+    lib_test_assert(x86_debug_create(&x86_debug_product_test_debug) == LIB_STATUS_OK);
+    lib_test_assert(x86_debug_open(x86_debug_product_test_debug, machine) == LIB_STATUS_OK);
     x86_debug_product_test_submit("xf 0 23 41 42 43");
     lib_test_assert(x86_debug_product_test_transfers == 3 && x86_debug_product_test_writes == 35);
     for (lib_u32 i = 0; i < 35; ++i) lib_test_assert(x86_debug_product_test_memory[i] == "ABC"[i % 3u]);
@@ -306,5 +325,7 @@ int main(void)
     lib_test_assert(x86_debug_product_test_reads == 1);
     lib_test_assert(lib_text_compare(x86_debug_product_test_submit(""), "") == 0 && x86_debug_product_test_reads == 0 && x86_debug_product_test_writes == 0);
     x86_debug_destroy(x86_debug_product_test_debug);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    x86_debug_product_test_machine_fake_dispose(&fake);
     return 0;
 }

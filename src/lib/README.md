@@ -90,6 +90,9 @@ native binding above Console. No service depends on a presentation frontend.
   monitor, or product-lifecycle meaning.
 - `window` supplies native message dispatch, geometry, pointer capture and
   pixel surfaces. The caller controls sizing, presentation and input policy.
+  On Win32 the paint transaction covers the invalid region even when no erase
+  was requested. Until the caller marks the surface valid, or when it declines
+  a paint, that region is black.
 - `console-broker` exposes an opaque `lib_console_broker` that binds one caller-owned
   logical Console to native I/O. A caller supplies its
   expected Current Console on every replacement or cooked-line request; the broker

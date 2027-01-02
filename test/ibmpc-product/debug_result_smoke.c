@@ -2,30 +2,9 @@
 #include "lib/types/test_interface.h"
 #include "ibmpc-product/command_interface.h"
 
-static lib_status ibmpc_product_test_result_status;
-static lib_bool ibmpc_product_test_result_ready;
-static x86_debug_machine_state ibmpc_product_test_observed_state;
+#include "../emulator/machine/input_probe_interface.h"
 
-static lib_status ibmpc_product_test_result_value(x86_debug_result *out_result)
-{
-    *out_result = (x86_debug_result){.text = "Debug result", .prompt = "-",
-        .prompt_ready = ibmpc_product_test_result_ready, .keep_active = LIB_TRUE};
-    return ibmpc_product_test_result_status;
-}
-
-static lib_status ibmpc_product_test_submit(x86_debug *debug, const char *line, x86_debug_result *out_result)
-{ (void)debug; (void)line; return ibmpc_product_test_result_value(out_result); }
-static lib_status ibmpc_product_test_observe(x86_debug *debug, x86_debug_machine_state state,
-    lib_status status, x86_debug_result *out_result)
-{
-    (void)debug;
-    lib_test_assert(status == LIB_STATUS_OK);
-    ibmpc_product_test_observed_state = state;
-    return ibmpc_product_test_result_value(out_result);
-}
-
-#define x86_debug_submit_line ibmpc_product_test_submit
-#define x86_debug_observe_machine ibmpc_product_test_observe
+#include "../x86-debug/product/observe_probe_interface.h"
 #include "ibmpc-product/command.c"
 
 int main(void)
@@ -43,39 +22,36 @@ int main(void)
     };
     const lib_status failures[] = {LIB_STATUS_NO_MEMORY, LIB_STATUS_IO_ERROR};
     emulator_product_monitor_provider monitor = {.context = &command};
-    ibmpc_product_test_result_ready = LIB_TRUE;
+    const x86_debug_result failure = {.text = "Debug result", .prompt = "-",
+        .prompt_ready = LIB_TRUE, .keep_active = LIB_TRUE};
     for (lib_size index = 0u; index < sizeof(failures) / sizeof(failures[0]); ++index) {
-        ibmpc_product_test_result_status = failures[index];
-        for (lib_u32 runtime = 0u; runtime < 2u; ++runtime) {
-            out = (emulator_session_command_result){.request = EMULATOR_SESSION_REQUEST_RESUME};
-            if (runtime)
-                ibmpc_product_command_note_runtime(&monitor,
-                    EMULATOR_SESSION_MACHINE_RUNNING, EMULATOR_SESSION_MACHINE_PAUSED, &out);
-            else
-                ibmpc_product_command_submit_line(&monitor,
-                    EMULATOR_SESSION_MACHINE_PAUSED, "r", &out);
-            lib_test_assert(out.text[0] == '\0' && out.arm_prompt &&
-                out.request == EMULATOR_SESSION_REQUEST_NONE);
-            lib_test_assert(lib_text_compare(out.detail, "Debug result") == 0 &&
-                lib_text_compare(out.prompt, "-") == 0);
-        }
+        out = (emulator_session_command_result){.request = EMULATOR_SESSION_REQUEST_RESUME};
+        ibmpc_product_command_copy_debug(&command, EMULATOR_SESSION_MACHINE_PAUSED,
+            &failure, failures[index], &out);
+        lib_test_assert(out.text[0] == '\0' && out.arm_prompt && out.request == EMULATOR_SESSION_REQUEST_NONE);
+        lib_test_assert(lib_text_compare(out.detail, "Debug result") == 0 && lib_text_compare(out.prompt, "-") == 0);
     }
-    ibmpc_product_test_result_status = LIB_STATUS_OK;
-    ibmpc_product_test_result_ready = LIB_FALSE;
+    command.machine = emulator_machine_test_stopped((emulator_machine_driver){0});
+    lib_test_assert(x86_debug_create(&command.debug) == LIB_STATUS_OK);
+    lib_test_assert(x86_debug_open(command.debug, command.machine) == LIB_STATUS_OK);
+    ibmpc_product_command_submit_line(&monitor, EMULATOR_SESSION_MACHINE_PAUSED, "?", &out);
+    lib_test_assert(out.arm_prompt && lib_text_find_substring(out.detail, "assemble"));
     ibmpc_product_command_note_runtime(&monitor,
         EMULATOR_SESSION_MACHINE_RUNNING, EMULATOR_SESSION_MACHINE_PAUSED, &out);
     lib_test_assert(lib_text_compare(out.text, "Machine paused.\r\n") == 0);
-    lib_test_assert(ibmpc_product_test_observed_state == X86_DEBUG_MACHINE_PAUSED && out.arm_prompt &&
+    lib_test_assert(x86_debug_product_test_observed_state == X86_DEBUG_MACHINE_PAUSED && out.arm_prompt &&
         lib_text_compare(out.prompt, "-") == 0);
     command.debug_prompt[0] = ':';
     for (lib_size index = 0u; index < sizeof(states) / sizeof(states[0]); ++index) {
         ibmpc_product_command_note_runtime(&monitor,
             EMULATOR_SESSION_MACHINE_PAUSED, states[index].completed, &out);
-        lib_test_assert(ibmpc_product_test_observed_state == states[index].expected && out.arm_prompt &&
+        lib_test_assert(x86_debug_product_test_observed_state == states[index].expected && out.arm_prompt &&
             lib_text_compare(out.prompt, ":") == 0);
     }
     ibmpc_product_command_note_runtime(&monitor,
         EMULATOR_SESSION_MACHINE_RUNNING, EMULATOR_SESSION_MACHINE_RUNNING, &out);
     lib_test_assert(!out.arm_prompt && out.prompt[0] == '\0');
+    x86_debug_destroy(command.debug);
+    lib_test_assert(emulator_machine_destroy(command.machine) == LIB_STATUS_OK);
     return 0;
 }

@@ -4,33 +4,8 @@
 #include "kvm/base/console_frame_interface.h"
 #include "lib/base/sync_interface.h"
 
-static lib_size kvm_base_test_allocations, kvm_base_test_releases, kvm_base_test_last_bytes, kvm_base_test_live;
-static const void *kvm_base_test_held_payload[2];
-static lib_bool kvm_base_test_fail_allocation;
-static void *kvm_base_test_allocate_payload(lib_size count, lib_size bytes)
-{
-    kvm_base_test_last_bytes = count * bytes;
-    if (kvm_base_test_fail_allocation) return LIB_NULL;
-    void *result = lib_allocate_zero(count, bytes);
-    lib_test_assert(result != LIB_NULL);
-    ++kvm_base_test_allocations; ++kvm_base_test_live;
-    return result;
-}
-static void kvm_base_test_release_payload(void *pointer)
-{
-    if (pointer != LIB_NULL) {
-        lib_test_assert(pointer != kvm_base_test_held_payload[0] && pointer != kvm_base_test_held_payload[1]);
-        ++kvm_base_test_releases; --kvm_base_test_live;
-    }
-    lib_release(pointer);
-}
-/* Observe real frame allocations, not a test-only production API. Exchange
- * metadata remains separately allocated by its normal implementation. */
-#define lib_allocate_zero kvm_base_test_allocate_payload
-#define lib_release kvm_base_test_release_payload
+#include "../../lib/types/allocation_interface.h"
 #include "kvm/base/window_frame_interface.h"
-#undef lib_allocate_zero
-#undef lib_release
 
 static void kvm_base_test_reject_text(void)
 {
@@ -72,7 +47,7 @@ static void kvm_base_test_check_copy(void)
     for (lib_size i = 0u; i < sizeof(sizes)/sizeof(sizes[0]); ++i) {
         lib_u32 columns = sizes[i][0], rows = sizes[i][1], stride = columns + 3u;
         lib_test_assert(kvm_base_window_frame_prepare_text(&source, columns, rows, stride, LIB_TRUE) == LIB_STATUS_OK);
-        lib_test_assert(kvm_base_test_last_bytes == sizeof(kvm_types_text_frame) + sizeof(kvm_types_text_font) + (lib_size)stride * rows * sizeof(kvm_types_text_cell));
+        lib_test_assert(lib_types_test_memory.bytes == sizeof(kvm_types_text_frame) + sizeof(kvm_types_text_font) + (lib_size)stride * rows * sizeof(kvm_types_text_cell));
         source.frame.sequence = (lib_u32)i + 1u;
         source.data.text->cells[(rows - 1u) * stride + columns - 1u] =
             kvm_base_text_glyph(321u, 0x143u);
@@ -86,9 +61,9 @@ static void kvm_base_test_check_copy(void)
             (lib_size)stride * rows * sizeof(kvm_types_text_cell)) == 0);
         lib_test_assert(copy.data.text->font->secondary[65 * KVM_TYPES_WINDOW_FONT_HEIGHT] == 0xa5 &&
             copy.data.text->cursor[1].height == 2);
-        lib_size before = kvm_base_test_allocations;
+        lib_size before = lib_types_test_memory.allocations;
         lib_test_assert(kvm_base_window_frame_prepare_text(&source, columns, rows, stride, LIB_TRUE) == LIB_STATUS_OK);
-        lib_test_assert(kvm_base_window_frame_copy(&copy, &source.frame) && kvm_base_test_allocations == before);
+        lib_test_assert(kvm_base_window_frame_copy(&copy, &source.frame) && lib_types_test_memory.allocations == before);
         source.data.text->capacity--;
         lib_test_assert(kvm_base_window_frame_validate(&source.frame) == LIB_STATUS_INVALID_ARGUMENT);
         source.data.text->capacity++;
@@ -109,7 +84,7 @@ static void kvm_base_test_check_copy(void)
     --source.data.graphics->capacity;
     lib_test_assert(kvm_base_window_frame_validate(&source.frame) == LIB_STATUS_INVALID_ARGUMENT);
     ++source.data.graphics->capacity;
-    lib_test_assert(kvm_base_test_last_bytes == sizeof(kvm_types_window_graphics_frame) + 35 * sizeof(lib_u32));
+    lib_test_assert(lib_types_test_memory.bytes == sizeof(kvm_types_window_graphics_frame) + 35 * sizeof(lib_u32));
     for (lib_size i = 0; i < 35; ++i) source.data.graphics->pixels[i] = (lib_u32)i;
     lib_test_assert(kvm_base_window_frame_copy(&copy, &source.frame));
     lib_test_assert(copy.data.graphics->pixels != source.data.graphics->pixels &&
@@ -156,20 +131,20 @@ static void kvm_base_test_replace_frames(void *opaque, const lib_base_sync_task 
             writer->data.graphics->pixels[0] = i;
         }
         lib_test_assert(kvm_base_window_frame_commit(frames) == LIB_STATUS_OK);
-        lib_test_assert(kvm_base_test_live <= 4u);
+        lib_test_assert(lib_types_test_live() <= 4u);
     }
 }
 
 static void kvm_base_test_check_exchange(void)
 {
     kvm_base_frame_exchange *frames = LIB_NULL;
-    lib_size before = kvm_base_test_allocations;
+    lib_size before = lib_types_test_memory.allocations;
     lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_types_window_frame_storage),
-        kvm_base_window_frame_retire, &frames) == LIB_STATUS_OK && kvm_base_test_allocations == before);
+        kvm_base_window_frame_retire, &frames) == LIB_STATUS_OK && lib_types_test_memory.allocations == before);
     kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
     lib_test_assert(writer->frame.text == LIB_NULL && writer->frame.graphics == LIB_NULL);
     lib_test_assert(kvm_base_window_frame_prepare_text(writer, 80,25,80, LIB_TRUE) == LIB_STATUS_OK);
-    lib_test_assert(kvm_base_test_allocations == before + 1);
+    lib_test_assert(lib_types_test_memory.allocations == before + 1);
     writer->data.text->cells[0] = kvm_base_text_glyph('A', 0u);
     lib_test_assert(kvm_base_window_frame_commit(frames) == LIB_STATUS_OK);
     const kvm_types_window_frame *old = kvm_base_frame_exchange_take(frames, LIB_NULL);
@@ -181,7 +156,7 @@ static void kvm_base_test_check_exchange(void)
     const kvm_types_window_frame *processing = kvm_base_frame_exchange_take(frames, &previous);
     lib_test_assert(previous == old && processing != old);
     lib_base_sync_task *producer;
-    kvm_base_test_held_payload[0] = old->text; kvm_base_test_held_payload[1] = processing->text;
+    lib_types_test_memory.held[0] = old->text; lib_types_test_memory.held[1] = processing->text;
     lib_test_assert(lib_base_sync_task_create(kvm_base_test_replace_frames, frames, &producer) == LIB_STATUS_OK);
     /* The consumer owns both old payloads throughout concurrent replacement.
      * Only the producer mutates allocation counters until join establishes
@@ -189,33 +164,33 @@ static void kvm_base_test_check_exchange(void)
     lib_test_assert(old->text->cells[0] == kvm_base_text_glyph('A', 0u) && processing->text);
     lib_test_assert(lib_base_sync_task_destroy(producer) == LIB_STATUS_OK);
     lib_test_assert(old->text->cells[0] == kvm_base_text_glyph('A', 0u) && processing->text);
-    kvm_base_test_held_payload[0] = kvm_base_test_held_payload[1] = LIB_NULL;
+    lib_types_test_memory.held[0] = lib_types_test_memory.held[1] = LIB_NULL;
     kvm_base_frame_exchange_finish(frames, LIB_TRUE);
-    lib_test_assert(kvm_base_test_live == 2); /* Old text freed; mismatched writer is empty. */
+    lib_test_assert(lib_types_test_live() == 2); /* Old text freed; mismatched writer is empty. */
     const kvm_types_window_frame *latest = kvm_base_frame_exchange_take(frames, &previous);
     lib_test_assert(latest->graphics->pixels[0] == 19 && previous == processing);
     kvm_base_frame_exchange_finish(frames, LIB_TRUE);
-    lib_test_assert(kvm_base_test_live == 1); /* Only the newest graphics payload remains. */
+    lib_test_assert(lib_types_test_live() == 1); /* Only the newest graphics payload remains. */
     kvm_base_frame_exchange_redraw(frames);
     lib_test_assert(kvm_base_frame_exchange_take(frames, LIB_NULL) == latest);
-    kvm_base_test_held_payload[0] = latest->graphics;
+    lib_types_test_memory.held[0] = latest->graphics;
     lib_test_assert(lib_base_sync_task_create(kvm_base_test_replace_frames, frames, &producer) == LIB_STATUS_OK);
     lib_test_assert(latest->graphics->pixels[0] == 19);
     lib_test_assert(lib_base_sync_task_destroy(producer) == LIB_STATUS_OK);
     lib_test_assert(latest->graphics->pixels[0] == 19);
-    kvm_base_test_held_payload[0] = LIB_NULL;
+    lib_types_test_memory.held[0] = LIB_NULL;
     kvm_base_frame_exchange_finish(frames, LIB_TRUE);
     latest = kvm_base_frame_exchange_take(frames, LIB_NULL);
     lib_test_assert(latest != LIB_NULL && latest->graphics->pixels[0] == 19);
     kvm_base_frame_exchange_finish(frames, LIB_TRUE);
     writer = kvm_base_frame_exchange_writer(frames);
     lib_test_assert(kvm_base_window_frame_prepare_graphics(writer, 3, 5, 7) == LIB_STATUS_OK);
-    kvm_base_test_fail_allocation = LIB_TRUE;
+    lib_types_test_memory.fail = LIB_TRUE;
     lib_test_assert(kvm_base_window_frame_prepare_text(writer,132,43,132, LIB_TRUE) == LIB_STATUS_NO_MEMORY);
     lib_test_assert(writer->frame.text == LIB_NULL && writer->frame.graphics == LIB_NULL);
     lib_test_assert(kvm_base_window_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(latest->graphics->pixels[0] == 19);
-    kvm_base_test_fail_allocation = LIB_FALSE;
+    lib_types_test_memory.fail = LIB_FALSE;
     lib_test_assert(kvm_base_window_frame_prepare_text(writer,132,43,132, LIB_TRUE) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_window_frame_commit(frames) == LIB_STATUS_OK);
     for (lib_u32 i = 0; i < 100; ++i) {
@@ -224,7 +199,7 @@ static void kvm_base_test_check_exchange(void)
         lib_test_assert(kvm_base_window_frame_commit(frames) == LIB_STATUS_OK);
         lib_test_assert(kvm_base_frame_exchange_take(frames, LIB_NULL) != LIB_NULL);
         kvm_base_frame_exchange_finish(frames, LIB_TRUE);
-        lib_test_assert(kvm_base_test_live <= 2);
+        lib_test_assert(lib_types_test_live() <= 2);
     }
     kvm_base_frame_exchange_destroy(frames);
 }
@@ -233,8 +208,8 @@ int main(void)
 {
     kvm_base_test_reject_text();
     kvm_base_test_check_copy();
-    lib_test_assert(kvm_base_test_live == 0 && kvm_base_test_allocations == kvm_base_test_releases);
+    lib_test_assert(lib_types_test_live() == 0);
     kvm_base_test_check_exchange();
-    lib_test_assert(kvm_base_test_live == 0 && kvm_base_test_allocations == kvm_base_test_releases);
+    lib_test_assert(lib_types_test_live() == 0);
     return 0;
 }

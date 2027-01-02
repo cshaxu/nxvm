@@ -3,14 +3,13 @@
 
 static lib_base_sync_event *kvm_base_test_contended, *kvm_base_test_finished;
 static _Thread_local lib_bool kvm_base_test_contender;
-static void kvm_base_test_tracked_lock(lib_base_sync_mutex *mutex)
+static void kvm_base_test_before_lock(void)
 {
     if (kvm_base_test_contender) {
         lib_test_assert(lib_base_sync_event_signal(kvm_base_test_contended) == LIB_STATUS_OK); /* The contender has reached the owner-held lock. */
     }
-    lib_base_sync_mutex_lock(mutex);
 }
-#define lib_base_sync_mutex_lock kvm_base_test_tracked_lock
+#include "../../lib/base/sync_probe_interface.h"
 #include "kvm/base/mailbox.c"
 #undef lib_base_sync_mutex_lock
 
@@ -39,6 +38,7 @@ static void kvm_base_test_compete(void *unused, const lib_base_sync_task *task)
 
 int main(void)
 {
+    lib_base_test_sync.before_lock = kvm_base_test_before_lock;
     for (kvm_base_test_operation = 0; kvm_base_test_operation < 4; ++kvm_base_test_operation) {
         lib_base_sync_task *thread;
         kvm_base_component_control taken;

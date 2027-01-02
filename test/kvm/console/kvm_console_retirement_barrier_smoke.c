@@ -18,23 +18,19 @@ static void kvm_console_test_observe_text_columns(void *opaque, const void *valu
     *columns = frame->text_columns;
 }
 
-static lib_base_sync_wait_result (*kvm_console_test_real_wait_any)(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index) =
-    lib_base_sync_wait_any;
-
-static lib_base_sync_wait_result kvm_console_test_retirement_wait_any(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index)
+#include "../../lib/base/sync_probe_interface.h"
+static void kvm_console_test_before_wait(void)
 {
     if (kvm_console_test_frame_idle) {
         lib_atomic_i32_fetch_add_explicit(&kvm_console_test_idle_count, 1, LIB_MEMORY_ORDER_RELEASE);
         lib_test_assert(lib_base_sync_event_signal(kvm_console_test_frame_idle) == LIB_STATUS_OK);
     }
-    lib_base_sync_wait_result result = kvm_console_test_real_wait_any(events, count, task, timeout, out_event_index);
-    return lib_atomic_i32_load_explicit(&kvm_console_test_fail_wake, LIB_MEMORY_ORDER_ACQUIRE) ?
-        LIB_BASE_SYNC_WAIT_FAULT : result;
+}
+static lib_bool kvm_console_test_fault(void)
+{
+    return lib_atomic_i32_load_explicit(&kvm_console_test_fail_wake, LIB_MEMORY_ORDER_ACQUIRE);
 }
 /* Compile the production worker; only its wait result is controllable. */
-#define lib_base_sync_wait_any kvm_console_test_retirement_wait_any
 #include "kvm/console/worker.c"
 #undef lib_base_sync_wait_any
 
@@ -709,6 +705,8 @@ static void kvm_console_test_check_character_banks(void)
 
 int main(void)
 {
+    lib_base_test_sync.before_wait = kvm_console_test_before_wait;
+    lib_base_test_sync.fail_wait = kvm_console_test_fault;
     lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_types_text_frame),
         kvm_base_console_frame_retire, &kvm_console_test_frames) == LIB_STATUS_OK);
     kvm_console_test_check_retirement(0);

@@ -76,6 +76,7 @@ endfunction()
 # Both the source check (inactive configurations) and the configured targets
 # (expanded variables and registration helpers) use this dependency policy.
 function(lib_test_check_links corpus links)
+    list(FILTER links EXCLUDE REGEX "^-Map=.+[.]map$")
     string(TOLOWER "${links}" links)
     string(REPLACE ";" " " links "${links}")
     string(REGEX REPLACE "(^| )-wl,-map=[^ ]+" " " links "${links}")
@@ -104,6 +105,12 @@ endfunction()
 # Explicit script/verifier registrations share the same public contract as
 # smoke registrations.  Check it during configure so a missing owner label
 # cannot silently weaken selection in either standalone or embedded builds.
+function(lib_test_symbols owner)
+    find_program(lib_test_node node REQUIRED)
+    add_test(NAME ${owner}.symbols COMMAND "${lib_test_node}" "${CMAKE_CURRENT_SOURCE_DIR}/verify_symbols.mjs" ${ARGN})
+    set_tests_properties(${owner}.symbols PROPERTIES LABELS "unit;${owner}" TIMEOUT 30)
+endfunction()
+
 function(lib_test_verify_registration corpus)
     string(REPLACE "-" "_" prefix "${corpus}")
     get_property(targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)

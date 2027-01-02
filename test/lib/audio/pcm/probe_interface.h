@@ -3,7 +3,7 @@
 
 #include "lib/types/scalar_interface.h"
 
-/* Each test supplies its mono sink and timing. Zero disables gain control. */
+/* A zero rate selects a silent sink. Other tests observe a specific mono rate. */
 extern const lib_u32 lib_audio_pcm_test_probe_rate;
 extern const lib_u32 lib_audio_pcm_test_probe_gain_rate;
 extern const lib_u32 lib_audio_pcm_test_probe_wait_ms;

@@ -3,67 +3,70 @@
 #include "lib/storage/file_interface.h"
 #include "emulator/machine/machine_interface.h"
 
-struct emulator_machine { lib_status result; };
-static lib_status emulator_snapshot_test_close_status;
-static lib_u32 emulator_snapshot_test_closes;
+#include "../machine/input_probe_interface.h"
 
-static lib_status emulator_snapshot_test_close_writer(lib_storage_file_writer **writer)
-{
-    if (*writer == LIB_NULL) return LIB_STATUS_OK;
-    ++emulator_snapshot_test_closes;
-    lib_test_assert(lib_storage_file_writer_close(writer) == LIB_STATUS_OK);
-    return emulator_snapshot_test_close_status;
-}
-
-static lib_status emulator_snapshot_test_close_reader(lib_storage_file_reader **reader)
-{
-    ++emulator_snapshot_test_closes;
-    lib_test_assert(lib_storage_file_reader_close(reader) == LIB_STATUS_OK);
-    return emulator_snapshot_test_close_status;
-}
-
-#define lib_storage_file_writer_close emulator_snapshot_test_close_writer
-#define lib_storage_file_reader_close emulator_snapshot_test_close_reader
+#include "../../lib/storage/close_probe_interface.h"
 #include "emulator/snapshot/snapshot.c"
 
-lib_status emulator_machine_read_state(emulator_machine *machine,
+static lib_status emulator_snapshot_test_result;
+
+static lib_status emulator_snapshot_test_read(void *context,
     const emulator_machine_state_writer *writer)
 {
+    (void)context;
     const lib_u8 value = 42u;
     lib_test_assert(writer->write(writer->context, LIB_NULL, 0u) == LIB_STATUS_OK);
-    if (machine->result == LIB_STATUS_UNSUPPORTED) return machine->result;
+    if (emulator_snapshot_test_result == LIB_STATUS_UNSUPPORTED) return emulator_snapshot_test_result;
     lib_test_assert(writer->write(writer->context, &value, 1u) == LIB_STATUS_OK);
-    return machine->result;
+    return emulator_snapshot_test_result;
 }
 
-lib_status emulator_machine_write_state(emulator_machine *machine,
+static lib_status emulator_snapshot_test_write(void *context,
     const emulator_machine_state_reader *reader)
 {
+    (void)context;
     lib_u8 value;
     lib_test_assert(reader->read(reader->context, &value, 1u) == LIB_STATUS_OK);
     lib_test_assert(value == 42u);
-    return machine->result;
+    return emulator_snapshot_test_result;
+}
+
+static lib_bool emulator_snapshot_test_ready(void *context, lib_status *status)
+{
+    (void)context;
+    *status = LIB_STATUS_OK;
+    return LIB_TRUE;
 }
 
 int main(void)
 {
     const char *path = "state.bin";
-    emulator_machine machine = { LIB_STATUS_OK };
-    lib_test_assert(emulator_snapshot_save(&machine, path) == LIB_STATUS_OK);
-    machine.result = LIB_STATUS_UNSUPPORTED;
-    lib_test_assert(emulator_snapshot_save(&machine, path) == LIB_STATUS_UNSUPPORTED);
-    lib_test_assert(emulator_snapshot_test_closes == 1u);
+    const emulator_machine_driver driver = { .begin_state_read = emulator_snapshot_test_read,
+        .take_state_read_result = emulator_snapshot_test_ready, .write_state = emulator_snapshot_test_write };
+    emulator_machine *machine = emulator_machine_test_stopped(driver);
+    emulator_machine_test_reset_paused(machine);
+    lib_test_assert(emulator_snapshot_save(machine, path) == LIB_STATUS_OK);
+    emulator_snapshot_test_result = LIB_STATUS_UNSUPPORTED;
+    lib_test_assert(emulator_snapshot_save(machine, path) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(lib_storage_test_closes == 1u);
 
-    machine.result = LIB_STATUS_OK;
-    lib_test_assert(emulator_snapshot_load(&machine, path) == LIB_STATUS_OK);
-    emulator_snapshot_test_close_status = LIB_STATUS_IO_ERROR;
-    lib_test_assert(emulator_snapshot_save(&machine, path) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(emulator_snapshot_load(&machine, path) == LIB_STATUS_IO_ERROR);
-    machine.result = LIB_STATUS_LIMIT_EXCEEDED;
-    lib_test_assert(emulator_snapshot_save(&machine, path) == LIB_STATUS_LIMIT_EXCEEDED);
-    lib_test_assert(emulator_snapshot_load(&machine, path) == LIB_STATUS_LIMIT_EXCEEDED);
-    lib_test_assert(emulator_snapshot_test_closes == 6u);
+    emulator_snapshot_test_result = LIB_STATUS_OK;
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    machine = emulator_machine_test_stopped(driver);
+    lib_test_assert(emulator_snapshot_load(machine, path) == LIB_STATUS_OK);
+    lib_storage_test_close_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(emulator_snapshot_save(machine, path) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    machine = emulator_machine_test_stopped(driver);
+    lib_test_assert(emulator_snapshot_load(machine, path) == LIB_STATUS_IO_ERROR);
+    emulator_snapshot_test_result = LIB_STATUS_LIMIT_EXCEEDED;
+    lib_test_assert(emulator_snapshot_save(machine, path) == LIB_STATUS_LIMIT_EXCEEDED);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    machine = emulator_machine_test_stopped(driver);
+    lib_test_assert(emulator_snapshot_load(machine, path) == LIB_STATUS_LIMIT_EXCEEDED);
+    lib_test_assert(lib_storage_test_closes == 6u);
     lib_test_assert(lib_c_remove(path) == 0);
-    lib_test_assert(emulator_snapshot_load(&machine, path) != LIB_STATUS_OK);
+    lib_test_assert(emulator_snapshot_load(machine, path) != LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
     return 0;
 }

@@ -1,19 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "sync_fakes.h"
-static lib_u32 lib_base_linux_test_allocations, lib_base_linux_test_releases;
-static void *lib_base_linux_test_allocate(lib_size count, lib_size size)
-{ ++lib_base_linux_test_allocations; return lib_allocate_zero(count, size); }
-static void *lib_base_linux_test_allocate_plain(lib_size size)
-{ ++lib_base_linux_test_allocations; return lib_allocate(size); }
-static void lib_base_linux_test_release(void *memory)
-{ if (memory) ++lib_base_linux_test_releases; lib_release(memory); }
-#undef lib_allocate_zero
-#undef lib_allocate
-#undef lib_release
-#define lib_allocate_zero lib_base_linux_test_allocate
-#define lib_allocate lib_base_linux_test_allocate_plain
-#define lib_release lib_base_linux_test_release
+#include "../../types/allocation_interface.h"
 #include "lib/base/linux/sync.c"
 
 static lib_base_sync_event *lib_base_linux_test_signal_event;
@@ -141,9 +129,9 @@ int main(void)
     lib_test_assert(lib_base_linux_test_yield_calls == 1u);
     {
         lib_base_sync_task *task;
-        lib_u32 before = lib_base_linux_test_allocations;
+        lib_u32 before = lib_types_test_memory.allocations;
         lib_test_assert(lib_base_sync_task_create(lib_base_linux_test_task_entry, &task, &task) == LIB_STATUS_OK);
-        lib_test_assert(lib_base_linux_test_allocations == before + 2); /* Task + existing cancellation Event. */
+        lib_test_assert(lib_types_test_memory.allocations == before + 2); /* Task + existing cancellation Event. */
         lib_test_assert(lib_base_sync_wait_any(events, 2, task, 0, &index) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
         lib_test_assert(index == LIB_UINT32_MAX);
         lib_test_assert(lib_base_sync_event_signal(events[1]) == LIB_STATUS_OK);
@@ -155,15 +143,15 @@ int main(void)
         lib_base_sync_event_destroy(events[1]);
         lib_base_linux_test_fail_join = 1;
         lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_IO_ERROR);
-        lib_test_assert(lib_base_linux_test_allocations == lib_base_linux_test_releases + 2 && lib_base_linux_test_thread_joins == 1);
+        lib_test_assert(lib_types_test_memory.allocations == lib_types_test_memory.releases + 2 && lib_base_linux_test_thread_joins == 1);
         lib_test_assert(!((struct lib_base_linux_sync_task *)task)->joined);
         lib_base_linux_test_fail_join = 0;
         lib_test_assert(lib_base_sync_task_join(task) == LIB_STATUS_OK);
         lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_OK);
-        lib_test_assert(lib_base_linux_test_thread_joins == 2 && lib_base_linux_test_allocations == lib_base_linux_test_releases);
+        lib_test_assert(lib_base_linux_test_thread_joins == 2 && lib_types_test_memory.allocations == lib_types_test_memory.releases);
         lib_base_linux_test_fail_thread = 1;
         lib_test_assert(lib_base_sync_task_create(lib_base_linux_test_task_entry, &task, &task) == LIB_STATUS_IO_ERROR);
-        lib_test_assert(task == LIB_NULL && lib_base_linux_test_allocations == lib_base_linux_test_releases);
+        lib_test_assert(task == LIB_NULL && lib_types_test_memory.allocations == lib_types_test_memory.releases);
     }
     return 0;
 }

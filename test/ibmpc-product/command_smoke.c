@@ -1,6 +1,7 @@
 #include "ibmpc-product/command_interface.h"
 #include "emulator/session/session_interface.h"
 #include "command_fixture.h"
+#include "../emulator/machine/input_probe_interface.h"
 
 static lib_i32 ibmpc_product_test_check_commands(ibmpc_product_command_context *command, emulator_session_command_provider provider)
 {
@@ -61,14 +62,16 @@ static lib_i32 ibmpc_product_test_check_commands(ibmpc_product_command_context *
 
 lib_i32 main(void)
 {
+    emulator_machine *machine = emulator_machine_test_stopped((emulator_machine_driver){0});
     ibmpc_product_command_context command = {
-        .machine = (emulator_machine *)&command,
-        .extensions = ibmpc_product_test_commands(&command)
+        .machine = machine,
+        .extensions = ibmpc_product_test_commands(machine)
     };
     emulator_product_monitor_provider monitor = { .context = &command };
     emulator_session_command_provider provider = { .context = &monitor };
     if (ibmpc_product_command_initialize(&command, &monitor, &provider) != LIB_STATUS_OK) return 16;
     lib_i32 status = ibmpc_product_test_check_commands(&command, provider);
     ibmpc_product_command_dispose(&command);
+    if (emulator_machine_destroy(machine) != LIB_STATUS_OK) return 41;
     return status;
 }

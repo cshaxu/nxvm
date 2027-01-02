@@ -132,6 +132,7 @@ set_tests_properties(
     PROPERTIES LABELS "unit;lib" TIMEOUT 30)
 
 include("${CMAKE_CURRENT_LIST_DIR}/support/verify_links.cmake")
+lib_test_symbols(lib)
 lib_test_verify_registration(lib)
 
 # One suite-owned build entry for importing products.  CTest registration and

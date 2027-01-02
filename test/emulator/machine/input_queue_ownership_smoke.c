@@ -1,25 +1,16 @@
 #include "lib/types/test_interface.h"
 #include "emulator/machine/input_queue.h"
 
-static lib_bool emulator_machine_test_fail_mutex;
+#include "../../lib/base/sync_probe_interface.h"
 static emulator_machine_input_queue *emulator_machine_test_close_before_push;
-static void emulator_machine_test_lock_queue(lib_base_sync_mutex *lock)
+static void emulator_machine_test_lock_queue(void)
 {
     if (emulator_machine_test_close_before_push != LIB_NULL) {
         emulator_machine_input_queue *queue = emulator_machine_test_close_before_push;
         emulator_machine_test_close_before_push = LIB_NULL;
         emulator_machine_input_queue_admit(queue, LIB_FALSE);
     }
-    lib_base_sync_mutex_lock(lock);
 }
-static lib_status emulator_machine_test_create_mutex(lib_base_sync_mutex **out_mutex)
-{
-    if (!emulator_machine_test_fail_mutex) return lib_base_sync_mutex_create(out_mutex);
-    *out_mutex = LIB_NULL;
-    return LIB_STATUS_NO_MEMORY;
-}
-#define lib_base_sync_mutex_create emulator_machine_test_create_mutex
-#define lib_base_sync_mutex_lock emulator_machine_test_lock_queue
 #include "emulator/machine/input_queue.c"
 
 int main(void)
@@ -27,10 +18,11 @@ int main(void)
     emulator_machine_input_queue queue = { 0 };
     kvm_types_input_event input = { 0 }, output;
     lib_u32 i;
-    emulator_machine_test_fail_mutex = LIB_TRUE;
+    lib_base_test_sync.fail_mutex_at = 1;
+    lib_base_test_sync.mutex_failure = LIB_STATUS_NO_MEMORY;
     lib_test_assert(emulator_machine_input_queue_initialize(&queue) == LIB_STATUS_NO_MEMORY);
     emulator_machine_input_queue_dispose(&queue);
-    emulator_machine_test_fail_mutex = LIB_FALSE;
+    lib_base_test_sync.before_lock = emulator_machine_test_lock_queue;
     lib_test_assert(emulator_machine_input_queue_initialize(&queue) == LIB_STATUS_OK);
     emulator_machine_input_queue_admit(&queue, LIB_TRUE);
     emulator_machine_test_close_before_push = &queue;

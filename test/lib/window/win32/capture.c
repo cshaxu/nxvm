@@ -156,10 +156,11 @@ static lib_u32 lib_window_win32_test_selections, lib_window_win32_test_deleted_b
 static lib_win32_bool LIB_WIN32_WINAPI lib_window_win32_test_paint_margin(lib_win32_hdc dc, lib_i32 x, lib_i32 y,
     lib_i32 w, lib_i32 h, lib_win32_dword operation)
 {
-    (void)dc;
     lib_test_assert(operation == LIB_WIN32_BLACKNESS);
     lib_test_assert(w > 0 && h > 0);
-    lib_test_assert(x + w <= lib_window_test_host.paint_x || x >= lib_window_test_host.paint_x + 8 ||
+    if (dc == (lib_win32_hdc)2)
+        lib_test_assert(x == 0 && y == 0 && w == 640 && h == 480);
+    else lib_test_assert(x + w <= lib_window_test_host.paint_x || x >= lib_window_test_host.paint_x + 8 ||
         y + h <= lib_window_test_host.paint_y || y >= lib_window_test_host.paint_y + 16);
     ++lib_window_test_host.margins;
     return !lib_window_test_host.fail_margin;
@@ -423,10 +424,12 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_window_win32_test_capture_title(lib_w
 #include "lib/window/win32/mouse.c"
 #include "lib/window/win32/geometry.c"
 #include "lib/window/win32/presentation.c"
-#define lib_allocate_zero(count, bytes) \
-    (lib_fixtures_test_lifetime_fault == 9u ? LIB_NULL : lib_allocate_zero(count, bytes))
+#include "../../types/allocation_interface.h"
 #include "lib/window/win32/component.c"
 #undef lib_allocate_zero
+#undef lib_allocate
+#undef lib_reallocate
+#undef lib_release
 
 static void lib_window_win32_test_notify_loss(void) { lib_window_win32_proc((lib_win32_hwnd)1,LIB_WIN32_WM_CAPTURECHANGED,0,0); }
 
@@ -549,6 +552,7 @@ void lib_window_test_probe_lifetime(lib_u32 fault)
 {
     lib_window_win32_test_event_number = 0u;
     lib_fixtures_test_lifetime_fault = fault;
+    lib_types_test_memory.fail = fault == 9u;
     if (fault && fault < 5u) lib_test_assert(lib_test_at_exit(lib_fixtures_test_unexpected_cleanup) == 0);
 }
 static void lib_window_win32_test_title(void)
@@ -572,6 +576,7 @@ void lib_window_test_probe_frame(lib_u32 width, lib_u32 height)
 void lib_window_test_probe_surface(lib_bool split)
 {
     lib_window_win32_test_native.surface.dc = split ? (lib_win32_hdc)1 : (lib_win32_hdc)2;
+    lib_window_win32_test_native.surface.valid = split;
     lib_window_win32_test_native.surface.pixels = lib_window_test_host.surface_bits;
 }
 void lib_window_test_probe_reenter(lib_bool enable)
@@ -726,8 +731,37 @@ static void lib_window_win32_test_registration(void)
     lib_window_win32_test_check_competing_bindings();
 }
 
+static lib_bool lib_window_win32_test_decline(void *context, lib_window_paint *paint)
+{
+    (void)paint;
+    ++*(lib_u32 *)context;
+    return LIB_FALSE;
+}
+
+static void lib_window_win32_test_background(void)
+{
+    const lib_window_callbacks callbacks = { .paint = lib_window_win32_test_decline };
+    lib_u32 calls = 0;
+    lib_window window = { .callbacks = &callbacks, .context = &calls,
+        .geometry = { .client_width = 640, .client_height = 480 } };
+    const lib_win32_hdc dc = (lib_win32_hdc)2;
+    lib_window_test_host.margins = 0;
+    lib_test_assert(lib_window_win32_paint(&window, dc));
+    lib_test_assert(lib_window_test_host.margins == 1 && calls == 0);
+    window.surface.dc = (lib_win32_hdc)1;
+    lib_test_assert(lib_window_win32_paint(&window, dc));
+    lib_test_assert(lib_window_test_host.margins == 2 && calls == 0);
+    window.surface.valid = LIB_TRUE;
+    lib_test_assert(lib_window_win32_paint(&window, dc));
+    lib_test_assert(lib_window_test_host.margins == 3 && calls == 1);
+    lib_window_test_host.fail_margin = LIB_TRUE;
+    lib_test_assert(!lib_window_win32_paint(&window, dc));
+    lib_window_test_host.fail_margin = LIB_FALSE;
+}
+
 void lib_window_test_probe_host(void)
 {
+    lib_window_win32_test_background();
     lib_window_win32_test_title();
     lib_window_win32_test_cleanup();
     lib_window_win32_test_limits();

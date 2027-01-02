@@ -3,21 +3,15 @@
 #include "lib/types/test_interface.h"
 #include "x86-debug/product/debug_interface.h"
 
-static lib_bool x86_debug_product_test_fail_allocation;
-static lib_u32 x86_debug_product_test_allocations;
+#include "driver.h"
+#include "../../lib/types/allocation_interface.h"
+
 static lib_u32 x86_debug_product_test_cancellations;
-static volatile lib_status x86_debug_product_test_access_status = LIB_STATUS_INVALID_STATE;
-static void *x86_debug_product_test_allocate(lib_size count, lib_size size)
-{ ++x86_debug_product_test_allocations; return lib_allocate_zero(count, size); }
-static void *x86_debug_product_test_grow(void *memory, lib_size bytes)
-{ return x86_debug_product_test_fail_allocation ? LIB_NULL : lib_reallocate(memory, bytes); }
-static void x86_debug_product_test_cancel(emulator_machine *machine) { if (machine != LIB_NULL) ++x86_debug_product_test_cancellations; }
-static lib_status x86_debug_product_test_acquire(emulator_machine *machine, emulator_machine_debug_lease *out_lease)
-{ (void)machine; (void)out_lease; return x86_debug_product_test_access_status; }
-#define lib_reallocate x86_debug_product_test_grow
-#define lib_allocate_zero x86_debug_product_test_allocate
-#define emulator_machine_debug_cancel x86_debug_product_test_cancel
-#define emulator_machine_debug_acquire x86_debug_product_test_acquire
+static void x86_debug_product_test_wake(void *context)
+{
+    ++x86_debug_product_test_cancellations;
+    x86_debug_product_test_fixture_wake(context);
+}
 #include "x86-debug/product/command.c"
 
 static void x86_debug_product_test_check_failed_result(const x86_debug *command, const x86_debug_result *result)
@@ -37,13 +31,20 @@ static void x86_debug_product_test_check_failed_result(const x86_debug *command,
 
 int main(void)
 {
+    x86_debug_product_test_machine_fake fake = { 0 };
+    emulator_machine_driver driver;
+    emulator_machine *machine;
+    x86_debug_product_test_machine_fake_initialize(&fake, &driver);
+    driver.request_wake = x86_debug_product_test_wake;
+    lib_test_assert(emulator_machine_create(&driver, (kvm_types_frame_output){ .capture = x86_debug_product_test_capture, .invalidate = x86_debug_product_test_invalidate },
+        &machine) == LIB_STATUS_OK);
     x86_debug *command;
     x86_debug_result result;
     lib_test_assert(x86_debug_create(&command) == LIB_STATUS_OK);
-    lib_test_assert(x86_debug_open(command, (emulator_machine *)command) == LIB_STATUS_OK);
-    lib_test_assert(x86_debug_product_test_allocations == 1u); /* Only the debugger itself, not an argument table. */
+    lib_test_assert(x86_debug_open(command, machine) == LIB_STATUS_OK);
+    lib_test_assert(lib_types_test_memory.allocations == 1u); /* Only the debugger itself, not an argument table. */
     /* These original CLI operations do not access a machine at all. */
-    x86_debug_product_test_fail_allocation = LIB_TRUE;
+    lib_types_test_memory.fail = LIB_TRUE;
     lib_test_assert(x86_debug_submit_line(command, "?", &result) == LIB_STATUS_NO_MEMORY);
     x86_debug_product_test_check_failed_result(command, &result);
     lib_test_assert(x86_debug_product_test_cancellations == 1u);
@@ -57,7 +58,7 @@ int main(void)
         LIB_STATUS_OK, &result) == LIB_STATUS_INVALID_ARGUMENT);
     x86_debug_product_test_check_failed_result(command, &result); /* Invalid input leaves the result untouched. */
     lib_test_assert(x86_debug_product_test_cancellations == 2u);
-    x86_debug_product_test_fail_allocation = LIB_FALSE;
+    lib_types_test_memory.fail = LIB_FALSE;
     lib_test_assert(x86_debug_submit_line(command, "?", &result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(result.text, "assemble") && lib_text_compare(result.prompt, "-") == 0);
     lib_test_assert(x86_debug_submit_line(command, "x?", &result) == LIB_STATUS_OK);
@@ -69,12 +70,12 @@ int main(void)
     /* Fault after some output is already accepted must still return failure. */
     command_begin_output(command, &result);
     lib_test_assert(command_printf(command, "prefix") == 6);
-    x86_debug_product_test_fail_allocation = LIB_TRUE;
+    lib_types_test_memory.fail = LIB_TRUE;
     lib_test_assert(command_printf(command, "%10000s", "tail") == -1);
     lib_test_assert(command_end_output(command) == LIB_STATUS_NO_MEMORY);
     x86_debug_product_test_check_failed_result(command, &result);
     lib_test_assert(x86_debug_product_test_cancellations == 3u);
-    x86_debug_product_test_fail_allocation = LIB_FALSE;
+    lib_types_test_memory.fail = LIB_FALSE;
     lib_test_assert(x86_debug_submit_line(command, "", &result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_compare(result.text, "") == 0 && lib_text_compare(result.prompt, "-") == 0);
     char line[X86_DEBUG_LINE_CAPACITY + 1u];
@@ -98,11 +99,13 @@ int main(void)
     x86_debug_close(command);
     x86_debug_close(command);
     lib_test_assert(x86_debug_submit_line(command, "?", &result) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(x86_debug_open(command, (emulator_machine *)command) == LIB_STATUS_OK);
-    lib_test_assert(x86_debug_product_test_allocations == 1u && command->argument_count == 0u);
+    lib_test_assert(x86_debug_open(command, machine) == LIB_STATUS_OK);
+    lib_test_assert(lib_types_test_memory.allocations == 1u && command->argument_count == 0u);
     for (lib_u32 i = 0u; i < X86_DEBUG_ARGUMENT_CAPACITY; ++i) lib_test_assert(command->arguments[i] == LIB_NULL);
     lib_test_assert(x86_debug_submit_line(command, "?", &result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(result.text, "assemble") && lib_text_compare(result.prompt, "-") == 0);
     x86_debug_destroy(command);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
+    x86_debug_product_test_machine_fake_dispose(&fake);
     return 0;
 }

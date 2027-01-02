@@ -7,26 +7,19 @@
 static kvm_base_frame_exchange *kvm_window_test_frames;
 static lib_i32 kvm_window_test_scenario, kvm_window_test_retired, kvm_window_test_failures, kvm_window_test_ordinary, kvm_window_test_closes;
 static lib_u32 kvm_window_test_input_resets;
-static lib_status kvm_window_test_select_notify(kvm_base_component_mailboxes *mailboxes,
-    kvm_base_mailbox_notify_fn notify_fn, void *context)
-{
-    return kvm_window_test_scenario==23 ? LIB_STATUS_INVALID_STATE :
-        kvm_base_component_mailboxes_select_notify(mailboxes,notify_fn,context);
-}
-#define kvm_base_component_mailboxes_select_notify kvm_window_test_select_notify
-static void kvm_window_test_checked_fail(kvm_base_component *component, lib_status status)
-{
-    kvm_base_component_fail(component, status);
-    lib_test_assert(kvm_base_component_mailboxes_publish_frame(&component->mailboxes, kvm_window_test_frames) ==
-        LIB_STATUS_INVALID_STATE);
-    kvm_base_component_control title = { .kind = KVM_WINDOW_CONTROL_SET_TITLE };
-    lib_test_assert(kvm_base_component_mailboxes_enqueue_control(&component->mailboxes, &title) ==
-        LIB_STATUS_INVALID_STATE);
-}
-#define kvm_base_component_fail kvm_window_test_checked_fail
 #include "kvm/window/worker.c"
+
+static lib_status kvm_window_test_prepare(void *opaque, lib_bool *activate)
+{
+    kvm_window_state *state = opaque;
+    if (kvm_window_test_scenario == 23)
+        lib_test_assert(kvm_base_component_mailboxes_select_notify(&state->component->base.mailboxes,
+            lib_window_notify, state->window) == LIB_STATUS_OK);
+    return kvm_window_worker_prepare(opaque, activate);
+}
+#define kvm_window_worker_prepare kvm_window_test_prepare
 #include "kvm/window/events.c"
-#undef kvm_base_component_fail
+#undef kvm_window_worker_prepare
 
 void kvm_window_test_text_raster(void)
 {
@@ -171,6 +164,10 @@ void kvm_window_test_retire(kvm_window *window)
     lib_window_test_retirement_proceed();
     lib_window_test_retirement_wait(window->worker.window);
     lib_test_assert(kvm_window_test_retired == 1);
+    if (kvm_window_test_failures) {
+        lib_test_assert(kvm_window_publish_frame(window, kvm_window_test_frames) == LIB_STATUS_INVALID_STATE);
+        lib_test_assert(kvm_window_set_title(window, "closed") == LIB_STATUS_INVALID_STATE);
+    }
     lib_test_assert(kvm_window_test_failures == (kvm_window_test_scenario != 0 && kvm_window_test_scenario != 8));
     if (kvm_window_test_scenario == 17) lib_test_assert(kvm_window_test_input_resets != 0u);
     lib_test_assert(kvm_window_test_ordinary == (kvm_window_test_scenario == 7) && kvm_window_test_closes == (kvm_window_test_scenario == 8));

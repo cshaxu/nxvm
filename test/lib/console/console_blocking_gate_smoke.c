@@ -1,9 +1,11 @@
 #include "../fixtures/blocking_gate_interface.h"
 
+static lib_fixtures_test_mutex_probe lib_console_test_mutex;
+
 static lib_base_sync_event *lib_console_test_entered, *lib_console_test_release_gate, *lib_console_test_written, *lib_console_test_detached;
 #define lib_base_sync_mutex_lock lib_fixtures_test_tracked_enter
-#define lib_base_sync_mutex_create lib_fixtures_test_tracked_create
-#define lib_base_sync_mutex_destroy lib_fixtures_test_tracked_destroy
+#define lib_base_sync_mutex_create(m) lib_fixtures_test_tracked_create(&lib_console_test_mutex, m)
+#define lib_base_sync_mutex_destroy(m) lib_fixtures_test_tracked_destroy(&lib_console_test_mutex, m)
 #include "lib/console/console.c"
 #undef lib_base_sync_mutex_lock
 #undef lib_base_sync_mutex_create
@@ -77,14 +79,14 @@ static void lib_console_test_detach(void *unused, const lib_base_sync_task *task
 int main(void)
 {
     lib_test_assert(lib_console_create(&lib_console_test_object) == LIB_STATUS_OK);
-    const lib_u32 allocations = lib_fixtures_test_mutex_creates;
+    const lib_u32 allocations = lib_console_test_mutex.creates;
     lib_console_release(lib_console_test_object);
-    for (lib_fixtures_test_fail_mutex = 1; lib_fixtures_test_fail_mutex <= allocations; ++lib_fixtures_test_fail_mutex) {
-        lib_fixtures_test_mutex_creates = 0;
+    for (lib_console_test_mutex.fail_at = 1; lib_console_test_mutex.fail_at <= allocations; ++lib_console_test_mutex.fail_at) {
+        lib_console_test_mutex.creates = 0;
         lib_test_assert(lib_console_create(&lib_console_test_object) == LIB_STATUS_NO_MEMORY);
-        lib_test_assert(lib_console_test_object == LIB_NULL && lib_fixtures_test_live_mutexes == 0);
+        lib_test_assert(lib_console_test_object == LIB_NULL && lib_console_test_mutex.live == 0);
     }
-    lib_fixtures_test_fail_mutex = 0;
+    lib_console_test_mutex.fail_at = 0;
     for (lib_console_test_mode = 0; lib_console_test_mode != 5; ++lib_console_test_mode) {
         lib_base_sync_task *a, *b;
         const lib_console_output_binding binding = { lib_console_test_output, lib_console_test_frame_output, LIB_NULL, 1u };
@@ -131,7 +133,7 @@ int main(void)
             lib_test_assert(lib_base_sync_event_wait(lib_console_test_entered, 0) == LIB_BASE_SYNC_WAIT_SIGNALED);
         }
             lib_console_release(lib_console_test_object);
-        lib_test_assert(lib_fixtures_test_live_mutexes == 0);
+        lib_test_assert(lib_console_test_mutex.live == 0);
         lib_test_assert(lib_base_sync_task_destroy(a) == LIB_STATUS_OK);
         lib_test_assert(lib_base_sync_task_destroy(b) == LIB_STATUS_OK);
         lib_base_sync_event_destroy(lib_console_test_written); lib_base_sync_event_destroy(lib_console_test_detached);

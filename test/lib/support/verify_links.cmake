@@ -97,6 +97,8 @@ function(lib_test_unit_links corpus target components prefix leaves)
         if(lower MATCHES "[.](a|lib)($|[,;> ])|(^|[,;: ])-l[a-z][a-z0-9-]*-")
             lib_reject("Unowned archive in test link: ${current}")
         endif()
+        # A linker map is an output path. Its directory names are not targets.
+        list(FILTER inputs EXCLUDE REGEX "^-Map=.+[.]map$")
         string(REGEX MATCHALL "[A-Za-z0-9_.+-]+(::[A-Za-z0-9_.+-]+)*" names "${inputs};${objects}")
         foreach(name IN LISTS names)
             if(NOT TARGET "${name}")

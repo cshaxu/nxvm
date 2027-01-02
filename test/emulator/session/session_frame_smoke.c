@@ -1,3 +1,4 @@
+#include "../../kvm/session/probe_interface.h"
 #include "lib/types/test_interface.h"
 #include "kvm/types/frame_interface.h"
 #include "emulator/session/session_interface.h"
@@ -8,8 +9,13 @@ static lib_bool emulator_session_test_publication_ready, emulator_session_test_a
 static lib_u32 emulator_session_test_current_run = 7u, emulator_session_test_published_run = 7u, emulator_session_test_copies, emulator_session_test_deliveries;
 static lib_u32 emulator_session_test_delivered_sequence;
 static lib_bool emulator_session_test_delivered_graphics, emulator_session_test_delivered_status;
-static lib_u32 emulator_session_test_fake_run(const emulator_machine *machine)
-{ (void)machine; return emulator_session_test_current_run; }
+#include "../machine/input_probe_interface.h"
+static emulator_machine *emulator_session_test_machine;
+static void emulator_session_test_generation(lib_u32 run)
+{
+    emulator_session_test_current_run = run;
+    emulator_machine_test_stage(emulator_session_test_machine, EMULATOR_MACHINE_RUNNING, run);
+}
 lib_bool emulator_session_presentation_observe(emulator_session_presentation *presentation, lib_u32 run_generation,
     lib_u32 *out_sequence, lib_bool *out_graphics)
 {
@@ -23,9 +29,7 @@ lib_bool emulator_session_presentation_observe(emulator_session_presentation *pr
 
 /* Run the production completion consumer with publication independently ahead
  * of its queued notification. No timing guess or second reducer is involved. */
-#define emulator_machine_run_generation emulator_session_test_fake_run
 #include "emulator/session/session.c"
-#undef emulator_machine_run_generation
 
 lib_status emulator_session_presentation_create(const emulator_session_presentation_options *options,
     emulator_session_presentation_event_sink sink, void *context, emulator_session_presentation **out_presentation)
@@ -37,32 +41,19 @@ lib_status emulator_session_presentation_create(const emulator_session_presentat
 lib_status emulator_session_presentation_destroy(emulator_session_presentation *presentation)
 { lib_test_assert(presentation == LIB_NULL); return LIB_STATUS_OK; }
 
+static kvm_session *emulator_session_test_kvm;
+
 kvm_session *emulator_session_presentation_kvm(const emulator_session_presentation *presentation)
-{ return (kvm_session *)presentation; }
-
-const kvm_types_session_selection *kvm_session_get_selection(const kvm_session *presentation)
-{
-    static kvm_types_session_selection selection;
-    (void)presentation;
-    return &selection;
-}
-
-static lib_status emulator_session_test_hotkey_status;
-
-lib_status kvm_session_handle_hotkey(kvm_session *presentation,
-    const kvm_types_input_event *event, lib_bool *out_handled)
 {
     (void)presentation;
-    (void)event;
-    *out_handled = LIB_TRUE;
-    return emulator_session_test_hotkey_status;
+    return emulator_session_test_kvm;
 }
 
 void emulator_session_presentation_set_run_generation(emulator_session_presentation *presentation, lib_u32 run)
 {
     (void)presentation;
     lib_test_assert(run == emulator_session_test_current_run);
-    if (emulator_session_test_advance_after_stamp) ++emulator_session_test_current_run;
+    if (emulator_session_test_advance_after_stamp) emulator_session_test_generation(emulator_session_test_current_run + 1u);
 }
 lib_status emulator_session_presentation_apply_action(emulator_session_presentation *presentation, kvm_session_surface_action action, emulator_session_machine_state state)
 { (void)presentation; (void)action; (void)state; return LIB_STATUS_OK; }
@@ -94,14 +85,6 @@ lib_status emulator_session_presentation_publish_frame(emulator_session_presenta
     emulator_session_test_delivered_status = graphics && console;
     return LIB_STATUS_OK;
 }
-lib_bool kvm_session_take_viewport(kvm_session *presentation, lib_u64 source_identity,
-    kvm_types_window_viewport *out_viewport)
-{
-    (void)presentation;
-    if (source_identity != 17u) return LIB_FALSE;
-    *out_viewport = (kvm_types_window_viewport){ 901u, 680u, 144u, 2u };
-    return LIB_TRUE;
-}
 
 static void emulator_session_test_note_viewport(void *context, const kvm_types_window_viewport *viewport)
 {
@@ -119,24 +102,44 @@ static void emulator_session_test_note_reset(void *context, emulator_session_mac
         completed == EMULATOR_SESSION_MACHINE_RESET_COMPLETED);
 }
 
+static lib_bool emulator_session_test_input(void *context, const kvm_types_input_event *input)
+{
+    (void)context; (void)input;
+    return LIB_TRUE;
+}
+
+static void emulator_session_test_failure(void *context, lib_u64 identity, lib_status status)
+{
+    (void)context; (void)identity; (void)status;
+    lib_test_assert(0);
+}
+
 static void emulator_session_test_check_window_control(void)
 {
+    kvm_session_options options = { .delivery = { .input_sink = emulator_session_test_input,
+        .failure_sink = emulator_session_test_failure } };
+    lib_test_assert(kvm_session_create(&options, &emulator_session_test_kvm) == LIB_STATUS_OK);
+    lib_u64 identity = kvm_session_test_window(emulator_session_test_kvm);
+    kvm_types_window_viewport viewport = { 901u, 680u, 144u, 2u };
+    kvm_session_test_viewport(viewport);
     lib_u32 calls = 0u;
     emulator_session session = { .command = { .context = &calls, .note_viewport = emulator_session_test_note_viewport } };
-    kvm_types_input_event event = { .type = KVM_TYPES_EVENT_WINDOW_VIEWPORT_CHANGED, .origin = { 16u, KVM_TYPES_INPUT_WINDOW } };
+    kvm_types_input_event event = { .type = KVM_TYPES_EVENT_WINDOW_VIEWPORT_CHANGED, .origin = { identity + 1u, KVM_TYPES_INPUT_WINDOW } };
     session.state.monitor_actual = EMULATOR_SESSION_MACHINE_RUNNING;
     emulator_session_command_result input_result = {0};
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event, &input_result) && calls == 0u);
-    event.origin.identity = 17u;
+    event.origin.identity = identity;
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event, &input_result) && calls == 1u);
+    kvm_session_test_viewport(viewport);
     session.command.note_runtime = emulator_session_test_note_reset;
     emulator_session_command_result result = {0};
     emulator_session_complete_runtime(&session, EMULATOR_SESSION_MACHINE_RESET_COMPLETED, &result);
     lib_test_assert(!result.exit_requested && emulator_session_apply_result(&session, &result));
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event, &input_result) && calls == 2u);
-    event.type = KVM_TYPES_EVENT_HOTKEY;
+    event = (kvm_types_input_event){ .type = KVM_TYPES_EVENT_HOTKEY,
+        .data.hotkey.identifier = KVM_TYPES_RELEASE_MOUSE };
     lib_test_assert(emulator_session_handle_kvm_input(&session, &event, &input_result));
-    emulator_session_test_hotkey_status = LIB_STATUS_LIMIT_EXCEEDED;
+    kvm_session_test_fill_controls();
     lib_test_assert(!emulator_session_handle_kvm_input(&session, &event, &input_result));
 }
 
@@ -154,7 +157,8 @@ int main(void)
     lib_test_assert(emulator_session_create(&options, &output)
         == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
     /* Opaque handles are never dereferenced by the fakes. */
-    session.machine = (emulator_machine *)&emulator_session_test_current_run;
+    session.machine = emulator_session_test_machine = emulator_machine_test_parked();
+    emulator_session_test_generation(7u);
     session.presentation = (emulator_session_presentation *)&emulator_session_test_published;
     emulator_session_state_initialize(&session.state, &(kvm_types_session_selection){ KVM_TYPES_SESSION_CONSOLE }, 0);
     emulator_session_state_note_runtime(&session.state, EMULATOR_SESSION_MACHINE_RUNNING);
@@ -207,7 +211,8 @@ int main(void)
     event.run_generation = emulator_session_test_current_run;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(session.state.observed_frame_sequence == 4u && emulator_session_test_delivered_sequence == 4u);
-    event.run_generation = emulator_session_test_current_run = emulator_session_test_published_run = 7u;
+    event.run_generation = emulator_session_test_published_run = 7u;
+    emulator_session_test_generation(7u);
     kvm_types_text_frame text = { .text_columns = 80u, .text_rows = 50u, .stride = 80u };
     emulator_session_test_published = (kvm_types_window_frame){ .text = &text };
     emulator_session_test_published.sequence = 5u;
@@ -249,7 +254,7 @@ int main(void)
         lib_test_assert(emulator_session_test_copies == before + 2u + i && session.state.observed_frame_sequence == 1u);
     }
     before = emulator_session_test_copies;
-    emulator_session_test_current_run = emulator_session_test_published_run = 8u;
+    emulator_session_test_generation(emulator_session_test_published_run = 8u);
     emulator_session_test_published.sequence = 2u;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(emulator_session_test_copies == before); /* Old run cannot cross the wrap boundary. */
@@ -258,5 +263,7 @@ int main(void)
     event.run_generation = emulator_session_test_current_run;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(emulator_session_test_copies == before + 1u && session.state.observed_frame_sequence == 2u);
+    lib_test_assert(kvm_session_destroy(emulator_session_test_kvm) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_destroy(session.machine) == LIB_STATUS_OK);
     return 0;
 }

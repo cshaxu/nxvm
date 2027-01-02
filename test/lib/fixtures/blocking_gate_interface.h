@@ -6,23 +6,25 @@
 
 static lib_base_sync_event *lib_fixtures_test_blocked;
 static lib_base_sync_mutex *lib_fixtures_test_expected_gate;
-static lib_u32 lib_fixtures_test_mutex_creates, lib_fixtures_test_fail_mutex, lib_fixtures_test_live_mutexes;
-static lib_status lib_fixtures_test_tracked_create(lib_base_sync_mutex **out_mutex)
+typedef struct lib_fixtures_test_mutex_probe {
+    lib_u32 creates, fail_at, live;
+} lib_fixtures_test_mutex_probe;
+static lib_status lib_fixtures_test_tracked_create(lib_fixtures_test_mutex_probe *probe, lib_base_sync_mutex **out_mutex)
 {
-    if (++lib_fixtures_test_mutex_creates == lib_fixtures_test_fail_mutex) {
+    if (++probe->creates == probe->fail_at) {
         *out_mutex = LIB_NULL;
         return LIB_STATUS_NO_MEMORY;
     }
     lib_status status = lib_base_sync_mutex_create(out_mutex);
-    if (status == LIB_STATUS_OK) ++lib_fixtures_test_live_mutexes;
+    if (status == LIB_STATUS_OK) ++probe->live;
     return status;
 }
-static void lib_fixtures_test_tracked_destroy(lib_base_sync_mutex *mutex)
+static void lib_fixtures_test_tracked_destroy(lib_fixtures_test_mutex_probe *probe, lib_base_sync_mutex *mutex)
 {
-    if (mutex != LIB_NULL) { lib_test_assert(lib_fixtures_test_live_mutexes); --lib_fixtures_test_live_mutexes; }
+    if (mutex != LIB_NULL) { lib_test_assert(probe->live); --probe->live; }
     lib_base_sync_mutex_destroy(mutex);
 }
-static void lib_fixtures_test_tracked_enter(lib_base_sync_mutex *mutex)
+static inline void lib_fixtures_test_tracked_enter(lib_base_sync_mutex *mutex)
 {
     if (lib_fixtures_test_expected_gate != LIB_NULL) {
         lib_test_assert(mutex == lib_fixtures_test_expected_gate);

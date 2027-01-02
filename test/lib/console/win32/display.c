@@ -23,18 +23,6 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_console_win32_test_set_frame_cursor(l
 #undef lib_win32_set_console_cursor_info
 #define lib_win32_set_console_cursor_info lib_console_win32_test_set_frame_cursor
 
-lib_status lib_console_test_display_create_mutex(lib_base_sync_mutex **out_mutex)
-{
-    if (++lib_console_test_display_probe.mutex_creates == lib_console_test_display_probe.fail_mutex) { *out_mutex = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
-    lib_status status = lib_base_sync_mutex_create(out_mutex);
-    if (status == LIB_STATUS_OK) ++lib_console_test_display_probe.live_mutexes;
-    return status;
-}
-void lib_console_test_display_destroy_mutex(lib_base_sync_mutex *mutex)
-{
-    if (mutex != LIB_NULL) { lib_test_assert(lib_console_test_display_probe.live_mutexes); --lib_console_test_display_probe.live_mutexes; }
-    lib_base_sync_mutex_destroy(mutex);
-}
 
 /* Native display I/O, deterministic reader/startup failures. The test owns a
  * hidden Console; it never changes the developer's Console or its input. */
@@ -85,8 +73,8 @@ static lib_win32_handle LIB_WIN32_WINAPI lib_console_win32_test_start_reader(lib
 #define lib_win32_set_console_screen_buffer_info_ex lib_console_win32_test_restore_display
 #undef lib_win32_set_console_screen_buffer_size
 #define lib_win32_set_console_screen_buffer_size lib_console_win32_test_resize_buffer
-#define lib_base_sync_mutex_create lib_console_test_display_create_mutex
-#define lib_base_sync_mutex_destroy lib_console_test_display_destroy_mutex
+#define lib_base_sync_mutex_create(m) lib_fixtures_test_tracked_create(&lib_console_test_display_probe.mutex, m)
+#define lib_base_sync_mutex_destroy(m) lib_fixtures_test_tracked_destroy(&lib_console_test_display_probe.mutex, m)
 #include "lib/console/win32/reader.c"
 #include "lib/console/win32/output.c"
 #include "lib/console/win32/console.c"

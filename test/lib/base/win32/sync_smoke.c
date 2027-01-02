@@ -5,7 +5,7 @@
 #include "lib/types/os_sync_interface.h"
 #include "lib/base/sync_interface.h"
 
-static lib_u32 lib_base_win32_test_allocations, lib_base_win32_test_releases, lib_base_win32_test_joins, lib_base_win32_test_allocation_attempts, lib_base_win32_test_fail_allocation;
+static lib_u32 lib_base_win32_test_joins;
 static lib_i32 lib_base_win32_test_fail_create, lib_base_win32_test_fail_signal, lib_base_win32_test_fail_reset, lib_base_win32_test_fail_thread, lib_base_win32_test_fail_join;
 static lib_win32_handle lib_base_win32_test_fail_close;
 static lib_win32_dword lib_base_win32_test_join_timeout;
@@ -17,13 +17,6 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_base_win32_test_signal_event(lib_win3
 { return lib_base_win32_test_fail_signal ? LIB_WIN32_FALSE : lib_win32_set_event(handle); }
 static lib_win32_bool LIB_WIN32_WINAPI lib_base_win32_test_reset_event(lib_win32_handle handle)
 { return lib_base_win32_test_fail_reset ? LIB_WIN32_FALSE : lib_win32_reset_event(handle); }
-static void *lib_base_win32_test_allocate(lib_size count, lib_size size)
-{
-    if (++lib_base_win32_test_allocation_attempts == lib_base_win32_test_fail_allocation) return LIB_NULL;
-    ++lib_base_win32_test_allocations; return lib_allocate_zero(count, size);
-}
-static void lib_base_win32_test_release(void *memory)
-{ if (memory) ++lib_base_win32_test_releases; lib_release(memory); }
 static lib_win32_dword LIB_WIN32_WINAPI lib_base_win32_test_join_wait(lib_win32_handle handle, lib_win32_dword timeout)
 {
     ++lib_base_win32_test_joins;
@@ -47,12 +40,8 @@ static lib_win32_bool lib_base_win32_test_wait(lib_win32_condition_variable *con
 }
 #undef lib_win32_sleep_condition_variable_cs
 #define lib_win32_sleep_condition_variable_cs lib_base_win32_test_wait
-#define lib_allocate(size) lib_base_win32_test_allocate(1u, size)
-#undef lib_allocate_zero
-#undef lib_release
+#include "../../types/allocation_interface.h"
 #undef lib_win32_wait_for_single_object
-#define lib_allocate_zero lib_base_win32_test_allocate
-#define lib_release lib_base_win32_test_release
 #define lib_win32_wait_for_single_object lib_base_win32_test_join_wait
 #undef lib_win32_create_event_a
 #undef lib_win32_set_event
@@ -97,7 +86,7 @@ static void lib_base_win32_test_condition(void)
 {
     lib_base_win32_test_gate gate = { 0 };
     lib_base_sync_task *task;
-    lib_base_win32_test_fail_allocation = lib_base_win32_test_allocation_attempts + 1u;
+    lib_types_test_memory.fail_at = lib_types_test_memory.attempts + 1u;
     gate.condition = (void *)1;
     lib_test_assert(lib_base_sync_condition_create(&gate.condition) == LIB_STATUS_NO_MEMORY);
     lib_test_assert(gate.condition == LIB_NULL);
@@ -126,33 +115,33 @@ int main(void)
     lib_u32 completed = 0;
     lib_base_sync_event_destroy(LIB_NULL);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &event) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_win32_test_allocations == 1);
+    lib_test_assert(lib_types_test_memory.allocations == 1);
     lib_test_assert(lib_base_sync_event_signal(event) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_wait(event, 0) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(lib_base_sync_event_wait(event, 0) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(lib_base_sync_event_reset(event) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_wait(event, 0) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
     lib_base_sync_event_destroy(event);
-    lib_test_assert(lib_base_win32_test_releases == 1);
+    lib_test_assert(lib_types_test_memory.releases == 1);
     lib_test_assert(lib_base_sync_task_create(lib_base_win32_test_task_entry, &completed, &task) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_win32_test_allocations == 3); /* cancellation event + thread, no startup allocation */
+    lib_test_assert(lib_types_test_memory.allocations == 3); /* cancellation event + thread, no startup allocation */
     identity = (lib_iptr)task;
     lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_win32_test_observed_identity == identity && completed && lib_base_win32_test_joins == 1 && lib_base_win32_test_allocations == lib_base_win32_test_releases);
+    lib_test_assert(lib_base_win32_test_observed_identity == identity && completed && lib_base_win32_test_joins == 1 && lib_types_test_memory.allocations == lib_types_test_memory.releases);
     /* Count both common and platform allocation sites, including failed create. */
     for (lib_u32 failure = 1; failure <= 2; ++failure) {
-        lib_base_win32_test_fail_allocation = lib_base_win32_test_allocation_attempts + failure;
+        lib_types_test_memory.fail_at = lib_types_test_memory.attempts + failure;
         task = (void *)1;
         lib_test_assert(lib_base_sync_task_create(lib_base_win32_test_task_entry, &completed, &task) == LIB_STATUS_NO_MEMORY);
-        lib_test_assert(task == LIB_NULL && lib_base_win32_test_allocations == lib_base_win32_test_releases);
+        lib_test_assert(task == LIB_NULL && lib_types_test_memory.allocations == lib_types_test_memory.releases);
     }
-    lib_base_win32_test_fail_allocation = 0;
+    lib_types_test_memory.fail_at = 0;
     lib_base_win32_test_fail_thread = 1;
     lib_test_assert(lib_base_sync_task_create(lib_base_win32_test_task_entry, &completed, &task) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(task == LIB_NULL && lib_base_win32_test_allocations == lib_base_win32_test_releases && lib_base_win32_test_joins == 1);
+    lib_test_assert(task == LIB_NULL && lib_types_test_memory.allocations == lib_types_test_memory.releases && lib_base_win32_test_joins == 1);
     lib_base_win32_test_fail_thread = 0; lib_base_win32_test_fail_create = 1;
     lib_test_assert(lib_base_sync_task_create(lib_base_win32_test_task_entry, &completed, &task) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(task == LIB_NULL && lib_base_win32_test_allocations == lib_base_win32_test_releases);
+    lib_test_assert(task == LIB_NULL && lib_types_test_memory.allocations == lib_types_test_memory.releases);
     lib_base_win32_test_fail_create = 0;
     lib_test_assert(lib_base_sync_task_create(lib_base_win32_test_immediate_entry, &completed, &task) == LIB_STATUS_OK);
     identity = (lib_iptr)task;
@@ -170,20 +159,20 @@ int main(void)
     lib_test_assert(lib_base_sync_platform_event_wait_many(events, 2, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 1);
     for (lib_u32 i = 0; i < 64; ++i) lib_base_sync_event_destroy(events[i]);
     lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_win32_test_observed_identity == identity && completed == 2 && lib_base_win32_test_joins == 2 && lib_base_win32_test_allocations == lib_base_win32_test_releases);
+    lib_test_assert(lib_base_win32_test_observed_identity == identity && completed == 2 && lib_base_win32_test_joins == 2 && lib_types_test_memory.allocations == lib_types_test_memory.releases);
     lib_test_assert(lib_base_sync_task_create(lib_base_win32_test_task_entry, &completed, &task) == LIB_STATUS_OK);
     {
-        lib_u32 before = lib_base_win32_test_releases;
+        lib_u32 before = lib_types_test_memory.releases;
         lib_base_win32_test_fail_signal = 1;
         lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_IO_ERROR);
-        lib_test_assert(lib_base_win32_test_releases == before && lib_base_win32_test_joins == 2);
+        lib_test_assert(lib_types_test_memory.releases == before && lib_base_win32_test_joins == 2);
         lib_base_win32_test_fail_signal = 0; lib_base_win32_test_fail_join = 1;
         lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_IO_ERROR);
-        lib_test_assert(lib_base_win32_test_releases == before && lib_base_win32_test_joins == 3);
+        lib_test_assert(lib_types_test_memory.releases == before && lib_base_win32_test_joins == 3);
         lib_test_assert(task->cancellation != LIB_NULL); /* No reference has been disposed. */
         lib_base_win32_test_fail_join = 0;
         lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_OK);
-        lib_test_assert(lib_base_win32_test_allocations == lib_base_win32_test_releases && lib_base_win32_test_joins == 4);
+        lib_test_assert(lib_types_test_memory.allocations == lib_types_test_memory.releases && lib_base_win32_test_joins == 4);
     }
     /* Cancellation failure permits only a nonblocking exit check. Once
      * joined, even a reported close failure consumes the owned task. */
@@ -192,18 +181,18 @@ int main(void)
     lib_test_assert(lib_base_sync_task_request_cancel(task) == LIB_STATUS_IO_ERROR);
     lib_base_win32_test_fail_signal = 0;
     lib_test_assert(lib_base_sync_task_reap(task, LIB_FALSE) == LIB_STATUS_INTERNAL_ERROR);
-    lib_test_assert(lib_base_win32_test_join_timeout == 0u && lib_base_win32_test_releases + 2u == lib_base_win32_test_allocations);
+    lib_test_assert(lib_base_win32_test_join_timeout == 0u && lib_types_test_memory.releases + 2u == lib_types_test_memory.allocations);
     lib_test_assert(lib_base_sync_task_request_cancel(task) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_task_join(task) == LIB_STATUS_OK && lib_base_win32_test_join_timeout == LIB_WIN32_INFINITE);
     lib_base_win32_test_fail_close = ((struct lib_base_win32_sync_task *)task)->thread;
     lib_test_assert(lib_base_sync_task_reap(task, LIB_FALSE) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(lib_base_win32_test_join_timeout == 0u && lib_base_win32_test_allocations == lib_base_win32_test_releases);
+    lib_test_assert(lib_base_win32_test_join_timeout == 0u && lib_types_test_memory.allocations == lib_types_test_memory.releases);
     /* Destroy callers retain the task on every failure. A consumed
      * task must never be offered for retry after a close error. */
     lib_test_assert(lib_base_sync_task_create(lib_base_win32_test_task_entry, &completed, &task) == LIB_STATUS_OK);
     lib_base_win32_test_fail_close = ((struct lib_base_win32_sync_task *)task)->thread;
     lib_test_assert(lib_base_sync_task_destroy(task) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_win32_test_join_timeout == LIB_WIN32_INFINITE && lib_base_win32_test_allocations == lib_base_win32_test_releases);
+    lib_test_assert(lib_base_win32_test_join_timeout == LIB_WIN32_INFINITE && lib_types_test_memory.allocations == lib_types_test_memory.releases);
     lib_base_win32_test_fail_close = LIB_NULL;
     event = (void *)1;
     lib_base_win32_test_fail_create = 1;
@@ -225,6 +214,6 @@ int main(void)
     lib_test_assert(lib_base_sync_event_wait(event, 0) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
     lib_base_sync_event_destroy(event);
     lib_base_win32_test_condition();
-    lib_test_assert(lib_base_win32_test_allocations == lib_base_win32_test_releases);
+    lib_test_assert(lib_types_test_memory.allocations == lib_types_test_memory.releases);
     return 0;
 }

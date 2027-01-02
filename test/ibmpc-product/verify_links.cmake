@@ -13,6 +13,10 @@ endforeach()
 include("${CORPUS_ROOT}/component_dependencies.cmake")
 
 function(ibmpc_product_test_check_unit_links target)
+    if(target MATCHES "^ibmpc-product-test-(hotkey|floppy|debug-result|command|entry|entry-policy)$")
+        set(fixture_emulator-test-machine-input-probe ../emulator/machine/input_probe.c)
+    endif()
+    set(fixture_ibmpc-product-test-entry ../x86-debug/product/allocation_probe.c)
     set(leaves emulator-product-monitor ${providers} ibmpc-product ibmpc-product-entry
         ibmpc-product-command ibmpc-product-hotkey ibmpc-product-floppy)
     lib_test_unit_links(ibmpc-product "${target}" "${components}" "" "${leaves}")

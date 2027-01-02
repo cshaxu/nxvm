@@ -6,7 +6,7 @@ set(edges_product emulator/machine x86-debug/xasm32 lib/storage lib/types)
 
 function(x86_debug_check_edge owner dependency)
     if(owner STREQUAL "product" AND dependency STREQUAL "lib/base" AND
-       ARGV3 STREQUAL "test" AND ARGV4 STREQUAL "product/machine_smoke.c" AND
+       ARGV3 STREQUAL "test" AND ARGV4 STREQUAL "product/driver.h" AND
        ARGV2 STREQUAL "lib/base/sync_interface.h")
         return()
     endif()
