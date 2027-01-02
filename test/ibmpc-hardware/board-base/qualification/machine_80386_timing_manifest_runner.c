@@ -522,21 +522,19 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80386_manifes
 
 /* The completeness check precedes any file operation.  Later S units may use
  * this writer only after supplying a real observation for every I386 key. */
-static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_write_results(const char *path,
-    lib_i32 final_results_authorized)
+static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_write_results(lib_i32 final_results_authorized)
 {
     lib_c_file *file;
     lib_size index;
     lib_size written = 0u;
     lib_i32 failed;
 
-    if (path == LIB_NULL || !final_results_authorized ||
+    if (!final_results_authorized ||
         !ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_results_complete()) return 1;
-    file = lib_c_fopen(path, "wb");
-    if (file == LIB_NULL || lib_c_fprintf(file,
+    file = lib_c_stdout;
+    if (lib_c_fprintf(file,
             "{\n  \"schema\": \"nxvm.cpu-timing-results.v1\",\n"
             "  \"profile\": \"80386DX\",\n  \"results\": [\n") < 0) {
-        if (file != LIB_NULL) lib_c_fclose(file);
         return 1;
     }
     for (index = 0u; index < sizeof(ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_records) /
@@ -561,7 +559,6 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80386_manifes
                 observation->timing_origin, observation->timing_disposition ==
                     X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ?
                     "true" : "false") < 0) {
-            lib_c_fclose(file);
             return 1;
         }
         ++written;
@@ -579,12 +576,11 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80386_manifes
             "\"handoff_kind\":\"CPU_FPU_COMMAND\",\"passed\":true}",
             ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_esc.opcode, ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_esc.modrm,
             ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_esc.remaining_ticks) < 0) {
-        lib_c_fclose(file);
         return 1;
     }
     ++written;
     failed = lib_c_fprintf(file, "\n  ]\n}\n") < 0;
-    if (lib_c_fclose(file) != 0) failed = 1;
+    if (lib_c_fflush(file) != 0) failed = 1;
     if (failed) return 1;
     return written == ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_expected_count() ? 0 : 1;
 }
@@ -3944,8 +3940,7 @@ lib_i32 main(void)
     if (ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_verify_esc_handoff() ||
         ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(0) != 809u ||
         ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_observed_count() == 0u ||
-        ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_write_results(
-            PROJECT_TEST_80386_RESULTS_PATH, 1) != 0) {
+        ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_write_results(1) != 0) {
         lib_c_printf("I386-POSTCHECK-FAIL:canonical=%u:observed=%u:total=%u\n",
             ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(0), ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_s3_count(1),
             ibmpc_hardware_test_board_base_qualification_timing_80386_manifest_observed_count());

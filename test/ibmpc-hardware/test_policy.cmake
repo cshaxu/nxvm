@@ -1,3 +1,4 @@
+set(ibmpc-hardware_test_disk_write NONE)
 set(test_layers lib kvm x86-core-base x86-core-soft ibmpc-hardware)
 set(test_header_pattern "^board-base/qualification/machine_[0-9]+_timing_manifest_runner[.]c$")
 set(test_generated_header [["cpu_timing_manifest_metadata_catalog.inc"]])

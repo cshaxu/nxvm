@@ -7,7 +7,8 @@
 #include "ibmpc-machine/runtime/machine_devices.h"
 #include "ibmpc-machine/media/hdd_interface.h"
 #include "x86-core-base/machine/port_interface.h"
-#include "lib/storage/file_interface.h"
+#include "../../lib/storage/memory_interface.h"
+#include "../../lib/storage/close_probe_interface.h"
 #include "lib/types/file_interface.h"
 
 typedef struct ibmpc_machine_test_runtime_construction_probe {
@@ -199,7 +200,7 @@ static void ibmpc_machine_test_runtime_check_memory_replacement(ibmpc_machine_ru
 static void ibmpc_machine_test_runtime_check_floppy_lifecycle(void)
 {
     static const char path[] = "machine-owned-lifecycle.img";
-    static lib_u8 zeroes[1440u * 1024u];
+    static lib_u8 bytes[1440u * 1024u];
     ibmpc_machine_test_runtime_construction_probe probe = {0};
     ibmpc_machine_runtime_construction construction = ibmpc_machine_test_runtime_prepare(&probe);
     const ibmpc_machine_runtime_config runtime = {.create_fdd = 1};
@@ -208,7 +209,8 @@ static void ibmpc_machine_test_runtime_check_floppy_lifecycle(void)
     emulator_machine_driver driver;
     ibmpc_hardware_board_base_media_info before, after;
     const ibmpc_hardware_board_base_media_provider *media = ibmpc_machine_media_fdd_media_provider();
-    lib_test_assert(lib_storage_file_write_all(path, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
+    lib_storage_test_attach(path, bytes, sizeof(bytes));
+    lib_storage_test_memory_init(bytes, sizeof(bytes), sizeof(bytes));
     lib_test_assert(ibmpc_machine_runtime_create(&runtime, &construction, &machine) == LIB_STATUS_OK);
     lib_test_assert(ibmpc_machine_runtime_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
     kvm_base_publisher publisher;
@@ -255,7 +257,7 @@ static void ibmpc_machine_test_runtime_check_floppy_lifecycle(void)
     lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);
     kvm_base_publisher_dispose(&publisher);
     lib_test_assert(ibmpc_machine_runtime_destroy(machine) == LIB_STATUS_OK);
-    lib_test_assert(probe.released && lib_c_remove(path) == 0);
+    lib_test_assert(probe.released && lib_storage_test_closes > 0u);
 }
 
 static void ibmpc_machine_test_runtime_check_partial_media_cleanup(void)
@@ -531,6 +533,8 @@ lib_i32 main(void)
     const ibmpc_machine_runtime_config missing_media = {
         .floppy_image = {"missing-construction-medium.img"}
     };
+    lib_storage_test_attach(missing_media.floppy_image[0], LIB_NULL, 0u);
+    lib_storage_test_reader_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(ibmpc_machine_runtime_create(&missing_media, &construction, &machine) ==
         LIB_STATUS_IO_ERROR);
     lib_test_assert(machine == LIB_NULL && probe.release_count == 1u);

@@ -57,7 +57,7 @@ target_link_libraries(ibmpc-hardware-test-board-base-board-media-provider PRIVAT
 add_test(NAME ibmpc-hardware.board-base/board_media_provider COMMAND ibmpc-hardware-test-board-base-board-media-provider)
 set_tests_properties(ibmpc-hardware.board-base/board_media_provider PROPERTIES LABELS "unit;ibmpc-hardware" TIMEOUT 30)
 list(APPEND IBMPC_HARDWARE_TEST_BOARD_TARGETS ibmpc-hardware-test-board-base-board-media-provider)
-shared_test_suite(ibmpc-hardware board-control DEFAULT_WORK LINK ibmpc-hardware-board-base x86-core-soft CASES
+shared_test_suite(ibmpc-hardware board-control LINK ibmpc-hardware-board-base x86-core-soft CASES
     board-base/machine_port_ownership_board
     board-base/machine_debug_state_board
     board-base/machine_control_state_board)
@@ -223,7 +223,7 @@ foreach(target IN ITEMS ibmpc-hardware-test-board-base-board-cli-sti-profiles ib
     target_link_libraries(${target} PRIVATE ibmpc-hardware-board-instruction-fixture)
 endforeach()
 
-shared_test_suite(ibmpc-hardware pic DEFAULT_WORK LINK ibmpc-hardware-board-base x86-core-soft CASES
+shared_test_suite(ibmpc-hardware pic LINK ibmpc-hardware-board-base x86-core-soft CASES
     board-base/board_pic_irq_lifecycle
     board-base/board_pic_command_priority
     board-base/board_pic_ocw3
@@ -290,7 +290,7 @@ list(APPEND IBMPC_HARDWARE_TEST_BOARD_TARGETS ibmpc-hardware-test-board-base-mac
 
 # PC-composition cases formerly registered by the inner x86 suite.
 lib_test_register(ibmpc-hardware board-base/composition/dma_route_rollback x86-core-soft ibmpc-hardware-board-support)
-shared_test_suite(ibmpc-hardware board-runtime DEFAULT_WORK LINK ibmpc-hardware-board-base x86-core-soft CASES
+shared_test_suite(ibmpc-hardware board-runtime LINK ibmpc-hardware-board-base x86-core-soft CASES
     board-base/board_controller_authority
     board-base/composition/machine_instance
     board-base/composition/machine_checked_memory
@@ -356,7 +356,7 @@ target_link_libraries(ibmpc-hardware-test-board-base-composition-board-pic-phase
 
 target_link_libraries(ibmpc-hardware-test-board-base-composition-machine-control-stack-timing PRIVATE x86-core-soft)
 
-shared_test_suite(ibmpc-hardware cpu-pic DEFAULT_WORK LINK x86-core-soft-cpu ibmpc-hardware-board-base x86-core-soft CASES
+shared_test_suite(ibmpc-hardware cpu-pic LINK x86-core-soft-cpu ibmpc-hardware-board-base x86-core-soft CASES
     board-base/chips/cpu/machine_idt_privilege_pic_board
     board-base/chips/cpu/machine_outer_iret_pic_board
     board-base/chips/cpu/machine_protected_far_pic_board

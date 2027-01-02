@@ -849,21 +849,18 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80286_manifes
 /* This writer is intentionally unavailable to a partial or pre-S8 runner.
  * S3--S7 may add real recipes, but only the final closure packet can publish
  * the all-key artifact after every canonical record was observed. */
-static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80286_manifest_write_results(const char *path,
-    lib_i32 final_results_authorized)
+static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80286_manifest_write_results(lib_i32 final_results_authorized)
 {
     lib_c_file *file;
     lib_size index;
     lib_size written = 0u;
     lib_i32 failed;
 
-    if (path == LIB_NULL || !final_results_authorized ||
+    if (!final_results_authorized ||
         !ibmpc_hardware_test_board_base_qualification_timing_80286_manifest_results_complete()) return 1;
-    file = lib_c_fopen(path, "wb");
-    if (file == LIB_NULL) return 1;
+    file = lib_c_stdout;
     if (lib_c_fprintf(file, "{\n  \"schema\": \"nxvm.cpu-timing-results.v1\",\n"
             "  \"profile\": \"80286\",\n  \"results\": [\n") < 0) {
-        lib_c_fclose(file);
         return 1;
     }
     for (index = 0u; index < sizeof(ibmpc_hardware_test_board_base_qualification_timing_80286_manifest_records) /
@@ -888,13 +885,12 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80286_manifes
                 observation->timing_disposition ==
                     X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ?
                     "true" : "false") < 0) {
-            lib_c_fclose(file);
             return 1;
         }
         ++written;
     }
     failed = lib_c_fprintf(file, "\n  ]\n}\n") < 0;
-    if (lib_c_fclose(file) != 0) failed = 1;
+    if (lib_c_fflush(file) != 0) failed = 1;
     if (failed) return 1;
     return written == ibmpc_hardware_test_board_base_qualification_timing_80286_manifest_expected_count() ? 0 : 1;
 }
@@ -4159,8 +4155,7 @@ lib_i32 main(void)
             }
             return 1;
         }
-        if (ibmpc_hardware_test_board_base_qualification_timing_80286_manifest_write_results(
-                PROJECT_TEST_80286_RESULTS_PATH, 1) != 0) {
+        if (ibmpc_hardware_test_board_base_qualification_timing_80286_manifest_write_results(1) != 0) {
             return 1;
         }
         lib_c_printf("I286-RESULT-PRODUCER:PASS:observed=%u:canonical=%u\n",

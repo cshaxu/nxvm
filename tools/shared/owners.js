@@ -55,7 +55,7 @@ function equivalence({ name, command, properties }, target) {
         if (command.at(-1) !== work) return;
     } else if (!scripts.has(name)) {
         if (!command.includes('-P')) return;
-        if (name === 'unit.nxvm-firmware-embedding') work = '-DWORK=' + (graphScratch(cwd) || cwd) + '/test/nxvm-firmware-embedding';
+        if (name === 'integration.nxvm-firmware-embedding') work = '-DWORK=' + (graphScratch(cwd) || cwd) + '/test/nxvm-firmware-embedding';
         else if (!sources.has(name)) return;
         if (work && !command.includes(work)) return;
     }

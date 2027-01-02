@@ -42,7 +42,7 @@ add_test(NAME x86-core-soft.machine/neutral-link-smoke COMMAND x86-core-soft-mac
 set_tests_properties(x86-core-soft.machine/neutral-link-smoke PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
 list(APPEND SHARED_X86_CORE_SOFT_TEST_TARGETS x86-core-soft-machine-neutral-link-smoke)
 
-shared_test_suite(x86-core-soft machine-state DEFAULT_WORK LINK x86-core-soft CASES
+shared_test_suite(x86-core-soft machine-state LINK x86-core-soft CASES
     machine/machine_port_registration
     machine/machine_attachment_phases
     machine/machine_configuration
@@ -60,7 +60,7 @@ shared_test_suite(x86-core-soft machine-state DEFAULT_WORK LINK x86-core-soft CA
     machine/machine_memory_reconfigure
     machine/machine_debug
     machine/non_pc_board)
-shared_test_suite(x86-core-soft machine-execution DEFAULT_WORK LINK x86-core-soft CASES
+shared_test_suite(x86-core-soft machine-execution LINK x86-core-soft CASES
     machine/real_mode_386_address
     machine/real_mode_386_rep_cmps
     machine/real_mode_corpus
@@ -69,14 +69,14 @@ shared_test_suite(x86-core-soft machine-execution DEFAULT_WORK LINK x86-core-sof
     machine/machine_fpu_8087
     machine/descriptor_system
     machine/core_contract)
-shared_test_suite(x86-core-soft machine-observable DEFAULT_WORK LINK x86-core-soft-observable CASES
+shared_test_suite(x86-core-soft machine-observable LINK x86-core-soft-observable CASES
     machine/machine_transaction_lifecycle
     machine/machine_transaction
     machine/machine_cpu_timing_preview
     machine/80386_paging
     machine/machine_trace
     machine/machine_external_time_trace)
-shared_test_suite(x86-core-soft machine-timing DEFAULT_WORK LINK x86-core-soft CASES
+shared_test_suite(x86-core-soft machine-timing LINK x86-core-soft CASES
     machine/machine_instruction_timing_ledger
     machine/machine_80386_protected_io_timing
     machine/machine_string_io_timing

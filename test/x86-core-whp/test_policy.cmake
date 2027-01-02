@@ -1,3 +1,4 @@
+set(x86-core-whp_test_disk_write NONE)
 set(test_layers lib x86-core-base x86-core-whp)
 set(test_forbidden_targets x86-core-machine)
 set(test_headers_population_smoke.c [["x86-core-whp/population.h"]])

@@ -1,0 +1,7 @@
+include_guard(GLOBAL)
+add_library(pc-fixture-console OBJECT EXCLUDE_FROM_ALL "${CMAKE_CURRENT_LIST_DIR}/console_process.c")
+target_include_directories(pc-fixture-console PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../..")
+target_link_libraries(pc-fixture-console PRIVATE lib-types)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(pc-fixture-console PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()

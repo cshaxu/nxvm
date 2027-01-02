@@ -996,16 +996,13 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80186_manifes
 
 static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80186_manifest_write_results(void)
 {
-    const char *const path = PROJECT_TEST_80186_RESULTS_PATH;
-    lib_c_file *file = lib_c_fopen(path, "wb");
+    lib_c_file *file = lib_c_stdout;
     lib_size index;
     lib_size written = 0u;
     lib_i32 failed;
 
-    if (file == LIB_NULL) return 1;
     if (lib_c_fprintf(file, "{\n  \"schema\": \"nxvm.cpu-timing-results.v1\",\n"
             "  \"profile\": \"80186\",\n  \"results\": [\n") < 0) {
-        lib_c_fclose(file);
         return 1;
     }
     for (index = 0u; index < sizeof(ibmpc_hardware_test_board_base_qualification_timing_80186_manifest_records) /
@@ -1017,7 +1014,6 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80186_manifes
 
         if (!ibmpc_hardware_test_board_base_qualification_timing_80186_manifest_is_i186(record)) continue;
         if (!timing_80186_manifest_observed[index]) {
-            lib_c_fclose(file);
             return 1;
         }
         if ((written != 0u && lib_c_fprintf(file, ",\n") < 0) ||
@@ -1034,13 +1030,12 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_80186_manifes
                 observation->timing_disposition ==
                     X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ?
                     "true" : "false") < 0) {
-            lib_c_fclose(file);
             return 1;
         }
         ++written;
     }
     failed = lib_c_fprintf(file, "\n  ]\n}\n") < 0;
-    if (lib_c_fclose(file) != 0) failed = 1;
+    if (lib_c_fflush(file) != 0) failed = 1;
     if (failed) return 1;
     return written == 616u ? 0 : 1;
 }

@@ -1,3 +1,7 @@
+set(test_fixture_scripts ../lib/storage/close_probe.cmake)
+set(fixture_owner_../lib/storage/close_probe_interface.h lib/storage)
+set(fixture_owner_../lib/storage/memory_interface.h lib/storage)
+set(ibmpc-machine_test_disk_write NONE)
 set(host_sources backend/setup/session_ini.c)
 set(test_layers lib kvm x86-core-base x86-core-soft ibmpc-hardware emulator x86-debug ibmpc-machine ibmpc-product)
 set(test_backend backend)

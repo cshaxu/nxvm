@@ -143,10 +143,12 @@ while(pending)
     file(READ "${path}" source)
     string(REGEX REPLACE "#[^\n]*" "" source "${source}")
     # Only the exact portable helper commands may cross a suite boundary.
-    if(path STREQUAL "${root}/CMakeLists.txt" AND TEST_LAYER IN_LIST repository_ab)
+    if(path STREQUAL "${root}/CMakeLists.txt")
         foreach(script IN LISTS test_fixture_scripts)
             string(REPLACE "include(\"\${CMAKE_CURRENT_LIST_DIR}/${script}\")" "" source "${source}")
         endforeach()
+    endif()
+    if(path STREQUAL "${root}/CMakeLists.txt" AND TEST_LAYER IN_LIST repository_ab)
         string(REGEX REPLACE
             [[include\("\${CMAKE_CURRENT_LIST_DIR}/([.][.]/lib/)?(support/register|support/verify_links|verify_links)[.]cmake"\)]]
             "" source "${source}")

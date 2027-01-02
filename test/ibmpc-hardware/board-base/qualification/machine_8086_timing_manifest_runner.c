@@ -15,13 +15,8 @@
 #define IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE X86_CORE_BASE_CPU_PROFILE_8086
 #define IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME "8086"
 #define IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_KEY_PREFIX "I86-"
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_RESULTS_PATH PROJECT_TEST_8086_RESULTS_PATH
 #endif
 
-#ifndef IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_DECODER_INVENTORY_PATH
-#define IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_DECODER_INVENTORY_PATH \
-    PROJECT_TEST_8086_DECODER_INVENTORY_PATH
-#endif
 
 /* This runner is deliberately not a passing CTest target until every I86 key
  * has a real recipe. Its generated metadata prevents handwritten provenance
@@ -940,7 +935,6 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_manifest_run_
  * cardinality and must never be used as a closure denominator. */
 static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_manifest_probe_decoder_lexeme_candidates(void)
 {
-    const char *const path = IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_DECODER_INVENTORY_PATH;
     lib_u16 opcode;
     lib_u16 modrm;
     lib_u32 accepted = 0u;
@@ -973,12 +967,11 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_manifest_prob
      * semantic.  The form contract must refine these 233 opcode candidates. */
     if (accepted == 0u || accepted_opcodes != 233u) return 1;
     accepted_pairs = accepted;
-    file = lib_c_fopen(path, "wb");
-    if (file == LIB_NULL || lib_c_fprintf(file,
+    file = lib_c_stdout;
+    if (lib_c_fprintf(file,
             "{\n  \"schema\": \"nxvm.8086-decoder-inventory.v1\",\n"
             "  \"lexeme_opcode_modrm_candidates\": %u,\n"
             "  \"lexeme_primary_opcodes\": [", accepted_pairs) < 0) {
-        if (file != LIB_NULL) lib_c_fclose(file);
         return 1;
     }
     accepted = 0u;
@@ -986,14 +979,13 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_manifest_prob
         if (!opcode_seen[opcode]) continue;
         if ((accepted != 0u && lib_c_fprintf(file, ",") < 0) ||
                 lib_c_fprintf(file, "\"%02X\"", opcode) < 0) {
-            lib_c_fclose(file);
             return 1;
         }
         ++accepted;
     }
     failed = lib_c_fprintf(file, "],\n  \"semantic_only_prefixes\": "
         "[\"F0\"]\n}\n") < 0;
-    if (lib_c_fclose(file) != 0) failed = 1;
+    if (lib_c_fflush(file) != 0) failed = 1;
     if (failed) return 1;
     lib_c_printf("I86-DECODER-LEXEME-CANDIDATES:%u:%u\n", accepted,
         accepted_opcodes);
@@ -4242,17 +4234,15 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_manifest_prob
 
 static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_manifest_write_results(void)
 {
-    const char *const path = IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_RESULTS_PATH;
-    lib_c_file *file = lib_c_fopen(path, "wb");
+    /* Keep the result stream separate from progress and inventory output. */
+    lib_c_file *file = lib_c_stderr;
     lib_size index;
     lib_size written = 0u;
     lib_i32 failed;
 
-    if (file == LIB_NULL) return 1;
     if (lib_c_fprintf(file, "{\n  \"schema\": \"nxvm.cpu-timing-results.v1\",\n"
             "  \"profile\": \"%s\",\n  \"results\": [\n",
             IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME) < 0) {
-        lib_c_fclose(file);
         return 1;
     }
     for (index = 0u; index < sizeof(ibmpc_hardware_test_board_base_qualification_timing_manifest_records) /
@@ -4263,7 +4253,6 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_manifest_writ
 
         if (!ibmpc_hardware_test_board_base_qualification_timing_manifest_is_active(record)) continue;
         if (!timing_manifest_observed[index]) {
-            lib_c_fclose(file);
             return 1;
         }
         if ((written != 0u && lib_c_fprintf(file, ",\n") < 0) ||
@@ -4280,13 +4269,12 @@ static lib_i32 ibmpc_hardware_test_board_base_qualification_timing_manifest_writ
                 observation->source_timing_form_id ==
                     X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ?
                     "true" : "false") < 0) {
-            lib_c_fclose(file);
             return 1;
         }
         ++written;
     }
     failed = lib_c_fprintf(file, "\n  ]\n}\n") < 0;
-    if (lib_c_fclose(file) != 0) failed = 1;
+    if (lib_c_fflush(file) != 0) failed = 1;
     if (failed) return 1;
     return written == 1053u ? 0 : 1;
 }

@@ -58,20 +58,19 @@ lib_i32 main(void)
         pairs += accepted;
         if (accepted) ++count;
     }
-    lib_c_file *file = lib_c_fopen(PROJECT_TEST_DECODER_PATH, "wb");
-    if (file == LIB_NULL) return 1;
+    lib_c_file *file = lib_c_stdout;
     if (lib_c_fprintf(file,
             "{\n  \"schema\": \"nxvm.80%u-decoder-inventory.v1\",\n"
             "  \"lexeme_opcode_modrm_candidates\": %u,\n"
-            "  \"lexeme_primary_opcode_count\": %u,\n", model, pairs, count) < 0) goto fail;
+            "  \"lexeme_primary_opcode_count\": %u,\n", model, pairs, count) < 0) return 1;
     if (!i386) {
-        if (lib_c_fprintf(file, "  \"lexeme_primary_opcodes\": [") < 0) goto fail;
+        if (lib_c_fprintf(file, "  \"lexeme_primary_opcodes\": [") < 0) return 1;
         for (lib_u32 i = 0u; i < count; ++i)
-            if (lib_c_fprintf(file, "%s\"%02X\"", i ? "," : "", rows[i].opcode) < 0) goto fail;
-        if (lib_c_fprintf(file, "],\n") < 0) goto fail;
+            if (lib_c_fprintf(file, "%s\"%02X\"", i ? "," : "", rows[i].opcode) < 0) return 1;
+        if (lib_c_fprintf(file, "],\n") < 0) return 1;
     }
     if (lib_c_fprintf(file, "  \"accepted_modrm_masks\": {") < 0 ||
-        !x86_core_soft_test_cpu_decoder_write(file, rows, count)) goto fail;
+        !x86_core_soft_test_cpu_decoder_write(file, rows, count)) return 1;
     if (i286 || i386) {
         static const lib_u8 codes[] = {0u, 1u, 2u, 3u, 6u};
         lib_u32 escaped = 0u;
@@ -81,17 +80,13 @@ lib_i32 main(void)
                 ++escaped;
         }
         if (lib_c_fprintf(file, "\n  },\n  \"accepted_0f_modrm_masks\": {") < 0 ||
-            !x86_core_soft_test_cpu_decoder_write(file, rows, escaped)) goto fail;
+            !x86_core_soft_test_cpu_decoder_write(file, rows, escaped)) return 1;
     }
     if (lib_c_fprintf(file, "\n  }%s\n}\n",
-            i386 ? "" : ",\n  \"semantic_only_prefixes\": [\"F0\"]") < 0) goto fail;
-    if (lib_c_fclose(file) != 0) return 1;
+            i386 ? "" : ",\n  \"semantic_only_prefixes\": [\"F0\"]") < 0) return 1;
+    if (lib_c_fflush(file) != 0) return 1;
     lib_c_printf("I%u-DECODER-LEXEME:%u:%u\n", model, pairs, count);
     if (i386) return pairs != 62957u || count != 253u;
     if (i286) return pairs != 61739u || count != 249u;
     return pairs != 61466u || count != 247u;
-
-fail:
-    lib_c_fclose(file);
-    return 1;
 }
