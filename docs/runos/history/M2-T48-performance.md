@@ -378,3 +378,38 @@ requesting a yield only when ready in either order. Preserve every
 fragment, device interrupt, transfer and abort. Include paired and
 incomplete operations, reset and NT5 Overlay observations. This is
 internal Class D work with no new ABI.
+
+## S3 P5 Paired DMA readiness
+
+P4 dad0d8caa6. Shared P5 84493d1a94 uses the service eligibility
+predicate at both PCscsi starts. No extra flag. Before readiness
+the service routine could only return false. Keep DMA at Machine
+boundaries with all address checks, IRQ and status handling. New
+transport cases exercise either order, no partial wake, single
+delivery, data, status clear, reset and abort. Both Windows widths
+passed. Only the two starts and service share the new predicate.
+
+| Guest | Matched CDB | Skipped wake / ready | Line rises | Span ms | Assert to clear ms | Clear to DMA ms | Guest MiB/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 576 | 7242 / 7242 | 8973 | 2420.215 | 1230.89 | 850.09 | 13.21 |
+| 2000 | 576 | 8072 / 8072 | 9797 | 1366.344 | 789.94 | 387.08 | obscured |
+| 2000 compact result | 576 | 7953 / 7953 | 9678 | 1357.044 | 785.50 | 380.54 | 23.57 |
+
+Clear to DMA now includes both instrumented starts. All segments
+had a command before DMA start and just one eligible yield. XP
+segmentation changed by 407 segments so the 5.7% rate change cannot
+be assigned solely to fewer wakes. The first 2000 sample has the
+same segment distribution as P4 and 44.74 ms less controller span.
+The welcome dialog again covered the lower checksum. Retried only
+the missing guest measurement using a compact 64-word optical result
+in the top 32 rows. It carries the total, all 32 samples, status
+and XOR. The second sample shares the old overflow slot. The total
+1357.666 ms and sample sum 1356.049 ms agree with host duration,
+well within the 32-bit duration range. Full data verified by both
+guests. Same digests before and after, normal exits, test DVD released
+and generated image removed. Retain the paired wake. XP remains
+below 26.13 MiB/s on VBox. Most cost is outside block sourcing and
+DMA. Preserve actual segment interrupts. Do not credit a speculative
+controller switch, merge disjoint guest transfers or infer ISR time
+from the line interval. Carry remaining IRQ and port costs to the
+dispatch study and preserve NT5 coverage at joint verification.
