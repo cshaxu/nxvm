@@ -1188,3 +1188,82 @@ and the intersection. These are elapsed spans, not CPU usage.
 Wait drain in the gaps accounts for 0.133 and 0.056 ms. The
 next useful boundary is device completion through guest IRQ
 service and the next command. Do not extrapolate NT6 to XP.
+
+## S8 current receiver and DMA timing
+
+P10 diagnostic only on b671dbabd8. One private Overlay per guest
+with the original B workload, FAT12 launcher and synthetic optical
+fixture. Current Ninja commands with local event probes, 10 MHz
+host QPC. The first diagnostic generation failed before execution
+on a substituted compiler command. Replaced by a literal callback.
+No old executable or extra qualification. Normal exits, unchanged
+parents, integer and random checks passed, both received 100 replies
+and 4194304 TCP bytes. First marker enables recording partway into
+write traffic. All read intervals and receive bursts fit in the ring.
+These times include instrumentation and scheduling.
+
+Vista TCP 45.15 MiB/s, successive MiB 27.573/21.895/20.701/18.039 ms.
+From listener request to acceptance of the final data frame at the
+virtual adapter, 86.133 ms. 2913 accepted frames above 500 bytes
+minus 54 header bytes each account for the exact payload. No receive
+backlog or drop in the interval. 2909 arrived inside the transmit
+callback, four inside separate NAT service. All 781 transmit frames
+were 54 bytes, one per CU resume. The event trace measures lengths,
+not TCP flags. Receive boundaries per cumulative MiB after request
+were 24.467/20.905/21.644/19.118 ms apart, packet granularity.
+Port VP calls 11.992 ms, other VP calls 32.791 ms, residual 41.350 ms
+including 5.595 ms in NAT service and 3.152 in transmit. No HLT wait.
+XP TCP 47.16 MiB/s. No evidence for adding a faster socket poll or
+removing the CU service boundary. This did not reproduce the released
+Vista 26.35 MiB/s. The release has no matching per-exit trace, so
+the cause of the historical third MiB delay remains open.
+
+XP 167.05 MiB/s reads. The 256 matched 128 KiB reads span 191.077 ms,
+179.725 ms between commands. Of this, 55.578 ms inside VP calls and
+0.012 ms in optional population. In 253 ordered intervals from device
+completion through IRQ vector 62 acknowledgement, ATA status read,
+drive selection and next command, respective totals were 23.304,
+29.747, 99.231 and 26.029 ms. Acknowledgement is not ISR entry.
+Two 15 us grant clusters at 10.898 to 76.084 and 120.703 to 185.818 ms
+fell between FIFO accesses. Gaps containing a grant up to 16 us
+numbered 130, median 780.7 us, versus 125 others at 386.9 us.
+The former contain 2468 returns to network service, 31.691 ms
+before the call and 10.430 ms inside it. Do not count these spans
+again or interpret them as pure socket cost.
+
+### S8 isolated DMA classification
+
+A separate XP Overlay instrumented the live board predicate at
+heartbeat exit and traced each settle iteration and both wait drains.
+Fixed a temporary generator quoting error before launch. The probe
+uses D for the deadline flag here, so do not count it as a NIC drop.
+No cross-thread callback writes to the trace. 603956 events, 256
+ordered reads, 32 MiB, 158.42 MiB/s, normal exit, unchanged parent,
+payload checks and network counts intact.
+
+Within the 255 gaps, associate each grant with the last heartbeat
+observation. Of 2883 grants up to 16 us, 2882 follow an isolated
+floppy DMA deadline. This classification does not identify the
+file the guest requested. 146 gaps containing such a deadline cost
+139.713 ms total, median 818.2 us. The remaining 109 cost 49.539 ms,
+median 385.9 us. Slow-group wall times include 27.101 ms between
+46018 consecutive settlement iteration starts, 11.068 ms inside NAT,
+6.172 ms arming the timer and selecting the device wait, 2.780 and
+5.597 ms draining device and timer waits, 12.905 ms across 386
+Machine runs without a traced VP call. These spans are disjoint,
+not pure CPU costs. The condition varies within one boot. Do not
+project one sample onto the release, or remove floppy service to
+claim an IDE gain.
+
+Review heartbeat.c, board_deadline.c and scheduler.c together.
+Heartbeat observes a deadline, tests isolation, then bounded
+advance observes again. Publication can select again after refresh
+arbitration. Reuse only inside an unchanged scheduling decision.
+Never cache across a byte, bus transition or interrupt. Leave XP
+and Vista release attribution open. No change to time, fixture,
+IRQ, production, qualification, or the accepted REP correction.
+
+Verified 50 retained records in archive/t48-s8-io/records.json.gz,
+6226700 bytes, SHA-256
+995295c3646c5276041446eadbbda8d50a3f003123257b8422ad461d90796def.
+Removed 116 owned scratch files, 81833974 bytes, after normal exit.
