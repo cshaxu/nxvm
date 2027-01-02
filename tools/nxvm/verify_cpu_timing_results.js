@@ -38,8 +38,7 @@ function keys(expected, results, profile) {
         seen.add(key);
     }
 }
-function readProfile(file, profile) {
-    const doc = readJson(file);
+function readProfile(doc, profile) {
     requireValue(fold(doc.schema) === 'nxvm.cpu-timing-results.v1' && fold(doc.profile) === fold(profile),
         `${profile} timing result document has an invalid schema or profile`);
     requireValue(Array.isArray(doc.results), `Missing ${profile} results array`);
@@ -82,8 +81,8 @@ function verifyCpuResults(results, profile, generic) {
     }
 }
 
-function verify8088(baseFile, results) {
-    const baseRows = readProfile(baseFile, '8086');
+function verify8088(document, results) {
+    const baseRows = readProfile(document, '8086');
     requireValue(baseRows.length === results.length, '8088/8086 result corpus count mismatch');
     const base = valueMap(baseRows);
     const peers = new Map();
@@ -123,18 +122,14 @@ function verify8088(baseFile, results) {
     }
 }
 
-if (require.main === module) try {
-    const [mode, catalog, file, base, ...extra] = process.argv.slice(2);
-    requireValue(['8086', '8088', '80186', '80286', 'all'].includes(mode) && catalog && file && !extra.length &&
-        Boolean(base) === (mode === '8088'), 'Usage: node verify_cpu_timing_results.js <8086|8088|80186|80286|all> <catalog.inc> <results.json> [8086-results.json]');
+function verify(mode, catalog, doc, base) {
     const generic = mode === 'all';
     let results;
     let profile = mode;
     if (generic) {
-        const doc = readJson(file);
         results = doc.results ?? [doc].flat();
         profile = doc.profile ?? results[0]?.profile;
-    } else results = readProfile(file, profile);
+    } else results = readProfile(doc, profile);
     const expected = readExpected(catalog, profile);
     const count = { '8086': 1053, '8088': 1053, '80186': 616 }[mode];
     if (count) requireValue(expected.size === count, `${profile} canonical-key count mismatch: ${expected.size}`);
@@ -143,9 +138,16 @@ if (require.main === module) try {
     else verifyCpuResults(results, profile, generic);
     const heading = generic ? 'CPU timing' : `${profile} timing`;
     console.log(`${heading} results verified: ${mode === '8088' ? 'Table-2-21-keys' : 'conforming_keys'}=${results.length}`);
+}
+
+if (require.main === module) try {
+    const [mode, catalog, file, base, ...extra] = process.argv.slice(2);
+    requireValue(['8086', '8088', '80186', '80286', 'all'].includes(mode) && catalog && file && !extra.length &&
+        Boolean(base) === (mode === '8088'), 'Usage: node verify_cpu_timing_results.js <8086|8088|80186|80286|all> <catalog.inc> <results.json> [8086-results.json]');
+    verify(mode, catalog, readJson(file), base && readJson(base));
 } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
 }
 
-module.exports = { readExpected, readJson };
+module.exports = { readExpected, readJson, verify };

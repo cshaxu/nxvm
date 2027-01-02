@@ -4,7 +4,7 @@
 // canonical decoder corpus. JS shares the catalog and JSON readers.
 const fs = require('node:fs');
 const path = require('node:path');
-const { readExpected, readJson } = require('./verify_cpu_timing_results');
+const { readExpected, readJson, verify } = require('./verify_cpu_timing_results');
 const root = path.resolve(__dirname, '../..');
 const timing = path.join(root, 'docs/nxvm/etc/cpu-timing');
 const read = (directory, name) => fs.readFileSync(path.join(directory, name), 'utf8');
@@ -12,10 +12,7 @@ const check = (condition, message) => {
     if (!condition) throw new Error(message);
 };
 
-try {
-    const [catalog, resultsPath, ...extra] = process.argv.slice(2);
-    check(catalog && resultsPath && !extra.length,
-        'Usage: node verify_8086_decoder_ledger.js <catalog.inc> <results.json>');
+function verifyLedger(catalog, { results }) {
     const expected = readExpected(catalog, '8086');
     check(expected.size === 1053, '8086 canonical corpus must contain 1053 keys');
     for (const key of ['i86-xlat', 'i86-xlat-segment', 'i86-pop-seg-cs']) {
@@ -55,7 +52,6 @@ try {
     ];
     check(sourceChecks.every(([pattern, text]) => pattern.test(text)),
         'XLAT and 8086 POP CS decoder, L3 source rules, and timing selectors are not jointly present');
-    const { results } = readJson(resultsPath);
     const keys = new Set(results.map(row => String(row.key_id).toLowerCase()));
     check(results.length === expected.size && keys.size === expected.size && [...keys].every(key => expected.has(key)),
         '8086 decoder/S1/S2 canonical key set differs from the runtime result set');
@@ -67,6 +63,27 @@ try {
         'Decoder contract does not record its zero-difference closure');
     console.log('I86-XLAT-CORRECTION-SLICE:PASS');
     console.log('I86-DECODER-LEDGER-ZERO-DIFFERENCE:PASS:1053');
+}
+
+function run(binary) {
+    const result = require('node:child_process').spawnSync(binary, [], {
+        stdio: ['ignore', 'inherit', 'pipe'], encoding: 'utf8', maxBuffer: 8 * 1024 * 1024
+    });
+    if (result.error) throw result.error;
+    check(result.status === 0, binary + ' failed: ' + result.stderr);
+    return JSON.parse(result.stderr);
+}
+
+try {
+    const [catalog, first, second, ...extra] = process.argv.slice(2);
+    check(catalog && first && !extra.length,
+        'Usage: node verify_8086_decoder_ledger.js <catalog.inc> <results.json> | <8086-runner> <8088-runner>');
+    const base = second ? run(first) : readJson(first);
+    verifyLedger(catalog, base);
+    if (second) {
+        verify('8086', catalog, base);
+        verify('8088', catalog, run(second), base);
+    }
 } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

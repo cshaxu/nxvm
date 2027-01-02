@@ -22,104 +22,45 @@ if(NOT TARGET cpu-timing-manifest-catalog)
         DEPENDS "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}")
 endif()
 
-file(MAKE_DIRECTORY "${REPOSITORY_TEST_WORK}/results")
-add_executable(machine-8086-timing-manifest-runner
-    ${NXVM_TEST_ROOT}/board-base/qualification/machine_8086_timing_manifest_runner.c)
-target_link_libraries(machine-8086-timing-manifest-runner PRIVATE x86-core-soft)
-target_compile_definitions(machine-8086-timing-manifest-runner PRIVATE
-    PROJECT_TEST_8086_RESULTS_PATH="${REPOSITORY_TEST_WORK}/results/8086-timing-results.json"
-    PROJECT_TEST_8086_DECODER_INVENTORY_PATH="${REPOSITORY_TEST_WORK}/results/8086-decoder-inventory.json")
-add_dependencies(machine-8086-timing-manifest-runner cpu-timing-manifest-catalog)
-target_include_directories(machine-8086-timing-manifest-runner PRIVATE "${CMAKE_BINARY_DIR}/generated")
-
-add_executable(machine-8088-timing-manifest-runner
-    ${NXVM_TEST_ROOT}/board-base/qualification/machine_8086_timing_manifest_runner.c)
-target_link_libraries(machine-8088-timing-manifest-runner PRIVATE x86-core-soft)
-target_compile_definitions(machine-8088-timing-manifest-runner PRIVATE
-    IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE=X86_CORE_BASE_CPU_PROFILE_8088
-    IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME="8088"
-    IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_KEY_PREFIX="I88-"
-    IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_RESULTS_PATH="${REPOSITORY_TEST_WORK}/results/8088-timing-results.json"
-    IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_DECODER_INVENTORY_PATH="${REPOSITORY_TEST_WORK}/results/8088-decoder-inventory.json")
-add_dependencies(machine-8088-timing-manifest-runner cpu-timing-manifest-catalog)
-target_include_directories(machine-8088-timing-manifest-runner PRIVATE "${CMAKE_BINARY_DIR}/generated")
-
-add_executable(machine-80186-timing-manifest-runner
-    ${NXVM_TEST_ROOT}/board-base/qualification/machine_80186_timing_manifest_runner.c)
-target_link_libraries(machine-80186-timing-manifest-runner PRIVATE x86-core-soft)
-target_compile_definitions(machine-80186-timing-manifest-runner PRIVATE
-    PROJECT_TEST_80186_RESULTS_PATH="${REPOSITORY_TEST_WORK}/results/80186-timing-results.json")
-add_dependencies(machine-80186-timing-manifest-runner cpu-timing-manifest-catalog)
-target_include_directories(machine-80186-timing-manifest-runner PRIVATE "${CMAKE_BINARY_DIR}/generated")
-
-add_executable(machine-80286-timing-manifest-runner
-    ${NXVM_TEST_ROOT}/board-base/qualification/machine_80286_timing_manifest_runner.c)
-target_link_libraries(machine-80286-timing-manifest-runner PRIVATE ibmpc-hardware-board-base x86-core-soft)
-target_compile_definitions(machine-80286-timing-manifest-runner PRIVATE
-    PROJECT_TEST_80286_RESULTS_PATH="${REPOSITORY_TEST_WORK}/results/80286-timing-results.json")
-add_dependencies(machine-80286-timing-manifest-runner cpu-timing-manifest-catalog)
-target_include_directories(machine-80286-timing-manifest-runner PRIVATE "${CMAKE_BINARY_DIR}/generated")
-
-add_executable(machine-80386-timing-manifest-runner
-    ${NXVM_TEST_ROOT}/board-base/qualification/machine_80386_timing_manifest_runner.c)
-target_link_libraries(machine-80386-timing-manifest-runner PRIVATE ibmpc-hardware-board-base-observable x86-core-soft-observable)
-target_compile_definitions(machine-80386-timing-manifest-runner PRIVATE
-    PROJECT_TEST_80386_RESULTS_PATH="${REPOSITORY_TEST_WORK}/results/80386-timing-results.json")
-add_dependencies(machine-80386-timing-manifest-runner cpu-timing-manifest-catalog)
-target_include_directories(machine-80386-timing-manifest-runner PRIVATE "${CMAKE_BINARY_DIR}/generated")
-
-
-foreach(target IN ITEMS
-    machine-8086-timing-manifest-runner
-    machine-8088-timing-manifest-runner
-    machine-80186-timing-manifest-runner
-    machine-80286-timing-manifest-runner
-    machine-80386-timing-manifest-runner)
+foreach(cpu IN ITEMS 8086 8088 80186 80286 80386)
+    set(target machine-${cpu}-timing-manifest-runner)
+    set(source ${cpu})
+    set(libraries x86-core-soft)
+    if(cpu STREQUAL "8088")
+        set(source 8086)
+    elseif(cpu STREQUAL "80286")
+        set(libraries ibmpc-hardware-board-base x86-core-soft)
+    elseif(cpu STREQUAL "80386")
+        set(libraries ibmpc-hardware-board-base-observable x86-core-soft-observable)
+    endif()
+    add_executable(${target}
+        "${NXVM_TEST_ROOT}/board-base/qualification/machine_${source}_timing_manifest_runner.c")
+    target_link_libraries(${target} PRIVATE ${libraries})
+    add_dependencies(${target} cpu-timing-manifest-catalog)
+    target_include_directories(${target} PRIVATE "${CMAKE_BINARY_DIR}/generated")
+    lib_test_assertions(${target})
+    lib_test_disk_policy(${target})
     if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang)$")
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
     list(APPEND NXVM_X86_TEST_TARGETS ${target})
-endforeach()
-
-foreach(target IN ITEMS
-    machine-8086-timing-manifest-runner
-    machine-8088-timing-manifest-runner
-    machine-80186-timing-manifest-runner
-    machine-80286-timing-manifest-runner
-    machine-80386-timing-manifest-runner)
-    owner_test(ibmpc-hardware "unit.${target}" ${target})
-    owner_properties("unit.${target}" PROPERTIES
-        LABELS "unit;ibmpc-hardware" TIMEOUT 30
-        WORKING_DIRECTORY "${NXVM_TEST_REPOSITORY_ROOT}")
-endforeach()
-
-
-set(results_verifier "${NXVM_TEST_REPOSITORY_ROOT}/tools/nxvm/verify_cpu_timing_results.js")
-set(results_directory "${REPOSITORY_TEST_WORK}/results")
-owner_test(ibmpc-hardware unit.core-machine-8086-timing-results node "${results_verifier}" 8086
-        "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}" "${results_directory}/8086-timing-results.json")
-owner_properties(unit.core-machine-8086-timing-results PROPERTIES
-    DEPENDS "unit.machine-8086-timing-manifest-runner" LABELS "unit;ibmpc-hardware" TIMEOUT 30)
-owner_test(ibmpc-hardware unit.core-machine-8088-timing-results node "${results_verifier}" 8088
-        "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}" "${results_directory}/8088-timing-results.json"
-        "${results_directory}/8086-timing-results.json")
-owner_properties(unit.core-machine-8088-timing-results PROPERTIES
-    DEPENDS "unit.machine-8086-timing-manifest-runner;unit.machine-8088-timing-manifest-runner"
-    LABELS "unit;ibmpc-hardware" TIMEOUT 30)
-owner_test(ibmpc-hardware unit.core-machine-8086-decoder-ledger node
-        "${NXVM_TEST_REPOSITORY_ROOT}/tools/nxvm/verify_8086_decoder_ledger.js"
-        "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}" "${results_directory}/8086-timing-results.json")
-owner_properties(unit.core-machine-8086-decoder-ledger PROPERTIES
-    DEPENDS "unit.machine-8086-timing-manifest-runner" LABELS "unit;ibmpc-hardware" TIMEOUT 30)
-
-
-# Repository-owned qualification build entry.
-
-foreach(target IN LISTS NXVM_X86_TEST_TARGETS)
-    if(MSVC)
-        target_compile_options(${target} PRIVATE /UNDEBUG)
-    else()
-        target_compile_options(${target} PRIVATE -UNDEBUG)
+    if(source STREQUAL "8086")
+        continue()
     endif()
+    owner_test(ibmpc-hardware "unit.${target}" ${target})
+    owner_properties("unit.${target}" PROPERTIES LABELS "unit;ibmpc-hardware" TIMEOUT 30)
 endforeach()
+
+target_compile_definitions(machine-8088-timing-manifest-runner PRIVATE
+    IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE=X86_CORE_BASE_CPU_PROFILE_8088
+    IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME="8088"
+    IBMPC_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_KEY_PREFIX="I88-")
+
+# Verify both profiles and their shared ledger from a single pair of runs.
+owner_test(ibmpc-hardware unit.core-machine-8086-8088-timing node
+    "${NXVM_TEST_REPOSITORY_ROOT}/tools/nxvm/verify_8086_decoder_ledger.js"
+    "${NXVM_CPU_TIMING_MANIFEST_METADATA_CATALOG}"
+    "$<TARGET_FILE:machine-8086-timing-manifest-runner>"
+    "$<TARGET_FILE:machine-8088-timing-manifest-runner>")
+owner_properties(unit.core-machine-8086-8088-timing PROPERTIES LABELS "unit;ibmpc-hardware" TIMEOUT 60)
 add_custom_target(ibmpc-hardware-timing-tests DEPENDS ${NXVM_X86_TEST_TARGETS})

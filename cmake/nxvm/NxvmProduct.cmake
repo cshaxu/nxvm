@@ -683,8 +683,6 @@ set(PROJECT_UNIT_TEST_TARGETS
     app-default-test-nxvm-ega-topology
     app-5170-test-machine-firmware-fdc-topology
     app-default-test-nxvm-hdc-port
-    ibmpc-machine-test-media-provider
-    ibmpc-machine-test-media-direct-readonly
     ibmpc-machine-test-media-close-failure
     app-default-test-machine-apply
     app-default-test-machine-rom-materialization
@@ -945,8 +943,6 @@ list(REMOVE_ITEM PROJECT_UNIT_TEST_TARGETS
 list(APPEND PROJECT_UNIT_TEST_TARGETS
     ibmpc-hardware-test-board-base-machine-time
     ibmpc-hardware-test-board-base-machine-competition
-    machine-8086-timing-manifest-runner
-    machine-8088-timing-manifest-runner
     machine-80186-timing-manifest-runner
     machine-80286-timing-manifest-runner
     machine-80386-timing-manifest-runner
@@ -1154,7 +1150,11 @@ set(PROJECT_INTEGRATION_PRODUCT_TARGETS
     app-5170-test-integration-ini-cmos-seed
     session-ini-status-smoke
     )
+set(PROJECT_MEDIA_TEST_TARGETS
+    app-default-test-nxvm-fdc-port
+    app-default-test-nxvm-machine-media-lifecycle)
 set(PROJECT_INTEGRATION_TEST_TARGETS
+    ${PROJECT_MEDIA_TEST_TARGETS}
     ${PROJECT_LEGACY_M1_FDD_SMOKE_TARGETS}
     ${PROJECT_INTEGRATION_FDD_TARGETS}
     ${PROJECT_INTEGRATION_HDD_TARGETS}
@@ -1169,6 +1169,7 @@ set(PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS
     vm-profile-floppy-boot-matrix ibmpc-machine-test-backend-integration-product-ini-identity)
 if(NXVM_PRODUCT_PROFILE STREQUAL "default-pc-at-80386-1440k-hdd")
     list(APPEND PROJECT_ACTIVE_INTEGRATION_TEST_TARGETS
+        ${PROJECT_MEDIA_TEST_TARGETS}
         ${PROJECT_LEGACY_M1_FDD_SMOKE_TARGETS}
         ${PROJECT_INTEGRATION_FDD_TARGETS}
         ${PROJECT_INTEGRATION_HDD_TARGETS}
@@ -1354,6 +1355,7 @@ function(project_add_test target route)
     if(route STREQUAL "integration")
         set(receiver "${NXVM_PRODUCT_ARTIFACT_NAME}")
     else()
+        lib_test_disk_policy(${target})
         pc_test_owner("${project_test_app_label}" receiver)
     endif()
     if(ARGV2 STREQUAL "CMAKE_SCRIPT")
@@ -1464,29 +1466,22 @@ foreach(target IN LISTS PROJECT_UNIT_TEST_TARGETS)
     endif()
 endforeach()
 
-owner_test(nxvm unit.nxvm-firmware-embedding "${CMAKE_COMMAND}"
+owner_test(nxvm integration.nxvm-firmware-embedding "${CMAKE_COMMAND}"
         "-DWORK=${REPOSITORY_TEST_WORK}/test/nxvm-firmware-embedding"
         "-DEMBED_SCRIPT=${CMAKE_SOURCE_DIR}/src/ibmpc-machine/backend/embed_firmware.cmake"
         -P "${CMAKE_SOURCE_DIR}/test/app-default/firmware/firmware_embedding.cmake")
-owner_properties(unit.nxvm-firmware-embedding PROPERTIES LABELS "unit;app-default")
-owner_test(nxvm unit.nxvm-firmware-build "${CMAKE_COMMAND}"
+owner_properties(integration.nxvm-firmware-embedding PROPERTIES LABELS "integration;app-default")
+owner_test(nxvm integration.nxvm-firmware-build "${CMAKE_COMMAND}"
         "-DBUILDER=$<TARGET_FILE:nxvm-firmware-build>"
         "-DSOURCE=${CMAKE_SOURCE_DIR}/src/app-default/firmware"
         "-DWORK=${REPOSITORY_TEST_WORK}/test/nxvm-firmware-build"
         -P "${CMAKE_SOURCE_DIR}/test/app-default/firmware/firmware_build.cmake")
-owner_properties(unit.nxvm-firmware-build PROPERTIES LABELS "unit;app-default" TIMEOUT 30)
-# Fixed-write unit smokes need an owned build-tree directory so CTest jobs
-# cannot contribute fixture state to another smoke.
-foreach(target IN ITEMS
-    app-5160-test-machine)
-    set(project_console_smoke_workspace
-        "${REPOSITORY_TEST_WORK}/test/${target}")
-    file(MAKE_DIRECTORY "${project_console_smoke_workspace}")
-    owner_properties("unit.${target}" PROPERTIES
-        WORKING_DIRECTORY "${project_console_smoke_workspace}")
-endforeach()
+owner_properties(integration.nxvm-firmware-build PROPERTIES LABELS "integration;app-default" TIMEOUT 30)
 
 if(NXVM_PRODUCT_PROFILE STREQUAL "default-pc-at-80386-1440k-hdd")
+foreach(target IN LISTS PROJECT_MEDIA_TEST_TARGETS)
+    project_add_test(${target} integration)
+endforeach()
 foreach(target IN LISTS PROJECT_INTEGRATION_FDD_TARGETS)
     project_add_ini_integration_test(${target} default-pc-at-80386-1440k-hdd.ini)
 endforeach()
@@ -1597,7 +1592,7 @@ if(NOT project_ini_boot_registered_case_count EQUAL 1)
 endif()
 set(PROJECT_UNIT_TEST_AUXILIARY_TESTS
     nxvm-firmware-embedding nxvm-firmware-build
-    core-machine-8086-timing-results core-machine-8088-timing-results core-machine-8086-decoder-ledger)
+    core-machine-8086-8088-timing)
 if(REPOSITORY_BUILD_WHP)
     list(APPEND PROJECT_UNIT_TEST_AUXILIARY_TESTS ibmpc-machine-test-runtime-backend-contract-whp)
 endif()

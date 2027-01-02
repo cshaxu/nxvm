@@ -1,19 +1,19 @@
 {
-  "softpc_base": "da4f837b3e76772c54a4ee2214f6acc57675754c",
-  "revision": "NXVM-T623-S81",
+  "softpc_base": "d354397c5b6e4231b2cca9675dab821380ab6b5b",
+  "revision": "NXVM-T623-S82",
   "trees": {
-    "src/lib": "f8da53557f7993c4932505ab785b80029284f066",
+    "src/lib": "adc9ff236340fdfe49a00bdb562f4ca7894efbc8",
     "src/kvm": "3d52cc5440495f44f334adcbc14f07ece0918d41",
-    "src/emulator": "cd3f65d7170fdba42a26e8d8d18c3ccafcf4e658",
-    "src/x86-debug": "08f19d4d7f2d0931713510d1be01b3a3c3cac340",
+    "src/emulator": "75eb71586d089adb87c7484d91ff7ad2e19de035",
+    "src/x86-debug": "5e6d7e55b37f69c15a0e24962d0fab60c5f929e1",
     "src/ibmpc-product": "feec264a5502e27537dc5afc5a2181fd4f276969",
-    "test/lib": "3784d5b7fa439f36caecb9aac6c768b8dd604796",
-    "test/kvm": "29ec94ff4132fa7ee72dbdd262be9a4321aa793e",
-    "test/emulator": "ed5eedc46da8ff095dd746a967c7bbc716c6e07c",
-    "test/x86-debug": "67ff8f043cbe0d6153dfa58d98eecf5bae5ed8ae",
-    "test/ibmpc-product": "7ee7dbb2960f65f4724f226a645fc9a84f5a6808",
+    "test/lib": "8c6ecbb063b1b1a2ba84fad1bc481f4747f2cbc8",
+    "test/kvm": "e64d32e0fbafe1140d655d91a6954097ae68b27a",
+    "test/emulator": "fd06adbf9999287dce67951eaee9e2b4ed79b826",
+    "test/x86-debug": "a39d0069b9af5b0db816a6b75521d11f8644e1d3",
+    "test/ibmpc-product": "1748e80d0c3c57227ce028c35ed8d43e2dfbab80",
     "src/exe-nxvm": "0d2774e443e8d2ffac7a9276758d9d25161583e4",
-    "test/exe-nxvm": "92389bad453007b203213c66c89764f056ab2fb1"
+    "test/exe-nxvm": "6a360e5a8cec69b933bb296ece4ed9bd2310d787"
   },
-  "snapshot": "SoftPC T107 S58 P25. Twelve package-owned public trees."
+  "snapshot": "SoftPC T107 S58 P46. Twelve package-owned public trees."
 }
