@@ -156,6 +156,29 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T46 S2 Bounded preparation and joint qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S1 disposition](../history/M2-T46-nested.md#s1-disposition). |
+| Admission And Approval | Owner delegated T46 execution and parallel work at c2bd768434. Combine implementation and verification for one release. |
+| Original Owner Request | Execute the queue head WHP nested fault reduction plan. |
+| Objective | Bound GPA advice, preserve demand paging, verify four installed systems and qualify affected consumers. |
+| Non-goals | No guest identification, fixed guest addresses, guest edits, new ABI, frozen changes, new thread or Soft timing changes. |
+| Reference Baseline | T45 P28, S1 ledger, T35 first-touch evidence. No old runs. |
+| Candidate Proposal | [Nested faults](../proposals/m2-whp-nested-faults.md) stages 2 through 4. |
+| Files And ABI Surface | Shared x86-core-whp private executor and tests, manifests and applicable gates. NXVM, MyPC110, MyOB300 and RunOS plus all proven consumers. No public ABI changes. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, architecture, coding, documents, source policy, UI, WDDM and performance. |
+| Verification | Focused correctness and Windows diagnostics. One affected delivery after code completion. Reconcile failures and remote per owner. |
+| Expected Markers | RAM unchanged, ordinary mappings only, pressure and cost evidence, bounded slices, cancellation and reset, lifecycle, idle and Glass. |
+| Asset Needs | Protected serial Overlay, ambient DPI, one VP, 2 GiB, installed Win2000 SP2, XP SP3, Vista SP2 and Win7 SP1. temp.ini only. |
+| Reporting Requirements | Per-guest measurement boundaries, tails, costs, missing references and regressions. Eight gates and deployment identity. |
+| Stop Conditions | Unsafe mapping, guest interference, lost evidence, unbounded work, unexplained regression or no proven benefit. |
+| Exit Criteria | Qualify the retained solution against proposal targets and hand evidence to VM comparison. |
+| Similar-Issue Sweep | Dirty observation, identity, parity, management, aliases, high RAM, remaps, deadline accounting and reset. |
+
+## Completed M2 packets
+
 ### M2 T46 S1 First-write cost and mapping audit
 
 | Field | Required record |
@@ -176,8 +199,6 @@ Closed with this planning delivery. T44 remains active.
 | Stop Conditions | Unproven mapping safety, asset interference, invalid evidence, unbounded latency or unexplained regression. |
 | Exit Criteria | Account for existing evidence and specify testable eligibility, scheduling and rejection criteria for S2. |
 | Similar-Issue Sweep | Initial population, repeated mappings, aliases, dirty tracking, ROM, MMIO, framebuffer, parity, cancellation, reset and teardown. |
-
-## Completed M2 packets
 
 The owner accepted
 [T45 S8 closure](../history/M2-T45-single-vp.md#t45-closure)
