@@ -1959,3 +1959,57 @@ creation on miss. Strip binding 40 to 42 for lazy allocation
 and failure. Destruction 18 to 22 for partial per-kind ownership.
 Total changed production decisions 96 to 109, file maximum 42
 unchanged. New test 3, test maximum unchanged at 51.
+
+## S8 P14 Vista stall counters
+
+At cd94f549da in the P13 workload, Vista SP2 installed 1.18
+Overlay, single VP, isolated adapter, ambient DPI, 664 by 521.
+Temporary diagnostic only. Sample cumulative WHP Runtime and
+Intercepts at the first VP return at least 4 ms after the prior
+sample. Buffer in memory until exit. 33555 samples, no failed
+counter calls. Measure IDE service around the board call, not
+the time an outstanding device request spends waiting.
+
+DWM on, 4560 moves, zero query errors. Move 2362 started at
+estimated guest uptime 105.882 s. To the next move 250.724 ms,
+3.731 in SetWindowPos and 246.879 across Sleep calls by TSC.
+That includes scheduling delay. Longest Flip interval 250.259 ms,
+including 242.475 before first board submission at the end of
+the gap starting 31.296 s into the host window. No sampler gap
+over 10.126 ms around this stall. The recurrence near 105 s does
+not identify a service or a specific caller in this boot.
+
+Use only whole counter intervals within that pre-submit gap.
+Compare with whole intervals inside other complete Flip pairs,
+excluding the first pair. Each column has different exposure.
+
+| Counter | Stall | Other pairs over 33.3 ms | Pairs under 18 ms |
+| --- | ---: | ---: | ---: |
+| Flip pairs | 1 | 71 | 2687 |
+| Covered ms | 238.179 | 2392.968 | 31991.946 |
+| RunVP wall ms | 180.532 | 1648.301 | 20137.748 |
+| VP runtime ms | 99.905 | 730.486 | 8543.961 |
+| Hypervisor runtime ms | 56.296 | 286.104 | 2900.120 |
+| I/O intercept ms | 51.510 | 203.359 | 1447.399 |
+| Nested page fault ms | 4.001 | 46.138 | 912.804 |
+| IDE service ms | 9.260 | 77.822 | 147.962 |
+| HLT intercept count | 2 | 1043 | 16067 |
+| PM exits / all port exits | 12650 / 13320 | 19227 / 37593 | 187766 / 268921 |
+| PM exits per second | 53111 | 8035 | 5869 |
+
+RunVP includes waits and transitions. Its 80.627 ms excess over
+VP runtime is unassigned. Hypervisor runtime is within VP runtime.
+Do not add intercept times to either or charge all I/O time to PM.
+PM pressure is nine times the fast interval rate but the observed
+I/O counter alone cannot explain the stall. Outside RunVP there
+are 57.647 ms including IDE and instrumentation. Neither IDE
+service nor the graphics queue accounts for most of the delay.
+Next distinguish repeated timer callers and actual CPU execution
+from wait time. Preserve every timer read and guest deadline.
+
+Central minute 3600 retraces, 3421 Flips, 3417 produced, 175
+without new work and 3 unfinished. Submit to Flip median and p95
+7.224 and 9.619 ms. 3415 visible changes, 56.92/s, p95, p99 and
+max 19.257, 34.201 and 248.552 ms. 88 over 33.3 and 7 over 50 ms.
+Maximum sampling gap elsewhere 35.223 ms. Process CPU 46.688 s.
+60 keys p95 36.775 ms. Normal exit after X. No release claim.
