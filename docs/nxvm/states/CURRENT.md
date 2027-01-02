@@ -110,25 +110,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ### M5 T623 S82 Package contracts and disk-free units
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after [S81](../history/M5-T623-S81-softpc.md) on 87582fa5fa. |
-| Admission And Approval | Owner approved the proposed S82 import, adaptation and full delivery in this session. |
-| Original Owner Request | Adopt the twelve SoftPC AB trees unchanged and align CD and products with provider-owned tests. Real file operations belong to integration. |
-| Objective | Let each package enforce its contracts. Reuse Lib fixtures and execution support. Retain only composition and real integration at the perimeter. |
-| Non-goals | No sibling writes, Linux build, guest changes or interference with T48. |
-| Reference Baseline | SoftPC main d354397c5b6e4231b2cca9675dab821380ab6b5b. |
-| Candidate Proposal | Import the six pairs. Classify physical I/O, remove repeated registration logic and verify coverage. |
-| Files And ABI Surface | Shared owns packages and repository gates. NXVM owns pin and preflight. Preserve the backend ABI and publish by owner. |
-| Applicable Rules | [Guide](../README.md), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [source policy](../etc/operations/policy/source-policy.md). |
-| Verification | Tree and manifest equality, independent and embedded Windows graphs, scripts and full all. |
-| Expected Markers | Package declarations, no disk writes by units, actual file semantics retained in integration. |
-| Asset Needs | Existing Windows toolchains and authorized full-suite inputs. |
-| Reporting Requirements | Inventory changes, timings, quality review, failures and delivery identities. |
-| Stop Conditions | Conflicting edits, lost coverage, unequal trees or failed qualification. |
-| Exit Criteria | Verify published hashes, reviewed commits and actual remote. Keep T623 open. |
-| Similar Issue Sweep | Check all AB, CD and App owners, validators, width and standalone selections. |
-
+Closed. [Package contracts and qualification](../history/M5-T623-S82-softpc.md). T623 remains open.
 
 ### M5 T623 S81 Package-owned checks
 
