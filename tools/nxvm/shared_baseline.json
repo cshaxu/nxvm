@@ -1,19 +1,19 @@
 {
-  "softpc_base": "b23aecea2036ab6a49df1018fc554dcb0c4e0235",
-  "revision": "RunOS-T45-S4",
+  "softpc_base": "6b9567d7ebecfa8709d0325b5b0708b6195aa616",
+  "revision": "NXVM-T623-S80",
   "trees": {
-    "src/lib": "2863bcb9ff7397b54a5f8d2bc9e185b28eedc273",
-    "src/kvm": "01cf809079b28d8df43c4fb149a919dbd23202ed",
-    "src/emulator": "8726143b5eeb323ceec004840de9d95ffa8ad0a9",
-    "src/x86-debug": "253d92b1282ac7ac82c3df47609f6489342361f8",
+    "src/lib": "dce3ade2fac9f185a168fa4483faf2ad71fe0389",
+    "src/kvm": "c80be869f04be06ef757f4430c4abb4ee566cc49",
+    "src/emulator": "daa1c7e87d3a3128c39ea3134d256937a0e72cd8",
+    "src/x86-debug": "a34a6307c631487aa702c41f7b768148cf89b322",
     "src/ibmpc-product": "ba2f4d618ca9e1f482a89695e635eb5aacf63fe8",
-    "test/lib": "bb6d8e0b0aa71407e92272c5e2bb6e4d748ff3c7",
-    "test/kvm": "85a09820cfb951df81f57278e65035cf0779a92e",
-    "test/emulator": "26da805c20b20c238d56d90fe3e4dda76715b069",
-    "test/x86-debug": "b5dca12900528d9d69f9d9603cae539f31170bf8",
-    "test/ibmpc-product": "05dfc0afb1f6ab94fcf266af2b753d004e657e43",
-    "src/exe-nxvm": "a09cab03e33ee86893e7b9d0d813a3c959b65db5",
-    "test/exe-nxvm": "f39bc9a409a06ecebce0cffb54ac652bea978649"
+    "test/lib": "c588bf5035f7694460f6a024bda1afd97de9e662",
+    "test/kvm": "6730f5693d3c383389df93157cfe5115d20042a1",
+    "test/emulator": "d4cb8a5dc43e501a09409548d0144831506c92d4",
+    "test/x86-debug": "cc79fdaa618b2eeb5d7148e2e2a2747badfb8c7a",
+    "test/ibmpc-product": "f9ceafddfeedbcdaf603c8a20cae89282933a3de",
+    "src/exe-nxvm": "307e83cf61add558d9fa88fafa84153318023d37",
+    "test/exe-nxvm": "f41a5e74f7d3a8de0feaa4fc74067bd816ce9444"
   },
-  "snapshot": "SoftPC T107 S55 plus NXVM workspace DPI correction 46313769f4."
+  "snapshot": "SoftPC T107 S58 P10. Twelve public trees unchanged since P9."
 }
