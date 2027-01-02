@@ -472,3 +472,64 @@ Keep NT6 storage, XP optical, idle and network residuals open.
 
 S3 local records t48-s3/records.json.gz, 5624350 bytes, SHA-256
 5aac8e2f98bf6ce6f71b02307c6ba0508e1a50363d9af8fce835ee7a081a5505.
+
+## S4 P2 Motion supply at retrace
+
+After 317caabac8 use T45 S8 P26 (wake26) only. Original central
+host minute beginning at watch sample zero, 664 by 521, host
+150 percent, covered clients, not minimized, isolated network,
+driver 1.18. No new launch. Diagnostic supply and internal scan
+only. No visible or released FPS claim. Move entry and return
+interpolated from guest TSC with host bracket midpoints. Use only
+the intact export prefix. Do not identify sub-millisecond order
+from a single bracket.
+
+Split consecutive changed-scan V markers more than 33.3 ms apart
+by Flip count, then for one Flip check first B/P at least a period
+after the earlier V, then first B/P to F above 13 ms.
+
+| Guest | Gaps | Long | Multiple Flip | Late first submission | Slow submit span |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Win7 SP1 | 3502 | 51 | 4 | 46 | 1 |
+| Vista SP2 | 3402 | 86 | 6 | 79 | 1 |
+
+For the late-first group and a comparison within the same recording
+(one Flip, gap at most 19 ms), take last scan entry before the
+earlier V, first VSync ACK following V and first move entered after
+V. Medians in ms. Near counts estimated entries in [0, 1) ms
+after that ACK. Prior open counts previous calls not yet returned
+at ACK. Select the upper middle observation for even counts.
+
+| Guest and group | n | Scan to V | V to ACK | ACK to move | Entry spacing | Near | Prior open |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 7 short | 3407 | .163 | .287 | 9.626 | 16.693 | 17 | 57 |
+| 7 late | 46 | .165 | .289 | .141 | 17.781 | 37 | 0 |
+| Vista short | 3237 | .155 | .305 | 7.677 | 16.725 | 17 | 122 |
+| Vista late | 79 | .148 | .298 | 1.453 | 18.181 | 32 | 24 |
+
+First submission to Flip medians in the late groups 7.80 and
+7.32 ms. Entry spacing exceeded 25 ms once and 15 times.
+Next move returned before first submission 46/46 and 71/79.
+The concentration around the refresh edge is consistent with
+missing an update opportunity. ACK is not the DWM consumption
+instant. The short group has similar scan and ACK cost. No basis
+to defer retrace, force a new Flip, raise priority or change
+the workload. Earlier [guest scheduling](M2-T45-single-vp.md#s8-p10-movement-wake-and-runnable-time)
+distinguishes ready and scheduled time on separate launches only.
+
+Vista at 29.640 s. A 233.565 ms changed-scan gap, first B about
+217 ms in. Moves 2258 to 2259 spaced 228.14 ms. Sleep spans
+including rescheduling about 227.1 ms using nominal 2 GHz, next
+SetWindowPos 2.46 ms. Difference between first VP samples at or
+after the respective scan markers spans 230.4 ms, RunVP wall
+173.5 ms, runtime 97.4 ms including 55.4 ms hypervisor, 12579 PM
+exits, 13266 port exits total and IDE service 8.6 ms. Overlapping
+counters. Similar magnitude to [P15](M2-T45-single-vp.md#s8-p15-vista-caller-and-host-cpu-attribution)
+but this capture cannot prove a common caller. No evidence of a
+233 ms GPU operation or an idle VP. Do not suppress time reads.
+
+Retain existing scheduling. An earlier display-first wake trial
+lost Win7 changes and increased key latency. Carry independent
+input and complete resize to S5. Preserve tails and check the S3
+candidate under NAT at joint verification. No timing improvement
+claimed from reclassification.
