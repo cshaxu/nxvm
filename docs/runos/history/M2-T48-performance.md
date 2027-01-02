@@ -413,3 +413,62 @@ DMA. Preserve actual segment interrupts. Do not credit a speculative
 controller switch, merge disjoint guest transfers or infer ISR time
 from the line interval. Carry remaining IRQ and port costs to the
 dispatch study and preserve NT5 coverage at joint verification.
+
+## S3 P7 and P8 Real-mode device operations
+
+Scope 6cb251d26b, Shared f9f36095ef. Same mode 13h measured body,
+operation counts, eight-tick calibration and decoded result grid as
+[T47](M2-T47-comparison.md#legacy-device-pairs). Boot sector on a
+temporary fixed disk, isolated link, two GiB, single VP. Escape now
+requests S5 after capture. No personal media, old builds or Windows
+graphics timing. Both the private counter build and uninstrumented
+development build verified every word and exited. No release claim.
+
+| ns per operation | IN 3DA | A000 write | A000 compare | REP fill |
+| --- | ---: | ---: | ---: | ---: |
+| First diagnostic | 618 | 1776 | 1614 | 78.9 |
+| Deferred WHP register write, short grant | 673 / 739 | 1147 / 1339 | 1774 / 1449 | 99.3 / 96.5 |
+| Final diagnostic | 628 | 607 | 716 | 133.5 |
+| Final candidate | 810 | 610 | 615 | 92.2 |
+
+Interruptible real DX reads had been refused at admission. CMP
+reads had no device route and reusing the decoded operand for the
+device reply would lose its other input. Keep separate values and
+use the existing Base-backed scalar result, including TEST. Keep
+interruptible outputs and string input on their original paths.
+In the final trace 129 native and 130943 continued IN operations.
+259 native and 255741 continued operations for each scalar memory
+phase. Previously in the first diagnostic 4007 and 4008 native
+respectively, matching the old 63-transfer limit. The grant cap
+change accounts for fewer exits. Do not attribute all timing
+variance to one call. No data alias, skipped reads or changed VGA
+semantics. Blank counts 291 and 881 vary with real retrace.
+All three scalar candidate times beat the T47 VBox pair. QEMU
+aperture access remains faster. REP still beats VBox but trails
+the T47 RunOS pair by about 12 ns per word. No continued operations
+on the fill instruction in either diagnostic. Recheck at release.
+
+Focused GCC x64 store and executor checks passed. First two store
+attempts exposed shared test state, first inherited a write-only
+fixture, next overwrote its code. Isolated the new case after
+those tests. Covered IF and shadow gating, direction and TEST
+flags, retained registers and deferred flush. Both manifests
+checked. No changes to public types or layer dependencies.
+
+## S3 residual work
+
+T47 TCP raw samples 372 through 375, milliseconds for each MiB
+after connect, send outside the four chunks. 2000 20.91/33.42/
+29.68/29.51 then 20.16/26.90/36.22/39.74. The final two added
+16.77 ms while the first two saved 7.27. Vista published
+35.01/27.91/25.83/22.62 and 39.27/28.03/33.66/20.28 versus
+31.61/20.70/20.91/19.66 diagnostic. Neither a connect charge nor
+one common first-chunk penalty explains the residual. Only the
+instrumented Vista transfer proves uninterrupted delivery. Do not
+rewrite the FIFO based on unmatched timing. Retain 100 replies
+and four MiB checks for all guests in S8. S1 isolated compute
+still cannot explain Windows dispatch tails. Take those into S4.
+Keep NT6 storage, XP optical, idle and network residuals open.
+
+S3 local records t48-s3/records.json.gz, 5624350 bytes, SHA-256
+5aac8e2f98bf6ce6f71b02307c6ba0508e1a50363d9af8fce835ee7a081a5505.

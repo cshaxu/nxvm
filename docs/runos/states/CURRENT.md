@@ -177,6 +177,8 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Retain measured and tested improvements only. Reconcile residuals by workload. No parity credit for missing paths. |
 | Similar-Issue Sweep | Check LBA28/48, CHS, PIO, optical, record metadata, partial failures, reset, cancel, read-only and footer bounds. |
 
+Closed with [S3 residual work](../history/M2-T48-performance.md#s3-residual-work) after f9f36095ef. Joint release pending S8.
+
 ## Completed M2 packets
 
 ### M2 T48 S2 Idle CPU and wake attribution

@@ -479,3 +479,14 @@ origin state. No hint authorizes a translation or changes retirement.
 The RunOS outer service slice follows the device wake deadline up to
 4 ms with a live timer. Motion and polling retain 1 ms. The inner VP cap
 remains 1 ms and existing control and DMA yields still interrupt service.
+
+## T48 S3 real-mode scalar transfers
+
+Use the 1023-transfer scalar grant for real-mode MMIO and DX.
+Keep 48 instruction steps for real MMIO and 64 for DX. The
+immediate port and specialized loop bounds remain unchanged.
+Interruptible real DX polling continues through scalar reads only.
+Read the device anew and retire at most one transaction per Machine
+grant. Keep committed GPRs, flags and IP separate from speculation.
+Synchronize on interrupt delivery and before native entry. Never
+use the exit byte hint as authority to access a device.
