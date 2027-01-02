@@ -1357,3 +1357,46 @@ The standalone diagnostic directory was not a managed CTest
 slot. After process exit and inventory verification moved it out
 of current to the temporary root for the scoped cleanup owner.
 Preview and removal matched 165 files and 65002035 bytes.
+
+## S8 P3 published lifecycle observations
+
+Admission 72cb317512. At fa8105fd16 the owner removed the native
+1080p qualification requirement. Retain ambient scaling and actual
+dimensions. No historical run. Release host SHA-256
+0c03a3918de7abc6b0d3de7ed15b9bb30f52bd5dfa90f392120f208129d89785
+and backend dac17ac6199cbc3a1ee580b98088f2dc2e4942cc435c9a994b8327825f3f3f5c.
+One VP, 2 GiB, 256 MiB VRAM, ACPI, installed Overlay, no floppy
+or enumerated optical volume, one NAT adapter, default IPv4 route,
+released network module and dependencies. Confirmed NAT module load
+in Win7 preparation. No connectivity or fresh XP service-group
+measurement. Prior XP PlugPlay tuning remains the last known state.
+One visible window at a time. Normal desktop at 150 percent,
+1280 by 720 logical, client 664 by 521. No change to installed
+images, published files or product behavior.
+
+Seconds since process launch except X to exit. Sampled the client
+after waits of 15 ms plus processing. Checked process and module
+paths, taskbar, first visible Start frame after Ctrl+Esc and a second
+frame 350 ms later. Dismissed Start. No resize in this workload.
+
+| Guest | SCSI | Bar | Keys | Start | X | X to exit | Total |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win2000 | PCscsi | 17.5021 | 17.9604 | 18.0010 | 37.5151 | 0.5010 | 38.0161 |
+| XP | PCscsi | 8.4062 | 8.8513 | 8.8949 | 28.4130 | 5.0785 | 33.4915 |
+| Vista SP2 | LSI | 17.5542 | 17.9954 | 18.1154 | 37.5676 | 25.7094 | 63.2770 |
+| Win7 SP1 | LSI | 14.1513 | 14.6009 | 14.8746 | 34.1656 | 3.5070 | 37.6726 |
+
+All exit codes zero. Win2000 showed Preparing network connections
+around 15 s. Its short exit and Vista's long exit need phase evidence.
+No S5 register or service identity inferred from exit alone.
+The Win7 host load counter had an invalid delta. Discard load
+estimates from that run. No timing depended on that counter.
+These measurements do not establish DWM throughput or input latency.
+
+Excluded Win7 setup with missing NAT payload and a title mismatch
+after loading NAT. Closed only the identified test instances. The
+first Win2000 capture included console pixels. Repeated only that
+missing lifecycle with the owned window positioned within the
+desktop. Reviewed all four sets of taskbar, Start and confirmation
+images. No product retry policy change. S8 remains open for phase,
+reset, motion, timing, idle, input and complete redraw evidence.
