@@ -41,6 +41,7 @@ T46 [WHP nested page fault reduction](m2-whp-nested-faults.md) closed at [S2](..
 
 T47 closed at [S3](../history/M2-T47-comparison.md#t47-closure). [Single-VP comparison with QEMU and VirtualBox](../history/M2-T47-comparison-proposal.md).
 
-1. [Single-VP performance gaps by return on effort](m2-performance-gaps.md).
-2. [NT6 combined acceptance and M1 regression](m2-acceptance.md).
-3. [Optional dual vCPU](m2-dual-vcpu.md).
+T48 active. [Single-VP performance gaps by return on effort](m2-performance-gaps.md).
+
+1. [NT6 combined acceptance and M1 regression](m2-acceptance.md).
+2. [Optional dual vCPU](m2-dual-vcpu.md).

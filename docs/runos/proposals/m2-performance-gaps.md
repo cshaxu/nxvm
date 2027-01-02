@@ -1,15 +1,28 @@
 # Single-VP performance gaps by return on effort
 
 In the [M2 queue](../states/QUEUE.md), after the [VM comparison](../history/M2-T47-comparison-proposal.md)
-and before [combined acceptance](m2-acceptance.md). Assign the T number at
-admission. Keep one VP. Improve useful guest work per host CPU second
+and before [combined acceptance](m2-acceptance.md). Admitted as [T48 S1](../states/CURRENT.md#m2-t48-s1-single-vp-cost-attribution). Keep one VP. Improve useful guest work per host CPU second
 and the time from runnable guest work to a visible result.
+
+## T48 comparison contract
+
+Close demonstrated deficits while preserving faster paths. Report
+each platform, guest and workload separately. For equivalent work
+target throughput at least equal to the reference and latency no
+higher. Retain the absolute targets below as independent checks.
+Flag single observations for attribution before claiming a sustained
+difference. Do not credit unsupported boot paths, differing device
+semantics or different rendering modes as wins. Preserve the fastest
+verified RunOS results with matched inputs and flag regressions.
 
 ## T47 measurement handoff
 
 Use the [comparison ledger](../history/M2-T47-comparison.md)
 and released adapter change. Preserve the 100-echo and 4 MiB
 tests and inspect receive readiness before changing polling.
+Reconcile both lower Vista TCP samples and the Windows 2000 TCP
+sample with the release and diagnostic timelines. Keep the four
+latency gains and XP receive recovery as regression checks.
 Priority within S6:
 
 1. NT6 temporary disk writes and reads. Separate command size,

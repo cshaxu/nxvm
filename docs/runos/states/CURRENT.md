@@ -156,7 +156,26 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
-No active task. M2 T47 closed at [S3](../history/M2-T47-comparison.md#t47-closure).
+### M2 T48 S1 Single-VP cost attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New M2 T48 S1 after [T47 closure](../history/M2-T47-comparison.md#t47-closure). |
+| Admission And Approval | Owner approved admission in conversation at 4fb2320881 for the queue head. No exceptions. |
+| Original Owner Request | Close known RunOS performance gaps to other emulators while retaining existing advantages. Include the five comparison follow-ups. |
+| Objective | Reconcile [T45 through T47 results](../history/M2-T48-performance.md#s1-admission-ledger), identify missing minimal WHP ratios and rank recoverable costs by benefit, confidence, effort and risk. |
+| Non-goals | No new product behavior in S1, dual VP, frozen presentation work, guest policy changes, forced native 1080p or historical build reruns. |
+| Reference Baseline | 4fb2320881, release 965cf28506. Preserve T46 preparation and T47 receive changes and failures. |
+| Candidate Proposal | [Single-VP performance gaps](../proposals/m2-performance-gaps.md). |
+| Files And ABI Surface | RunOS task records and bounded temporary measurement fixtures only. No ABI or receiver changes. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), [execution](../../rules/EXECUTION.md), [documentation](../../rules/DOCUMENT.md), [quality gates](../../rules/CODING.md#eight-review-gates), [performance](../design/PERFORMANCE.md), [disk policy](../etc/operations/policy/source-policy.md#local-test-disks). |
+| Verification | Check four documentation gates, RunOS check, links and diff. Reuse matched rows. For missing ratios compare identical checked integer and RAM work to minimal WHP on one VP, separating first touch, exits, continuation, HLT and scheduling. |
+| Expected Markers | Checked work and elapsed time per path, 98% integer and 95% sequential, random and paged memory targets. Mark unsupported or unmeasured rows explicitly. |
+| Asset Needs | Existing records first. Only if needed, serial protected Overlay guests with one NAT adapter, no optical media for lifecycle, host DPI. No personal VMs. |
+| Reporting Requirements | Report initial evidence, comparability limits, measured losses and recommended order before implementation. |
+| Stop Conditions | Stop affected measurement on unsafe disk access, mismatched work, clock inconsistency or loss of isolation. No ranking on invalid pairs. |
+| Exit Criteria | Reconciled ledger with uncertainty, confirmed or explicitly blocked ratios, ranked owners and measurable next steps. S8 retains joint qualification. |
+| Similar-Issue Sweep | Check all four systems for shared mechanisms, avoid double counting waits, retain [T45 risks](TODO.md#t45-residual-risks) and the accepted Windows 2000 exit exclusion. |
 
 ## Completed M2 packets
 

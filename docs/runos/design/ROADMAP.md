@@ -120,7 +120,7 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 14. T45 [Single-vCPU execution, clocks and scheduling](../proposals/m2-single-vp-performance.md). [Closed at S8](../history/M2-T45-single-vp.md#t45-closure) with measured limits and assigned follow-up.
 15. T46 [WHP nested page fault reduction](../proposals/m2-whp-nested-faults.md). [Closed at S2](../history/M2-T46-nested.md#t46-closure) for pause reduction. Carry total cost into comparison.
 16. T47 [Single-VP comparison with QEMU and VirtualBox](../history/M2-T47-comparison-proposal.md). Closed with a network fix and [reference limits](../history/M2-T47-comparison.md#t47-closure).
-17. [Single-VP performance gaps by return on effort](../proposals/m2-performance-gaps.md). Use measured deficits to prioritize changes and qualify the remaining gaps.
+17. T48 [Single-VP performance gaps by return on effort](../proposals/m2-performance-gaps.md). Use measured deficits to prioritize changes and qualify the remaining gaps.
 18. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md). Reconcile single-VP evidence and outstanding limits.
 19. [Optional dual vCPU](../proposals/m2-dual-vcpu.md). Keep at the queue tail.
 
