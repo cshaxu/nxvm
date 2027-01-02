@@ -1,4 +1,3 @@
-#include "optical_window_interface.h"
 #include "storage/optical_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/win32/file_interface.h"
@@ -6,7 +5,7 @@
 
 /* An ordinary file stands in for validated sectors. Its short tail
  * makes a speculative transfer fail before the requested sector does. */
-void app_runos_test_storage_check_optical_window(void)
+int main(void)
 {
     HANDLE file = lib_win32_create_file_a("optical-window.tmp",
         LIB_WIN32_GENERIC_READ | LIB_WIN32_GENERIC_WRITE,
@@ -60,4 +59,5 @@ void app_runos_test_storage_check_optical_window(void)
     lib_bool changed;
     lib_test_assert(!source.probe(&drive, &changed) && changed);
     lib_test_assert(!drive.handle && !drive.window);
+    return 0;
 }

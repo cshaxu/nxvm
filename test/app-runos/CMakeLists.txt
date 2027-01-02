@@ -42,6 +42,7 @@ if(TARGET app-runos)
     add_test(NAME runos.gpu COMMAND app-runos-test-scanout-check gpu)
     set_tests_properties(runos.gpu PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     foreach(kind IN ITEMS scanout draw ddc)
+        lib_test_disk_policy(app-runos-test-${kind}-check)
         target_include_directories(app-runos-test-${kind}-check PRIVATE ../../src/app-runos)
         target_link_libraries(app-runos-test-${kind}-check PRIVATE x86-core-base)
         target_compile_options(app-runos-test-${kind}-check PRIVATE $<TARGET_PROPERTY:app-runos-product-objects,COMPILE_OPTIONS>
@@ -50,7 +51,7 @@ if(TARGET app-runos)
         set_tests_properties(runos.${kind} PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     endforeach()
 
-    add_executable(app-runos-test-resources-check board/resources.c board/usb_serial.c storage/optical.c
+    add_executable(app-runos-test-resources-check board/resources.c board/usb_serial.c
         product/host_ports.c product/config.c $<TARGET_OBJECTS:app-runos-devices-objects>
         $<TARGET_OBJECTS:app-runos-host-ports-objects> $<TARGET_OBJECTS:app-runos-config-objects>)
     target_include_directories(app-runos-test-resources-check PRIVATE ../../src/app-runos)
@@ -58,6 +59,13 @@ if(TARGET app-runos)
         ibmpc-hardware-chip-optical lib-storage exe-nxvm-storage lib-base)
     target_compile_options(app-runos-test-resources-check PRIVATE $<TARGET_PROPERTY:app-runos-product-objects,COMPILE_OPTIONS>
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
+    add_executable(app-runos-test-optical-window storage/optical.c $<TARGET_OBJECTS:app-runos-devices-objects>)
+    target_include_directories(app-runos-test-optical-window PRIVATE ../../src/app-runos)
+    target_compile_options(app-runos-test-optical-window PRIVATE $<TARGET_PROPERTY:app-runos-test-resources-check,COMPILE_OPTIONS>)
+    target_link_libraries(app-runos-test-optical-window PRIVATE ibmpc-hardware-board-at ibmpc-hardware-chip-optical lib-storage lib-base)
+    add_test(NAME runos.optical-window COMMAND app-runos-test-optical-window)
+    set_tests_properties(runos.optical-window PROPERTIES LABELS "runos;integration" TIMEOUT 60)
+    lib_test_disk_policy(app-runos-test-resources-check)
     add_test(NAME runos.resources COMMAND app-runos-test-resources-check)
     set_tests_properties(runos.resources PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     if(TARGET build-unit-tests)
@@ -166,12 +174,12 @@ if(TARGET app-runos)
     target_link_libraries(app-runos-test-vhd-check PRIVATE lib-storage)
     target_compile_options(app-runos-test-vhd-check PRIVATE $<TARGET_PROPERTY:app-runos-product-objects,COMPILE_OPTIONS>
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
-    if(TARGET build-unit-tests)
-        add_dependencies(build-unit-tests app-runos-test-vhd-check)
+    if(TARGET build-integration-tests)
+        add_dependencies(build-integration-tests app-runos-test-vhd-check app-runos-test-optical-window)
     endif()
     add_test(NAME runos.vhd COMMAND node
         "${CMAKE_CURRENT_LIST_DIR}/storage/fixed.cjs" "$<TARGET_FILE:app-runos-test-vhd-check>")
-    set_tests_properties(runos.vhd PROPERTIES LABELS "runos;unit" TIMEOUT 60)
+    set_tests_properties(runos.vhd PROPERTIES LABELS "runos;integration" TIMEOUT 60)
     add_test(NAME runos.lease COMMAND node
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/lease.cjs" "$<TARGET_FILE:app-runos>" "${runos_nasm}" "${repository_test_host}")
     set_tests_properties(runos.lease PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
@@ -181,7 +189,7 @@ if(TARGET app-runos)
     if(NOT disk_work)
         set(disk_work "${NXVM_TEMP}/current")
     endif()
-    set_tests_properties(runos.vhd runos.lease PROPERTIES WORKING_DIRECTORY "${disk_work}")
+    set_tests_properties(runos.vhd runos.lease runos.optical-window PROPERTIES WORKING_DIRECTORY "${disk_work}")
 
     add_test(NAME runos.console COMMAND node
         "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:app-runos-test-monitor-check>" monitor)
