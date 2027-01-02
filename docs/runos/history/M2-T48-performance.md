@@ -1617,3 +1617,64 @@ Verified 38 records in archive/t48-s8-transport/records.json.gz,
 4647545 bytes, SHA-256
 e1c006cd94aa1d80479af1f903c97ca9b782efd19ea7cde5959f7907b2625c7c.
 Removed 85 owned scratch files totaling 70013812 bytes.
+
+## S8 Vista flow control
+
+P15 follows eb84050a98. One private Vista SP2 Overlay with B,
+one VP, NAT, same media and launcher as the successful P14 retry.
+Scratch markers at guest transmit before slirp input and receive
+descriptor completion. Follow only the local benchmark TCP flow.
+Record relative positions, header lengths, flags and raw window,
+not packet contents. No change to the device, TCP or guest policy.
+Normal exit 117.721 s, unchanged parent, 576250 events, compute
+checks passed, 100 echoes. Guest 4194304 bytes in 98.747 ms,
+40.51 MiB/s. Host request through last board delivery 96.369 ms.
+Intervals to successive MiB crossings 28.733, 20.210, 23.498 and
+23.927 ms. These are packet boundaries, not application read times.
+
+There were 2912 segments of 1440 bytes, one of 480 and one of 544.
+Ordered relative positions cover 4194304 bytes exactly once. The
+initial fixed-count cut at frame 2913 omitted the final 544 bytes.
+Corrected the scratch analysis to end at the byte boundary and
+rechecked the full flow. No backlog or drop marker. Keep P14's
+independently checked byte sum. Frame count alone is not a valid
+cross-run cutoff.
+
+All 60 gaps with twelve guest transmissions have the same shape.
+After a 63360 byte burst, eleven ACKs each advance 5760 bytes.
+The raw advertised window shrinks by the same amount, from 64240
+to 880. The twelfth ACK advances zero bytes and restores 64240.
+All 720 packets carry ACK alone. No zero window. The client offered
+scale 8. The probe did not parse peer options. Retain raw units
+and do not assume negotiated scaling or infer the sender algorithm.
+
+| Across 60 gaps | Sum ms | Median us | p95 us |
+| --- | ---: | ---: | ---: |
+| Last data to first ACK | 14.401 | 206.8 | 403.4 |
+| First ACK to eleventh | 48.716 | 794.7 | 1104.9 |
+| Eleventh to window update | 18.033 | 172.8 | 517.0 |
+| Window update to next data | 0.189 | 1.9 | 6.0 |
+
+
+These gaps total 81.339 ms. The middle ten ACK intervals include
+600 CU resumes. Adjacent marks account for 16.59 ms in VP calls
+ending outside port I/O, 8.76 ms ending at the PM timer, 8.67 ms
+in MOV translations, 4.15 ms inside NAT polling, 2.55 ms from poll
+return to Machine entry and 1.46 ms from Machine return to SCB
+service. Elapsed spans include guest execution and scheduling.
+All 60 next bursts began inside the transmit callback. Faster
+polling after the window update cannot recover the preceding wait.
+Preserve the real guest ACKs and receive window. Focus on the cost
+per command and VP boundary before another socket-side experiment.
+
+The 26.35 MiB/s release still exceeds T47 VBox Vista 23.79, but
+falls short of the earlier RunOS 35.78. This trace isolates the
+recurring burst mechanism. It cannot reconstruct why the release
+third MiB took 46.27 ms. Keep the earlier performance hold, XP
+read gap and P14 optical constraints. No production change,
+historical control, new release or acceptance.
+
+Verified 26 records in archive/t48-s8-ack/records.json.gz,
+3838145 bytes, SHA-256
+a80d23cba847f13ef8b0ef2ac434e62024bac15d0af79527d327d9dc388f8d09.
+Removed 55 owned scratch files totaling 57604685 bytes.
