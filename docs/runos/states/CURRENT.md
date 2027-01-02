@@ -156,6 +156,13 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+No active RunOS T or S. M2 remains open.
+[T46 closed at S2](../history/M2-T46-nested.md#t46-closure) with
+owner acceptance of the pause reduction and transfer of net performance
+questions to the [queue head](QUEUE.md). No next task admitted.
+
+## Completed M2 packets
+
 ### M2 T46 S2 Bounded preparation and joint qualification
 
 | Field | Required record |
@@ -177,7 +184,7 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Qualify the retained solution against proposal targets and hand evidence to VM comparison. |
 | Similar-Issue Sweep | Dirty observation, identity, parity, management, aliases, high RAM, remaps, deadline accounting and reset. |
 
-## Completed M2 packets
+Closed at [S2 P4](../history/M2-T46-nested.md#t46-closure).
 
 ### M2 T46 S1 First-write cost and mapping audit
 

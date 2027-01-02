@@ -192,8 +192,7 @@ Carry the recorded timing misses into single-VP work and combined acceptance.
 T45 closed at [S8](../history/M2-T45-single-vp.md#t45-closure).
 Preserve the [open measurements](../proposals/m2-performance-gaps.md#starting-evidence-and-targets).
 
-T46 active. [WHP nested page fault reduction](../proposals/m2-whp-nested-faults.md)
-starts with the [mapping audit](CURRENT.md#active-packet).
+T46 closed at [S2](../history/M2-T46-nested.md#t46-closure).
 
 1. [Single-VP comparison with QEMU and VirtualBox](../proposals/m2-vm-comparison.md).
 2. [Single-VP performance gaps by return on effort](../proposals/m2-performance-gaps.md). Resolve remaining execution, idle, desktop and lifecycle costs using the comparison results.

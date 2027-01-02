@@ -6,6 +6,14 @@ admission. Establish which measured limits are specific to RunOS,
 correct demonstrated overhead and retain the independent
 [performance targets](../design/PERFORMANCE.md).
 
+## T46 handoff
+
+Use [S2](../history/M2-T46-nested.md#t46-closure) as the RunOS reference.
+Separate worst stall from total RAM preparation and nested service.
+Account for the NT6 driver change, host load, desktop visibility,
+Vista input tails and residual nested time. Compare like-for-like
+installed systems and keep diagnostic data separate from release results.
+
 ## Candidate stages
 
 1. Record the RunOS release, QEMU with WHPX and VirtualBox versions,

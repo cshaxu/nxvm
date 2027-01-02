@@ -65,3 +65,10 @@ all four guest records and no unexplained regression. Keep the existing
 functional gates, affected Shared consumer qualification and eight review
 gates. Consolidate validation after implementation. Hand the qualified
 release and comparable measurements to the VM comparison.
+
+## Owner disposition
+
+[T46 S2](../history/M2-T46-nested.md#t46-closure) closed on bounded
+preparation replacing the bulk pause. The owner explicitly accepted
+higher cumulative cost and transferred the original net-gain question
+to the comparison. Retain the original criteria above for context.
