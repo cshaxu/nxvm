@@ -156,7 +156,26 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
-M2 T48 remains open after S4. Next [S5 input and resize](../proposals/m2-performance-gaps.md#admission-and-ranking).
+### M2 T48 S5 Input and complete redraw
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S4](../history/M2-T48-performance.md#s4-disposition) 96af6ba0a4. |
+| Admission And Approval | Owner approved T48, direct production fixes and reusable evidence. |
+| Original Owner Request | Close gaps while protecting current advantages. |
+| Objective | Locate avoidable latency from geometry to guest resize and from input to visible paint. Keep exact sizing and display compatibility. |
+| Non-goals | No frozen code, permanent guest changes, guest policy, DPI override or dual VP. No old build rerun. |
+| Reference Baseline | [T45 mode cost](../history/M2-T45-single-vp.md#runguest-timing) and [P8](../history/M2-T45-single-vp.md#s8-p8-installed-graphics-pair). |
+| Candidate Proposal | [S5](../proposals/m2-performance-gaps.md#admission-and-ranking). |
+| Files And ABI Surface | RunOS Machine display and input, WDDM and RunGuest implementation and matching checks if justified. Local diagnostics and RunOS records. Keep public contracts. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [performance](../design/PERFORMANCE.md), [media](../etc/operations/policy/source-policy.md#local-test-disks). |
+| Verification | Reconcile existing samples. Test candidates in isolated Win7 SP1 and Vista SP2 Overlays. Joint delivery after code completion. |
+| Expected Markers | Per profile 20 alternating maximize/restore requests including first, exact guest dimensions and all four marks, complete p95 at most 200 ms. Keyboard and pointer p95 to visible response at most 30 ms separately. Report misses and sampling limits. |
+| Asset Needs | Installed parents read only. Temporary kit when required, one VP, 2 GiB, NAT, no DVD, ambient DPI, private desktop. |
+| Reporting Requirements | Separate host size, guest notification, apply, first new mode and complete redraw. Keep success counts, CPU and latency tradeoffs. |
+| Stop Conditions | Stop affected path on media conflict, stale display, lost input or ambiguous completion. |
+| Exit Criteria | Retain only justified changes without missed transitions. Record unresolved costs and recheck in S8. |
+| Similar-Issue Sweep | Check drag completion, first and later transitions, restore, full screen, bootstrap and older driver fallback. |
 
 ## Completed M2 packets
 
