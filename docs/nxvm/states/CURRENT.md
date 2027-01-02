@@ -108,6 +108,27 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+### M5 T623 S84 Host provider contracts
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S83 and Td S230 at d9a8c1286b. |
+| Admission And Approval | Owner approved import, full delivery, commits and ordinary pushes to master. |
+| Original Owner Request | Import again and pass the whole repository suite. |
+| Objective | Match all twelve AB trees to SoftPC bc1f0c3e2e704ba2c04e97d4c7d1136089a43814. |
+| Non-goals | No sibling writes, other session changes, Linux builds or new runtime behavior. |
+| Reference Baseline | S83 on d354397c, 1560 checks. |
+| Candidate Proposal | P1 admission, Shared import, NXVM pin, adapt affected consumers as needed, publish by owner and record audit. |
+| Files And ABI Surface | Host build contracts, Lib test support, manifests, pin, releases and records. No ABI change. |
+| Applicable Rules | [Guide](../README.md), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md). |
+| Verification | Windows full all, both widths, independent and assembled host checks, manifests and remote identity. |
+| Expected Markers | Matching trees and complete passing selection. |
+| Asset Needs | Existing Windows qualification inputs. |
+| Reporting Requirements | Eight checks, timings, artifacts, cleanup and commit identities. |
+| Stop Conditions | Conflicting ownership, missing evidence or failed checks block closure. |
+| Exit Criteria | Verified publication, remote and clean handoff. T623 stays open. |
+| Similar Issue Sweep | Direct and exported links, fixtures and outer consumers. |
+
 ### M5 Td S230 Production and unit contracts
 
 Closed after S229 by owner direction. P1 f16b0fca56 admitted review at
