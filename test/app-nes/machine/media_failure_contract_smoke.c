@@ -5,21 +5,18 @@
 #include "../core/machine_fixture_interface.h"
 #include "machine/debug_interface.h"
 #include "kvm/base/window_frame_interface.h"
-#include "lib/storage/file_interface.h"
+#include "../../lib/storage/close_probe_interface.h"
+#include "../../lib/storage/memory_interface.h"
 
 static lib_bool app_nes_test_machine_frame_produced;
 
 static lib_u8 app_nes_test_machine_fixture[16u + 131072u];
 static lib_size app_nes_test_machine_fixture_size;
 
-static void app_nes_test_machine_write_fixture(void)
+static void app_nes_test_machine_attach_fixture(void)
 {
-    lib_storage_file_writer *writer = LIB_NULL;
-
-    lib_test_assert(lib_storage_file_writer_open("fixture.nes", LIB_STORAGE_FILE_WRITER_TRUNCATE,
-        &writer) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_write(writer, app_nes_test_machine_fixture, app_nes_test_machine_fixture_size) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
+    lib_storage_test_attach("fixture.nes", app_nes_test_machine_fixture, sizeof(app_nes_test_machine_fixture));
+    lib_storage_test_memory_init(app_nes_test_machine_fixture, sizeof(app_nes_test_machine_fixture), app_nes_test_machine_fixture_size);
 }
 
 static void app_nes_test_machine_make_fixture(void)
@@ -94,7 +91,7 @@ int main(void)
     static kvm_types_window_frame_storage frame;
 
     app_nes_test_machine_make_fixture();
-    app_nes_test_machine_write_fixture();
+    app_nes_test_machine_attach_fixture();
     lib_test_assert(app_nes_machine_driver_create(&driver, &(app_nes_machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(app_nes_machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
     accepted = driver->machine;
@@ -304,10 +301,13 @@ int main(void)
     for (index = 0u; index < 64u; ++index)
         lib_test_assert(app_nes_machine_driver_run(driver));
     lib_test_assert(app_nes_machine_driver_copy_frame(driver, &frame, &app_nes_test_machine_frame_produced) == LIB_STATUS_OK && app_nes_test_machine_frame_produced == 1u);
+    lib_storage_test_attach("missing.nes", LIB_NULL, 0u);
+    lib_storage_test_reader_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(!app_nes_machine_driver_set_media(driver, "missing.nes", LIB_STORAGE_MEDIUM_READONLY));
+    lib_storage_test_reader_status = LIB_STATUS_OK;
     lib_test_assert(driver->machine == accepted);
     app_nes_test_machine_make_uxrom_fixture();
-    app_nes_test_machine_write_fixture();
+    app_nes_test_machine_attach_fixture();
     lib_test_assert(app_nes_machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
     accepted = driver->machine;
     lib_test_assert(app_nes_core_machine_battery_capture(accepted, &cartridge) == LIB_STATUS_OK);
@@ -317,7 +317,7 @@ int main(void)
     lib_test_assert(app_nes_core_machine_observe(accepted, &observation) == LIB_STATUS_OK);
     lib_test_assert(!observation.trap_valid);
     app_nes_test_machine_make_cnrom_fixture();
-    app_nes_test_machine_write_fixture();
+    app_nes_test_machine_attach_fixture();
     lib_test_assert(app_nes_machine_driver_set_media(driver, "fixture.nes", LIB_STORAGE_MEDIUM_READONLY));
     accepted = driver->machine;
     lib_test_assert(app_nes_core_machine_battery_capture(accepted, &cartridge) == LIB_STATUS_OK);

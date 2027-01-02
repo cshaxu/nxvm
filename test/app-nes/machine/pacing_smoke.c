@@ -4,22 +4,13 @@
 #include "machine/driver.h"
 #include "core/machine_interface.h"
 #include "lib/base/clock_interface.h"
-#include "lib/storage/file_interface.h"
+#include "../../lib/storage/close_probe_interface.h"
+#include "../../lib/storage/memory_interface.h"
 
 #define APP_NES_TEST_MACHINE_PACING_CPU_HZ 1789773u
 #define APP_NES_TEST_MACHINE_PACING_SLICES 128u
 
 static lib_u8 app_nes_test_machine_fixture[16u + 16384u];
-
-static void app_nes_test_machine_write_fixture(void)
-{
-    lib_storage_file_writer *writer = LIB_NULL;
-
-    lib_test_assert(lib_storage_file_writer_open("pacing-fixture.nes",
-        LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_write(writer, app_nes_test_machine_fixture, sizeof(app_nes_test_machine_fixture)) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
-}
 
 static void app_nes_test_machine_make_fixture(void)
 {
@@ -42,7 +33,8 @@ int main(void)
     lib_u32 slice;
 
     app_nes_test_machine_make_fixture();
-    app_nes_test_machine_write_fixture();
+    lib_storage_test_attach("pacing-fixture.nes", app_nes_test_machine_fixture, sizeof(app_nes_test_machine_fixture));
+    lib_storage_test_memory_init(app_nes_test_machine_fixture, sizeof(app_nes_test_machine_fixture), sizeof(app_nes_test_machine_fixture));
     lib_test_assert(app_nes_machine_driver_create(&driver, &(app_nes_machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(app_nes_machine_driver_set_media(driver, "pacing-fixture.nes",
         LIB_STORAGE_MEDIUM_READONLY));

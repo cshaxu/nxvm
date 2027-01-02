@@ -143,5 +143,12 @@ target_link_libraries(app-nes-test-core-mapper-mapping PRIVATE app-nes-core-hard
 app_nes_enable_strict_warnings(app-nes-test-core-mapper-mapping)
 add_test(NAME mynes.core.mapper-mapping-smoke COMMAND app-nes-test-core-mapper-mapping)
 
+get_property(unit_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+foreach(target IN LISTS unit_targets)
+    get_target_property(kind ${target} TYPE)
+    if(kind STREQUAL "EXECUTABLE")
+        lib_test_disk_policy(${target})
+    endif()
+endforeach()
 get_property(MYNES_CORE_UNIT_TESTS DIRECTORY PROPERTY TESTS)
 set_tests_properties(${MYNES_CORE_UNIT_TESTS} PROPERTIES LABELS "unit;app-nes")
