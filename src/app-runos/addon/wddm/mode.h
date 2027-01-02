@@ -91,6 +91,12 @@ static void app_runos_addon_wddm_snapshot(app_runos_addon_wddm_adapter *adapter,
     RtlCopyMemory(list->items, app_runos_addon_wddm_timings, sizeof(app_runos_addon_wddm_timings));
     if (current) app_runos_addon_wddm_offer(list, current & 4095, (current >> 12) & 4095);
     if (hint & 0x80000000u) {
+        /* Keep the reverse transition in the VidPN after a commit makes
+         * the current size equal to the requested size. */
+        ULONG first = adapter->monitor_current, second = adapter->monitor_target;
+        ULONG other = list->viewport == second ? first : list->viewport == first ? second : 0;
+        if (other && (!current || list->current == list->viewport))
+            app_runos_addon_wddm_offer(list, max(other & 65535u, 640u), max(other >> 16, 480u));
         list->preferred = app_runos_addon_wddm_offer(list, max(width, 640u), max(height, 480u));
     } else {
         if (!hint) {
@@ -102,20 +108,14 @@ static void app_runos_addon_wddm_snapshot(app_runos_addon_wddm_adapter *adapter,
     }
 }
 
-/* Only the Win7 helper can force mode enumeration with SetDisplayConfig.
- * Vista needs a monitor refresh even for a previously offered size. */
 static BOOLEAN app_runos_addon_wddm_reuse_monitor(app_runos_addon_wddm_adapter *adapter)
 {
-#if DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7
     ULONG hint = READ_PORT_ULONG(adapter->ports + 3);
     ULONG size = hint & 0x3fffffffu;
     if ((hint & 0x80000000u) && size &&
         (size == adapter->monitor_current || size == adapter->monitor_target))
         return app_runos_addon_winnt_notify(size) != 0;
     adapter->monitor_current = adapter->monitor_target = 0;
-#else
-    (void)adapter;
-#endif
     return FALSE;
 }
 

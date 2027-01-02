@@ -588,3 +588,42 @@ Vista 31.69/33.96/36.42 ms. No misses, p95 above 30 on both.
 The original timeout is not evidence of lost hardware input.
 Both exited normally and retained the T46 hashes. No production
 credit for changing the target of the test.
+
+## S5 monitor pair candidate
+
+P2 76eec27045. A click reached Machine p95 0.68/0.49 ms
+(Win7/Vista). First following VSync ACK median 13.47/13.77
+and first Flip 15.63/15.98 ms. A following Flip can still
+represent older content. The 300 ms inter-click delay is 18
+refresh periods, so these samples do not cover random phase.
+Do not bypass display synchronization.
+
+With a committed viewport equal to the hint, cofunctional
+enumeration previously omitted the reverse custom size even
+while the monitor cache advertised it. Keep that size within
+the existing two slots. Notify a known size on either DDI.
+Invalidate on a new size and retain normal hotplug. No change
+to the helper, event ABI, timing or saved preferences. Both
+WDK builds passed allocation, mode and runtime checks. Transfer
+compiled. The test checks both directions and invalidation on
+a third size. This does not prove the T44 failure mechanism.
+
+Vista SP2 1.19 Overlay install and reboot. All 20 exact changes,
+including restore 12 at 287.401 ms. Complete p50/p95/max
+337.86/735.01/1221.92 ms. First target scan 85.47/413.69 ms.
+This is 284 ms less at median than marks, on separate boots.
+The first port read now includes the DPC lookup and cannot
+time delivery. First maximize 735.01 ms. Target scan to internal
+marks 264.86/365.04 ms, worst 981.41 on change 17. Final host
+observation 3.26/4.94 ms. Key p95 31.11 ms. Normal shutdown
+and unchanged parent. Do not compare process CPU including
+installation and manual prompt time with a cold launch.
+
+Win7 SP1 1.19 Overlay install and reboot, 20 of 20.
+Complete p50/p95/max 205.91/287.23/648.58 ms. First target
+scan 37.08/71.36, first maximize alone 394.59 to target scan.
+Internal completion after target 149.32/230.62, host observation
+2.92/5.14. Key p95 30.06. Normal shutdown, unchanged parent.
+Viewport p95 4.81 ms vs 407.21 in marks prevents crediting the
+full difference to the driver. Keep both tails. No permanent
+installation. No performance pass on input or complete redraw.

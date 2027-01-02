@@ -237,16 +237,15 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     ports[3] = 0x80000000u | (649u << 16) | 1280;
     app_runos_test_addon_wddm_check_monitor(&adapter);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_published == ((649u << 16) | 1280));
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_reuse_monitor(&adapter) ==
-        (DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_reuse_monitor(&adapter));
+    app_runos_addon_wddm_snapshot(&adapter, &list);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.count == RTL_NUMBER_OF(list.items));
     ports[3] = 0x80000000u | (521u << 16) | 664;
-#if DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_reuse_monitor(&adapter));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_published == ((521u << 16) | 664));
-#else
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_reuse_monitor(&adapter));
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_published == ((649u << 16) | 1280));
-#endif
+    app_runos_addon_wddm_snapshot(&adapter, &list);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.count == RTL_NUMBER_OF(list.items));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.items[list.preferred].width == 664);
     ports[3]++;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_reuse_monitor(&adapter));
     ports[3]--;
