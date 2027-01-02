@@ -108,6 +108,27 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+### M5 T623 S80 SoftPC public package refresh
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S79](../history/M5-T623-S79-reliability.md) on 658a57c1c8. |
+| Admission And Approval | Owner requested the latest twelve public directories and consumer adaptation, then full repository delivery. |
+| Original Owner Request | Import the SoftPC packages unchanged and adapt NXVM, and qualify all products while preserving the active RunOS work. |
+| Objective | Bring in the first-paint repair and provider-owned test gates. Preserve the x64 host diagnostic binding without changing registered test inputs. |
+| Non-goals | No sibling writes, App source changes or interruption of RunOS T48. |
+| Reference Baseline | SoftPC main 6b9567d7ebecfa8709d0325b5b0708b6195aa616, twelve trees unchanged from 2ed0fa96. |
+| Candidate Proposal | Import the six source and test pairs byte for byte. Keep host toolchain policy outside them. |
+| Files And ABI Surface | Shared owns the twelve trees and registration logic. NXVM owns the pin. Each product owns its published artifacts. No ABI change. |
+| Applicable Rules | [Guide](../README.md), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [source policy](../etc/operations/policy/source-policy.md). |
+| Verification | Compare tree contents and manifests, check the Windows aggregate and standalone host graphs and new gates. Full Windows delivery required before closure. |
+| Expected Markers | Exact upstream contents, MinGW diagnostic wrapper only on the x64 configuration test, intact registration checks. |
+| Asset Needs | Existing toolchains. No guest disks for focused checks. |
+| Reporting Requirements | Report identities, scope, verification and delivery status. |
+| Stop Conditions | Conflicting edits, source mismatch or loss of test coverage. |
+| Exit Criteria | Qualified full delivery and recorded review before closing S80. |
+| Similar Issue Sweep | Check standalone, aggregate and shared test registrations for late link options. |
+
 ### M5 T623 S79 Windows reliability and shared boundaries
 
 Closed. [Windows reliability and qualification](../history/M5-T623-S79-reliability.md). T623 remains open.
