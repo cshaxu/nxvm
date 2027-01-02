@@ -177,6 +177,11 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | All mandatory proofs, no unexplained regression, explicit disposition of residuals. |
 | Similar-Issue Sweep | Every affected layer, old guests, repeat strings, idle, resources, lifecycle, shared consumers and stale receipts. |
 
+[S8 disposition](../history/M2-T48-performance.md#s8-disposition).
+Functional delivery published through f92f3b1f45. Performance acceptance
+held for REP, XP reads and Vista TCP attribution. Preserve the remaining
+peer and display gaps. No historical control or successor admitted.
+
 ## Completed M2 packets
 
 ### M2 T48 S7 Clock accuracy and recovery

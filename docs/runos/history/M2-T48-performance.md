@@ -758,3 +758,296 @@ requires a guest execution opportunity and the earlier
 was also late. Keep deadlines and HLT. Neither the idle nor write
 deficit is solved. Seven records in t48-s7/records.json.gz (11829
 bytes) verified before cleanup. No product change or release.
+
+## S8 publication
+
+P1 3552bdb182. One full Windows delivery from the accepted
+T47 publication. Isolated test desktops. Run
+run-c99398ff-2334-40c3-a4f8-2d50b7f3c04c, publication
+run-ac773eb2-7c98-445b-a458-53bbf6a41956. 273.131 s elapsed,
+114.832 build, 0.297 publication and 144.361 tests. L1
+458/458, L2 108/108, L3 110/110 and one gate. Total 677
+including one same-run link proof. Build, publication and
+test use the same checkout. First commit command split a
+quoted subject, refused before commit. Reused the reviewed
+tree. Nine PC modules P2 5aea533b71 and RunOS P3 f92f3b1f45
+fast-forwarded separately. Accepted receipt
+run-c8bb2875-113b-4375-85d3-09ee6096e577. Remote verified
+f92f3b1f45166d43eded662b2d82dd919f7951eb. Release RunOS SHA-256
+9369a1c8a9792d4d415993c68ea144e91db2a8f761d65a2d828abc2da2f613e1.
+From T47 through P3 the RunOS source tree changed five files
++42/-8, all src and test 23 files +385/-81 including manifests.
+
+Same VGA payload as S3. Read and fill verification clean,
+433 blank samples. 131072 reads of 3DA at 631.34 ns, 256000
+each aperture writes, compares and REP words at 618.21,
+568.18 and 103.90 ns. Both scalar reads now beat the two
+VBox observations. Keep scalar write and REP leads against
+VBox. QEMU direct aperture semantics still differ. REP took
+26.597 ms, about 6 ms slower than T47. Real REP is admitted
+before the new CMP decoder. No continued operations at the
+fill site in S3. Do not infer unchanged throughput from that
+control flow or charge the whole difference to scalar decoding.
+
+## S8 integrated screening
+
+One unprimed run per system. Same [guest work](M2-T47-comparison.md#b-through-d-guest-screening)
+and synthetic read-only DVD through the Windows device. Each
+private desktop ran one VP, NAT, 2 GiB, 664 by 521 by 32, on
+a 1280 by 720 logical desktop following 150 percent host scaling.
+Installed drivers, not the WDDM candidate. Parent hashes matched
+before and after each Overlay. Handle released, no owner mounts
+changed. Every result passed XOR, integer, random memory and file
+checks, 100 UDP replies and 4194304 TCP bytes. Normal exits. Same
+units as T47. Last column instead uses the first host samples at
+40 and 100 seconds from launch, before the guest test and with
+media attached. This is not the S2 idle benchmark.
+
+| Guest | Integer | First write | Random | Write | Read | DVD | UDP | TCP | CPU % |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 361.55 | 3164.44 | 30.61 | 123.21 | 525.89 | 22.62 | 0.37 | 38.94 | 7.06 |
+| XP | 322.93 | 2440.07 | 40.85 | 85.42 | 168.09 | 12.65 | 0.38 | 54.64 | 7.77 |
+| Vista | 315.58 | 2397.11 | 34.96 | 67.87 | 345.44 | 624.52 | 0.52 | 26.35 | 26.54 |
+| 7 | 353.27 | 2106.34 | 37.13 | 99.12 | 335.33 | 659.53 | 0.36 | 49.27 | 7.38 |
+
+All four beat the T47 VBox integer, first write and random,
+network throughput and both NT5 temporary file rows. Retain
+the improved UDP results, Vista rounded to the VBox median.
+XP first write and random now clear the QEMU sample but
+integer trails by 8.5 percent. No claim about unsupported
+QEMU rows. Both NT6 disks still trail VBox even though all four
+NT6 read and write observations exceed the T47 RunOS screening.
+XP optical still trails VBox. Keep the PCscsi fragment and
+IRQ investigation separate from LSI.
+
+XP hard disk read 168.09 versus T47 205.14 initial and 185.3
+release. The first 16 MiB all took over 6 ms per MiB, the next
+12 took 3.3 to 4.2 each, the last four 6.4 to 8.9. The prior
+release had a slow first six. Mixed windows explain the mean
+difference arithmetically but not the cause. T47 diagnostics
+134.7 to 188.8 are not matched controls.
+
+Vista TCP MiB chunks 34.43/35.80/46.27/34.67 ms. Host listener
+accepted the request through write callback in 3.51 ms. This
+does not measure delivery to the guest. Slowest delta from the
+first published sequence in S3 is the third chunk, not connection
+setup. Keep the Vista and XP investigations open. No second
+launch of a historical executable.
+
+## S8 driver and input checks
+
+Private desktop, 2 GiB, NAT, Overlay only. No parent changes.
+WDK 7.14.1.19 candidate, standard RunWDM install and guest
+restart, four corner marks needed. X key and pointer down to
+center color, 20 each, delay varied by 13i mod 43 ms on top
+of 150 or 280 ms. Maximize and restore 20 total. Nearest rank,
+including first observation. Window DC, not photon timing.
+
+| Guest | Key p50/p95 ms | Pointer p50/p95 ms | Resize p50/p95/max ms | Full screen in/out ms | Sizing up/down ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vista | 28.26/38.38 | 29.02/35.26 | 608.93/1257.12/1988.09 | 662.65/322.07 | 804.57/422.92 |
+| Win7 | 27.40/34.57 | 26.75/37.22 | 226.97/654.10/774.28 | 906.73/234.86 | 774.37/374.85 |
+
+664 by 521 to 1280 by 649, full screen 1280 by 720 and
+sizing to 800 by 600 then back. Sizing includes four 45 ms
+steps simulated with sizing messages and window geometry, not
+a physical mouse drag. Vista first full screen attempt timed out
+at 664 by 521. Posted modifiers did not set the window thread
+keyboard state. Reused the actual integration chord, repeated
+only the unfinished transitions in a fresh Overlay. Preserve
+first6.log. All final geometry checks passed. The functional
+fix does not guarantee the S5 timing improvement. Neither guest
+meets key, pointer or repaint p95. Do not update installed images.
+
+## S8 motion and attribution
+
+[T45 P8](M2-T45-single-vp.md#s8-p8-installed-graphics-pair)
+motion on the released module and installed 1.18. Private desktop,
+isolated network, one VP, 664 by 521, 150 percent, two overlapping
+windows. No new driver here. T46 observer. Sixty sparse key
+responses before motion. DWM queries succeeded, composition on,
+4560 attempts each. Corrected the temporary export call from 320
+to all 464 rows. First invalid pixels 286697 and 286049 respectively,
+after the measured prefix of 261184 bytes. Exclude damaged suffixes.
+Pre-existing guest fixture macro redefinition warning, no production
+change. Guest indices 480 to 4079. Host window DC sampled 7200
+times over a separate 60 seconds. Same number of position and
+pixel changes and zero position geometry failures.
+
+| System | Frames / refreshes | Late | Changes/s | Host intervals p50/p95/p99/max ms | Above 33.3 / 50 | Jumps | CPU s | Key p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win7 | 3607/3607 | 0 | 57.87 | 16.710/18.688/33.978/67.401 | 72/4 | 106 | 39.55 | 36.33 |
+| Vista | 3605/3605 | 9 | 55.33 | 16.734/32.807/49.188/200.332 | 123/22 | 205 | 46.05 | 36.56 |
+
+Maximum observer intervals 12.354 and 14.891 ms. Neither release
+meets sustained rate, gap, long interval or key p95 goals. DWM
+counters are not distinct visual frames. Using overall guest TSC
+span per 76000 multimedia milliseconds, Vista move 3939 followed
+the previous entry by about 193.13 ms. Accumulated time across
+Sleep calls was 192.10 ms, next SetWindowPos 3.29 ms. Win7
+move 1606 spacing 62.58 ms, accumulated Sleep 62.02 ms, next
+call 0.62 ms. Includes descheduling, not proof of a single long
+timer or host starvation. Largest host gap ended 57.952 and
+18.826 seconds into observation on Vista and Win7. No exact
+guest to host interval mapping. Normal exit, both parent hashes
+matched. No severity inference from DWM late alone.
+
+## S8 storage follow-up
+
+Private diagnostic linked from the qualified x64 graph with
+timestamped IDE transfer and final dump. XP Overlay without DVD,
+earlier start and standalone payload. Full byte check, zero error,
+unchanged parent. This cannot replace the integrated XP observation.
+256 transfers in each direction, 32 MiB in order, no missing prefix.
+Milliseconds from first kick to final service completion.
+
+| Direction | Guest MiB/s | Span | Between | First grant | Grant to service | Controller | PRD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Write | 92.35 | 345.753 | 141.502 | 5.589 | 165.244 | 27.159 | 6.259 |
+| Read | 216.31 | 147.408 | 135.213 | n/a | 3.469 from kick | 3.944 | 4.782 |
+
+91.7 percent of the read interval lies between requests.
+The four 8 MiB quarters spent 31.79/37.84/32.58/33.00 ms
+there. No persistent slow half in this diagnostic. Preserve the
+real write opportunity before IRQ14. Eight timestamped 32000-word
+REP passes on a separate synthetic boot sector measured 141.19,
+104.51, 111.98, 112.18, 107.66, 109.91, 118.99 and 103.35
+ns/word. Correct final contents. Not a single bad first pass.
+
+## S8 cumulative review
+
+Review from 4fb2320881 through f92f3b1f45. Open findings block
+task acceptance even though functional publication passed.
+
+1. Use the four integrated measurements above. Preserve S1 isolated
+   compute checks, S2 idle, S3 controller spans, S4 frame supply,
+   S5 mode transitions, S6 lifecycle and S7 clocks. No rerunning
+   old builds. Separate first checks, diagnostics and release data.
+2. Count decisions as below. The main complexity risk remains
+   scalar_transfer. New conditions reject unsafe interruptible
+   operations. The CMP and TEST checks admit only supported operand
+   forms. The prefix logic validates the guest range and partial
+   completion. Monitor enumeration retains a second accepted size
+   only when distinct. Treat increases as a review cost.
+3. No component split. Board owns routing and geometry, VHD owns
+   backing and Overlay pages, WHP owns register commit, WDDM owns
+   cofunctional mode sets. No new scheduler or thread.
+4. Production +199/-66 and tests +186/-15 including manifests.
+   Keep one scalar fallback for partial effects and Direct write
+   failures. Reuse operand calculations, device readiness and mode
+   slots. No second copy of the backlog or persistent host state.
+5. Same component edges. Optional record transfer goes through
+   existing HDC to Board media binding, supplied by RunOS. No
+   shared import of a guest or product implementation. No new
+   host link requirement.
+6. HDC prefix and crossing, optical wake, real outputs, device
+   flags, storage DMA and WDDM modes cover the respective owners.
+   Shared CTest plan plus independent WDK checks. No duplicated
+   functional delivery. Failed temporary probes retained separately.
+7. Overlapping layer active seconds 47.965, 25.554 and 139.452
+   plus gate 0.451. Only 144.361 s test wall. Reused existing
+   build trees. Cold Overlay measurements serial. One corrected
+   hotkey observer and one quoted subject retry without rebuild.
+8. Compare both DMA orders, page boundaries, CHS and LBA,
+   success and short completion, flags and direction, both NT6
+   ABIs and reverse mode transitions. Legacy receivers keep their
+   original media path. No direct mapping of a VGA latch aperture.
+
+### S8 function scores
+
+Source-level C decisions for both snapshots, all source branches
+including conditional compilation, no macro expansion. One plus
+if, loop, case, ternary and short circuit operations. Each function
+counted once per file. Zero denotes absence. Sum of decisions over
+affected definitions, not dynamic calls, production 337 to 392,
+tests 275 to 330. Production peak 64 to 69. Test peak 195 to 195.
+
+| Definition | Before | After |
+| --- | ---: | ---: |
+| `app_runos_addon_wddm_snapshot` | 9 | 14 |
+| `app_runos_addon_wddm_reuse_monitor` | 5 | 5 |
+| `app_runos_board_media_create` | 6 | 6 |
+| `app_runos_storage_vhd_open` | 3 | 3 |
+| `app_runos_storage_vhd_transfer` | 0 | 9 |
+| `ibmpc_hardware_board_base_hdc_initialize` | 10 | 10 |
+| `ibmpc_hardware_board_base_hdc_transfer` | 0 | 1 |
+| `ibmpc_hardware_board_base_media_transfer_records` | 0 | 3 |
+| `ibmpc_hardware_chips_hdc_dma_media` | 7 | 8 |
+| `ibmpc_hardware_chips_hdc_resolve_sector` | 23 | 25 |
+| `ibmpc_hardware_chips_hdc_load_sector` | 13 | 13 |
+| `ibmpc_hardware_chips_hdc_store_sector` | 8 | 8 |
+| `ibmpc_hardware_chips_hdc_advance_chs` | 8 | 8 |
+| `ibmpc_hardware_chips_hdc_advance_lba` | 8 | 7 |
+| `ibmpc_hardware_chips_hdc_complete_data_sector` | 4 | 0 |
+| `ibmpc_hardware_chips_hdc_next_read_sector` | 6 | 6 |
+| `ibmpc_hardware_chips_hdc_next_write_sector` | 5 | 5 |
+| `ibmpc_hardware_chips_hdc_begin_write` | 2 | 2 |
+| `ibmpc_hardware_chips_hdc_verify_sectors` | 5 | 5 |
+| `ibmpc_hardware_chips_hdc_set_chs` | 0 | 1 |
+| `ibmpc_hardware_chips_hdc_set_lba` | 0 | 2 |
+| `ibmpc_hardware_chips_hdc_dma_prefix` | 0 | 14 |
+| `ibmpc_hardware_chips_hdc_complete_data_sectors` | 0 | 4 |
+| `ibmpc_hardware_chips_optical_command` | 20 | 21 |
+| `ibmpc_hardware_chips_optical_scsi_write` | 11 | 12 |
+| `ibmpc_hardware_chips_optical_scsi_service` | 17 | 16 |
+| `ibmpc_hardware_chips_optical_dma_ready` | 0 | 2 |
+| `x86_core_whp_memory_candidate` | 11 | 21 |
+| `x86_core_whp_store_observe` | 42 | 44 |
+| `x86_core_whp_commit_operand` | 14 | 12 |
+| `x86_core_whp_route_memory` | 22 | 27 |
+| `x86_core_whp_scalar_transfer` | 64 | 69 |
+| `x86_core_whp_store_next` | 39 | 41 |
+| `app_runos_test_addon_wddm_run` | 15 | 15 |
+| test/app-runos/storage/vhd.c `main` | 10 | 10 |
+| `app_runos_test_storage_dma` | 0 | 5 |
+| `ibmpc_hardware_test_chips_hdc_fixture_query` | 5 | 6 |
+| `ibmpc_hardware_test_chips_hdc_fixture_ext` | 11 | 24 |
+| test/ibmpc-hardware/chips/hdc/hdc_taskfile_smoke.c `main` | 195 | 195 |
+| `ibmpc_hardware_test_chips_hdc_prefix` | 0 | 5 |
+| `ibmpc_hardware_test_chips_hdc_crossing` | 0 | 13 |
+| test/ibmpc-hardware/chips/optical/transport_smoke.c `main` | 1 | 1 |
+| `ibmpc_hardware_test_chips_optical_count_wake` | 0 | 1 |
+| `ibmpc_hardware_test_chips_optical_check_scsi` | 0 | 14 |
+| `x86_core_whp_test_real_outputs` | 31 | 31 |
+| test/x86-core-whp/store_smoke.c `main` | 15 | 15 |
+| `x86_core_whp_test_device_flags` | 0 | 9 |
+
+## S8 network diagnostic
+
+The first diagnostic compile lacked address.h. Restored the
+include in scratch before launch. One Vista Overlay on the current
+graph, same payload and one VP. Clean exit, parent digest unchanged.
+100 replies, 4194304 bytes, guest 34.72 MiB/s, successive MiB
+32.960/32.551/24.280/24.749 ms. Host write callback at 6.629 ms.
+From the host request to 112.290 ms there were 2913 immediate
+and 2913 accepted board frames with no buffered or dropped event.
+2911 frames of 1494 bytes plus 1229 and 1343 less the 54 byte
+headers exactly account for the payload. This is size accounting,
+not per-flow packet identification. First arrival 5.356 ms,
+largest gap among those arrivals 5.203 ms. The 118.644 ms gap
+before the next 590 byte frame in the broad five second window
+falls after the matching byte count. Do not charge it to the test.
+
+Host handles at 40-70/70-100/100-110 s were 837-840/837-838/838-841,
+last working set 2611613696 bytes. The short run cannot establish
+long-term stability. Neither RX overflow nor a long board stall
+explains this diagnostic. It did not reproduce the published third
+MiB delay and does not supersede the 26.35 MiB/s release result.
+
+## S8 disposition
+
+Functional delivery passed and was published. Performance acceptance
+held. Keep T48 open under the S8 stop condition. No T49 admission.
+Retain the measured storage, wake and VGA improvements. The REP
+difference from the prior release, XP read distribution and Vista TCP
+variance still lack causal attribution. Resolve those three before
+acceptance, separating device service, scheduling and guest work.
+No historical executable was run. Preserve the S2-S7 residuals and
+the missed S8 display and peer budgets. No GPU, guest or host speed
+claim follows from the functional receipt.
+
+Verified all 92 retained records after compression in
+archive/t48-s8/records.json.gz under the temporary root, 3092044 bytes,
+SHA-256 1f8aadab563814c8abee5a9c1a6c9790e51d998c273254589f7e6cf27c993537.
+Removed only the owned S8 scratch tree after process exit and
+verification (322 files, 179063862 bytes). All seven VHDs retained.
