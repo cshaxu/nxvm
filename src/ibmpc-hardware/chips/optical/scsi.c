@@ -128,6 +128,12 @@ static void ibmpc_hardware_chips_optical_transfer(ibmpc_hardware_chips_optical_s
     }
 }
 
+/* The controller and DMA engine may be started in either order. */
+static lib_bool ibmpc_hardware_chips_optical_dma_ready(const ibmpc_hardware_chips_optical_scsi *s)
+{
+    return s->deferred && (s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_DMA_COMMAND] & 3u) == 3u;
+}
+
 static void ibmpc_hardware_chips_optical_command(ibmpc_hardware_chips_optical_scsi *s, lib_u8 op)
 {
     if (op & 0x80u) {
@@ -136,7 +142,7 @@ static void ibmpc_hardware_chips_optical_command(ibmpc_hardware_chips_optical_sc
         s->phase &= 7u;
         if (op != 0x80) {
             s->deferred = LIB_TRUE;
-            s->bus.yield(s->bus.context);
+            if (ibmpc_hardware_chips_optical_dma_ready(s)) s->bus.yield(s->bus.context);
             return;
         }
     }
@@ -238,7 +244,7 @@ lib_status ibmpc_hardware_chips_optical_scsi_write(void *owner, lib_u16 port, li
                 s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_WORK_COUNT] = s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_START_COUNT] & 0xffffffu;
                 s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_WORK_ADDRESS] = s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_START_ADDRESS];
                 s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_DMA_STATUS] = 0;
-                s->bus.yield(s->bus.context);
+                if (ibmpc_hardware_chips_optical_dma_ready(s)) s->bus.yield(s->bus.context);
             } else if ((value & 3u) == 2u) {
                 s->deferred = LIB_FALSE;
                 s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_DMA_STATUS] = 4;
@@ -251,7 +257,7 @@ lib_status ibmpc_hardware_chips_optical_scsi_write(void *owner, lib_u16 port, li
 
 lib_bool ibmpc_hardware_chips_optical_scsi_service(ibmpc_hardware_chips_optical_scsi *s)
 {
-    if (!s->deferred || (s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_DMA_COMMAND] & 3u) != 3u) return LIB_FALSE;
+    if (!ibmpc_hardware_chips_optical_dma_ready(s)) return LIB_FALSE;
     lib_u32 size = s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_WORK_COUNT];
     if (size > s->count) size = s->count;
     const lib_bool incoming = (s->dma[IBMPC_HARDWARE_CHIPS_OPTICAL_DMA_COMMAND] & 128u) != 0;

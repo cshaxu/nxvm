@@ -130,6 +130,51 @@ static void ibmpc_hardware_test_chips_optical_wake(void *context)
     (void)context;
 }
 
+typedef struct ibmpc_hardware_test_chips_optical_signals {
+    lib_bool irq;
+    lib_u32 wakes;
+} ibmpc_hardware_test_chips_optical_signals;
+
+static void ibmpc_hardware_test_chips_optical_count_wake(void *context)
+{
+    ++((ibmpc_hardware_test_chips_optical_signals *)context)->wakes;
+}
+
+static void ibmpc_hardware_test_chips_optical_check_scsi(void)
+{
+    ibmpc_hardware_test_chips_optical_signals signals = {0};
+    ibmpc_hardware_chips_optical_bus bus = {ibmpc_hardware_test_chips_optical_level, ibmpc_hardware_test_chips_optical_memory,
+        ibmpc_hardware_test_chips_optical_count_wake, &signals};
+    ibmpc_hardware_chips_optical_scsi *s = ibmpc_hardware_chips_optical_scsi_create(bus, &ibmpc_hardware_test_chips_optical_source, 1);
+    lib_test_assert(s);
+    for (lib_u32 first = 0; first < 2; ++first) {
+        ibmpc_hardware_chips_optical_scsi_reset(s);
+        signals.wakes = 0;
+        const lib_u8 inquiry[] = {0x80, 0x12, 0, 0, 0, 36, 0};
+        for (lib_size i = 0; i < sizeof(inquiry); ++i)
+            ibmpc_hardware_chips_optical_scsi_write(s, 8, 1, inquiry[i]);
+        ibmpc_hardware_chips_optical_scsi_write(s, 12, 1, 0x42);
+        lib_u32 cause;
+        ibmpc_hardware_chips_optical_scsi_read(s, 20, 0, &cause);
+        lib_test_assert(cause == 0x18 && !signals.irq);
+        ibmpc_hardware_chips_optical_scsi_write(s, 0, 1, 36);
+        ibmpc_hardware_chips_optical_scsi_write(s, 0x44, 4, 36);
+        ibmpc_hardware_chips_optical_scsi_write(s, first ? 12 : 0x40, 1, first ? 0x90 : 0x83);
+        lib_test_assert(!signals.wakes && !ibmpc_hardware_chips_optical_scsi_service(s));
+        ibmpc_hardware_chips_optical_scsi_write(s, first ? 0x40 : 12, 1, first ? 0x83 : 0x90);
+        lib_test_assert(signals.wakes == 1 && ibmpc_hardware_chips_optical_scsi_service(s));
+        lib_test_assert(signals.irq && !ibmpc_hardware_chips_optical_scsi_service(s) && (ibmpc_hardware_test_chips_optical_ram[0] & 255u) == 5u);
+        ibmpc_hardware_chips_optical_scsi_read(s, 20, 0, &cause);
+        lib_test_assert(cause == 0x10 && !signals.irq);
+    }
+    ibmpc_hardware_chips_optical_scsi_reset(s);
+    ibmpc_hardware_chips_optical_scsi_write(s, 12, 1, 0x90);
+    ibmpc_hardware_chips_optical_scsi_write(s, 0x40, 1, 2);
+    ibmpc_hardware_chips_optical_scsi_write(s, 0x40, 1, 0x83);
+    lib_test_assert(signals.wakes == 1 && !ibmpc_hardware_chips_optical_scsi_service(s));
+    ibmpc_hardware_chips_optical_scsi_destroy(s);
+}
+
 static void ibmpc_hardware_test_chips_optical_check_mpt(void)
 {
     lib_bool irq = LIB_FALSE;
@@ -342,6 +387,7 @@ lib_i32 main(void)
     ibmpc_hardware_test_chips_optical_check_usb_disc();
     ibmpc_hardware_test_chips_optical_check_media();
     ibmpc_hardware_test_chips_optical_check_hub();
+    ibmpc_hardware_test_chips_optical_check_scsi();
     ibmpc_hardware_test_chips_optical_check_mpt();
     ibmpc_hardware_test_chips_optical_check_function();
     return 0;
