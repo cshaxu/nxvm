@@ -2403,3 +2403,40 @@ at byte 291751 beyond the analysed range. Vista export intact.
 Both footprint traces report 60/1 for moves 480 through 4079.
 Win7 reported 293 earlier readings at 60/2. Do not extrapolate
 central cadence to the separate key period. S8 remains open.
+
+### S8 P23 Motion supply and reversal aliasing
+
+Diagnostic only on P22's instrumented current build, installed 1.18
+drivers, serial single VP Overlays and ambient 150% DPI. Keep the
+664 by 521 overlapping windows, 280 pixel travel and 840 pixels/s.
+Request 7 pixels at 120 Hz in place of 14 at 60 Hz to test whether
+the compositor has a fresh position. Both completed 9120 moves in
+76 s with composition enabled, no move or timing API failures and
+normal X shutdown. Retain every second movement record. Win7 export
+damage starts at byte 291751 beyond the central records. Vista intact.
+
+| Diagnostic boundary | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Guest records 480 to 4079, frame / refresh delta | 3611 / 3611 | 3602 / 3602 |
+| Host central 60 s, retrace scans / Flips / changed scans | 3597 / 3569 / 3459 | 3600 / 3518 / 3478 |
+| Between scans, no new work / unfinished without Flip | 15 / 14 | 74 / 7 |
+| Flip but unchanged, interior intervals / direction reversals | 109 / 107 | 40 / 40 |
+| Changed scan p95 / p99 / maximum ms | 17.245 / 33.561 / 82.116 | 17.146 / 33.557 / 200.162 |
+| Process CPU s / separate key p95 ms | 38.703 / 35.327 | 47.563 / 35.942 |
+
+Use the P22 flat run start as a position proxy. Carry it through
+unchanged scans and count opposite nonzero steps bracketing a repeat.
+The sampled positions include 267, 281, 281, 267. A forward and a
+backward step can land on the same pixel. Keep all repeats in the
+result. P22's original Win7 trace has zero such reversals in five
+interior repeats. Extra requests change the workload and cannot
+qualify the original test. Guest counts use distinct boundaries
+and cannot establish delivery to the host.
+
+Test client root ownership at the centre and four inset corners.
+Win7 had 2725 of 6795 samples clear, initially 22.70 s at 57.35
+changes/s. Vista had 376 of 7196 clear. A separate interruption
+accounted for 2350 minimized samples and a 19.740 s client
+change gap. Reject both runs for sustained visible rate. Neither
+guest counters nor client DC capture prove physical presentation.
+Investigate remaining service gaps separately from reversals.
