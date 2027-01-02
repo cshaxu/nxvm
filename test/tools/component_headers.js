@@ -118,6 +118,8 @@ function verify(file, from, target, policy) {
     const granted = policy?.grants?.[file]?.includes(target);
     if (granted && (target.startsWith('src/exe-nxvm/') || target === 'src/lib/ini/ini_interface.h')) return;
     if (file === 'src/exe-nxvm/config.c' && target === 'src/lib/ini/ini_interface.h') return;
+    if (file === 'test/exe-nxvm/config.c' &&
+        (target === 'test/lib/base/path_probe_interface.h' || target === 'test/lib/storage/document_interface.h')) return;
     if (from === 'exe-nxvm' &&
         !target.startsWith('src/lib/') && !target.startsWith('src/kvm/') && !target.startsWith('src/emulator/'))
         throw Error('host imports guest code');

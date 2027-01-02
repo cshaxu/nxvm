@@ -2,11 +2,8 @@
   "bindings": [
     "src/exe-nxvm/product.c macro _WIN32_WINNT",
     "src/exe-nxvm/nxvm_storage_interface.h macro NXVM_STORAGE_INTERFACE_H",
-    "test/exe-nxvm/presentation.c function emulator_product_run",
     "test/exe-nxvm/config.c function __wrap_fprintf",
     "test/exe-nxvm/config.c function __wrap_fwrite",
-    "test/exe-nxvm/config.c function lib_base_process_executable_directory",
-    "test/exe-nxvm/config.c function lib_storage_file_read_text",
     "test/integration/pc/desktop/desktop_native.c function wmain",
     "test/integration/whp/cleanup_smoke.c function __real_x86_core_base_executor_capture_state",
     "test/integration/whp/cleanup_smoke.c function __real_x86_core_base_executor_create",

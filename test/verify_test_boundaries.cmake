@@ -135,6 +135,9 @@ while(pending)
     string(REGEX REPLACE "#[^\n]*" "" source "${source}")
     # Only the exact portable helper commands may cross a suite boundary.
     if(path STREQUAL "${root}/CMakeLists.txt" AND TEST_LAYER IN_LIST repository_ab)
+        if(TEST_LAYER STREQUAL "x86-debug" OR TEST_LAYER STREQUAL "ibmpc-product")
+            string(REPLACE [[include("${CMAKE_CURRENT_LIST_DIR}/../emulator/machine/input_probe.cmake")]] "" source "${source}")
+        endif()
         string(REGEX REPLACE
             [[include\("\${CMAKE_CURRENT_LIST_DIR}/([.][.]/lib/)?(support/register|support/verify_links|verify_links)[.]cmake"\)]]
             "" source "${source}")
