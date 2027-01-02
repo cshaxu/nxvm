@@ -1696,3 +1696,70 @@ observed. The counts do not establish repeated device work.
 Preserve registration before snapshot and the live mailslot
 pending read. Next separate notification to apply entry from
 Windows display change delivery and visible client redraw.
+
+## S8 P10 Movement wake and runnable time
+
+At 63e631e818 used the P8 release and installed driver pair in
+fresh Overlay sessions. Same two window geometry, 664 by 521,
+one VP, isolated network and ambient scale. Timed a new 76 s
+motion series with the guest's own ETW scheduler records. No
+change to policy, priority, timer delivery or motion deadlines.
+These are diagnostic runs including trace writes, not a replay
+of P8 or a throughput comparison.
+
+Reused the S1 guest ETW reader with
+[context switches](https://learn.microsoft.com/en-us/windows/win32/etw/cswitch)
+and [ready events](https://learn.microsoft.com/en-us/windows/win32/etw/readythread).
+Split guest QPC from each move entry to the next at each switch.
+Ready includes switch-out in state 1 or a ready event until
+switch-in. Other off-thread time includes state 5 until next
+observed transition, so may include runnable delay. Scheduled
+includes time interrupted inside a slice. No interpretation of
+NewThreadWaitTime units. Separately count Sleep calls, total
+and largest TSC span per interval using S4 calibration.
+
+Both made 4560 moves with composition enabled and no DWM query
+errors, trace errors, reported losses or switch ordering errors.
+All 62 Vista and seven Win7 intervals above 25 ms reconcile to
+the QPC tick. No export truncation of measured fields. Win7
+had invalid pixels starting at byte 291751 after all used fields.
+The first captures on both boots preceded the result window and
+were discarded. Subsequent reads were of the same two runs.
+
+| Entry gaps above 33.3 ms | Vista SP2 | Win7 SP1 |
+| --- | ---: | ---: |
+| Count by QPC, also by TSC | 45 | 4 |
+| Total QPC ms | 2345.491 | 188.188 |
+| Scheduled ms | 39.855 | 4.104 |
+| Ready ms | 1918.956 | 167.169 |
+| Other off-thread ms | 386.679 | 16.915 |
+| Over half in Ready | 42 | 4 |
+| Over half inside SetWindowPos by TSC | 41 | 0 |
+| Single Sleep over 33.3 ms | 2 | 3 |
+
+Win7 had 32878 mover ready events. In its worst 55.504 ms
+gap after move 1534, five Sleep calls spanned 50.640 ms with
+one at 43.696 ms. Ready accounted for 45.944 ms of the full gap.
+All four long intervals had System as the longest intervening
+scheduled slice. Neither a long Sleep nor its return time alone
+measures delivery of a timer. Trace I/O can affect this sample.
+
+Vista had no mover ready events. In 30 long intervals the longest
+intervening slice belonged to TID 2796 in svchost PID 1000.
+Do not carry a service identity across boots. In the worst
+232.336 ms interval after move 3644, three Sleep calls spanned
+230.801 ms with one at 225.731 ms. Scheduled 0.978, Ready 0.631
+and other off-thread 230.727 ms. The longest single intervening
+slice was System TID 72 for 16.551 ms. Cannot partition that
+230.727 ms into actual wait and later runnable delay. This is
+distinct from P8 and not evidence for advancing guest clocks.
+
+Estimated guest uptime at that move was 104.946 s, versus about
+104.970 s at P8 move 2218 (initial tick count plus calibrated
+TSC elapsed). The earlier S1 and T44 boot trace rundown evidence
+around 102 s suggests checking that phase explicitly. No boot
+trace event identity was measured here. Retain the early workload.
+Across moves 480 to 4079, frame and refresh counts advanced
+3603 each on Vista and 3605 each on Win7. Counters do not prove
+visible updates. Both exited after X. No scheduling changes or
+performance pass. S8 remains open.
