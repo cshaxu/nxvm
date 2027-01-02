@@ -1505,3 +1505,115 @@ Verified 47 retained records in archive/t48-s8-status/records.json.gz,
 20672368 bytes, SHA-256
 92bcf1da86f298f092ec22cf7199cb0f3e17cf51e0d00f9e83e3378674c91a59.
 Removed 101 owned scratch files, 118877930 bytes.
+
+## S8 controller and network boundaries
+
+Reconstructed the P13 attribution trace (not the rejected split).
+Take successive 18h status observations as endpoints. Include both
+native and software ports. Group by exact ordered direction and port,
+intervening C054h results, non-port VP return codes and acknowledged
+vectors. No inference about data written to the command FIFO. Total
+8191 intervals spanning 2448.558 ms, 68 sequences, median 209.7 us,
+p95 1073.2 us. The endpoints exclude 5.348 ms of the wider port span.
+
+| Sequence | Intervals | Aggregate ms | Median us | p95 us | Vector 53 acknowledgments per interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 21 ports | 7444 | 1682.011 | 207.1 | 308.2 | 1 |
+| 92 ports | 479 | 567.761 | 1128.0 | 1578.9 | 4 |
+
+The first reads C010h, C018h, C014h, then C04Ch twice. It writes
+the chip count, command and DMA registers, masks through 21h/A1h,
+returns through an interrupt window, acknowledges vector 53 and
+visits the PIC before reading C054h. The longer sequence also
+observes 10h twice, zero four times and 10h again, with two FIFO
+reads and eleven FIFO writes including ten consecutive writes.
+Consistent with status, message and new command processing.
+Do not equate a status access to a command or collapse the two
+work-count reads. Each C054h read clears DMA status and updates
+the interrupt. The guest still owns the next DMA address and count.
+
+| Mean us per interval, disjoint adjacent marks | 21 | 92 |
+| --- | ---: | ---: |
+| RunVP | 79.30 | 348.49 |
+| WHP translation | 79.75 | 396.33 |
+| Native completion to continuation entry | 8.42 | 43.96 |
+| Into / out of vector acknowledgment | 7.41 / 6.33 | 34.59 / 27.12 |
+| Machine return to NAT / NAT | 2.50 / 4.35 | 5.45 / 13.05 |
+| Remaining | 37.91 | 316.32 |
+
+These are elapsed intervals. The P/p pair is NAT service, not
+optical DMA. The acknowledgment brackets can include live state
+reads, pending injection and dispatch. Native LAPIC halt suspension
+and pending events still require correct handling. Even the sum of
+VP calls and translation alone in the common sequence exceeds the
+149.5 us mean budget. The long sequence represents 5.85 percent of
+intervals and 23.19 percent of elapsed time. No optical gain from
+omitting a required interrupt or assuming a larger DMA transaction.
+
+
+### Vista receive intervals
+
+New Vista SP2 private Overlay, single VP, same B fixture. Recorded
+WHP memory exits, opcode, GVA validity, GPA, MOV translation edges
+and fallback in addition to board and VP marks. The first launcher
+timed out without the payload marker or a listener request. Normal
+exit 203.901 s, unchanged parent, no throughput sample. Retry listener
+initially missed its local address include before VM start. Supplied
+the fixture include, allowed the Start search longer to settle and
+captured the launch. Scratch observer warnings on unused legacy helpers
+and indentation. Same instrumented DLL. Exit 0 at 115.692 s, parent
+hash unchanged. 558508 events. Checked compute results, 100 replies
+and 4194304 TCP bytes in 118.028 ms by guest clock, 33.89 MiB/s.
+
+From host request to the 2913th accepted large frame, 115.732 ms.
+All accepted large frame lengths minus 54 bytes sum to 4194304.
+These are size and time associations, not decoded TCP headers.
+2228 memory exits, all direct MOV with GVA validity clear. All
+2228 explicit translations succeeded in 18.285 ms aggregate.
+No MMIO SDK fallback. 781 byte loads and 773 byte stores at the
+SCB command address alone cost 12.854 ms in translation. Do not
+assume the decoded address maps to the exiting GPA. Separate
+continuation probes issued 238 translations totaling 1.935 ms.
+
+| MiB ending at board | Interval ms | Command resumes | PM reads | VP ending at PM ms |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 37.523 | 193 | 435 | 9.928 |
+| 2 | 26.288 | 192 | 283 | 4.563 |
+| 3 | 25.771 | 204 | 288 | 4.525 |
+| 4 | 26.150 | 192 | 282 | 4.473 |
+
+The first interval begins at the request. All 1288 native PM reads
+shared one RIP. The VP interval includes execution before the read.
+The guest's largest MiB took 40.970 ms. Do not subtract clocks.
+
+
+Group each consecutive pair of accepted large frames by intervening
+guest transmissions. Use the same event boundaries on the P10
+diagnostic and this trace. No control run.
+
+| Interval | Count each | P10 ms | P14 ms |
+| --- | ---: | ---: | ---: |
+| Request to first | 1 | 4.132 | 4.695 |
+| Zero transmissions | 2791 | 2.780 | 3.139 |
+| One transmission | 61 | 6.028 | 7.866 |
+| Twelve transmissions | 60 | 73.192 | 100.033 |
+
+The last group accounts for 26.841 of 29.599 ms difference. In
+those 60 gaps PM returns increased from 719 to 1157 and their VP
+intervals from 10.839 to 20.023 ms. VP calls ending at other ports
+took 0.112 and 0.922 ms, remaining VP calls 26.997 and 32.827 ms
+with 2069 and 2072 memory exits. Residual outside VP calls about
+35.244 and 46.261 ms. The largest new gap from 12.928 to 21.316 ms
+included seven IDE reads, 134 PM returns and 76 other port exits.
+Those DMA reads spanned under 0.3 ms in aggregate from command
+mark to completion. Do not attribute the full gap to DMA.
+
+Investigate the twelve-send sequence using aggregate TCP flags,
+acknowledged bytes, advertised window and CU service edges before
+changing interrupt or NAT behavior. Packet length alone cannot
+prove a window stall. The third MiB slowdown of the release remains
+unattributed. No production changes, old executable or requalification.
+Verified 38 records in archive/t48-s8-transport/records.json.gz,
+4647545 bytes, SHA-256
+e1c006cd94aa1d80479af1f903c97ca9b782efd19ea7cde5959f7907b2625c7c.
+Removed 85 owned scratch files totaling 70013812 bytes.
