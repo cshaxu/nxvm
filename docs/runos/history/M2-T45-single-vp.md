@@ -2576,3 +2576,55 @@ from the oscillator edge. The next board deadline is not tagged
 by source. Neither merged periodic edges nor delayed guest
 thread dispatch are excluded. No case for advancing VSync or
 changing interrupt priority. S8 remains open.
+
+### S8 P27 Display-first wake trial
+
+At dc57aa1c0b reuse P26. Estimate the 60 Hz phase from the
+minimum scan entry less its ordinal times the period. Inspect
+the last arm before nominal retrace. Select arms of at most
+1 ms where the preceding settlement marker plus requested delay
+falls within 20 microseconds of nominal retrace and the next
+reported device deadline follows retrace by less than that
+delay. Settlement marker time approximates the earlier clock
+sample. This cannot identify the device or exact oscillator time.
+
+| P26 central minute | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Selected arms | 832 | 838 |
+| Later device deadline already due at scan entry | 764 | 666 |
+| No B or P after corresponding ACK until next ACK | 18 | 46 |
+
+Even crediting one extra changed scan for each of those empty
+intervals would give 58.68 and 57.48/s with other work fixed.
+This is sensitivity only. Changes in scheduling can affect
+subsequent frames.
+
+Test a private Z candidate with the P26 markers. Extend the
+device-first host wake cap to the reverse order. For a running
+VP with active VSync, two distinct future deadlines and a wait
+through the earlier edge within the requested host timer period,
+cap the one-shot at their separation rounded up to microseconds.
+Retain IDE write slices, real device and refresh deadlines,
+VP budget, idle waits, interrupt arbitration and scanout.
+Same original motion and installed 1.18 serial Overlays. Both
+completed 4560 moves, 60 keys and normal exit with DWM enabled
+and zero timing query errors. Win7 first invalid export byte
+291751, Vista intact. Covered samples preclude visible acceptance.
+
+| Central host minute, diagnostic | Win7 | Vista |
+| --- | ---: | ---: |
+| Additional shortened requests | 935 | 1042 |
+| VSync ACKs / intervals without B or P | 3591 / 111 | 3600 / 148 |
+| Flips / changed scans | 3474 / 3475 | 3448 / 3443 |
+| Changed scan p95 / p99 / max ms | 17.171 / 33.490 / 199.833 | 17.218 / 33.584 / 250.040 |
+| Over 33.3 / 50 ms | 62 / 3 | 70 / 12 |
+| Process CPU s / separate key p95 ms | 31.656 / 37.023 | 46.859 / 37.337 |
+| Vector 209 requests / PF reads over padded 61 s | 62336 / 62336 | 62271 / 62271 |
+
+Win7 had a 170.753 ms gap from settlement to next arm within
+a 204.582 ms independent client sampling gap beginning 35.560 s
+into motion. No proof of a common cause. Preserve it. Flips
+and changed scans are independent counters. Against P26 Win7
+lost 28 changes while Vista gained 40, both key p95s increased
+and Vista retained 12 scan gaps above 50 ms. No consistent
+improvement under actual workload. Reject the candidate.
