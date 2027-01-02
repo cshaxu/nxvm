@@ -6,16 +6,18 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(CMAKE_C_STANDARD_REQUIRED ON)
     set(CMAKE_C_EXTENSIONS OFF)
     enable_testing()
+    include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/lib" lib)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/emulator" emulator)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/x86-core-soft" x86-core-soft)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/app-raidenii" myraidenii)
+    include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/disk.cmake")
 endif()
-add_test(NAME myraidenii.unit.tools.rom-inventory
+add_test(NAME myraidenii.integration/rom-inventory
     COMMAND node "${CMAKE_CURRENT_LIST_DIR}/tools/rom_inventory_smoke.js"
         "${CMAKE_CURRENT_BINARY_DIR}/rom-inventory")
-set_tests_properties(myraidenii.unit.tools.rom-inventory PROPERTIES
-    LABELS "unit;myraidenii" TIMEOUT 60)
+set_tests_properties(myraidenii.integration/rom-inventory PROPERTIES
+    LABELS "integration;myraidenii" TIMEOUT 60)
 if(MSVC)
     add_compile_options(/UNDEBUG /W4 /WX)
 else()
@@ -24,6 +26,7 @@ endif()
 
 function(app_raidenii_test_register_unit target source owner name)
     add_executable(${target} ${source})
+    lib_test_disk_policy(${target})
     target_link_libraries(${target} PRIVATE ${owner})
     if(TARGET build-unit-tests)
         add_dependencies(build-unit-tests ${target})

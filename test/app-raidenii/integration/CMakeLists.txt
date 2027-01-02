@@ -9,6 +9,7 @@ if(NOT WIN32)
     return()
 endif()
 
+include("${CMAKE_CURRENT_LIST_DIR}/../../setup/console.cmake")
 add_executable(app-raidenii-test-integration-selected-set-product-console
     selected_set_product_console_smoke.c
     $<TARGET_OBJECTS:pc-fixture-console>)
