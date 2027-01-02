@@ -1400,3 +1400,52 @@ missing lifecycle with the owned window positioned within the
 desktop. Reviewed all four sets of taskbar, Start and confirmation
 images. No product retry policy change. S8 remains open for phase,
 reset, motion, timing, idle, input and complete redraw evidence.
+
+## S8 P4 Motion opportunities before composition
+
+At 6b5eecfbec reused S7 P3 long7w and long7v, both 1280 by 720
+with hardware Glass. No new VM. Use guest movement indices 480
+through 11280 inclusive, entirely before the damaged Vista tail.
+These are 10800 inter-entry intervals, distinct from the host
+sampler's central 180 seconds. Convert the 256-cycle TSC units
+using S4's 1996214 cycles per ms estimate. Do not normalize by
+the multimedia clock under investigation.
+
+| Entry interval measure | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Span ms | 180405.463 | 180228.090 |
+| Median / p95 / p99 ms | 16.680 / 19.682 / 22.406 | 16.658 / 20.656 / 24.529 |
+| Above 33.3 / 50 ms | 8 / 2 | 62 / 40 |
+| Above 33.3 dominated by accumulated Sleep | 6 | 3 |
+| Dominated by previous SetWindowPos | 0 | 55 |
+| Dominated by previous return through timing query and accounting | 0 | 2 |
+| Dominated by remaining elapsed time | 2 | 2 |
+| Maximum ms | 60.468 | 205.822 |
+| Empty 60 Hz bins at entry, min to max | 213 to 913 | 337 to 1221 |
+| Empty bins at return, min to max | 295 to 1062 | 429 to 1450 |
+
+Dominance requires more than half of the interval. Entry 3673
+on Win7 followed 59.961 ms accumulated around Sleep. Vista
+entry 3591 followed a 204.332 ms call. These durations include
+time awaiting execution. S1 P5 proved Ready delays on another
+boot. No thread identity assigned to this sample.
+
+For each series start at the first timestamp. Divide relative
+cycles times 60 by 1996214000. Use integer quotients as bin
+indices. Sweep the fractional phase over one period, updating
+indices in descending remainder order, applying ties together.
+Count positive adjacent index differences beyond one. Unlike
+the earlier 1000-phase sensitivity check this visits every
+distinct partition for the stated calibration. No fixed
+phase achieves fewer than 90 empty entry bins on either
+system. This establishes irregular production of new positions.
+Work queued across boundaries can still be displayed in
+those bins. This is neither a measured drop count nor an upper
+bound on presented frames. No frame delay, queue extension,
+refresh adjustment or workload change follows from these data.
+
+Retain separate guest scheduling and host presentation evidence.
+In particular address missed deadlines before issue on Win7
+and distinguish preempted calls from GPU execution on Vista.
+The 481.886 ms host sampling gap remains excluded from causal
+attribution. S8 qualification and the 60 Hz goal remain open.
