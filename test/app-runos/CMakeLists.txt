@@ -263,6 +263,8 @@ if(TARGET app-runos)
         # Keep root test-only link flags off the production binary.
         add_custom_target(app-runos-test-binaries DEPENDS app-runos)
         add_dependencies(build-unit-tests app-runos-test-binaries)
-        add_dependencies(build-integration-tests app-runos ${post_program} app-runos-test-probe-check app-runos-test-monitor-check app-runos-test-memory-check)
+        add_dependencies(build-integration-tests app-runos ${post_program}
+            app-runos-test-probe-check app-runos-test-monitor-check app-runos-test-memory-check
+            app-runos-test-native-check app-runos-test-mount-check)
     endif()
 endif()
