@@ -2440,3 +2440,53 @@ accounted for 2350 minimized samples and a 19.740 s client
 change gap. Reject both runs for sustained visible rate. Neither
 guest counters nor client DC capture prove physical presentation.
 Investigate remaining service gaps separately from reversals.
+
+### S8 P24 Long scans and guest position delivery
+
+Offline at 70d545500d. Keep the original movement and supplemental
+request rates separate. Between consecutive changed scans in the
+central host minute, count intervals over 33.3 ms. First isolate
+multiple Flips. For single Flips classify by at least one 60 Hz
+period from the previous changed scan to first B or P, then over
+13 ms from first submission to Flip, then all remaining intervals.
+Submission spans include intervening work and waiting.
+
+| Source | Single Flip submit to Flip median / p95 ms | Long gaps | Multiple | Before submission | Submission | Other |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| P22 Win7 | 7.324 / 9.917 | 67 | 5 | 61 | 1 | 0 |
+| P22 Vista | 6.996 / 9.002 | 107 | 5 | 101 | 0 | 1 |
+| P23 Win7 | 7.871 / 10.807 | 72 | 58 | 9 | 2 | 3 |
+| P23 Vista | 7.652 / 9.608 | 60 | 27 | 29 | 2 | 2 |
+
+P23's longest changed scan intervals were 82.116 and 200.162 ms.
+First submission at 49.5 and 184.2 ms, Flip at 66.1 and 190.9 ms
+relative to the previous changed scan. Both occurred under cover,
+neither while minimized. These are internal timings only.
+
+Reuse P17's paired clocks and original 60 requests/s. For each
+VSync ACK in the host minute with no B or P before the next ACK,
+take the last movement entered before this ACK. Split open calls,
+calls returned before the preceding ACK, then remaining returns
+by entry before or after the preceding ACK. Count overlaps per
+ACK, so a long call can appear more than once. Match the expected
+flat run start (window x minus 12 plus 8) and length 244 at least
+once from 2 ms after this ACK to 1 ms before the next. This is
+a client DC position observation, not a unique frame identity.
+
+| Last move, intervals / matched positions | Win7 | Vista |
+| --- | ---: | ---: |
+| Still inside SetWindowPos | 6 / 0 | 63 / 50 |
+| Already returned before previous ACK | 68 / 60 | 52 / 52 |
+| Entered before previous ACK and returned since | 30 / 30 | 43 / 43 |
+| Entered and returned since previous ACK | 42 / 26 | 17 / 14 |
+
+Of 116 and 159 matches, 110 and 88 had the next movement
+return within 3 ms after this ACK. All waited over 10 ms from
+that return to first B or P, median 15.871 and 15.810 ms.
+109 and 86 still qualify with returns between 0.2 and 2.8 ms.
+81 and 62 of the original subset are over two positions away
+from either turn. This identifies a one-period delay before
+submission even with quick movement returns. It does not locate
+the compositor's consumption point. Do not assume a call in
+progress means its pixels are missing, advance VSync, or count
+these gaps as GPU execution. S8 remains open.
