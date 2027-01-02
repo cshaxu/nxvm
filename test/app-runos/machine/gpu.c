@@ -2118,6 +2118,43 @@ static void app_runos_test_machine_gpu_list(app_runos_machine_engine *engine, li
     control->bus = LIB_NULL;
 }
 
+static void app_runos_test_machine_gpu_states(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_test_machine_gpu_sample(control, 1, 4, 0);
+    app_runos_board_draw_state *state = &control->strip.state;
+    const lib_u32 serial = control->completed;
+    /* Revisit a mask, evict it, then rebuild the device. Scissor and
+     * sample mask must still change when the immutable states match. */
+    static const struct {
+        lib_u8 mask, right, blend;
+        lib_u32 color;
+    } draws[] = {
+        {1, 3, 0, 0xff110000u}, {2, 3, 0, 0xff002200u}, {1, 2, 0, 0xff110000u},
+        {4, 3, 0, 0xff000033u}, {8, 3, 0, 0xff000000u}, {3, 3, 0, 0xff112200u},
+        {7, 3, 0, 0xff112233u}, {1, 3, 0, 0xff110000u},
+        {1, 3, APP_RUNOS_BOARD_MASK_SAMPLE, 0xff000000u}, {1, 3, 0, 0xff110000u}
+    };
+    app_runos_machine_gpu_destroy(&engine->gpu);
+    pixels[20] = 0xff112233u;
+    const unsigned count = sizeof(draws) / sizeof(draws[0]);
+    for (unsigned i = 0; i < count; ++i) {
+        pixels[6] = pixels[7] = 0xff000000u;
+        state->write_mask = draws[i].mask;
+        state->scissor[2] = draws[i].right;
+        state->blend = draws[i].blend;
+        app_runos_test_machine_gpu_submit(engine);
+        app_runos_test_machine_gpu_finish(engine, serial + i + 1);
+        lib_test_assert(pixels[6] == draws[i].color);
+        lib_test_assert(pixels[7] == (draws[i].right == 2 ? 0xff000000u : draws[i].color));
+    }
+    app_runos_machine_gpu_destroy(&engine->gpu);
+    pixels[6] = 0xff000000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, serial + count + 1);
+    lib_test_assert(pixels[6] == 0xff110000u);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -2285,6 +2322,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_batch(&engine, pixels);
     app_runos_test_machine_gpu_mesh(&engine, pixels);
     app_runos_test_machine_gpu_list(&engine, pixels);
+    app_runos_test_machine_gpu_states(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

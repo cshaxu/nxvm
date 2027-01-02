@@ -1869,3 +1869,93 @@ Host sampling gaps reached 25.438 / 40.986 ms. Returns include
 other causes, so shorter requests do not measure saved time.
 No consistent improvement in cadence or tail. Reject the branch,
 retain production behavior and keep S8 open.
+
+## S8 P13 Draw state reuse
+
+At 54f71df490, one VP with the P11 workload and installed 1.18.
+Independent temporary builds in the configured workspace. No
+historical reruns, timer change, disk writes to the installed
+images or additional frame delay. Count state setup from before
+blend through raster and all sampler bindings. Draw totals below
+count those setups, not hardware operations or visible frames.
+
+* Reading back the bound descriptors on Win7 matched all 51369
+  raster states but no blend or sampler states. Setup took 603 ms.
+  No attribution of mismatches to driver normalization. During the
+  key sequence GetPixel failed on key 37, the window was 0 by 0.
+  Restored it, checked the new colour and completed the remaining
+  23 keys. Exclude the key timings. Motion started at uptime 121.89 s.
+* Retaining the previous requested descriptor per binding on Vista
+  matched 15441 blend, 56578 raster and 43320 sampler requests in
+  56578 draws. Setup 513 ms, 54.58 changes/s, max 222.215 ms.
+  The first temporary build included Windows headers before main's
+  target version. Restored the source version at compile time.
+* Two entries per kind matched every measured raster and sampler.
+  Win7 blend hits 32428/51826, Vista 23228/58179. Setup 288/399 ms.
+  Visible 59.70/56.60 per second, p95 24.564/31.298 ms and p99
+  25.717/34.603 ms. Win7's 149.443 ms visible gap included two
+  capture spans of 60.781 and 55.075 ms while scans continued.
+  The worst Flip interval in the minute was 35.533 ms. Keep the
+  outlier, cannot separate delayed presentation from observation.
+  Vista reached 234.198 ms visible and 233.327 ms between Flips.
+* Four entries on Vista still missed 10643 of 56449 blend requests.
+  Setup 524 ms, visible 54.83/s, max 265.864 ms. There were five
+  distinct raw factor, operation, blend and mask combinations.
+  Replaying those keys from empty under FIFO for capacities one
+  through five gives 41035, 33919, 26585, 16515 and 5 misses.
+  The live device enters the minute with state from earlier draws.
+  Use actual creation counts.
+
+All trials exited through X. Retain host scaling and actual client
+size. Win7 bitmap exports had invalid pixels starting at byte
+291751, after the motion range used. Vista exports were intact.
+
+### Five-slot implementation
+
+Machine retains at most five immutable blend, rasterizer and
+sampler objects each, per device. Original zero-initialized D3D11
+descriptors are the identity, with FIFO replacement per kind.
+All packet validation precedes reuse. Bind on every draw, including
+after ClearState. Blend factor, sample mask, sampler unit and
+scissor rectangle are dynamic. No image, pointer into guest RAM,
+clock policy, interrupt, queue or fence lifetime changes.
+
+Rebuilt the affected scanout fixture against the uninstrumented
+sources with the x64 Release graph commands in a private slot.
+Corrected a response file destination in the two-slot harness.
+Both selectors passed including masks, scissor, eviction after
+six distinct masks, device destruction and fresh pixel output.
+Instrumented the same five-slot sources in a separate slot. Both
+installed 1.18 Overlays reported DWM on, 60 keys, 4560 moves,
+zero query errors and normal exit after X. Same client and P11
+measurement boundaries. Neither is a release qualification.
+
+| Central minute except keys and indexed counters | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Draw state setups | 50695 | 58869 |
+| Blend / raster / sampler creation calls in interval | 0 / 0 / 0 | 0 / 0 / 0 |
+| State setup wall ms, P11 to candidate | 629 to 117 | 659 to 111 |
+| Guest frames / refreshes by move index | 3604 / 3604 | 3605 / 3605 |
+| Retrace / Flip / produced | 3600 / 3514 / 3511 | 3599 / 3449 / 3441 |
+| No Flip, no new submit / unfinished | 85 / 1 | 147 / 4 |
+| First submit to Flip median / p95 ms | 7.430 / 9.820 | 7.132 / 9.228 |
+| Visible changes/s | 58.52 | 57.35 |
+| Gap p95 / p99 / max ms | 24.234 / 33.496 / 64.317 | 18.507 / 34.415 / 216.037 |
+| Over 33.3 / 50 ms | 50 / 1 | 72 / 18 |
+| Maximum sample interval ms | 13.404 | 11.461 |
+| Process CPU seconds | 38.484 | 46.500 |
+| Key to observed marker p95 / max ms | 36.340 / 40.143 | 55.066 / 75.228 |
+
+Keep the reduction in state creation work. This cannot establish
+a causal whole-machine speedup across boots. Win7 process CPU and
+p95 gap exceeded P11. The two-slot peak rate did not persist.
+Vista's longest complete Flip gap still included 208.975 ms
+before first submission. Neither meets the motion or input gate.
+
+Relative to 54f71df490 production +71/-12 and tests +38/-0.
+Manual C decision counts per coding rules on these files. Lookup
+new 5. Blend 13 to 14, raster 7 to 8 and sampler 23 to 24 for
+creation on miss. Strip binding 40 to 42 for lazy allocation
+and failure. Destruction 18 to 22 for partial per-kind ownership.
+Total changed production decisions 96 to 109, file maximum 42
+unchanged. New test 3, test maximum unchanged at 51.

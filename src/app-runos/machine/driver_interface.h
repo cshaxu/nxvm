@@ -96,6 +96,7 @@ typedef struct app_runos_machine_completion {
 typedef struct app_runos_machine_gpu {
     struct ID3D11Device *device;
     struct ID3D11DeviceContext *context;
+    struct app_runos_machine_states *states;
     app_runos_machine_target target, spare;
     struct ID3D11Texture2D *depth, *depth_upload, *depth_staging;
     struct ID3D11DepthStencilView *depth_view;

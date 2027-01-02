@@ -5,6 +5,42 @@
 #include <d3d11_3.h>
 #include "runos_shaders.h"
 
+/* Vista Glass cycles through five blend states in overlapping motion.
+ * Compare the original, zero-initialized descriptors on the owning device,
+ * never guest addresses or the driver's normalized GetDesc result. */
+typedef struct app_runos_machine_state {
+    ID3D11DeviceChild *object;
+    union {
+        D3D11_BLEND_DESC blend;
+        D3D11_RASTERIZER_DESC raster;
+        D3D11_SAMPLER_DESC sampler;
+    } desc;
+} app_runos_machine_state;
+
+enum {
+    APP_RUNOS_MACHINE_BLEND, APP_RUNOS_MACHINE_RASTER, APP_RUNOS_MACHINE_SAMPLER,
+    APP_RUNOS_MACHINE_STATE_KINDS, APP_RUNOS_MACHINE_STATE_SLOTS = 5
+};
+
+typedef struct app_runos_machine_states {
+    app_runos_machine_state slots[APP_RUNOS_MACHINE_STATE_KINDS][APP_RUNOS_MACHINE_STATE_SLOTS];
+    unsigned next[APP_RUNOS_MACHINE_STATE_KINDS];
+} app_runos_machine_states;
+
+static app_runos_machine_state *app_runos_machine_lookup(app_runos_machine_states *states,
+    unsigned kind, const void *desc, lib_size bytes)
+{
+    app_runos_machine_state *slots = states->slots[kind];
+    for (unsigned i = 0; i < APP_RUNOS_MACHINE_STATE_SLOTS; ++i)
+        if (slots[i].object && !lib_memory_compare(&slots[i].desc, desc, bytes)) return &slots[i];
+    app_runos_machine_state *slot = &slots[states->next[kind]];
+    states->next[kind] = (states->next[kind] + 1u) % APP_RUNOS_MACHINE_STATE_SLOTS;
+    if (slot->object) ID3D11DeviceChild_Release(slot->object);
+    slot->object = LIB_NULL;
+    lib_memory_copy(&slot->desc, desc, bytes);
+    return slot;
+}
+
 /* One ordered prefix of draws owns the target and readback surface.
  * No guest memory is referenced by Direct3D. */
 static void app_runos_machine_release_depth(app_runos_machine_gpu *gpu)
@@ -67,6 +103,14 @@ static lib_bool app_runos_machine_flush_join(app_runos_machine_gpu *gpu, DWORD t
 void app_runos_machine_gpu_destroy(app_runos_machine_gpu *gpu)
 {
     (void)app_runos_machine_flush_join(gpu, INFINITE);
+    if (gpu->states) {
+        for (unsigned kind = 0; kind < APP_RUNOS_MACHINE_STATE_KINDS; ++kind)
+            for (unsigned i = 0; i < APP_RUNOS_MACHINE_STATE_SLOTS; ++i) {
+                ID3D11DeviceChild *object = gpu->states->slots[kind][i].object;
+                if (object) ID3D11DeviceChild_Release(object);
+            }
+        lib_release(gpu->states);
+    }
     app_runos_machine_release_depth(gpu);
     app_runos_machine_release_target(&gpu->target);
     app_runos_machine_release_target(&gpu->spare);
@@ -494,14 +538,17 @@ static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_run
     target->DestBlendAlpha = app_runos_machine_alpha_factor((D3D11_BLEND)(s->destination >> shift));
     target->BlendOpAlpha = (D3D11_BLEND_OP)(s->operation >> shift);
     target->RenderTargetWriteMask = s->write_mask & D3D11_COLOR_WRITE_ENABLE_ALL;
-    ID3D11BlendState *state;
-    HRESULT hr = ID3D11Device_CreateBlendState(gpu->device, &desc, &state);
-    if (FAILED(hr)) return hr;
+    app_runos_machine_state *slot = app_runos_machine_lookup(gpu->states, APP_RUNOS_MACHINE_BLEND, &desc, sizeof(desc));
+    ID3D11BlendState *state = (ID3D11BlendState *)slot->object;
+    if (!state) {
+        HRESULT hr = ID3D11Device_CreateBlendState(gpu->device, &desc, &state);
+        if (FAILED(hr)) return hr;
+        slot->object = (ID3D11DeviceChild *)state;
+    }
     const UINT mask = s->blend & APP_RUNOS_BOARD_MASK_SAMPLE ? 0 : LIB_UINT32_MAX;
     float factor[4];
     app_runos_machine_rgba(mesh ? strip->inputs[0][0][2] : extended ? strip->blend_factor : LIB_UINT32_MAX, factor);
     ID3D11DeviceContext_OMSetBlendState(gpu->context, state, factor, mask);
-    ID3D11BlendState_Release(state);
     return S_OK;
 }
 
@@ -513,11 +560,14 @@ static HRESULT app_runos_machine_raster(app_runos_machine_gpu *gpu, const app_ru
     desc.CullMode = (D3D11_CULL_MODE)strip->state.cull;
     desc.DepthClipEnable = TRUE;
     desc.ScissorEnable = strip->state.clip != 0;
-    ID3D11RasterizerState *state;
-    HRESULT hr = ID3D11Device_CreateRasterizerState(gpu->device, &desc, &state);
-    if (FAILED(hr)) return hr;
+    app_runos_machine_state *slot = app_runos_machine_lookup(gpu->states, APP_RUNOS_MACHINE_RASTER, &desc, sizeof(desc));
+    ID3D11RasterizerState *state = (ID3D11RasterizerState *)slot->object;
+    if (!state) {
+        HRESULT hr = ID3D11Device_CreateRasterizerState(gpu->device, &desc, &state);
+        if (FAILED(hr)) return hr;
+        slot->object = (ID3D11DeviceChild *)state;
+    }
     ID3D11DeviceContext_RSSetState(gpu->context, state);
-    ID3D11RasterizerState_Release(state);
     if (strip->state.clip) {
         const lib_i32 *r = strip->state.scissor;
         D3D11_RECT rect = {r[0], r[1], r[2], r[3]};
@@ -579,11 +629,14 @@ static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, unsigned un
      * minification, magnification and mip bits are independent. */
     desc.Filter = minify == 3 || magnify == 3 ? D3D11_FILTER_ANISOTROPIC :
         (D3D11_FILTER)(((minify - 1u) << 4) | ((magnify - 1u) << 2) | (mip == 2));
-    ID3D11SamplerState *state;
-    HRESULT hr = ID3D11Device_CreateSamplerState(gpu->device, &desc, &state);
-    if (FAILED(hr)) return hr;
+    app_runos_machine_state *slot = app_runos_machine_lookup(gpu->states, APP_RUNOS_MACHINE_SAMPLER, &desc, sizeof(desc));
+    ID3D11SamplerState *state = (ID3D11SamplerState *)slot->object;
+    if (!state) {
+        HRESULT hr = ID3D11Device_CreateSamplerState(gpu->device, &desc, &state);
+        if (FAILED(hr)) return hr;
+        slot->object = (ID3D11DeviceChild *)state;
+    }
     ID3D11DeviceContext_PSSetSamplers(gpu->context, unit, 1, &state);
-    ID3D11SamplerState_Release(state);
     return S_OK;
 }
 
@@ -600,6 +653,11 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     if (!app_runos_machine_program_valid(strip, LIB_FALSE, sampled, extended, wide ? 285u : width > 2 ? 269u + width : width == 1 ? 12u : 13u) ||
         !app_runos_machine_program_valid(strip, LIB_TRUE, sampled, extended, 280u) ||
         (!full && *sampled > 1)) return APP_RUNOS_MACHINE_BAD_DRAW;
+    if (!gpu->states) {
+        gpu->states = lib_allocate(sizeof(*gpu->states));
+        if (!gpu->states) return E_OUTOFMEMORY;
+        *gpu->states = (app_runos_machine_states){0};
+    }
     HRESULT state = app_runos_machine_blend(gpu, strip, extended,
         app_runos_board_mesh_length((packets - 1u) * sizeof(app_runos_board_packet)) != 0);
     if (SUCCEEDED(state)) state = app_runos_machine_raster(gpu, strip);
