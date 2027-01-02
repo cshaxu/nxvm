@@ -2,6 +2,23 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+## T45 residual risks
+
+- Windows 2000 returned 0.501 s after X in [P3](../history/M2-T45-single-vp.md#s8-p3-published-lifecycle-observations).
+  Owner accepts this known issue without remediation. No shutdown speed credit.
+- Preserve S3 through S5 reset and startup failures and the
+  [S8 parallel failures](../history/M2-T45-single-vp.md#s8-p28-release).
+  The two-job pass does not explain status 7 or prove eight-job reliability.
+  If repeated, capture the first failed WHP operation, host commit headroom,
+  overlapping starts and reset phase. Route to RunOS lifecycle review
+  before [combined acceptance](../proposals/m2-acceptance.md).
+- The [gap ledger](../proposals/m2-performance-gaps.md) owns execution
+  ratios, guest dispatch, Vista stalls and shutdown, idle CPU, clock
+  outliers, input, redraw and frame tails. Retain the original samples.
+  The queued RAM investigation does not yet establish their cause.
+
+## Other unplanned debt
+
 - **Windows logo keys.** [Win7 Flip 3D](../history/M2-T43-composition.md#s3-p55-desktop-restart-and-shell-switching) works via the shell shortcut. The shared keyboard mapper accepts raw scans through 0x58 and lacks logical Windows and Menu keys. The keyboard translation table also lacks their Set 2 codes. Qualify make and break for both logo keys and Menu on a modern keyboard, preserving older keyboard models. Do not count synthetic Windows+Tab as verified.
 
 - **T41 baseline.** [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition) records Vista early X at 22.113 s and bar +20 s at 10.190–10.303 s. Preserve the 4.903 s settled sample separately. [T44](../proposals/m2-glass.md#t41-follow-up) owns attribution and resize completion. T42 retains the HAL and earlier application failures.

@@ -31,11 +31,14 @@
 
 [T43 desktop rendering](../proposals/m2-composition.md) closed with [dual-system rendering](../history/M2-T43-composition.md#s4-disposition).
 
-T44 [Aero Glass, GPU performance and recovery](m2-glass.md) remains active.
-See the [current packet](../states/CURRENT.md) for the active stage.
+T44 [Aero Glass, GPU performance and recovery](m2-glass.md) closed at S29.
+T45 [Single-vCPU execution, clocks and scheduling](m2-single-vp-performance.md)
+closed at [S8](../history/M2-T45-single-vp.md#t45-closure).
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
-1. [Single-vCPU execution, clocks and scheduling](m2-single-vp-performance.md).
-2. [NT6 combined acceptance and M1 regression](m2-acceptance.md).
-3. [Optional dual vCPU](m2-dual-vcpu.md).
+1. [WHP nested page fault reduction](m2-whp-nested-faults.md).
+2. [Single-VP comparison with QEMU and VirtualBox](m2-vm-comparison.md).
+3. [Single-VP performance gaps by return on effort](m2-performance-gaps.md).
+4. [NT6 combined acceptance and M1 regression](m2-acceptance.md).
+5. [Optional dual vCPU](m2-dual-vcpu.md).

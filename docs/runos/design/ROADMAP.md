@@ -117,9 +117,12 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 11. T42 [Direct3D 9Ex runtime](../proposals/m2-9ex.md) on Vista SP2 and Win7 SP1 x86. Resolve the probe heap failure and prove actual HAL creation, draw, readback and present.
 12. T43 [Desktop rendering and shared resources](../proposals/m2-composition.md). Verify the DWM shader, state and sharing requirements through the same queue.
 13. T44 [Aero Glass, GPU performance and recovery](../proposals/m2-glass.md). Verify both desktops, frame tails, input, resize and device loss on the tested adapter.
-14. T45 [Single-vCPU execution, clocks and scheduling](../proposals/m2-single-vp-performance.md). Active after T44 S29. Reduce execution cost, scheduling tails and idle CPU on one VP.
-15. T46 [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md). Reconcile the single-VP evidence and outstanding limits.
-16. T47 [Optional dual vCPU](../proposals/m2-dual-vcpu.md). Keep at the queue tail.
+14. T45 [Single-vCPU execution, clocks and scheduling](../proposals/m2-single-vp-performance.md). [Closed at S8](../history/M2-T45-single-vp.md#t45-closure) with measured limits and assigned follow-up.
+15. [WHP nested page fault reduction](../proposals/m2-whp-nested-faults.md). Bound RAM preparation and measure net gains on all four installed Windows guests.
+16. [Single-VP comparison with QEMU and VirtualBox](../proposals/m2-vm-comparison.md). Measure matched workloads and correct demonstrated RunOS overhead.
+17. [Single-VP performance gaps by return on effort](../proposals/m2-performance-gaps.md). Use measured deficits to prioritize changes and qualify the remaining gaps.
+18. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md). Reconcile single-VP evidence and outstanding limits.
+19. [Optional dual vCPU](../proposals/m2-dual-vcpu.md). Keep at the queue tail.
 
 Verify Vista and Windows 7 separately. Recheck firmware, ACPI, interrupt
 delivery, storage, graphics, input and power transitions under each guest.

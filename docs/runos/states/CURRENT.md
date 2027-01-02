@@ -156,6 +156,16 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+No active RunOS T or S. M2 remains open. The owner accepted
+[T45 S8 closure](../history/M2-T45-single-vp.md#t45-closure)
+using existing measurements and explicit handoffs. P28 ead3699f3d
+published the remaining RunOS changes. P29 reconciles the ledger,
+planning drafts and [known limits](TODO.md#t45-residual-risks).
+The [queue](QUEUE.md) starts with WHP nested page faults.
+No next task admitted.
+
+## Completed M2 packets
+
 ### M2 T45 S8 Single VP qualification and recovery
 
 | Field | Required record |

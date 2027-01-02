@@ -2628,3 +2628,74 @@ and changed scans are independent counters. Against P26 Win7
 lost 28 changes while Vista gained 40, both key p95s increased
 and Vista retained 12 scan gaps above 50 ms. No consistent
 improvement under actual workload. Reject the candidate.
+
+## S8 P28 release
+
+P28 ead3699f3d publishes P13 cd94f549da and P18 cbf99b8c3d after
+P27 7446fd4aa1 rejected the wake experiment. From the accepted
+0a9f853a14 baseline only RunOS was affected. The P3 host hash still
+matches. Released runoswhp.dll SHA-256
+f0f2ae3613a5060e3f662a77b12d3e694ced56750b5497c89dd8aa8e98d284f3.
+
+* App run-b0fd5375-86f0-479d-9f2e-57a8ed6f1e83 built in 34.694 s.
+  Publication run-72f61cea-7b15-40de-9235-2b76f43ec56f.
+  Eight jobs, gate and units passed. Console, lease, guest-dos,
+  guest-qualify and guest-pci reported machine failure 7. Guest-sp2
+  timed out with execution status 5, VP 7 and linear FFFFFFF0.
+  Initial attempt 66.889 s. No attribution to memory pressure from
+  concurrency alone.
+* Resume run-34ba4283-96f4-4794-9858-eda29b077039 rejected the changed
+  job count before tests in 7.325 s. With the same publication and
+  two jobs run-5bc9dc8e-87f1-4753-b48b-f2e8678e301d passed gate 1/1,
+  units 8/8 and integrations 21/21 in 59.221 s including 47.533 s
+  tests. Reused inventory and binaries. Repeated successful checks
+  because the lower concurrency required a new test receipt.
+* Review run-ef54d17a-d113-437d-9752-7a392278f687, commit receipt
+  run-298b4c47-710d-4521-9d9d-5c84f7d83a5a and verified push
+  run-1e714b1c-6971-4652-bba9-5727186ec926. No other receivers changed.
+
+## T45 closure
+
+S8 P29 closes T45 at owner direction using existing guest evidence.
+The owner requested transfer of remaining gaps. This is acceptance of
+the measured scope with open limits. Stable 60 Hz and complete native
+WHP ratios remain unproven. No driver, VHD or display setting changes
+in this closure. The P3 and P8 published samples predate P28. The
+P13 and P18 diagnostic runs cover the retained changes separately.
+
+| Ledger | Accepted evidence and disposition |
+| --- | --- |
+| S1 time | Keep phase boundaries, independent guest and host clocks and sampling uncertainty. P8 visible 57.40 / 56.47 changes/s on Win7 SP1 / Vista SP2. |
+| S2 exits | Preserve the exit and yield breakdown. The [comparison](../proposals/m2-vm-comparison.md) receives missing matched reference work. |
+| S3 continuation | Keep e80f1a7075 and the S3 consumer releases. Compare completed work and re-entry cost, including unsuccessful searches. |
+| S4 clocks | Keep ambient DPI and existing active time. Transfer the QPF outlier and independent absolute clock proof. |
+| S5 interrupts | Retain PIC masking, reset and APIC observations. P26 paired 62317 / 62358 periodic requests with reads. Keep startup failures open. |
+| S6 halt | Idle diagnostic 5.76 / 24.84 percent of one core. Separate background work, HLT, PM and cancel costs. |
+| S7 stalls | P24 found pre-submit waits in 61/67 and 101/107 long gaps. Keep the original 300.792 ms stall unassigned. |
+| S8 qualification | P3 four lifecycle samples, P8 installed 1.18 cold checks and 20 redraws each, P26 timing, P28 publication. Preserve misses and failed trials. |
+
+### Eight review gates
+
+1. P13 reduced draw setup wall time from 629/659 to 117/111 ms
+   per diagnostic minute. P18 reduced cumulative N to G from
+   598/570 to 380/350 ms. No equivalent FPS gain inferred.
+2. Retain P13 decision review and its unchanged maximum of 42.
+   P18 bounds ranges relative to each primary and preserves the
+   single-view fallback. Closure changes no production branches.
+3. Machine owns device states and scan damage. Board supplies surface
+   layout. No guest-driver protocol change.
+4. Since 0a9f853a14 production +91/-24 and tests +70/-12 lines.
+   Keep bounded descriptor reuse and the existing scan path.
+5. No reverse dependency, frozen extension, per-guest tuning or
+   change to Soft timing in this release.
+6. Console, GPU and scanout fixtures cover the affected paths.
+   P28 documents the repeat and exact accepted selection.
+7. Reused S1 through S8 profiling and one scoped build. No old
+   version rerun or new comparative performance claim.
+8. Preserve packed and padded pairs, CPU write visibility, conservative
+   invalidation, binding and release symmetry. P27 remains rejected.
+
+Next investigate [nested faults](../proposals/m2-whp-nested-faults.md),
+then compare platforms and address the [ranked gaps](../proposals/m2-performance-gaps.md).
+Keep [residual risks](../states/TODO.md#t45-residual-risks) visible through
+[combined acceptance](../proposals/m2-acceptance.md). Dual VP remains last.

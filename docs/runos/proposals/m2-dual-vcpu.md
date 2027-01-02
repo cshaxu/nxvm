@@ -1,7 +1,7 @@
 # Optional dual vCPU for RunOS
 
-Planned T47 remains at the M2 queue tail after
-[T46 combined single-VP acceptance](m2-acceptance.md). Assign
+Keep this candidate at the M2 queue tail after
+[combined single-VP acceptance](m2-acceptance.md). Assign
 a number at admission. Preserve the one-VP machine as the default and
 [T38 measurement reference](m2-network-startup.md). No SMP credit
 toward its target. [Vista ready threads](../history/M2-T38-startup.md#s6-vista-runnable-work)

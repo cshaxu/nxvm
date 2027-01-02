@@ -124,7 +124,7 @@ The owner approved separating [single-VP work](m2-single-vp-performance.md)
 after S28. T44 requires completed graphics architecture, verified pixels,
 hardware coverage, recovery and release measurements. Record every miss
 with attribution and an owner. General single-VP timing misses alone
-can pass to T45 for correction and T46 for combined acceptance.
+can pass to T45 for correction and then to [combined acceptance](m2-acceptance.md).
 Never count those misses as passes. Keep graphics defects in T44.
 Direct presentation through frozen components remains deferred.
 

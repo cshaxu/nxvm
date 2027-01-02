@@ -189,10 +189,14 @@ T44 closed with [S29 graphics qualification](../history/M2-T44-glass.md#s29-disp
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 Carry the recorded timing misses into single-VP work and combined acceptance.
 
-T45 active. See the [S1 ledger](../history/M2-T45-single-vp.md) and [Single-vCPU execution, clocks and scheduling](../proposals/m2-single-vp-performance.md).
+T45 closed at [S8](../history/M2-T45-single-vp.md#t45-closure).
+Preserve the [open measurements](../proposals/m2-performance-gaps.md#starting-evidence-and-targets).
 
-1. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-2. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
+1. [WHP nested page fault reduction](../proposals/m2-whp-nested-faults.md). Bound memory preparation and measure net gains on Windows 2000, XP, Vista and Windows 7.
+2. [Single-VP comparison with QEMU and VirtualBox](../proposals/m2-vm-comparison.md).
+3. [Single-VP performance gaps by return on effort](../proposals/m2-performance-gaps.md). Resolve remaining execution, idle, desktop and lifecycle costs using the comparison results.
+4. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+5. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 
