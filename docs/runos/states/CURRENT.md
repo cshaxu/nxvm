@@ -156,6 +156,10 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+M2 T48 remains open after S4. Next [S5 input and resize](../proposals/m2-performance-gaps.md#admission-and-ranking).
+
+## Completed M2 packets
+
 ### M2 T48 S4 Runnable threads and long frames
 
 | Field | Required record |
@@ -177,7 +181,7 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Document supported remedies and measured limits. Retain only proven changes. Revisit gaps at S8. |
 | Similar-Issue Sweep | Inspect deadline, wake, IRQ, scan and overlap on both NT6 profiles. |
 
-## Completed M2 packets
+Closed with [S4 disposition](../history/M2-T48-performance.md#s4-disposition) after b871a07185. Visible tails remain open.
 
 ### M2 T48 S3 Storage and residual comparison costs
 

@@ -533,3 +533,20 @@ lost Win7 changes and increased key latency. Carry independent
 input and complete resize to S5. Preserve tails and check the S3
 candidate under NAT at joint verification. No timing improvement
 claimed from reclassification.
+
+## S4 disposition
+
+P1 317caabac8, P2 b871a07185. Same P26 intervals, nearest ranks.
+Within each changed scan interval take the first B/P up to F,
+reset on every F. Exclude leading and trailing incomplete work.
+3506 Win7 spans p50/p95 7.891/10.557 ms and 3408 Vista spans
+7.210/9.249 meet the internal 10/13 ms limits. Both miss the
+changed-scan p99 goal (33.457/33.574 vs 22 ms). One and twelve
+intervals exceed 50 ms. Worst consecutive runs over 33.3 ms
+are two and three. Do not credit these covered scans as visible
+updates. [P8](M2-T45-single-vp.md#s8-p8-installed-graphics-pair)
+remains the installed visible reference. A frame produced after
+the composition deadline cannot be made current by earlier
+submission of the previous frame. Keep the real wake and IRQ
+order. S5 will check independent interaction, S7 clock accuracy
+and S8 the release path. No production or media changes.
