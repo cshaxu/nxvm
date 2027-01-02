@@ -1,19 +1,19 @@
 {
-  "softpc_base": "d354397c5b6e4231b2cca9675dab821380ab6b5b",
-  "revision": "NXVM-T623-S82",
+  "softpc_base": "bc1f0c3e2e704ba2c04e97d4c7d1136089a43814",
+  "revision": "NXVM-T623-S84",
   "trees": {
     "src/lib": "adc9ff236340fdfe49a00bdb562f4ca7894efbc8",
     "src/kvm": "3d52cc5440495f44f334adcbc14f07ece0918d41",
     "src/emulator": "75eb71586d089adb87c7484d91ff7ad2e19de035",
     "src/x86-debug": "5e6d7e55b37f69c15a0e24962d0fab60c5f929e1",
     "src/ibmpc-product": "feec264a5502e27537dc5afc5a2181fd4f276969",
-    "test/lib": "8c6ecbb063b1b1a2ba84fad1bc481f4747f2cbc8",
+    "test/lib": "c1435e1f91b4326acacda89340e5725034644e6b",
     "test/kvm": "e64d32e0fbafe1140d655d91a6954097ae68b27a",
     "test/emulator": "fd06adbf9999287dce67951eaee9e2b4ed79b826",
     "test/x86-debug": "a39d0069b9af5b0db816a6b75521d11f8644e1d3",
     "test/ibmpc-product": "1748e80d0c3c57227ce028c35ed8d43e2dfbab80",
-    "src/exe-nxvm": "0d2774e443e8d2ffac7a9276758d9d25161583e4",
-    "test/exe-nxvm": "6a360e5a8cec69b933bb296ece4ed9bd2310d787"
+    "src/exe-nxvm": "1cc626d17d31752770c64ae8b68723090184ee7b",
+    "test/exe-nxvm": "929af468d92ea37dc7e271713be3254cd8f8afa8"
   },
-  "snapshot": "SoftPC T107 S58 P46. Twelve package-owned public trees."
+  "snapshot": "SoftPC T107 S58 P47. Twelve package-owned public trees."
 }
