@@ -342,3 +342,39 @@ for the consistent controller savings. The 7 read samples exceed
 the comparison rate. Both writes and Vista reads remain short.
 Different controllers and the standalone workload limit comparison.
 Continue service deadline and guest gap attribution before S3 exit.
+
+## S3 P4 Deadlines and PCscsi
+
+P3 7f45d7ff10. Pulse median timer arm to listener arrival was
+545.2 / 539.6 us. The 500 to 600 us bucket contained 197 of
+237 callbacks on Win7 and 177 of 226 on Vista. This is consistent
+with the [previous deadline study](M2-T45-single-vp.md#s7-p7-timer-dispatch-and-disposition)
+and the [IDE repair](M1-T25-native.md#dma-deadline-repair).
+One VP call in the median Win7 slice with a callback, two on Vista.
+Do not drop the slice, spin a helper CPU or ascribe it all to thread
+pool dispatch. Revisit wake policy with S7.
+
+Recreated T47's 32 MiB optical payload and mounted the test DVD
+read-only through Windows. Same Overlay, one VP, 2 GiB and NAT on
+both NT5 guests. Parent hashes unchanged and mount handle released.
+Matched the complete payload by recurrence without address gaps.
+Window from first matching CDB dispatch to last incoming DMA copy.
+Line rises count controller assertions, not guest ISR entries.
+
+| Guest | CDBs matched | DMA segments | IRQ rises | Span ms | Block source ms | DMA ms | Assert to clear ms | Clear to DMA ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| XP | 576 | 7649 | 9383 | 2558.709 | 8.57 | 7.15 | 1245.07 | 985.80 |
+| 2000 | 576 | 8072 | 9797 | 1411.085 | 6.01 | 6.60 | 767.34 | 463.82 |
+
+XP 12.50 MiB/s, full check passed. Windows 2000 welcome screen
+occluded checksum pixels. Use the controller trace only. Both read
+544 commands of 60 KiB plus 32 of 4 KiB. XP used 7162 segments
+of 4 KiB versus 7952 on 2000. The faster guest issued more segments.
+Line intervals include all intervening guest and host work.
+
+PCscsi requests Machine service on both DMA start and chip command.
+Service requires both, so the first wake can be ineligible. Test
+requesting a yield only when ready in either order. Preserve every
+fragment, device interrupt, transfer and abort. Include paired and
+incomplete operations, reset and NT5 Overlay observations. This is
+internal Class D work with no new ABI.
