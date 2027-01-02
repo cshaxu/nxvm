@@ -1449,3 +1449,11 @@ In particular address missed deadlines before issue on Win7
 and distinguish preempted calls from GPU execution on Vista.
 The 481.886 ms host sampling gap remains excluded from causal
 attribution. S8 qualification and the 60 Hz goal remain open.
+
+## S8 P5 Win2000 exit disposition
+
+After a8a4737328 the owner classified the P3 Win2000 interval of
+0.5010 s from window close to process exit as a known issue requiring
+no action. Retain the observation without further testing or repair.
+It does not block S8 and does not establish guest shutdown phases.
+Vista SP2's 25.7094 s exit still needs separate attribution.
