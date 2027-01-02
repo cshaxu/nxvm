@@ -54,6 +54,8 @@ typedef UINT (WINAPI *lib_win32_get_dpi_for_window_proc)(HWND);
 #define lib_win32_get_proc_address GetProcAddress
 #define LIB_WIN32_WM_GETMINMAXINFO WM_GETMINMAXINFO
 typedef BITMAPINFO lib_win32_bitmapinfo;
+#define lib_win32_system_parameters_info_w SystemParametersInfoW
+#define LIB_WIN32_SPI_GETWORKAREA SPI_GETWORKAREA
 #define lib_win32_adjust_window_rect_ex AdjustWindowRectEx
 #define lib_win32_begin_paint BeginPaint
 #define lib_win32_call_window_proc_w CallWindowProcW

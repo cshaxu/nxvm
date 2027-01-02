@@ -3,6 +3,13 @@
 #include "lib/base/process_interface.h"
 #include "lib/types/os_process_interface.h"
 #include "lib/types/os_text_interface.h"
+#include "lib/base/text_interface.h"
+
+lib_bool lib_base_process_module_name(const char *name)
+{
+    const lib_size length = lib_text_length(name);
+    return length > 4u && lib_base_text_ascii_equal(name + length - 4u, ".dll");
+}
 
 static lib_bool lib_base_win32_process_separator(char ch)
 {

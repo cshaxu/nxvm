@@ -80,6 +80,8 @@ lib_bool lib_window_get_snap(lib_window *window, lib_window_snap *out_snap);
 void lib_window_restore(lib_window *window);
 lib_bool lib_window_bounds(lib_window *window, lib_window_rect *out_client,
     lib_i32 *out_border_width, lib_i32 *out_border_height);
+/* Maximum client size for a standard decorated window before creation. */
+lib_bool lib_window_default_client_size(lib_i32 *out_width, lib_i32 *out_height);
 lib_bool lib_window_work_area(lib_window *window, lib_window_rect *out_work);
 lib_status lib_window_place(lib_window *window, lib_i32 width,
     lib_i32 height, const lib_window_rect *origin);

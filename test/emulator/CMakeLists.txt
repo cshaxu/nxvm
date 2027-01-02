@@ -23,10 +23,7 @@ if(EMULATOR_BUILD_RUNTIME AND (NOT TARGET emulator-session))
 endif()
 set(SHARED_EMULATOR_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/../../src/emulator/name_policy.cmake")
-if(NOT DEFINED LIB_CHECK_OPTIONS)
-    lib_test_policies("${emulator_test_layers}")
-endif()
+lib_test_package(emulator)
 
 lib_test_register(emulator product/monitor emulator-product-monitor)
 set(boundary_units)
@@ -49,24 +46,20 @@ if(TARGET emulator-session)
     add_test(NAME emulator.contracts COMMAND "${CMAKE_COMMAND}" "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/contracts.cmake")
     set_tests_properties(emulator.contracts PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
-    lib_test_register(emulator session/session_frame emulator-session emulator-test-machine-input-probe)
+    include("${CMAKE_CURRENT_LIST_DIR}/../kvm/fixtures/probes.cmake")
+    lib_test_register(emulator session/session_frame emulator-session emulator-test-machine-input-probe kvm-test-window-probe)
     target_sources(emulator-test-session-session-frame PRIVATE
-        "${EMULATOR_ROOT}/../../test/kvm/session/probe.c"
-        "${EMULATOR_ROOT}/../../test/kvm/window/probe.c")
+        "${EMULATOR_ROOT}/../../test/kvm/session/probe.c")
     lib_test_register(emulator session/session_monitor emulator-session emulator-test-machine-input-probe)
-    lib_test_register(emulator session/presentation kvm-session emulator-control lib-base-core lib-console-broker)
-    lib_test_sources(emulator-test-session-presentation console/probe.c)
-    target_sources(emulator-test-session-presentation PRIVATE
-        "${EMULATOR_ROOT}/../../test/kvm/console/probe.c"
-        "${EMULATOR_ROOT}/../../test/kvm/window/probe.c")
-    lib_test_register(emulator control/control emulator-control)
-    lib_test_sources(emulator-test-control-control console/probe.c)
+    lib_test_probe(lib-test-console-probe console/probe.c)
+    lib_test_register(emulator session/presentation kvm-session emulator-control lib-base-core lib-console-broker
+        kvm-test-console-probe kvm-test-window-probe lib-test-console-probe)
+    lib_test_register(emulator control/control emulator-control lib-test-console-probe)
     add_library(emulator-test-session-composition-probe OBJECT session/composition_probe.c)
     target_link_libraries(emulator-test-session-composition-probe PRIVATE emulator-session)
     lib_test_assertions(emulator-test-session-composition-probe)
     lib_test_register(emulator product/composition lib-types kvm-base emulator-session
-        emulator-test-machine-input-probe emulator-test-session-composition-probe)
-    lib_test_sources(emulator-test-product-composition console/probe.c)
+        emulator-test-machine-input-probe emulator-test-session-composition-probe lib-test-console-probe)
     target_sources(emulator-test-product-composition PRIVATE
         "${EMULATOR_ROOT}/../../test/kvm/base/publisher_probe.c")
     target_compile_definitions(emulator-test-product-composition PRIVATE

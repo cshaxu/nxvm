@@ -121,9 +121,9 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_console_win32_test_close_handle(lib_w
     return lib_win32_close_handle(handle);
 }
 static lib_bool lib_console_win32_test_mode_query_ok=LIB_TRUE, lib_console_win32_test_underline_mode_ok=LIB_TRUE;
-static lib_win32_dword lib_console_win32_test_output_flags;
+static lib_win32_dword lib_console_win32_test_output_flags, lib_console_win32_test_input_flags;
 static lib_win32_bool LIB_WIN32_WINAPI lib_console_win32_test_get_mode(lib_win32_handle h, lib_win32_lpdword mode)
-{ (void)h; *mode=0u; return lib_console_win32_test_mode_query_ok; }
+{ (void)h; *mode=lib_console_win32_test_input_flags; return lib_console_win32_test_mode_query_ok; }
 static lib_win32_bool LIB_WIN32_WINAPI lib_console_win32_test_set_mode(lib_win32_handle h, lib_win32_dword mode)
 { (void)h; ++lib_console_win32_test_mode_sets; lib_console_win32_test_output_flags=mode; return !(mode & LIB_WIN32_ENABLE_LVB_GRID_WORLDWIDE) || lib_console_win32_test_underline_mode_ok; }
 static lib_win32_bool LIB_WIN32_WINAPI lib_console_win32_test_flush_input(lib_win32_handle h) { (void)h; return LIB_WIN32_TRUE; }
@@ -164,6 +164,15 @@ static lib_win32_handle LIB_WIN32_WINAPI lib_console_win32_test_start_reader(lib
 #define lib_win32_set_console_cursor_position lib_console_win32_test_cursor_position
 #undef lib_win32_close_handle
 #define lib_win32_close_handle lib_console_win32_test_close_handle
+#include "lib/types/os_process_interface.h"
+static lib_win32_startup_info lib_console_win32_test_startup;
+static lib_win32_dword lib_console_win32_test_clients;
+#undef lib_win32_get_startup_info_w
+#define lib_win32_get_startup_info_w(info) (*(info) = lib_console_win32_test_startup)
+#undef lib_win32_get_console_process_list
+#define lib_win32_get_console_process_list(pid,n) (*(pid) = lib_win32_get_current_process_id(), lib_console_win32_test_clients)
+#undef lib_win32_get_std_handle
+#define lib_win32_get_std_handle(kind) ((lib_win32_handle)&lib_console_win32_test_startup)
 #include "focus.h"
 #include "lib/console/win32/reader.c"
 #include "lib/console/win32/output.c"
@@ -174,6 +183,28 @@ static void lib_console_win32_test_expect_focus(const char *steps)
     lib_console_win32_test_focus_steps = steps;
     lib_console_request_focus();
     lib_test_assert(!*lib_console_win32_test_focus_steps);
+}
+
+static void lib_console_win32_test_standard_streams(void)
+{
+    lib_test_assert(lib_console_is_attached());
+    lib_console_win32_test_mode_query_ok = LIB_FALSE;
+    lib_test_assert(!lib_console_is_attached());
+    lib_console_win32_test_mode_query_ok = LIB_TRUE;
+    lib_console_win32_test_focus_steps = "WWWW";
+    lib_console_win32_test_clients = 2;
+    lib_test_assert(!lib_console_is_interactive_and_unshared());
+    lib_console_win32_test_clients = 1;
+    lib_console_win32_test_startup.dwFlags = LIB_WIN32_STARTF_USESHOWWINDOW;
+    lib_test_assert(!lib_console_is_interactive_and_unshared());
+    lib_console_win32_test_startup.dwFlags = 0;
+    lib_test_assert(!lib_console_is_interactive_and_unshared());
+    lib_console_win32_test_input_flags = LIB_WIN32_ENABLE_LINE_INPUT;
+    lib_test_assert(lib_console_is_interactive_and_unshared());
+    lib_console_win32_test_input_flags = 0;
+    lib_console_win32_test_input = L"\r\n";
+    lib_console_wait_line();
+    lib_test_assert(!*lib_console_win32_test_input);
 }
 
 static void lib_console_win32_test_check_focus(void)
@@ -629,6 +660,7 @@ int main(void)
     lib_console_cell cells[80u * 50u] = {0};
     lib_console_text_frame f={.stride=80u, .capacity=80u*50u, .cells = cells};
     lib_console_win32_test_check_focus();
+    lib_console_win32_test_standard_streams();
     lib_console_win32_test_check_cooked_input(&b);
     lib_test_assert(lib_base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
     b.output=(lib_win32_handle)1;

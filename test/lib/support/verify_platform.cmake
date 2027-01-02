@@ -1,0 +1,22 @@
+include_guard(GLOBAL)
+
+# The package containing this runner owns the native providers. Consumers
+# can select providers through links, never by adding a platform subtree.
+function(lib_test_platform_paths owner paths)
+    set(providers "${${owner}_platform_providers}")
+    get_filename_component(provider_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/.." ABSOLUTE)
+    get_filename_component(provider "${provider_root}" NAME)
+    if(NOT providers OR (NOT owner STREQUAL provider AND NOT providers STREQUAL "NONE"))
+        lib_reject("Invalid platform ownership: ${owner}")
+    endif()
+    if(owner STREQUAL provider)
+        list(JOIN providers "|" allowed)
+        list(FILTER paths EXCLUDE REGEX "^(${allowed})/(win32|linux)/[^/]+$")
+    endif()
+    string(TOLOWER "${paths}" paths)
+    list(FILTER paths INCLUDE REGEX "(^|/)(win32|linux|posix|windows|darwin)/")
+    if(paths)
+        list(GET paths 0 path)
+        lib_reject("Platform implementation directory: ${owner}/${path}")
+    endif()
+endfunction()

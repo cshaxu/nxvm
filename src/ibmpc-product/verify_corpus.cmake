@@ -38,10 +38,9 @@ set(headers_extensions "ibmpc-product/(command_extensions|hotkey_policy)")
 
 function(ibmpc_product_check_source path source)
     lib_includes("${CORPUS_ROOT}/${path}" includes "${source}" tokens)
-    if(NOT path STREQUAL "entry.c" AND source MATCHES "handle_hotkey")
-        if(tokens MATCHES "([.]|->)[ \t\r\n]*handle_hotkey[ \t\r\n]*=([^=]|$)")
-            lib_reject("Only PC Entry may register the hotkey callback: ${path}")
-        endif()
+    if(NOT path STREQUAL "entry.c" AND
+       tokens MATCHES "([.]|->)[ \t\r\n]*handle_hotkey[ \t\r\n]*=([^=]|$)")
+        lib_reject("Only PC Entry may register the hotkey callback: ${path}")
     endif()
     lib_check_shared_vocabulary("${path}" "${source}" PRODUCT "${tokens}")
     lib_check_portable_unit("${path}" "${tokens}" "${includes}")

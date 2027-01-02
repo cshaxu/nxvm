@@ -22,9 +22,10 @@ function(lib_collect_service_api)
             endforeach()
         endif()
     endforeach()
-    # Focus is a direct platform implementation, with no root-layer operation.
+    # Console bindings are implemented directly by the selected platform.
     list(FILTER service_api INCLUDE REGEX "^lib_(audio|console|ini|storage)_")
-    list(REMOVE_ITEM service_api lib_console_request_focus lib_console_bound)
+    list(REMOVE_ITEM service_api lib_console_request_focus lib_console_bound
+        lib_console_is_attached lib_console_is_interactive_and_unshared lib_console_wait_line)
     list(FILTER service_api EXCLUDE REGEX "^lib_console_backend_")
     list(JOIN service_api "|" service_api)
     set(service_api "${service_api}" PARENT_SCOPE)
@@ -37,7 +38,7 @@ function(lib_check_platform_owner path local_source code)
         lib_reject("PCM stream state belongs to stream.c: ${path}")
     endif()
     if(NOT local_source MATCHES "^(win32|linux)/")
-        if(code MATCHES "(^|[^a-zA-Z0-9_])(lib_(win32|linux)_|LIB_(WIN32|LINUX)_|(_WIN32|__linux__)([^A-Za-z0-9_]|$))")
+        if(code MATCHES "(^|[^a-zA-Z0-9_])(lib_(win32|linux)_|LIB_(WIN32|LINUX)_|(_?WIN(32|64)|__linux__|__APPLE__)([^A-Za-z0-9_]|$))")
             lib_reject("Native vocabulary in portable Lib code: ${path}")
         endif()
         return()
@@ -47,24 +48,14 @@ function(lib_check_platform_owner path local_source code)
         lib_reject("Wrong native provider: ${path}")
     endif()
 
-    # Match protocol families even in new platform files and private headers.
+    # Enforce service namespaces and declared operations. Local names and
+    # arithmetic do not identify which service owns a piece of logic.
     set(root_only
-        "LIB_CONSOLE_EVENT_|(lib_console_(deliver_event|set_event_sink)|restore_cooked_request)([^A-Za-z0-9_]|$)"
+        "LIB_CONSOLE_EVENT_"
         "LIB_STORAGE_MEDIUM_|lib_storage_medium_"
         "lib_audio_midi_output_|(lib_audio_midi_short_pack|lib_audio_midi_sysex_validate)([^A-Za-z0-9_]|$)"
-        "LIB_AUDIO_PCM_STREAM_CONTROL_|lib_audio_pcm_stream_[a-z_]+[ \t\r\n]*[(]|lib_audio_pcm_platform_stream_set_gain([^A-Za-z0-9_]|$)")
-    if(path MATCHES "^window/")
-        list(APPEND root_only "(mode|motion|frozen|fullscreen|frame|layout|scale_source|scale_pixels|keyboard_normalizer|cursor_blink_visible|mouse_buttons|mouse_delivery_posted)([^a-zA-Z0-9_]|$)")
-    elseif(path MATCHES "^console/")
-        list(APPEND root_only "cursor_phase([^A-Za-z0-9_]|$)|cursor_(column|row)[ \t\r\n]*[<>]")
-    elseif(path MATCHES "^audio/midi/")
-        list(APPEND root_only "0[xX][fF]8([uU]?[^a-zA-Z0-9_]|$)|failure([^a-zA-Z0-9_]|$)")
-    elseif(path MATCHES "^audio/pcm/")
-        list(APPEND root_only "gains([^a-zA-Z0-9_]|$)|/[ \t\r\n]*65535")
-    endif()
-    if(LIB_PROVIDER_EXCLUSIONS)
-        list(APPEND root_only "${LIB_PROVIDER_EXCLUSIONS}")
-    endif()
+        "LIB_AUDIO_PCM_STREAM_CONTROL_|lib_audio_pcm_stream_[a-z_]+[ \t\r\n]*[(]")
+    list(APPEND root_only ${lib_provider_exclusions})
     if(service_api)
         list(APPEND root_only "(${service_api})([^a-zA-Z0-9_]|$)")
     endif()

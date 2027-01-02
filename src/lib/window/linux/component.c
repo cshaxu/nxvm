@@ -70,6 +70,9 @@ lib_bool lib_window_bounds(lib_window *window, lib_window_rect *out_client,
     return LIB_FALSE;
 }
 
+lib_bool lib_window_default_client_size(lib_i32 *out_width, lib_i32 *out_height)
+{ (void)out_width; (void)out_height; return LIB_FALSE; }
+
 lib_bool lib_window_work_area(lib_window *window, lib_window_rect *out_work)
 { (void)window; (void)out_work; return LIB_FALSE; }
 

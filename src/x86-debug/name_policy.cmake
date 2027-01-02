@@ -1,3 +1,5 @@
+set(x86-debug_platform_providers NONE)
 set(x86-debug_target_pattern "x86-debug-(xasm32|product(-linear)?)")
 set(x86-debug_provider_product/linear.c x86-debug-product-linear)
 set(x86-debug_test_layers lib kvm emulator x86-debug)
+set(x86-debug_test_objects lib-test-storage-file-probe emulator-test-machine-input-probe)

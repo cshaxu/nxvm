@@ -1,3 +1,4 @@
+set(lib_platform_providers types base console storage audio/midi audio/pcm window)
 set(lib_target_pattern "lib-(types|base(-core)?|ini|storage|audio-(pcm|midi)|console(-broker)?|window|neutral-corpus)")
 foreach(unit IN ITEMS clock input sync)
     set(lib_provider_base/${unit}.c lib-base-core)

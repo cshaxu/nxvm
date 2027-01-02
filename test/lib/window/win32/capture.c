@@ -372,6 +372,9 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_window_win32_test_capture_title(lib_w
 #define lib_win32_show_window lib_window_win32_test_show_window
 #undef lib_win32_get_window_rect
 #define lib_win32_get_window_rect lib_window_win32_test_get_outer
+#undef lib_win32_system_parameters_info_w
+#define lib_win32_system_parameters_info_w(action,n,out,flags) \
+    (*(out) = (lib_win32_rect){-800, 20, 0, 620}, LIB_WIN32_TRUE)
 #undef lib_win32_adjust_window_rect_ex
 #define lib_win32_adjust_window_rect_ex lib_window_win32_test_adjust_outer
 #undef lib_win32_monitor_from_window

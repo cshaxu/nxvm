@@ -2,6 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/console/win32/backend.h"
 #include "lib/types/os_file_interface.h"
+#include "lib/types/os_process_interface.h"
 #include "lib/types/os_window_interface.h"
 
 lib_status lib_console_backend_create(lib_console_backend **out_backend)
@@ -63,6 +64,39 @@ lib_status lib_console_backend_destroy(lib_console_backend *backend)
     lib_release(backend->cells);
     lib_release(backend);
     return status;
+}
+
+static lib_bool lib_console_win32_standard_modes(lib_win32_dword *input)
+{
+    lib_win32_dword output;
+    return lib_win32_get_console_mode(lib_win32_get_std_handle(LIB_WIN32_STD_INPUT_HANDLE), input) &&
+        lib_win32_get_console_mode(lib_win32_get_std_handle(LIB_WIN32_STD_OUTPUT_HANDLE), &output);
+}
+
+lib_bool lib_console_is_attached(void)
+{
+    lib_win32_dword input;
+    return lib_console_win32_standard_modes(&input);
+}
+
+lib_bool lib_console_is_interactive_and_unshared(void)
+{
+    lib_win32_startup_info startup = {0};
+    lib_win32_dword pid, input, error;
+    lib_win32_get_startup_info_w(&startup);
+    return lib_win32_get_console_window() &&
+        !((startup.dwFlags & LIB_WIN32_STARTF_USESHOWWINDOW) && startup.wShowWindow == LIB_WIN32_SW_HIDE) &&
+        lib_win32_get_console_process_list(&pid, 1) == 1 && pid == lib_win32_get_current_process_id() &&
+        lib_console_win32_standard_modes(&input) && (input & LIB_WIN32_ENABLE_LINE_INPUT) &&
+        lib_win32_get_console_mode(lib_win32_get_std_handle(LIB_WIN32_STD_ERROR_HANDLE), &error);
+}
+
+void lib_console_wait_line(void)
+{
+    lib_win32_wchar line[2];
+    lib_win32_dword count;
+    (void)lib_win32_read_console_w(lib_win32_get_std_handle(LIB_WIN32_STD_INPUT_HANDLE),
+        line, 2, &count, LIB_NULL);
 }
 
 void lib_console_request_focus(void)

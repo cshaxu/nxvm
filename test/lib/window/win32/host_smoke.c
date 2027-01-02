@@ -9,6 +9,9 @@ static void lib_window_win32_test_signal(void *context, lib_window_signal signal
 
 int main(int argc, char **argv)
 {
+    lib_i32 width, height;
+    lib_test_assert(lib_window_default_client_size(&width, &height));
+    lib_test_assert(width == 784 && height == 561);
     /* The substitute worker only waits for stop. Capture release is synchronous. */
     const lib_window_callbacks callbacks = { .signal = lib_window_win32_test_signal };
     lib_window *window = LIB_NULL;

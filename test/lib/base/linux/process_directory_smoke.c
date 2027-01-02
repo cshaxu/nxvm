@@ -20,6 +20,10 @@ static lib_linux_ssize_t lib_base_linux_test_process_readlink(const char *name, 
 
 int main(void)
 {
+    lib_test_assert(lib_base_process_module_name("x.so"));
+    lib_test_assert(!lib_base_process_module_name("x.dll"));
+    lib_test_assert(!lib_base_process_module_name(".so"));
+    lib_test_assert(!lib_base_process_module_name("x.SO"));
     char directory[4096];
     char small[11] = {0};
     small[10] = '!';

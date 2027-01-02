@@ -1,3 +1,4 @@
+import { checkPortable } from './verify_platform.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,8 +15,8 @@ export function logicalSource(text) {
 // including commas inside calls, arrays and compound literals.
 function symbols(text, visit) {
     const code = text.replace(/^[ \t]*#(.*)$/gm, (_, line) => {
-        const name = line.match(/^\s*define\s+([a-zA-Z_]\w*)/);
-        if (name) visit(name[1], 'macro');
+        const name = line.match(/^\s*define\s+([a-zA-Z_]\w*)(?:\([^)]*\))?\s*(\w*)/);
+        if (name) visit(name[1], 'macro', false, false, name[2]);
         return '';
     });
     let head = '', depth = 0, parens = 0, members;
@@ -33,7 +34,10 @@ function symbols(text, visit) {
             depth++;
             members = /\benum( \w+)? $/.test(head) ? '' : undefined;
             const tag = head.match(/\b(?:struct|enum|union) (\w+) $/);
-            if (tag) visit(tag[1], 'tag');
+            if (tag) {
+                visit(tag[1], 'tag');
+                if (head === tag[0]) head = '';
+            }
         } else if (token === ';') {
             declaration(head, visit);
             head = '';
@@ -46,6 +50,8 @@ function symbols(text, visit) {
 }
 
 function declaration(head, visit, definition = false) {
+    const forward = head.match(/^(?:struct|union|enum) (\w+) $/);
+    if (forward) return visit(forward[1], 'forward');
     const local = head.startsWith('static ');
     const alias = head.startsWith('typedef ');
     const tag = head.match(/^typedef (?:struct|union|enum) (\w+) \w+ $/);
@@ -72,7 +78,7 @@ function replacesBinding(bindings, name, kind, local, linux) {
         (kind === 'macro' && bindings.get('function')?.has(name));
 }
 
-export function checkNames(files, { legacy, allow, product = false } = {}) {
+export function checkNames(files, { legacy, allow, observes, product = false } = {}) {
     const bindings = new Map();
     const fixtures = new Set();
     const imports = new Map();
@@ -83,7 +89,7 @@ export function checkNames(files, { legacy, allow, product = false } = {}) {
             const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
             const linux = file.includes('/linux/');
             const abi = dir.replace(/_(linux|win32)$/, '');
-            symbols(source, (name, kind, local, definition) => {
+            symbols(source, (name, kind, local, definition, replacement) => {
                 if (!name) return;
                 if (allow?.(file, name, kind, local, definition)) return;
                 if (!product && !test && file.endsWith('.h')) {
@@ -94,8 +100,9 @@ export function checkNames(files, { legacy, allow, product = false } = {}) {
                 if (kind === 'macro' && linux &&
                     (name === '_POSIX_C_SOURCE' || name === '_DEFAULT_SOURCE' || name === '_GNU_SOURCE')) return;
                 if (!product && test && replacesBinding(bindings, name, kind, local, linux)) {
-                    if (definition && kind === 'function' && bindings.get(kind)?.has(name) &&
-                        bindings.get(kind).get(name) !== abi)
+                    const provider = bindings.get('function')?.get(name);
+                    if (provider && provider !== abi &&
+                        (definition || (kind === 'macro' && !observes?.(file, name, replacement))))
                         throw Error('Foreign implementation: ' + file + ' -> ' + name);
                     return;
                 }
@@ -127,7 +134,9 @@ export function packageSources(owner, trees = ['src', 'test']) {
             if (trees.length === 1 ? !name.endsWith('.h') : !/\.[ch]$/i.test(name)) continue;
             const file = tree + '/' + owner + '/' + name.replaceAll('\\', '/');
             const text = logicalSource(readFileSync(join(dir, name), 'latin1'));
-            files.set(file, { text, code: text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ') });
+            const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
+            if (!/\/(win32|linux)\//.test(file)) checkPortable(file, text, code);
+            files.set(file, { text, code });
         }
     }
     return files;

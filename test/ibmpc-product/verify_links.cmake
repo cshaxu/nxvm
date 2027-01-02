@@ -13,7 +13,8 @@ endforeach()
 include("${CORPUS_ROOT}/component_dependencies.cmake")
 
 function(ibmpc_product_test_check_unit_links target)
-    if(target MATCHES "^ibmpc-product-test-(hotkey|floppy|debug-result|command|entry|entry-policy)$")
+    if(target STREQUAL "emulator-test-machine-input-probe" OR
+       target MATCHES "^ibmpc-product-test-(hotkey|floppy|debug-result|command|entry|entry-policy)$")
         set(fixture_emulator-test-machine-input-probe ../emulator/machine/input_probe.c)
     endif()
     set(fixture_ibmpc-product-test-entry ../x86-debug/product/allocation_probe.c)

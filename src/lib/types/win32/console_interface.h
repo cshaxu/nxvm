@@ -4,6 +4,14 @@
 /* Win32 Console records, handles and I/O declarations. */
 #include <windows.h>
 
+typedef STARTUPINFOW lib_win32_startup_info;
+#define lib_win32_get_startup_info_w GetStartupInfoW
+#define lib_win32_get_std_handle GetStdHandle
+#define lib_win32_get_console_process_list GetConsoleProcessList
+#define LIB_WIN32_STARTF_USESHOWWINDOW STARTF_USESHOWWINDOW
+#define LIB_WIN32_STD_INPUT_HANDLE STD_INPUT_HANDLE
+#define LIB_WIN32_STD_OUTPUT_HANDLE STD_OUTPUT_HANDLE
+#define LIB_WIN32_STD_ERROR_HANDLE STD_ERROR_HANDLE
 typedef CHAR_INFO lib_win32_char_info;
 typedef CONSOLE_CURSOR_INFO lib_win32_console_cursor_info;
 typedef CONSOLE_SCREEN_BUFFER_INFO lib_win32_console_screen_buffer_info;

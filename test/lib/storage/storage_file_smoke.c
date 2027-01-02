@@ -47,17 +47,17 @@ static void lib_storage_test_stream_modes(const char *path)
     lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_IO_ERROR);
     lib_test_assert(writer == LIB_NULL);
     lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_test_close_calls == closed + 1u && lib_storage_test_live_allocations == 0u);
+    lib_test_assert(lib_storage_test_close_calls == closed + 1u && lib_types_test_live() == 0u);
     lib_test_assert(lib_storage_file_reader_open(path, &reader) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_reader_close(&reader) == LIB_STATUS_IO_ERROR);
     lib_test_assert(reader == LIB_NULL);
     lib_test_assert(lib_storage_file_reader_close(&reader) == LIB_STATUS_OK);
     lib_storage_test_reject_close = LIB_FALSE;
-    lib_test_assert(lib_storage_test_live_allocations == 0u);
-    lib_storage_test_reject_allocation = LIB_TRUE;
+    lib_test_assert(lib_types_test_live() == 0u);
+    lib_types_test_memory.fail = LIB_TRUE;
     lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_APPEND, &writer) == LIB_STATUS_NO_MEMORY);
     lib_test_assert(lib_storage_file_reader_open(path, &reader) == LIB_STATUS_NO_MEMORY);
-    lib_storage_test_reject_allocation = LIB_FALSE;
+    lib_types_test_memory.fail = LIB_FALSE;
     lib_test_assert(writer == LIB_NULL && reader == LIB_NULL);
     lib_test_assert(lib_storage_file_writer_open(path, (lib_storage_file_writer_mode)99, &writer) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_reader_open(LIB_NULL, &reader) == LIB_STATUS_INVALID_ARGUMENT);
@@ -67,7 +67,7 @@ static void lib_storage_test_stream_modes(const char *path)
     lib_test_assert(lib_storage_file_writer_write(LIB_NULL, lib_storage_test_payload, 1u) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_reader_close(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_writer_close(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(writer == LIB_NULL && reader == LIB_NULL && lib_storage_test_live_allocations == 0u);
+    lib_test_assert(writer == LIB_NULL && reader == LIB_NULL && lib_types_test_live() == 0u);
 }
 
 static void lib_storage_test_writer_progress(const char *path)
@@ -102,7 +102,7 @@ static void lib_storage_test_writer_progress(const char *path)
     lib_test_assert(lib_memory_compare(bytes, "abcd", 4u) == 0);
     lib_test_assert(lib_c_fclose(reader) == 0);
     lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_test_live_allocations == 0u);
+    lib_test_assert(lib_types_test_live() == 0u);
 }
 
 int main(void)
@@ -130,7 +130,7 @@ int main(void)
     lib_test_assert(fgetc(file) == LIB_C_EOF);
     lib_test_assert(lib_c_fclose(file) == 0);
     lib_test_assert(lib_memory_compare(actual, lib_storage_test_payload, sizeof(lib_storage_test_payload)) == 0);
-    lib_test_assert(lib_storage_test_allocations == 1u && lib_storage_test_live_allocations == 0u);
+    lib_test_assert(lib_types_test_memory.allocations == 1u && lib_types_test_live() == 0u);
     {
         lib_storage_file_reader *reader = LIB_NULL;
         lib_u8 prefix[2] = { 0u };
@@ -150,36 +150,36 @@ int main(void)
     }
     void *owned = LIB_NULL;
     lib_size length = 0u;
-    lib_u32 before = lib_storage_test_allocations;
+    lib_size before = lib_types_test_memory.allocations;
     lib_test_assert(lib_storage_file_read_owned(path, sizeof(lib_storage_test_payload), &owned, &length) == LIB_STATUS_OK);
-    lib_test_assert(length == sizeof(lib_storage_test_payload) && lib_storage_test_allocations == before + 1u);
+    lib_test_assert(length == sizeof(lib_storage_test_payload) && lib_types_test_memory.allocations == before + 1u);
     lib_test_assert(lib_memory_compare(owned, lib_storage_test_payload, length) == 0);
     lib_release(owned);
     lib_u32 closes = lib_storage_test_close_calls;
     lib_test_assert(lib_storage_file_read_owned(path, 1u, &owned, &length) == LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(lib_storage_test_close_calls == closes + 1u);
-    lib_test_assert(owned == LIB_NULL && length == 0u && lib_storage_test_live_allocations == 0u);
-    lib_storage_test_reject_allocation = LIB_TRUE;
+    lib_test_assert(owned == LIB_NULL && length == 0u && lib_types_test_live() == 0u);
+    lib_types_test_memory.fail = LIB_TRUE;
     lib_test_assert(lib_storage_file_read_owned(path, sizeof(lib_storage_test_payload), &owned, &length) == LIB_STATUS_NO_MEMORY);
-    lib_test_assert(owned == LIB_NULL && lib_storage_test_live_allocations == 0u);
-    lib_storage_test_reject_allocation = LIB_FALSE;
+    lib_test_assert(owned == LIB_NULL && lib_types_test_live() == 0u);
+    lib_types_test_memory.fail = LIB_FALSE;
     lib_storage_test_reject_close = LIB_TRUE;
     lib_test_assert(lib_storage_file_read_owned(path, sizeof(lib_storage_test_payload), &owned, &length) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(owned == LIB_NULL && lib_storage_test_live_allocations == 0u);
+    lib_test_assert(owned == LIB_NULL && lib_types_test_live() == 0u);
     lib_storage_test_reject_close = LIB_FALSE;
     char *text;
     lib_test_assert(lib_storage_file_read_text(path, LIB_SIZE_MAX, &text) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(!text && !lib_storage_test_live_allocations);
+    lib_test_assert(!text && !lib_types_test_live());
     lib_test_assert(lib_storage_file_read_text(path, sizeof(lib_storage_test_payload) - 1u, &text) ==
         LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(lib_storage_file_write_all(path, "xyz", 4u) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_read_text(path, 4u, &text) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(!text && !lib_storage_test_live_allocations);
-    before = lib_storage_test_allocations;
+    lib_test_assert(!text && !lib_types_test_live());
+    before = lib_types_test_memory.allocations;
     lib_test_assert(lib_storage_file_write_all(path, "xyz", 3u) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_write_all(path, LIB_NULL, 1u) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_storage_file_read_text(path, 3u, &text) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_test_allocations == before + 1u);
+    lib_test_assert(lib_types_test_memory.allocations == before + 1u);
     lib_test_assert(!lib_memory_compare(text, "xyz", 4u));
     lib_release(text);
     lib_storage_test_reject_close = LIB_TRUE;

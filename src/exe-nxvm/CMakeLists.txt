@@ -5,7 +5,7 @@ target_link_libraries(exe-nxvm-storage PRIVATE lib-types)
 add_library(exe-nxvm-config OBJECT config.c)
 target_link_libraries(exe-nxvm-config PUBLIC lib-ini lib-base lib-storage)
 add_library(exe-nxvm-product OBJECT product.c)
-target_link_libraries(exe-nxvm-product PUBLIC emulator-product)
+target_link_libraries(exe-nxvm-product PUBLIC emulator-product PRIVATE lib-window lib-console)
 add_executable(exe-nxvm main.c)
 set_target_properties(exe-nxvm PROPERTIES ENABLE_EXPORTS TRUE)
 if(WIN32)
@@ -28,7 +28,7 @@ else()
     target_link_options(exe-nxvm PRIVATE "LINKER:--version-script=${script}"
         "LINKER:-Map,$<TARGET_FILE:exe-nxvm>.map")
 endif()
-target_link_libraries(exe-nxvm PRIVATE exe-nxvm-storage exe-nxvm-config exe-nxvm-product lib-neutral-corpus emulator-snapshot
+target_link_libraries(exe-nxvm PRIVATE lib-console exe-nxvm-storage exe-nxvm-config exe-nxvm-product lib-neutral-corpus emulator-snapshot
     INTERFACE lib-types kvm-types)
 if(MINGW)
     foreach(target IN ITEMS exe-nxvm exe-nxvm-storage exe-nxvm-config exe-nxvm-product)

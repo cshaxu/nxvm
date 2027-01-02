@@ -3,9 +3,7 @@
 #include "lib/types/file_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/base/process_interface.h"
-#ifdef _WIN32
-#include "lib/types/os_text_interface.h"
-#endif
+#include "lib/console/console_interface.h"
 
 static lib_i32 exe_nxvm_launch(exe_nxvm_config *config)
 {
@@ -53,24 +51,10 @@ int main(int argc, char **argv)
     if (exe_nxvm_config_load(&config, argc, argv) == LIB_STATUS_OK)
         result = exe_nxvm_launch(&config);
     lib_release(config.document);
-#ifdef _WIN32
-    /* Keep a private console visible on failure without blocking pipes or shells. */
-    if (result) {
-        STARTUPINFOW startup = {0};
-        GetStartupInfoW(&startup);
-        DWORD pid, mode, count;
-        HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
-        if (GetConsoleWindow() && !((startup.dwFlags & STARTF_USESHOWWINDOW) && startup.wShowWindow == SW_HIDE) &&
-            GetConsoleProcessList(&pid, 1) == 1 && pid == GetCurrentProcessId() &&
-            GetConsoleMode(input, &mode) && (mode & ENABLE_LINE_INPUT) &&
-            GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &mode) &&
-            GetConsoleMode(GetStdHandle(STD_ERROR_HANDLE), &mode)) {
-            WCHAR line[2];
-            lib_c_fprintf(lib_c_stderr, "Press Enter to close.\n");
-            lib_c_fflush(lib_c_stderr);
-            (void)ReadConsoleW(input, line, 2, &count, LIB_NULL);
-        }
+    if (result && lib_console_is_interactive_and_unshared()) {
+        lib_c_fprintf(lib_c_stderr, "Press Enter to close.\n");
+        lib_c_fflush(lib_c_stderr);
+        lib_console_wait_line();
     }
-#endif
     return result;
 }

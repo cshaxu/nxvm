@@ -22,7 +22,7 @@ endfunction()
 
 function(lib_reject_native_links owner links)
     string(TOLOWER "${links}" text)
-    if(text MATCHES "(^|[^a-z0-9_])(-l|lib)?(bcrypt|user32|gdi32|imm32|kernel32|winmm|ole32|oleaut32|advapi32|shell32|comdlg32|comctl32|ws2_32|ntdll|msimg32|opengl32|dwmapi|uxtheme|pthread|threads::threads|x11|asound|wayland-client)([^a-z0-9_]|$)")
+    if(text MATCHES "(^|[^a-z0-9_])(-l|lib)?(bcrypt|user32|gdi32|imm32|kernel32|winmm|ole32|oleaut32|advapi32|shell32|comdlg32|comctl32|ws2_32|ntdll|msimg32|opengl32|dwmapi|uxtheme|dl|pthread|threads::threads|x11|asound|wayland-client)([^a-z0-9_]|$)")
         lib_reject("Direct platform library in portable build: ${owner} -> ${CMAKE_MATCH_3}")
     endif()
 endfunction()

@@ -1,5 +1,8 @@
 #include "lib/console/backend_interface.h"
 
+lib_bool lib_console_is_attached(void) { return LIB_FALSE; }
+lib_bool lib_console_is_interactive_and_unshared(void) { return LIB_FALSE; }
+void lib_console_wait_line(void) {}
 void lib_console_request_focus(void) {}
 
 lib_status lib_console_backend_create(lib_console_backend **out_backend)

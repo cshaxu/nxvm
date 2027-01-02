@@ -53,6 +53,17 @@ void lib_window_restore(lib_window *context)
         lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
 }
 
+lib_bool lib_window_default_client_size(lib_i32 *out_width, lib_i32 *out_height)
+{
+    lib_win32_rect area, border = {0};
+    if (!lib_win32_system_parameters_info_w(LIB_WIN32_SPI_GETWORKAREA, 0, &area, 0) ||
+        !lib_win32_adjust_window_rect_ex(&border, LIB_WIN32_WS_OVERLAPPEDWINDOW, LIB_WIN32_FALSE, 0))
+        return LIB_FALSE;
+    *out_width = area.right - area.left - (border.right - border.left);
+    *out_height = area.bottom - area.top - (border.bottom - border.top);
+    return *out_width > 0 && *out_height > 0;
+}
+
 lib_bool lib_window_work_area(lib_window *context, lib_window_rect *out_work)
 {
     lib_win32_hwnd window = context->window;

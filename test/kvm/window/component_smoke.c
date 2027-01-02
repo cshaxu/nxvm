@@ -1,5 +1,6 @@
 #include "lib/types/test_interface.h"
-#include "kvm/window/window_interface.h"
+#include "lib/types/text_interface.h"
+#include "kvm/window/window.h"
 #include "probe_interface.h"
 
 static lib_bool kvm_window_test_input(void *context, const kvm_types_input_event *event)
@@ -26,6 +27,12 @@ int main(void)
     kvm_window_test_reject(&options, &callbacks, LIB_NULL);
     kvm_window_test_reject(&(kvm_window_options){ .content_policy = (kvm_types_window_content_policy)2 },
         &callbacks, "fixture");
+    char title[] = "caller title";
+    kvm_window *created;
+    lib_test_assert(kvm_window_create(&options, &callbacks, title, LIB_FALSE, &created) == LIB_STATUS_OK);
+    title[0] = 'X';
+    lib_test_assert(!lib_text_compare(created->initial_title, "caller title"));
+    lib_test_assert(kvm_window_destroy(created) == LIB_STATUS_OK);
     kvm_window_test_probe.start_status = LIB_STATUS_UNSUPPORTED;
     for (lib_u32 i = 0u; i < 2u; ++i) {
         kvm_window *window = (void *)&window;

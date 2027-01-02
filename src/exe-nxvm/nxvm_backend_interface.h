@@ -78,14 +78,8 @@ typedef const nxvm_backend_descriptor *(*nxvm_backend_query_fn)(void);
 
 const nxvm_backend_descriptor *nxvm_backend_query(void);
 
-#ifdef _WIN32
-#define NXVM_BACKEND_EXPORT __declspec(dllexport)
-#else
-#define NXVM_BACKEND_EXPORT __attribute__((visibility("default")))
-#endif
-
 #define NXVM_BACKEND_DEFINE(id, fn) \
-    NXVM_BACKEND_EXPORT const nxvm_backend_descriptor *nxvm_backend_query(void); \
+    LIB_EXPORT const nxvm_backend_descriptor *nxvm_backend_query(void); \
     const nxvm_backend_descriptor *nxvm_backend_query(void) \
     { \
         static const nxvm_backend_descriptor descriptor = { \

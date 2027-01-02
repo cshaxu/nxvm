@@ -7,36 +7,7 @@
 #include "lib/storage/file_interface.h"
 #include "cleanup.h"
 
-static lib_u32 lib_storage_test_allocations, lib_storage_test_live_allocations;
-static lib_u32 lib_storage_test_allocation_attempts, lib_storage_test_fail_allocation_at;
-static lib_size lib_storage_test_last_allocation;
-static lib_bool lib_storage_test_reject_allocation;
-static void *lib_storage_test_allocate_bytes(lib_size count)
-{
-    ++lib_storage_test_allocation_attempts;
-    lib_storage_test_last_allocation = count;
-    void *bytes = lib_storage_test_reject_allocation || lib_storage_test_allocation_attempts == lib_storage_test_fail_allocation_at ? LIB_NULL : lib_allocate(count);
-    if (bytes != LIB_NULL) { ++lib_storage_test_allocations; ++lib_storage_test_live_allocations; }
-    return bytes;
-}
-static inline void *lib_storage_test_allocate_zero(lib_size count, lib_size size)
-{
-    lib_test_assert(size == 0u || count <= (lib_size)-1 / size);
-    void *bytes = lib_storage_test_allocate_bytes(count * size);
-    if (bytes != LIB_NULL) lib_memory_set(bytes, 0, count * size);
-    return bytes;
-}
-static void lib_storage_test_release_bytes(void *bytes)
-{
-    if (bytes != LIB_NULL) { lib_test_assert(lib_storage_test_live_allocations != 0u); --lib_storage_test_live_allocations; }
-    lib_release(bytes);
-}
-#undef lib_allocate
-#undef lib_allocate_zero
-#undef lib_release
-#define lib_allocate lib_storage_test_allocate_bytes
-#define lib_allocate_zero lib_storage_test_allocate_zero
-#define lib_release lib_storage_test_release_bytes
+#include "../types/allocation_interface.h"
 
 static lib_bool lib_storage_test_reject_close;
 static lib_u32 lib_storage_test_close_calls;

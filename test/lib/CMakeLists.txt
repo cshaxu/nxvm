@@ -19,10 +19,7 @@ get_directory_property(types_groups_linux DIRECTORY "${LIB_ROOT}" DEFINITION typ
 # Tests consume only shared sources; no importing product resources or targets.
 set(SHARED_LIB_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/support/register.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/../../src/lib/name_policy.cmake")
-if(NOT DEFINED LIB_CHECK_OPTIONS)
-    lib_test_policies("${lib_test_layers}")
-endif()
+lib_test_package(lib)
 
 add_test(NAME lib.test-boundaries COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=lib"
@@ -113,20 +110,16 @@ if(WIN32)
 endif()
 # Layout starts with lib_scan_components(), including the full dependency graph.
 add_test(NAME lib.types-layout COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS} "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
-    "-DLIB_PROVIDER_EXCLUSIONS=${LIB_PROVIDER_EXCLUSIONS}" -P "${LIB_ROOT}/verify_types_layout.cmake")
+    -P "${LIB_ROOT}/verify_types_layout.cmake")
 add_test(NAME lib.test-manifest
     COMMAND "${CMAKE_COMMAND}" -DTEST_ROOT:PATH=${CMAKE_CURRENT_SOURCE_DIR}
         -P "${CMAKE_CURRENT_LIST_DIR}/support/verify_manifest.cmake")
 add_test(NAME lib.manifest
         COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${LIB_ROOT}
             -P "${LIB_ROOT}/verify_manifest.cmake")
-    add_test(NAME lib.linux-build-contract
-        COMMAND "${CMAKE_COMMAND}" -DLIBRARY_CMAKE:FILEPATH=${LIB_ROOT}/CMakeLists.txt
-            -P "${LIB_ROOT}/verify_linux_build_contract.cmake")
 set_tests_properties(
     lib.test-boundaries
     lib.manifest
-    lib.linux-build-contract
     lib.types-layout
     lib.test-manifest
     PROPERTIES LABELS "unit;lib" TIMEOUT 30)

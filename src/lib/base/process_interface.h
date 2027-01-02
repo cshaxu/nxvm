@@ -18,6 +18,9 @@ lib_status lib_base_process_executable_directory(char *out_directory, lib_size c
 lib_status lib_base_process_adjacent(char *path, lib_size capacity, const char *name);
 lib_bool lib_base_process_resolve(char *path, lib_size capacity, const char *anchor);
 
+/* A nonempty stem and the native shared module suffix. Callers own path policy. */
+lib_bool lib_base_process_module_name(const char *name);
+
 /* Load a trusted absolute UTF-8 path and keep it resident until exit.
  * A successful load with no matching export yields a null entry. */
 typedef void (*lib_base_process_entry)(void);

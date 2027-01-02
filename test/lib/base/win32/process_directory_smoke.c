@@ -31,6 +31,9 @@ static lib_win32_dword lib_base_win32_test_process_module_path(lib_win32_hinstan
 
 int main(void)
 {
+    lib_test_assert(lib_base_process_module_name("x.DLL"));
+    lib_test_assert(!lib_base_process_module_name("x.so"));
+    lib_test_assert(!lib_base_process_module_name(".dll"));
     char small[11] = {0};
     small[10] = '!';
     static const struct { const char *path; const char *directory; } cases[] = {

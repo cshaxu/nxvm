@@ -1,3 +1,5 @@
+set(exe-nxvm_platform_providers NONE)
+set(exe-nxvm_test_layers lib kvm emulator exe-nxvm)
 set(exe-nxvm_target_pattern "exe-nxvm(-(config|storage|product|build-stamp|imports|services))?|candidate-host")
 set(exe-nxvm_provider_main.c exe-nxvm)
 set(exe-nxvm_provider_services.def exe-nxvm)

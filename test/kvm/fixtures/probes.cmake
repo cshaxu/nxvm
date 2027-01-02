@@ -1,0 +1,6 @@
+include_guard(GLOBAL)
+foreach(leaf IN ITEMS console window)
+    add_library(kvm-test-${leaf}-probe OBJECT "${CMAKE_CURRENT_LIST_DIR}/../${leaf}/probe.c")
+    target_link_libraries(kvm-test-${leaf}-probe PRIVATE lib-types)
+    lib_test_assertions(kvm-test-${leaf}-probe)
+endforeach()

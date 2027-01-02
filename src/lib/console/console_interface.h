@@ -16,6 +16,12 @@ typedef enum lib_console_mode {
     LIB_CONSOLE_COOKED_LINES
 } lib_console_mode;
 
+/* Standard streams before any Console or Broker exists. The second query also
+ * requires a single process, line input, console stderr and no hidden startup. */
+lib_bool lib_console_is_attached(void);
+lib_bool lib_console_is_interactive_and_unshared(void);
+void lib_console_wait_line(void);
+
 /* Best effort on the active host desktop. Binding an input reader never requests focus. */
 void lib_console_request_focus(void);
 

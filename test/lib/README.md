@@ -59,14 +59,19 @@ every terminal host or interactive product scenario.
 ## Complete shared suite
 
 The importing repository supplies the comma-separated package names in
-dependency order. Copy both `src/` and `test/` for every selected package.
+dependency order. Use the existing source and test directories in place.
 For example, with a dependency list in the shell variable `packages`:
 
 ```text
 cmake -G Ninja -S test/lib/support -B build/shared -DCMAKE_BUILD_TYPE=Release -DLIB_TEST_PACKAGES="${packages}"
-cmake --build build/shared --parallel 8
-ctest --test-dir build/shared --parallel 8 --no-tests=error --output-on-failure
+cmake --build build/shared --parallel 4
+ctest --test-dir build/shared --parallel 4 --no-tests=error --output-on-failure
 ```
 
-The support directory owns registration and verification scripts. Its
-standalone project defaults to Lib alone. Missing selected packages fail configuration.
+The standalone entry defaults to Lib alone. An importer calls
+`lib_test_policies` with its selection before adding the test directories.
+Each package calls `lib_test_package` to load its own declarations and schedule
+its final graph check, then `lib_test_verify_registration` after registering
+its tests. The importer checks that every selected package registered.
+Provider restrictions come from the selected symbol policies. Consumers
+own the grants for their own checks.

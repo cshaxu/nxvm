@@ -7,15 +7,7 @@
 #undef NDEBUG
 #include "lib/types/test_interface.h"
 
-#ifdef _WIN32
-#define EXE_NXVM_TEST_SUFFIX ".dll"
-#define EXE_NXVM_TEST_BACKEND "custom.DLL"
-#define EXE_NXVM_TEST_FOREIGN "custom.so"
-#else
-#define EXE_NXVM_TEST_SUFFIX ".so"
-#define EXE_NXVM_TEST_BACKEND "custom.so"
-#define EXE_NXVM_TEST_FOREIGN "custom.dll"
-#endif
+#define EXE_NXVM_TEST_BACKEND "custom" EXE_NXVM_TEST_SUFFIX
 
 static char exe_nxvm_test_diagnostic[128];
 
@@ -90,7 +82,7 @@ static void exe_nxvm_test_valid(void)
 static void exe_nxvm_test_invalid(void)
 {
     static const char *const invalid[] = {
-        "[common]\nbackend=" EXE_NXVM_TEST_FOREIGN,
+        "[common]\nbackend=custom.invalid",
         "", "backend=x" EXE_NXVM_TEST_SUFFIX, "[common]\n", "[common]\nbackend=x", "[common]\nbackend=" EXE_NXVM_TEST_SUFFIX,
         "[common]\nbackend=../x" EXE_NXVM_TEST_SUFFIX, "[common]\nbackend=dir\\x" EXE_NXVM_TEST_SUFFIX, "[common]\nbackend=C:x" EXE_NXVM_TEST_SUFFIX,
         "[common]\nbackend=x" EXE_NXVM_TEST_SUFFIX "\n[common]", "[common]\nbackend=x" EXE_NXVM_TEST_SUFFIX "\nbackend=x" EXE_NXVM_TEST_SUFFIX,

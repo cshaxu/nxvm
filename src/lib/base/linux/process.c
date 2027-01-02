@@ -1,6 +1,13 @@
 #include "lib/base/process_interface.h"
 #include "lib/types/os_process_interface.h"
 #include "lib/base/text_interface.h"
+#include "lib/types/text_interface.h"
+
+lib_bool lib_base_process_module_name(const char *name)
+{
+    const lib_size length = lib_text_length(name);
+    return length > 3u && !lib_text_compare(name + length - 3u, ".so");
+}
 
 lib_status lib_base_process_executable_directory(char *out_directory, lib_size capacity)
 {
