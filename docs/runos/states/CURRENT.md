@@ -156,6 +156,29 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T48 S8 Integrated qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S7](../history/M2-T48-performance.md#s7-disposition) 24d5324649. |
+| Admission And Approval | T48 owner approval including fixes and normal delivery. |
+| Original Owner Request | Close known performance gaps without losing existing advantages. |
+| Objective | Deliver the integrated candidate once, prove affected execution and report each comparison separately. |
+| Non-goals | No old builds, unrelated republishing, forced DPI, dual VP, physical disk access or installed guest edits. |
+| Reference Baseline | [Comparison](../history/M2-T47-comparison.md), [admission ledger](../history/M2-T48-performance.md#s1-admission-ledger) and S2 through S7 records. |
+| Candidate Proposal | [Acceptance](../proposals/m2-performance-gaps.md#verification-and-handoff). |
+| Files And ABI Surface | Affected release images, RunOS evidence, temporary probes. Repair only demonstrated failures in their owning paths. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [performance](../design/PERFORMANCE.md), [media](../etc/operations/policy/source-policy.md#local-test-disks). |
+| Verification | Full affected delivery on private desktops, fresh identities, reviewed Git handoff. S3 VGA payload and T47 checks, independent guest add-on evidence, no control build. |
+| Expected Markers | Preserve checksums and coverage. Per guest compare useful work, disk, optical, 100 echoes and 4 MiB receive. Keep S2 idle, S4 motion, S5 input and redraw, S6 lifecycle and S7 control budgets. Count failures separately. |
+| Asset Needs | Hashed Overlay parents on Z, one VP, NAT, ambient DPI. Owned temporary media when needed. |
+| Reporting Requirements | Eight checks, deployed hashes, actual remote, elapsed and count ledger. No speed claim for unsupported cells. |
+| Stop Conditions | Stop affected action on media ambiguity, conflicting writer, unexplained regression or integrity failure. Preserve failed receipts and resume only affected work. |
+| Exit Criteria | All mandatory proofs, no unexplained regression, explicit disposition of residuals. |
+| Similar-Issue Sweep | Every affected layer, old guests, repeat strings, idle, resources, lifecycle, shared consumers and stale receipts. |
+
+## Completed M2 packets
+
 ### M2 T48 S7 Clock accuracy and recovery
 
 | Field | Required record |
@@ -177,7 +200,7 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Correct proven regressions and transfer remaining evidence requirements explicitly to S8. |
 | Similar-Issue Sweep | PIT, PM, RTC, APIC, PIC, HLT, write slice, idle cancellation and control reset. |
 
-## Completed M2 packets
+Closed with [S7 disposition](../history/M2-T48-performance.md#s7-disposition) after 24d5324649. Retain calibration and idle limits.
 
 ### M2 T48 S6 Startup reset and shutdown
 
