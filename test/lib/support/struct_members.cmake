@@ -16,9 +16,8 @@ function(lib_test_contract check owner body)
     endif()
 endfunction()
 
-# Share the checker scope so malformed structures stop the same check.
-macro(lib_test_struct_members name source)
-    lib_c_tokens(tokens "${${source}}")
+# Read the caller's tokens so multiple structs can share one tokenization.
+macro(lib_test_struct_members name)
     string(REGEX MATCH "${id_start}struct[ \t\r\n]+${name}[ \t\r\n]*[{]" opening "${tokens}")
     if(NOT opening)
         set(reason "Missing frontend struct: ${name}" PARENT_SCOPE)

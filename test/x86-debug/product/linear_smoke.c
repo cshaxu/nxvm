@@ -262,8 +262,8 @@ int main(void)
     x86_debug_product_test_memory_base = 0u;
     const char *partial[] = { "e 0:0 11 zz", "f 0:0 1 11 zz",
         "xe 0 11 zz", "xf 0 2 11 zz", "f 0 0 11 zz", "xf 0 1 11 zz" };
+    lib_memory_set(x86_debug_product_test_memory, 0, sizeof(x86_debug_product_test_memory));
     for (lib_size i = 0; i < sizeof(partial) / sizeof(partial[0]); ++i) {
-        lib_memory_set(x86_debug_product_test_memory, 0, sizeof(x86_debug_product_test_memory));
         lib_test_assert(lib_text_find_substring(x86_debug_product_test_submit(partial[i]), "^ Error") != LIB_NULL);
         lib_test_assert(x86_debug_product_test_writes == 0 && x86_debug_product_test_memory[0] == 0 && x86_debug_product_test_memory[1] == 0);
     }

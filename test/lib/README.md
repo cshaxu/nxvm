@@ -1,5 +1,7 @@
 # Shared Lib tests
 
+Test builds require CMake 3.28 or later to verify final test properties across directories.
+
 The PCM probe supplies a deterministic worker endpoint for client tests.
 The Console Broker display probe belongs to its white-box owner and exposes
 only its test interface to the outer desktop integration driver.
@@ -16,8 +18,7 @@ ctest --test-dir build/lib-tests --output-on-failure
 The suite owns test registration, fixtures, failure injection and its manifest.
 Production verifiers remain in src/lib. Platform probes are selected explicitly
 by CMake; Linux fakes test algorithms, not native Linux runtime availability.
-Assertions remain enabled in Release. Scratch files stay in the build directory.
-The shared file cleanup helper belongs to this suite's storage probes.
+Assertions remain enabled in Release. Shared unit test data stays in memory. Only the importing project uses the native file probe for its own tests.
 
 The suite checks the actual source graph, test ownership and registered targets.
 Test targets use the complete relative test path; equal Win32/Linux leaf names
@@ -34,7 +35,7 @@ for an unsupported backend, or making both platforms' source bodies identical.
 | --- | --- | --- |
 | Types | Scalar/layout/atomic contracts and platform-header compilation gate | Header-only vocabulary, no backend runtime to duplicate. |
 | Base | Clock arithmetic, text, UTF-16 decoding, sync arguments and cancellation priority. The process-directory test checks capacity and failures on both path leaves. | Both clock_failure and sync probes inject native failures; both keyboard_decode probes cover mapped identity, make/break and repetition. Windows also maps physical sides/keypad and host layout; Linux terminal identities have no physical scan or scalar-to-key mapping. |
-| Storage | Binary writer, positions, UTF-8 paths, lock/mode and close contracts | Both file probes test open mode, seek/tell including sparse offsets, invalid encoding and failed-acquisition cleanup. Linux additionally checks flock via file_lock; Windows sharing is selected in file and exercised by common storage tests. |
+| Storage | Binary writer, positions, UTF-8 paths, lock/mode and close contracts | Both file probes test open mode, seek/tell including sparse offsets, invalid encoding and failed-acquisition cleanup. Linux checks flock requests and Windows checks sharing flags at the OS boundary. |
 | PCM | Shared FIFO, progress, cancellation and lifetime with a fake backend | Both stream probes execute their actual backend: Windows exercises native queue/initialization/failure; Linux proves public create rejects with UNSUPPORTED/null and checks stub output counts. |
 | MIDI | Short/SysEx validation, capacity, cancellation with a fake backend | Both output probes execute their actual backend: Windows has native ownership/failure cases; Linux rejects acquisition and cannot send messages. |
 | Console | Logical events, output and blocking gates | Windows covers native screen I/O, reader cancellation and focus. Linux probes verify unsupported operations and cancellation output. |

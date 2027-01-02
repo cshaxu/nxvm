@@ -9,19 +9,23 @@ static void lib_storage_test_medium_lock_modes(const char *path)
         lib_storage_medium *first = LIB_NULL;
         lib_test_assert(lib_storage_medium_open(path,
             (lib_storage_medium_mode)first_mode, &first) == LIB_STATUS_OK);
+        lib_test_assert(lib_storage_test_writable == (first_mode == LIB_STORAGE_MEDIUM_DIRECT));
         for (lib_i32 next_mode = LIB_STORAGE_MEDIUM_DIRECT;
                 next_mode <= LIB_STORAGE_MEDIUM_OVERLAY; ++next_mode) {
             lib_storage_medium *next = LIB_NULL;
             lib_bool shared = first_mode != LIB_STORAGE_MEDIUM_DIRECT &&
                 next_mode != LIB_STORAGE_MEDIUM_DIRECT;
+            lib_storage_test_reject_open = !shared;
             lib_test_assert(lib_storage_medium_open(path,
                 (lib_storage_medium_mode)next_mode, &next) ==
                 (shared ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR));
+            lib_storage_test_reject_open = LIB_FALSE;
+            lib_test_assert(lib_storage_test_writable == (next_mode == LIB_STORAGE_MEDIUM_DIRECT));
             lib_test_assert((next != LIB_NULL) == shared);
             lib_test_assert(lib_storage_medium_destroy(&next) == LIB_STATUS_OK);
         }
         lib_test_assert(lib_storage_medium_destroy(&first) == LIB_STATUS_OK);
-        /* Closing the owning handle releases the restriction, regardless of mode. */
+        /* A failed open must not poison the next direct lease. */
         lib_test_assert(lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_DIRECT,
             &first) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_medium_destroy(&first) == LIB_STATUS_OK);
@@ -80,20 +84,15 @@ static void lib_storage_test_medium_replace(const char *path)
 
 static void lib_storage_test_medium_fill(void)
 {
-    lib_storage_medium medium = { .file = { lib_c_tmpfile() },
-        .byte_count = 1024u * 1024u + 7u, .mode = LIB_STORAGE_MEDIUM_DIRECT };
-    lib_u8 actual[8192];
-    lib_test_assert(medium.file.stream != LIB_NULL);
+    static lib_u8 bytes[1024u * 1024u + 7u];
+    lib_storage_test_memory_init(bytes, sizeof(bytes), sizeof(bytes));
+    lib_storage_medium medium = { .file = { lib_storage_test_memory_open("rb+") },
+        .byte_count = sizeof(bytes), .mode = LIB_STORAGE_MEDIUM_DIRECT };
+    lib_u8 actual[5];
     lib_storage_test_seek_calls = lib_storage_test_write_calls = lib_storage_test_flush_calls = 0;
     lib_test_assert(lib_storage_medium_fill_at(&medium, 0, medium.byte_count, 0x5a) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_test_seek_calls == 1u && lib_storage_test_write_calls == 2049u && lib_storage_test_flush_calls == 1u);
-    lib_c_rewind(medium.file.stream);
-    for (lib_size left = medium.byte_count; left != 0u;) {
-        lib_size count = left > sizeof(actual) ? sizeof(actual) : left;
-        lib_test_assert(lib_c_fread(actual, 1u, count, medium.file.stream) == count);
-        for (lib_size i = 0; i < count; ++i) lib_test_assert(actual[i] == 0x5a);
-        left -= count;
-    }
+    for (lib_size i = 0; i < sizeof(bytes); ++i) lib_test_assert(bytes[i] == 0x5a);
     lib_storage_test_write_calls = lib_storage_test_flush_calls = 0;
     lib_test_assert(lib_storage_medium_fill_at(&medium, 3u, 1024u * 1024u, 0x6b) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_test_write_calls == 2048u && lib_storage_test_flush_calls == 1u);
@@ -220,10 +219,9 @@ static void lib_storage_test_medium_modes(const char *path)
     lib_u8 actual[sizeof(payload)];
     void *owned = LIB_NULL;
     lib_size length;
-    lib_c_file *file = lib_c_fopen(path, "wb");
-    lib_test_assert(file != LIB_NULL);
-    lib_test_assert(lib_c_fwrite(payload, 1u, sizeof(payload), file) == sizeof(payload));
-    lib_test_assert(lib_c_fclose(file) == 0);
+    static lib_u8 bytes[sizeof(payload)];
+    lib_memory_copy(bytes, payload, sizeof(payload));
+    lib_storage_test_memory_init(bytes, sizeof(bytes), sizeof(bytes));
     lib_types_test_memory.fail = LIB_TRUE;
     lib_storage_medium *medium = LIB_NULL;
     lib_test_assert(lib_storage_medium_open(path, LIB_STORAGE_MEDIUM_DIRECT, &medium) == LIB_STATUS_NO_MEMORY);
@@ -302,9 +300,9 @@ int main(void)
     lib_storage_test_medium_lifetime(path);
     lib_storage_test_medium_lock_modes(path);
     lib_storage_test_medium_replace(path);
-    lib_storage_test_medium_fill();
     lib_storage_test_overlay_index(path);
-    lib_test_assert(lib_storage_test_cleanup_file(path));
+    lib_storage_test_medium_fill();
+    lib_storage_test_reject_open = LIB_TRUE;
     for (lib_i32 mode = LIB_STORAGE_MEDIUM_DIRECT; mode <= LIB_STORAGE_MEDIUM_OVERLAY; ++mode) {
         lib_test_assert(lib_storage_medium_open(path, (lib_storage_medium_mode)mode, &medium) == LIB_STATUS_IO_ERROR);
         lib_test_assert(medium == LIB_NULL && lib_types_test_live() == 0u);

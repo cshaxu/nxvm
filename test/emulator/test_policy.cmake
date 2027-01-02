@@ -1,4 +1,6 @@
-list(APPEND test_fixture_scripts ../kvm/fixtures/probes.cmake)
+set(emulator_test_disk_write NONE)
+
+list(APPEND test_fixture_scripts ../lib/storage/close_probe.cmake ../kvm/fixtures/probes.cmake)
 macro(emulator_test_fixtures)
     lib_test_fixture(../lib/storage/close_probe_interface.h lib/storage "snapshot/snapshot_smoke[.]c$")
     lib_test_fixture(session/composition_probe_interface.h emulator/session "(product/composition_smoke|session/composition_probe)[.]c$")

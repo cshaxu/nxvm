@@ -1,0 +1,5 @@
+include_guard(GLOBAL)
+include("${CMAKE_CURRENT_LIST_DIR}/memory.cmake")
+add_library(lib-test-storage-close-probe OBJECT "${CMAKE_CURRENT_LIST_DIR}/close_probe.c")
+target_link_libraries(lib-test-storage-close-probe PRIVATE lib-storage)
+lib_test_assertions(lib-test-storage-close-probe)

@@ -1,3 +1,5 @@
+set(ibmpc-product_test_disk_write NONE)
+
 macro(ibmpc_product_test_fixtures)
     list(APPEND test_fixture_scripts ../emulator/machine/input_probe.cmake)
     lib_test_fixture(../x86-debug/product/allocation_probe_interface.h x86-debug/product "entry_smoke[.]c$")

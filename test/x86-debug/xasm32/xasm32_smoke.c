@@ -55,12 +55,13 @@ int main(void)
     for (lib_i32 mode = 0; mode <= 1; ++mode) {
         for (lib_size prefix = 0; prefix <= 1; ++prefix) {
             lib_bool wide = mode != (lib_i32)prefix;
+            lib_size call_length = wide ? 7u : 5u;
             lib_memory_set(code, 0x90, sizeof(code));
             if (prefix) code[0] = 0x66;
-            lib_memory_copy(code + prefix, far_call, wide ? 7u : 5u);
+            lib_memory_copy(code + prefix, far_call, call_length);
             if (x86_debug_xasm32_disassemble(code, sizeof(code), mode, statement,
                     sizeof(statement), &statement_length, &length) != LIB_STATUS_OK ||
-                length != prefix + (wide ? 7u : 5u) || code[length] != 0x90 ||
+                length != prefix + call_length || code[length] != 0x90 ||
                 lib_text_compare(statement, wide ? "CALL    9ABC:12345678" : "CALL    1234:5678"))
                 return 21;
         }

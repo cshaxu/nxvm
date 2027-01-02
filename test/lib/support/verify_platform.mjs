@@ -6,9 +6,19 @@ export function nativeOperation(code) {
     return code.match(nativeUse) || code.match(nativeDisplay);
 }
 
-export function checkPortable(file, text, code) {
-    const operation = nativeOperation(code);
+export function checkPackageHeader(file, header, outward) {
+    const parts = header.replaceAll('\\', '/').toLowerCase().split('/');
+    for (const target of outward)
+        if (parts.includes(target))
+            throw Error('Outward component path reference: ' + file + ' -> ' + header);
+}
+
+export function checkPortable(file, text, code, outward = []) {
+    const portable = !/\/(win32|linux)\//.test(file);
+    const operation = portable && nativeOperation(code);
     if (operation) throw Error(file + ': native operation ' + operation[0]);
-    for (const [, header] of text.matchAll(/^[ \t]*#[ \t]*include\s*[<"]([^>"\n]+)[>"]/gm))
-        if (nativeHeader.test(header)) throw Error(file + ': native header ' + header);
+    for (const [, header] of text.matchAll(/^[ \t]*#[ \t]*include\s*[<"]([^>"\n]+)[>"]/gm)) {
+        checkPackageHeader(file, header, outward);
+        if (portable && nativeHeader.test(header)) throw Error(file + ': native header ' + header);
+    }
 }

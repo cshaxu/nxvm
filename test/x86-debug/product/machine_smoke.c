@@ -4,7 +4,7 @@
 #include "lib/types/file_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "driver.h"
-#include "../../lib/storage/file_probe_interface.h"
+#include "../../lib/storage/close_probe_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "x86-debug/product/debug_interface.h"
 
@@ -195,6 +195,8 @@ static void x86_debug_product_test_original_cli(x86_debug *debug, x86_debug_prod
     x86_debug_product_test_transcript(debug, "h 1 2", "0003  FFFF\n", "-");
     x86_debug_product_test_transcript(debug, "", "", "-");
     x86_debug_product_test_transcript(debug, " \t ", "", "-");
+    lib_u8 bytes[3];
+    lib_storage_test_attach("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin", bytes, sizeof(bytes));
     /* Names survive the real command parser and Storage read/write boundary. */
     x86_debug_product_test_transcript(debug, "n \"debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin\"", "", "-");
     const char *bad_names[] = { "n \"\"", "n \"unterminated", "n \"file\"tail" };
@@ -205,10 +207,7 @@ static void x86_debug_product_test_original_cli(x86_debug *debug, x86_debug_prod
     fake->registers[X86_DEBUG_ECX] = 3u;
     lib_memory_copy(fake->memory + 0x500u, "ABC", 3u);
     x86_debug_product_test_transcript(debug, "w 0:500", "Writing 00000003 bytes\n", "-");
-    lib_c_file *file = lib_storage_test_open_binary("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin");
-    lib_u8 bytes[3];
-    lib_test_assert(file != LIB_NULL && lib_c_fread(bytes, 1u, 3u, file) == 3u);
-    lib_test_assert(lib_memory_compare(bytes, "ABC", 3u) == 0 && lib_c_fclose(file) == 0);
+    lib_test_assert(lib_memory_compare(bytes, "ABC", sizeof(bytes)) == 0);
     x86_debug_product_test_transcript(debug, "w ffff:ffff", "File exceeds real address range.\n", "-");
     x86_debug_product_test_transcript(debug, "l ffff:ffff", "File exceeds real address range.\n", "-");
     x86_debug_product_test_transcript(debug, "l 0:510", "", "-");
@@ -219,7 +218,7 @@ static void x86_debug_product_test_original_cli(x86_debug *debug, x86_debug_prod
     x86_debug_product_test_transcript(debug, "w 0:fffe", "Writing 00000003 bytes\n", "-");
     x86_debug_product_test_transcript(debug, "l 0:510", "", "-");
     lib_test_assert(lib_memory_compare(fake->memory + 0x510u, "ABZ", 3u) == 0);
-    lib_test_assert(lib_storage_test_remove_file("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin"));
+    lib_storage_test_reader_status = LIB_STATUS_IO_ERROR;
     fake->registers[X86_DEBUG_EBX] = 1u;
     x86_debug_product_test_transcript(debug, "l", "File not found\n", "-");
     lib_test_assert(fake->registers[X86_DEBUG_EBX] == 1u && fake->registers[X86_DEBUG_ECX] == 3u);

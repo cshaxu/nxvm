@@ -1,6 +1,4 @@
-#include "lib/types/file_interface.h"
 #include "lib/types/test_interface.h"
-#include "lib/storage/file_interface.h"
 #include "emulator/machine/machine_interface.h"
 
 #include "../machine/input_probe_interface.h"
@@ -41,6 +39,8 @@ static lib_bool emulator_snapshot_test_ready(void *context, lib_status *status)
 int main(void)
 {
     const char *path = "state.bin";
+    lib_u8 bytes[1];
+    lib_storage_test_attach(path, bytes, sizeof(bytes));
     const emulator_machine_driver driver = { .begin_state_read = emulator_snapshot_test_read,
         .take_state_read_result = emulator_snapshot_test_ready, .write_state = emulator_snapshot_test_write };
     emulator_machine *machine = emulator_machine_test_stopped(driver);
@@ -65,8 +65,9 @@ int main(void)
     machine = emulator_machine_test_stopped(driver);
     lib_test_assert(emulator_snapshot_load(machine, path) == LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(lib_storage_test_closes == 6u);
-    lib_test_assert(lib_c_remove(path) == 0);
-    lib_test_assert(emulator_snapshot_load(machine, path) != LIB_STATUS_OK);
+    lib_storage_test_reader_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(emulator_snapshot_load(machine, path) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_storage_test_closes == 6u);
     lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
     return 0;
 }

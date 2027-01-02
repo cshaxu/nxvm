@@ -48,3 +48,35 @@ macro(lib_test_package owner)
     set(lib_test_declared "${owner}")
     cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL lib_test_verify_package "${owner}")
 endmacro()
+
+# Dependency grants come from this package. The importer supplies only names.
+function(lib_test_outward owner result)
+    set(edges ${ARGN} ${lib_test_external_owners})
+    list(REMOVE_ITEM edges ${${owner}_test_layers})
+    set(${result} "${edges}" PARENT_SCOPE)
+endfunction()
+
+function(lib_test_check_references path owner body outward reject)
+    string(TOLOWER "${body}" text)
+    if(path MATCHES "(^|/)CMakeLists[.]txt$|[.]cmake$")
+        string(REGEX REPLACE "#[^\n]*" "" text "${text}")
+    endif()
+    string(REPLACE "\\" "/" text "${text}")
+    foreach(component IN LISTS outward)
+        # Every path or target spelling contains the component's target prefix.
+        string(FIND "${text}" "${component}" hit)
+        if(hit EQUAL -1)
+            continue()
+        endif()
+        if(text MATCHES "${component}/|(src|test)/${component}")
+            cmake_language(CALL ${reject}
+                "Outward component path reference: ${path}: ${owner} -> ${component}")
+        endif()
+        if(path MATCHES "(^|/)CMakeLists[.]txt$|[.]cmake$"
+                AND (text MATCHES "${component}-" OR
+                     text MATCHES "target_link_libraries[ \t\r\n]*[(][^)]*[^a-z0-9_-]${component}[^a-z0-9_-]"))
+            cmake_language(CALL ${reject}
+                "Outward component CMake target: ${path}: ${owner} -> ${component}")
+        endif()
+    endforeach()
+endfunction()

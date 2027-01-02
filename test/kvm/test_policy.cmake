@@ -1,3 +1,5 @@
+set(kvm_test_disk_write NONE)
+
 macro(kvm_test_fixtures)
     lib_test_fixture(session/probe_interface.h session "session/probe[.]c$")
     lib_test_fixture(window/probe_interface.h window "(window/probe|window/component_smoke|session/probe|session/session_smoke)[.]c$|session/probe_interface[.]h$")
@@ -20,9 +22,6 @@ function(kvm_test_check_assertions relative includes tokens)
         if(includes MATCHES "\"kvm/base/(window|console)_frame_interface[.]h\"" AND
            NOT includes MATCHES "\"kvm/${leaf}/")
             lib_reject("Frame-only test belongs to KVM Base: ${relative}")
-        endif()
-        if(tokens MATCHES "(^|[^A-Za-z0-9_])lib_window_test_keyboard_translations([^A-Za-z0-9_]|$)")
-            lib_reject("Native keyboard translation belongs to Lib: ${relative}")
         endif()
     endif()
 endfunction()

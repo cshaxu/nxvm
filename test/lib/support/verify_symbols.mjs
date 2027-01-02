@@ -127,6 +127,7 @@ export function checkNames(files, { legacy, allow, observes, product = false } =
 
 export function packageSources(owner, trees = ['src', 'test']) {
     const root = fileURLToPath(new URL('../../../', import.meta.url));
+    const outward = process.argv.slice(2);
     const files = new Map();
     for (const tree of trees) {
         const dir = join(root, tree, owner);
@@ -135,7 +136,7 @@ export function packageSources(owner, trees = ['src', 'test']) {
             const file = tree + '/' + owner + '/' + name.replaceAll('\\', '/');
             const text = logicalSource(readFileSync(join(dir, name), 'latin1'));
             const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
-            if (!/\/(win32|linux)\//.test(file)) checkPortable(file, text, code);
+            checkPortable(file, text, code, outward);
             files.set(file, { text, code });
         }
     }

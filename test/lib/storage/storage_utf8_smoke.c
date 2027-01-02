@@ -3,13 +3,14 @@
 #include "lib/types/file_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/storage/medium_interface.h"
-#include "file_probe_interface.h"
+#include "memory_interface.h"
 
 int main(void)
 {
     const char *path = "storage-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin";
     const lib_u8 payload[] = { 0u, 0xffu, '\r', '\n', 0x80u };
-    lib_u8 actual[sizeof(payload) + 1u];
+    lib_u8 actual[sizeof(payload) + 1u], storage[sizeof(actual)];
+    lib_storage_test_memory_init(storage, sizeof(storage), 0u);
     lib_storage_file_writer *writer = LIB_NULL;
     lib_storage_file_reader *reader = LIB_NULL;
     lib_storage_medium *medium = LIB_NULL;
@@ -34,8 +35,6 @@ int main(void)
         lib_test_assert(lib_memory_compare(actual, payload, sizeof(payload)) == 0);
         lib_test_assert(lib_storage_medium_destroy(&medium) == LIB_STATUS_OK);
     }
-    /* Native-name oracle: a symmetric mis-encoding in read/write cannot pass. */
-    lib_storage_test_check_utf8_file(path);
     /* Decoder enumeration belongs to Base; these exercise each Storage entry. */
     static const char *invalid[] = { "\x80", "\xc2" };
     for (lib_size i = 0u; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {

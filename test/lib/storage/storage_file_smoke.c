@@ -1,9 +1,4 @@
 #include "fault.h"
-static lib_bool lib_storage_test_stream_error;
-static lib_i32 lib_storage_test_error(lib_c_file *stream)
-{ return lib_storage_test_stream_error || lib_c_ferror(stream); }
-#undef lib_c_ferror
-#define lib_c_ferror lib_storage_test_error
 #include "lib/storage/file.c"
 
 static const lib_u8 lib_storage_test_payload[] = { 'A', 0u, 'B', '\n' };
@@ -94,13 +89,12 @@ static void lib_storage_test_writer_progress(const char *path)
     lib_test_assert(lib_storage_file_writer_flush(writer) == LIB_STATUS_IO_ERROR);
     lib_storage_test_reject_flush = LIB_FALSE;
     lib_test_assert(lib_storage_file_writer_flush(writer) == LIB_STATUS_OK);
-    /* Storage's readonly lease deliberately excludes a live writer on Windows.
-     * A sharing CRT reader observes flush visibility without changing that lease. */
-    lib_c_file *reader = lib_c_fopen(path, "rb");
+    lib_test_assert(lib_storage_test_flush_calls == 2u);
+    lib_c_file *reader = lib_storage_test_memory_open("rb");
     lib_u8 bytes[4];
-    lib_test_assert(reader != LIB_NULL && lib_c_fread(bytes, 1u, 4u, reader) == 4u);
+    lib_test_assert(lib_storage_test_memory_read(bytes, 1u, 4u, reader) == 4u);
     lib_test_assert(lib_memory_compare(bytes, "abcd", 4u) == 0);
-    lib_test_assert(lib_c_fclose(reader) == 0);
+    lib_storage_test_memory_close(reader);
     lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
     lib_test_assert(lib_types_test_live() == 0u);
 }
@@ -108,7 +102,9 @@ static void lib_storage_test_writer_progress(const char *path)
 int main(void)
 {
     const char *path = "shared-storage-writer-binary-smoke.bin";
-    lib_storage_file positioned = { lib_c_fopen(path, "wb") };
+    lib_u8 storage[sizeof(lib_storage_test_payload) * 2u];
+    lib_storage_test_memory_init(storage, sizeof(storage), 0);
+    lib_storage_file positioned = { lib_storage_test_memory_open("wb") };
     lib_test_assert(positioned.stream != LIB_NULL);
     /* Leave a longer prefix so the EOF check below also verifies truncation. */
     lib_test_assert(lib_storage_file_write_exact(&positioned, "stale", 5u, LIB_NULL) == LIB_STATUS_OK);
@@ -117,19 +113,17 @@ int main(void)
     lib_test_assert(positioned.stream == LIB_NULL && lib_storage_test_close_calls == initial_closes + 1u);
     lib_u8 actual[sizeof(lib_storage_test_payload)] = { 0u };
     lib_storage_file_writer *writer = LIB_NULL;
-    lib_c_file *file;
 
     lib_test_assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, lib_storage_test_payload, sizeof(lib_storage_test_payload)) ==
         LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
-    file = lib_c_fopen(path, "rb");
-    lib_test_assert(file != LIB_NULL);
-    lib_test_assert(lib_c_fread(actual, 1u, sizeof(actual), file) == sizeof(actual));
-    lib_test_assert(fgetc(file) == LIB_C_EOF);
-    lib_test_assert(lib_c_fclose(file) == 0);
-    lib_test_assert(lib_memory_compare(actual, lib_storage_test_payload, sizeof(lib_storage_test_payload)) == 0);
+    lib_c_file *file = lib_storage_test_memory_open("rb");
+    lib_test_assert(lib_storage_test_memory_read(actual, 1u, sizeof(actual), file) == sizeof(actual));
+    lib_test_assert(lib_memory_compare(actual, lib_storage_test_payload, sizeof(actual)) == 0);
+    lib_test_assert(lib_storage_test_memory_read(actual, 1u, 1u, file) == 0u);
+    lib_storage_test_memory_close(file);
     lib_test_assert(lib_types_test_memory.allocations == 1u && lib_types_test_live() == 0u);
     {
         lib_storage_file_reader *reader = LIB_NULL;
@@ -190,6 +184,5 @@ int main(void)
     lib_release(text);
     lib_storage_test_stream_modes(path);
     lib_storage_test_writer_progress(path);
-    lib_test_assert(lib_storage_test_cleanup_file(path));
     return 0;
 }
