@@ -2240,3 +2240,42 @@ work. Vista's longest Flip interval was 199.563 ms, with a
 maximum pre-submit gap of 193.189 ms. Host sample intervals
 peaked at 18.298 / 14.537 ms. These are diagnostic results,
 not a release or evidence of sustained 60 Hz. S8 remains open.
+
+### S8 P19 Movement delivery and time before the ACK
+
+Offline at cbf99b8c3d. Reuse P17 paired TSC samples and interpolate
+as above. For each ACK in the host minute require both no movement
+entry since the preceding ACK and **no** B or P in the following
+interval up to the next ACK. Even a continuation of an earlier
+submission disqualifies the interval here, unlike P17. Use adjacent
+events outside the window at its boundaries. Count actual overlaps
+of Machine run calls and Flush calls with the last 3 ms before the
+ACK. Run calls include waiting and virtualization.
+
+| P17 subset | Win7 | Vista |
+| --- | ---: | ---: |
+| Qualifying / total ACKs | 98 / 3591 | 145 / 3599 |
+| No Flush overlap | 90 | 145 |
+| Median time inside Machine run in last 3 ms | 2.559 | 2.610 |
+| Next move starts within 1 ms after ACK | 84 | 73 |
+| Of those, no Flush overlap | 78 | 73 |
+| Previous move still running at ACK | 0 | 50 |
+| Distinct moves spanning those ACKs | 0 | 26 |
+
+The last two categories of timing (next entry within 1 ms and
+previous move still outstanding) did not overlap. Do not infer
+ordering within the P17 timing uncertainty or runnable state from
+entry time. A blanket asynchronous Flush change cannot explain
+these missed opportunities. Keep the cold worker boundary.
+
+Independently on P18, measuring scan time relative to the earliest
+phase of a 60 Hz grid indexed by the 3600 observed scans, the
+largest residual on interior intervals without B or P was 0.620
+and 0.903 ms respectively. In Vista the longest adjacent post-move
+QPC interval was 221.12 ms ending at move 2485. The call itself
+occupied about 206 ms by guest TSC, with 15 ms of preceding Sleep
+calls, using the whole 76 s average cycles per reported ms.
+Approximate uptime at entry 106 s. P14 instead stalled between
+calls. There is no thread trace for this P18 incident. Distinguish
+late entry from long calls before attributing losses to the
+scheduler or guest workload. No workload or timing changes.
