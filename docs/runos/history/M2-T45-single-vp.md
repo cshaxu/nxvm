@@ -2074,3 +2074,61 @@ Both DWM on, 4560 moves, zero query errors, 60 keys and normal
 exit after X. Sampling can distort tails. The large gap accounts
 for only part of the missing updates. Investigate the remaining
 clusters separately. These are diagnostic results only.
+
+## S8 P16 Vista IDE bursts and quiet intervals
+
+Reclassified P15 with modules by interval between Flips. In the
+portion before first submission, 289 of 508 sampled PM returns
+included partmgr.sys for 86 intervals over 33.3 through 150 ms,
+versus 768 of 3045 for 2723 intervals up to 18 ms. This is
+sample frequency, not storage duration. The separate 258.606 ms
+pre-submit stall still belongs to the P15 analysis.
+
+At 3cfdb9b2c8 instrumented the actual DMA service, PRD transfer,
+VHD window fills and native port exits in the P14 temporary
+workload. Vista SP2, installed revision 18, isolated Overlay,
+single VP, 664 by 521, ambient scaling. 6685 primary transfers
+(5560 reads and 1125 writes), 312310784 bytes. In 424.35 ms
+controller wall time, 10704 fills took 207.72 ms, PRD and RAM
+transfer 44.32 ms, remainder including writes and per-sector
+accounting 172.31 ms. Slowest transfer 0.511 ms. No estimate
+of guest filesystem wait or host physical disk busy time.
+
+Count actual primary DMA services starting between Flip and
+next first board submission. Use 3398 complete pairs. Exclude
+the one 199.134 ms pair for the following split. Of 82 other
+pairs over 33.3 ms, 51 had neither DMA nor native primary
+task file or bus master ports (1f0 to 1f7 and c060 to c067)
+in that part. The other 31 had 1110 reads and 83 writes.
+For the counters use only whole P14 sampling intervals inside
+the same boundaries. The two groups span different durations.
+
+| Before submission | No DMA | DMA |
+| --- | ---: | ---: |
+| Wall ms | 1332.871 | 1033.025 |
+| Whole counter windows ms | 1093.707 | 910.466 |
+| HLT intercepts | 891 | 64 |
+| VP runtime ms | 240.553 | 479.833 |
+| Hypervisor within runtime ms | 81.582 | 149.651 |
+| Port exits including PM | 6371 | 26297 |
+| PM exits | 5104 | 12246 |
+| I/O intercept ms | 40.619 | 131.022 |
+| Pairs over 50 ms | 1 | 6 |
+
+In the 31 pairs DMA service itself took 63.47 ms including
+34.05 ms of reads into the window. Across all 3398 pairs
+subtracting every pre-submit DMA call duration arithmetically
+would leave every interval over 33.3 ms still above 18 ms.
+This is not a causal estimate across scheduling deadlines.
+Do not enlarge the disk window or bypass per-sector errors.
+Investigate wake and movement timing separately from I/O bursts.
+The exceptional 199.134 ms pair had 31 DMA calls totaling
+7.96 ms. Do not assign a module without a same-boot trace.
+
+DWM enabled, 4560 moves, zero query errors and normal X exit.
+3600 retraces, 3399 Flips, 197 intervals with no new submission
+and three unfinished. Submit to Flip median and p95 7.765 and
+9.706 ms. 3385 observed changes in the central minute, 56.42/s.
+Intervals p95, p99 and max 31.627, 34.652 and 201.089 ms.
+95 over 33.3 and 21 over 50 ms, sampler maximum 22.472 ms.
+60 keys p95 37.069 ms. Diagnostic only. No release claim.
