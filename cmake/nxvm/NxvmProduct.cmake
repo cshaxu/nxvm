@@ -2126,7 +2126,6 @@ file(GENERATE
 
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(ibmpc-machine-test-runtime-executor-state PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    target_compile_options(ibmpc-machine-test-media-direct-readonly PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(app-default-test-nxvm-core-executor-storage PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(x86-core-soft-test-machine-executor-run PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_compile_options(ibmpc-hardware-test-board-base-machine-cpu-pic-lifecycle PRIVATE -Wall -Wextra -Wpedantic -Werror)
