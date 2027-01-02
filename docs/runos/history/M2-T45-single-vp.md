@@ -2132,3 +2132,69 @@ and three unfinished. Submit to Flip median and p95 7.765 and
 Intervals p95, p99 and max 31.627, 34.652 and 201.089 ms.
 95 over 33.3 and 21 over 50 ms, sampler maximum 22.472 ms.
 60 keys p95 37.069 ms. Diagnostic only. No release claim.
+
+## S8 P17 Paired TSC, wake and actual movement windows
+
+At 22ab537285, P16 instrumentation with QPC brackets around
+WHP TSC reads at VP return samples and markers for Machine arms,
+listener callbacks, budget yield flag clear and return. Same
+installed driver pair, one VP, isolated Overlay, 664 by 521,
+ambient DPI, no production changes. Both reported DWM on and
+4560 moves with zero timing query errors. Win7 export differed
+from byte 291751, past the last movement used (4249). Both
+exited normally. Keep these diagnostic observations separate
+from P13 and release data.
+
+| Central host minute | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Timer arms | 85127 | 96666 |
+| Timer / GPU callback marks before clear mark | 0 / 1 | 1 / 1 |
+| Retraces / VSync ACKs | 3592 / 3591 | 3599 / 3599 |
+| Observed changes/s | 57.07 | 56.97 |
+| Gap p95 / p99 / max ms | 19.257 / 34.520 / 70.032 | 18.784 / 34.956 / 234.922 |
+| Over 33.3 / 50 ms | 77 / 9 | 79 / 20 |
+| Sampling max ms | 48.108 | 15.576 |
+| Process CPU s | 37.891 | 47.938 |
+| Key marker p95 ms, 60 keys separately | 36.625 | 37.510 |
+
+Only three marks preceded the clear marker. Their enclosing
+Flip durations were 16.94, 18.68 and 19.26 ms. Mark order does
+not prove an actual lost wake. No evidence to change the lifetime
+barrier. The Win7 sampler itself stalled. No attribution of all
+visible gaps to actual rendering stalls.
+
+Interpolate guest TSC at call entry and return between adjacent
+guest TSC samples using the midpoint of each host bracket.
+Over the host minute plus five seconds either side, both TSC
+series are increasing. Absolute residual from endpoint line
+p99 / max us 14 / 157 and 10 / 150. These are not guarantees
+on individual timestamps. Moves 480 to 4079 span 60318.445 and
+60057.517 ms at entry. Guest QPC after the calls spans 60294.700
+and 60056.828 ms. Both report only 60/1 in that range. Do not
+treat the guest move range as the same minute as the host ROI.
+
+For each internal VSync ACK, ask whether the interval through
+the next ACK lacks a first B or P after a Flip. Split by primary
+DMA in the **preceding** ACK interval. This differs from P16.
+Multiple gaps may overlap one long call.
+
+| No first submission | Win7 | Vista |
+| --- | ---: | ---: |
+| With DMA / without DMA | 7 / 149 | 74 / 102 |
+| With DMA and previous call over 16.667 ms | 0 | 45 |
+| Without DMA and no move entry in preceding interval | 103 | 75 |
+| Without DMA and next entry within 1 ms after ACK | 100 | 66 |
+| Without DMA, median next entry after ACK ms | 0.201 | 0.276 |
+| Without DMA, previous call median ms | 0.613 | 1.173 |
+
+Offline sensitivity at 1000 fixed phases across one 60 Hz
+period from first ACK. Use 3597 consecutive slots. Best counts
+with a new call starting inside a slot are 3508 and 3485.
+Allowing any point between entry and return, greedily matching
+each call to at most one ordered slot gives 3529 and 3500.
+Both below 3568 required at 59.5/s over these slots. This tests
+the recorded supply without carrying queued work across slots.
+It is not a hard limit on physical presentation or evidence
+for delaying frames. Preserve real retrace and application
+behavior. Target movement wake variability and long guest
+execution separately. S8 remains open.
