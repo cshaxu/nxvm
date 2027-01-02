@@ -1508,3 +1508,56 @@ code or to phase alone. Retain both samples. Next distinguish
 composition cadence and guest processing from host observation.
 Both overlays closed via X after dismissing the marker. No other
 RunOS module remained loaded. No lifecycle timing claim.
+
+## S8 P7 Key response across composition cadence changes
+
+At 8c7d20ceee used the P6 published pair and same installed
+Overlay configuration. One VP, 150 percent ambient DPI, no driver
+or policy change. Added guest QPC around marker key handling through
+UpdateWindow and sampled [DWM timing](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ns-dwmapi-dwm_timing_info)
+immediately afterwards. No explicit flush. Each guest reported
+composition enabled and 120 keys with zero timing query errors.
+Read back the result image after both groups. All 8192 bytes per
+guest passed redundant colour checks. Both guests exited after X.
+
+Each group posted 60 X keys. After visible response wait 170 ms
+for the first 19 gaps then 160 + (7 times zero-based index modulo
+17) ms. Between groups request maximize and restore with 3 seconds
+per state. Both groups ran at 664 by 521. The intervening window
+requests do not prove a guest mode transition. This is a sparse
+input diagnostic, not continuous overlapping motion.
+
+| Guest and group | Handler median / p95 / max ms | Host response median / p95 / max ms |
+| --- | ---: | ---: |
+| Win7 before | 0.133 / 0.204 / 0.282 | 62.410 / 69.120 / 70.875 |
+| Win7 after | 0.128 / 0.152 / 0.163 | 62.672 / 69.953 / 96.439 |
+| Vista before | 0.219 / 0.654 / 2.371 | 61.877 / 70.410 / 71.132 |
+| Vista after | 0.213 / 0.356 / 0.525 | 29.110 / 35.834 / 38.350 |
+
+Exclude the first snapshot in each group from cadence differences
+because it can still describe work before the series. Of the 58
+remaining adjacent intervals per group compare positive cRefresh
+to cFrame advances. Pair each interval with the earlier posted key
+as a cohort, not a present ID. All 116 Win7 intervals had two
+refreshes per composed frame. Vista before had eight at 1:1 then
+50 at 2:1. Corresponding host medians were 29.262 and 62.943 ms.
+Vista after had one mixed interval then 57 at 1:1 with median
+29.193 ms. No cFramesLate increase within those groups.
+
+In particular Vista snapshots 8, 9 and 10 (zero based) reported
+refresh/frame 2556/2557, 2568/2569 and 2582/2576. The difference
+cRefreshFrame minus cRefresh moved from one to two. Late count
+stayed 36. Responses for keys 8 to 10 were 27.997, 45.143 and
+63.393 ms. The change occurred during fixed-spacing input.
+Late count subsequently reached 54 across the group boundary
+yet the second group returned to 1:1. New reported late presents
+are not necessary to observe the slower cadence. Earlier history,
+outstanding work and guest scheduling remain possible factors.
+
+A handler ends before screen visibility. The last timing snapshot
+can predate the key by many refresh periods. Neither cFrame nor
+qpcVBlank identifies the key's displayed frame. Guest and host
+timestamps are not synchronized. Do not subtract one clock from
+the other or assign the remaining duration to GPU work. The
+query itself took up to 9.931 ms on Vista. Retain P6 as separate
+evidence. No latency pass or cause attributed to resizing.
