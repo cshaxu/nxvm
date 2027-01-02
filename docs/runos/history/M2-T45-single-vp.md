@@ -1637,3 +1637,62 @@ four marks at 1280 by 649 and 664 by 521. From host rectangle
 to four marks p95 was 266.593 and 931.271 ms. This bounds the
 remaining path without assigning it to one component. Both test
 instances exited after X. No input, resize or S8 completion claim.
+
+## S8 P9 Movement stalls and mode timing
+
+Reused P8 installed 1.18 data. At moves 480 through 4079,
+226 Vista and 138 Win7 adjacent snapshots had no cFrame advance.
+221 and 135 respectively had SetWindowPos returns less than one
+refresh apart. This is sampling of DWM counters, not proof of
+which positions reached a screen. S4 cycle calibration as in P4.
+Vista had 22 entry intervals above 33.3 ms, 14 dominated by the
+previous move, seven by accumulated time around Sleep and one
+by the timing and accounting span. Win7 had two, one dominated
+by Sleep and one by other elapsed time.
+
+The Vista 216.673 ms visible gap at host second 29.019 had 25
+unchanged intervening samples, maximum sampling gap 9.692 ms and
+171.875 ms process CPU. Position advanced from 260 to 274.
+The matching unique long guest interval after move 2218 spans
+220.186 ms to the next entry. Of this 1.13 ms was in the move
+and 218.94 ms around Sleep calls. At the following snapshot
+cRefresh and cFrame had both advanced by 14 with cFramesLate
+unchanged at 49. The following three samples shared that cFrame.
+Duration, direction and location agree without equating clock
+origins. No evidence of a continuous GPU stall. Cannot separate
+the sleep count, expiry and runnable delay with these counters.
+
+### RunGuest timing
+
+Two fresh P8-style Overlay boots, Vista then Win7. No changes
+to installation, scheduling or display policy. Rebuilt the current
+RunGuest for a temporary floppy with guest QPC around current mode,
+configure, enumeration and apply. Used the normal stop event to
+replace the login instance for this boot. Buffered measurements
+in process and displayed at stop. Same P6 four marker checks.
+All 20 transitions per guest reached the requested dimensions
+and markers. Both guests exited after X.
+
+| Guest | Host four marks median / p95 / max ms | First API ms | First four marks ms |
+| --- | ---: | ---: | ---: |
+| Win7 | 222.736 / 249.711 / 644.707 | 87.188 | 644.707 |
+| Vista | 626.356 / 795.720 / 1791.294 | 1573.378 | 1791.294 |
+
+Win7 completed 20 configurations without GDI enumeration.
+QueryDisplayConfig and SetDisplayConfig together took median
+67.984 and p95 85.383 ms. Vista used ChangeDisplaySettingsW
+20 times. Enumeration took 4.205 to 13.626 ms. On eight later
+maximizes with legible values (exclude the seventh maximize
+with cursor overlap), median apply was 493.572 ms. Ten restores
+had median 205.983 ms and range 118.521 to 543.289 ms. On the
+fastest restore, four marks took 590.079 ms. These are different
+clock domains. Neither call time nor enumeration explains the
+entire redraw. Keep the stock P8 series separate.
+
+There were 22 additional iterations on Vista and two on Win7
+that never advanced past current settings. This includes empty
+bootstrap hints and same-size requests. No extra mode apply was
+observed. The counts do not establish repeated device work.
+Preserve registration before snapshot and the live mailslot
+pending read. Next separate notification to apply entry from
+Windows display change delivery and visible client redraw.
