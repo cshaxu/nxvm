@@ -110,13 +110,14 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ### M5 Td S230 Production and unit contracts
 
-Identifier Mode: Governance after Td S229, against e4da6353eb. Owner
-requested a fresh SoftPC review and repository-wide coding rules.
-Review the shared coding and architecture rules against the accepted
-packages and SoftPC bc1f0c3e. P1 admission, Shared P2 rules, P3 review.
-Check the four guides, document gates, links, LF, actual diff and remote.
-Stop on ownership conflict. No import, executable change or new test run.
-T623 stays open.
+Closed after S229 by owner direction. P1 f16b0fca56 admitted review at
+e4da6353eb. Shared P2 55c845f227 aligned [unit boundaries](../../rules/CODING.md#test-boundaries)
+and [dependency ownership](../../rules/ARCHITECTURE.md#test-ownership-within-l0-through-l3).
+P3 reviewed identifiers, links, diff, four guides and gates, RunOS check and LF.
+All twelve A/B trees match d354397c. SoftPC bc1f0c3e adds host provider
+declarations and shared link checks across seven files. NXVM still lists
+host unit links separately. Carry this difference into the next package
+review. No import, executable, queue or baseline change. T623 remains open.
 
 ### M5 T623 S83 Shared boundary cleanup
 
