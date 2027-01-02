@@ -228,34 +228,36 @@ static void app_runos_test_machine_columns(void)
     kvm_base_window_frame_release(&history.previous);
 }
 
-static void app_runos_test_machine_primary_pair(void)
+static void app_runos_test_machine_primary_pair(lib_u16 padding)
 {
-    lib_u32 pixels[32] = {0};
+    lib_u32 pixels[34] = {0};
+    const unsigned second = 16u + padding / 4u;
     ibmpc_hardware_chips_svga_raster view = {pixels, LIB_NULL, 4, 4, 4, 32u};
     kvm_types_window_frame_storage writer = {0};
     app_runos_machine_history history = {0};
-    app_runos_board_damage damage = {.bytes = 64, .pitch = 16, .end = {64, 64}, .right = {16, 16}};
+    app_runos_board_damage damage = {.bytes = 64, .pitch = 16, .padding = padding,
+        .end = {64, 64}, .right = {16, 16}};
     lib_bool produced;
     for (unsigned i = 0; i < 7; ++i) {
         if (i == 2) {
             pixels[15] = 1;
-            pixels[16] = 2;
-            app_runos_board_written(&damage, 60, 0, 8, 1);
+            pixels[second] = 2;
+            app_runos_board_written(&damage, 60, 0, 8u + padding, 1);
             lib_test_assert(damage.left[0] == 0 && damage.right[0] == 16);
             lib_test_assert(damage.first[0] == 60 && damage.end[0] == 64);
             lib_test_assert(damage.first[1] == 0 && damage.end[1] == 4);
         }
         if (i == 5) {
-            pixels[15] = pixels[16] = 0;
+            pixels[15] = pixels[second] = 0;
             app_runos_board_written(&damage, 0, 0, sizeof(pixels), 1);
         }
         damage.current = i % 2;
-        view.pixels = pixels + damage.current * 16;
+        view.pixels = pixels + damage.current * second;
         lib_test_assert(app_runos_machine_scanout(&history, &writer, &view, LIB_NULL,
             &damage, &produced) == LIB_STATUS_OK);
         lib_test_assert(produced == (i != 1 && i != 6));
         for (unsigned x = 0; x < 16; ++x)
-            lib_test_assert(history.previous.frame.graphics->pixels[x] == pixels[x + damage.current * 16]);
+            lib_test_assert(history.previous.frame.graphics->pixels[x] == pixels[x + damage.current * second]);
     }
     /* An unaligned two-row write straddles two pixels per row.
      * Switching back must erase both columns from the peer too. */
@@ -265,13 +267,19 @@ static void app_runos_test_machine_primary_pair(void)
     lib_test_assert(damage.left[0] == 6 && damage.right[0] == 9);
     for (unsigned i = 0; i < 2; ++i) {
         damage.current = i;
-        view.pixels = pixels + i * 16;
+        view.pixels = pixels + i * second;
         lib_test_assert(app_runos_machine_scanout(&history, &writer, &view, LIB_NULL,
             &damage, &produced) == LIB_STATUS_OK && produced);
         for (unsigned x = 0; x < 16; ++x)
-            lib_test_assert(history.previous.frame.graphics->pixels[x] == pixels[x + i * 16]);
+            lib_test_assert(history.previous.frame.graphics->pixels[x] == pixels[x + i * second]);
     }
-    app_runos_board_written(&damage, 68, 8, 4, 2);
+    if (padding) {
+        app_runos_board_written(&damage, 64, 0, padding, 1);
+        lib_test_assert(!damage.end[1]);
+    }
+    app_runos_board_written(&damage, 68u + padding, 16, 4, 2);
+    lib_test_assert(damage.left[1] == 4 && damage.right[1] == 8);
+    app_runos_board_written(&damage, 68u + padding, 8, 4, 2);
     lib_test_assert(damage.left[1] == 0 && damage.right[1] == 16);
     kvm_base_window_frame_release(&writer);
     kvm_base_window_frame_release(&history.previous);
@@ -281,7 +289,8 @@ int main(int argc, char **argv)
 {
     if (argc == 2 && !lib_text_compare(argv[1], "gpu")) return app_runos_test_machine_gpu();
     app_runos_test_machine_partial_rows();
-    app_runos_test_machine_primary_pair();
+    app_runos_test_machine_primary_pair(0);
+    app_runos_test_machine_primary_pair(8);
     app_runos_test_machine_columns();
     app_runos_test_machine_window_roundtrip(app_runos_test_machine_pixels);
     app_runos_test_machine_handoff();

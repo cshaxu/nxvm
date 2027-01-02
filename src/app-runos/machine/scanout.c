@@ -250,7 +250,7 @@ lib_status app_runos_machine_scanout(app_runos_machine_history *history, kvm_typ
         damage->left[page] = damage->pitch;
         damage->right[page] = 0;
         if (*produced) app_runos_board_written(damage,
-            (lib_u32)((1u - page) * damage->bytes + area.first * pitch + area.left * 4u),
+            (lib_u32)((1u - page) * (damage->bytes + damage->padding) + area.first * pitch + area.left * 4u),
             damage->pitch, (lib_u32)((area.right - area.left) * 4u), (lib_u32)(area.end - area.first));
     }
     if (*produced) app_runos_machine_copy_rows(history, writer, &area);

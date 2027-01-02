@@ -41,12 +41,16 @@ static lib_bool app_runos_machine_clean_primary(app_runos_machine_engine *engine
     const lib_u8 *base = (const lib_u8 *)display->chip.pixels;
     const lib_u32 offset = (lib_u32)((const lib_u8 *)view->pixels - base);
     const lib_u32 bytes = view->height * view->stride * 4u;
+    /* WDDM can page-align the second surface independently of its pitch.
+     * Keep the observed spacing across flips back to the first surface. */
+    const lib_u32 aligned = (bytes + 4095u) & ~4095u;
+    const lib_u32 second = offset ? offset :
+        (damage->bytes == bytes ? bytes + damage->padding : aligned);
     const lib_bool pair = display->control.active && view->stride == view->width &&
-        bytes <= display->chip.bytes / 2u &&
-        (!offset || offset == bytes) &&
+        (second == bytes || second == aligned) && second + bytes <= display->chip.bytes &&
         (display->control.queued || !app_runos_machine_gpu_cold(&engine->gpu));
     const lib_u32 start = pair ? 0 : offset & ~4095u;
-    const lib_u32 end = pair ? bytes * 2u : offset + ((view->height - 1u) * view->stride + view->width) * 4u;
+    const lib_u32 end = pair ? second + bytes : offset + ((view->height - 1u) * view->stride + view->width) * 4u;
     const lib_bool clean = x86_core_base_machine_take_clean(engine->core, display->pci.bars[0].base + start,
         lib_pointer_to_uptr(base + start), ((end + 4095u) & ~4095u) - start);
     if (!pair) {
@@ -54,8 +58,9 @@ static lib_bool app_runos_machine_clean_primary(app_runos_machine_engine *engine
         return clean && display->control.sampled;
     }
     const lib_u32 pitch = view->stride * 4u;
-    if (!clean || damage->bytes != bytes || damage->pitch != pitch)
+    if (!clean || damage->bytes != bytes || damage->pitch != pitch || damage->padding != second - bytes)
         *damage = (app_runos_board_damage){.bytes = bytes, .pitch = pitch,
+            .padding = (lib_u16)(second - bytes),
             .end = {bytes, bytes}, .right = {pitch, pitch}};
     damage->current = offset != 0;
     return LIB_FALSE;

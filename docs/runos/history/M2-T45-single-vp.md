@@ -2198,3 +2198,45 @@ It is not a hard limit on physical presentation or evidence
 for delaying frames. Preserve real retrace and application
 behavior. Target movement wake variability and long guest
 execution separately. S8 remains open.
+
+### S8 P18 Page-aligned primary pairs
+
+At 32e82bc5e8 the 664 by 521 surface contains 1383776 bytes,
+but the second starts at 1384448. The 672 byte gap changed the
+WHP observation range on every flip. Preserve the observed
+spacing on return to zero. Bound writes relative to each origin,
+exclude padding and invalidate the peer relative to that origin.
+Unknown spacing falls back to a single view. A missing clean
+proof still invalidates both surfaces. The native scanout and
+GPU checks passed including packed and padded peer erase, writes
+across and within the gap and a last-pixel flip without VP proof.
+
+One VP, ambient 150 percent, two overlapping windows, 1.18 on
+both installed disks in serial Overlay. Same diagnostic markers
+as P13, 60 s host motion window. No historical run. Count N to G
+after the dirty query through scanout and M to N for the query.
+Win7 export errors start at byte 291751 after the motion range.
+Both exited through X.
+
+| Changed scans only | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Clean proof, P13 then P18 | 0/3511 to 3506/3506 | 0/3441 to 3420/3420 |
+| P18 partial width | 3505 | 3420 |
+| N to G median us | 168 to 106 | 153 to 98 |
+| N to G cumulative ms | 598 to 380 | 570 to 350 |
+| M to N cumulative ms | 257 to 267 | 224 to 275 |
+| Submit to Flip median / p95 ms | 7.615 / 9.914 | 7.284 / 8.857 |
+| Flip / observed changes | 3506 / 3506 | 3426 / 3418 |
+| Changes per second | 58.43 | 56.97 |
+| Visible p95 / p99 / max ms | 18.435 / 33.620 / 36.417 | 19.119 / 34.519 / 199.943 |
+| Over 33.3 / over 50 ms | 46 / 0 | 91 / 15 |
+| Input p95 ms | 35.553 | 35.848 |
+| Process CPU s during motion | 34.406 | 45.734 |
+
+The bounded scan saves work even including the larger dirty
+query. No overall update rate gain claimed. Of 3599 complete
+scan intervals 91 / 173 lacked new work and 3 / 0 had unfinished
+work. Vista's longest Flip interval was 199.563 ms, with a
+maximum pre-submit gap of 193.189 ms. Host sample intervals
+peaked at 18.298 / 14.537 ms. These are diagnostic results,
+not a release or evidence of sustained 60 Hz. S8 remains open.

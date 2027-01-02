@@ -62,6 +62,17 @@ void app_runos_test_machine_window_roundtrip(lib_u32 *pixels)
     engine.clock.target_ticks = engine.clock.next_video;
     lib_test_assert(app_runos_machine_capture(&engine, &writer, &produced) == LIB_STATUS_OK);
     lib_test_assert(engine.display.control.damage.bytes == sizeof(*pixels) * (last + 1u));
+    const lib_u32 second = (last + 1u + 1023u) & ~1023u;
+    pixels[second + last] = 2;
+    for (unsigned i = 0; i < 2; ++i) {
+        engine.display.control.surface = i ? 0 : second;
+        engine.clock.target_ticks = engine.clock.next_video;
+        lib_test_assert(app_runos_machine_capture(&engine, &writer, &produced) == LIB_STATUS_OK);
+        lib_test_assert(produced && engine.display.control.damage.current == 1u - i);
+        lib_test_assert(engine.display.control.damage.padding == (second - last - 1u) * sizeof(*pixels));
+        lib_test_assert(writer.frame.graphics->pixels[last] == pixels[engine.display.control.surface + last]);
+    }
+    pixels[second + last] = 0;
     engine.gpu.submitted = LIB_FALSE;
     engine.display.control.gamma_enabled = LIB_TRUE;
     engine.clock.target_ticks = engine.clock.next_video;

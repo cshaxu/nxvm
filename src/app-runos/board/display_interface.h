@@ -17,24 +17,27 @@ typedef struct app_runos_board_render {
 /* Byte ranges relative to each packed primary. Horizontal bounds
  * require the same row layout and no wrap at the end of a line. */
 typedef struct app_runos_board_damage {
-    lib_u32 bytes, current, pitch;
+    lib_u32 bytes;
+    lib_u16 current, padding;
+    lib_u32 pitch;
     lib_u32 first[2], end[2], left[2], right[2];
 } app_runos_board_damage;
 
 static inline void app_runos_board_written(app_runos_board_damage *damage,
     lib_u32 offset, lib_u32 pitch, lib_u32 width, lib_u32 rows)
 {
-    if (!damage->bytes || offset >= 2u * damage->bytes) return;
+    if (!damage->bytes || offset >= 2u * damage->bytes + damage->padding) return;
     const lib_u32 limit = offset + (rows - 1u) * pitch + width;
-    const lib_u32 column = offset % damage->pitch;
-    const lib_bool aligned = (rows == 1u || pitch == damage->pitch) && width <= damage->pitch - column;
-    const lib_u32 left = aligned ? column : 0;
-    const lib_u32 right = aligned ? column + width : damage->pitch;
     for (unsigned i = 0; i < 2; ++i) {
-        const lib_u32 base = i * damage->bytes;
+        const lib_u32 base = i * (damage->bytes + damage->padding);
         if (offset >= base + damage->bytes || limit <= base) continue;
         const lib_u32 first = offset > base ? offset - base : 0;
         const lib_u32 end = limit < base + damage->bytes ? limit - base : damage->bytes;
+        const lib_u32 column = first % damage->pitch;
+        const lib_bool aligned = offset >= base && (rows == 1u || pitch == damage->pitch) &&
+            width <= damage->pitch - column;
+        const lib_u32 left = aligned ? column : 0;
+        const lib_u32 right = aligned ? column + width : damage->pitch;
         if (first < damage->first[i]) damage->first[i] = first;
         if (end > damage->end[i]) damage->end[i] = end;
         if (left < damage->left[i]) damage->left[i] = left;
