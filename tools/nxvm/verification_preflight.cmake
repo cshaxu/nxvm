@@ -4,7 +4,8 @@ get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
 include("${repo}/cmake/PublicPackages.cmake")
 include("${repo}/test/lib/support/policies.cmake")
-lib_test_policies("${repository_packages}")
+lib_test_policy_inputs(${repository_packages})
+string(REPLACE "-DLIB_SYMBOL_POLICIES=" "" LIB_SYMBOL_POLICIES "${LIB_CHECK_OPTIONS}")
 
 function(invoke_checker script directory)
     if(script STREQUAL "src/lib/verify_manifest")

@@ -1,19 +1,19 @@
 {
-  "softpc_base": "6b9567d7ebecfa8709d0325b5b0708b6195aa616",
-  "revision": "NXVM-T623-S80",
+  "softpc_base": "da4f837b3e76772c54a4ee2214f6acc57675754c",
+  "revision": "NXVM-T623-S81",
   "trees": {
-    "src/lib": "dce3ade2fac9f185a168fa4483faf2ad71fe0389",
-    "src/kvm": "c80be869f04be06ef757f4430c4abb4ee566cc49",
-    "src/emulator": "daa1c7e87d3a3128c39ea3134d256937a0e72cd8",
-    "src/x86-debug": "a34a6307c631487aa702c41f7b768148cf89b322",
-    "src/ibmpc-product": "ba2f4d618ca9e1f482a89695e635eb5aacf63fe8",
-    "test/lib": "c588bf5035f7694460f6a024bda1afd97de9e662",
-    "test/kvm": "6730f5693d3c383389df93157cfe5115d20042a1",
-    "test/emulator": "d4cb8a5dc43e501a09409548d0144831506c92d4",
-    "test/x86-debug": "cc79fdaa618b2eeb5d7148e2e2a2747badfb8c7a",
-    "test/ibmpc-product": "f9ceafddfeedbcdaf603c8a20cae89282933a3de",
-    "src/exe-nxvm": "307e83cf61add558d9fa88fafa84153318023d37",
-    "test/exe-nxvm": "f41a5e74f7d3a8de0feaa4fc74067bd816ce9444"
+    "src/lib": "f8da53557f7993c4932505ab785b80029284f066",
+    "src/kvm": "3d52cc5440495f44f334adcbc14f07ece0918d41",
+    "src/emulator": "cd3f65d7170fdba42a26e8d8d18c3ccafcf4e658",
+    "src/x86-debug": "08f19d4d7f2d0931713510d1be01b3a3c3cac340",
+    "src/ibmpc-product": "feec264a5502e27537dc5afc5a2181fd4f276969",
+    "test/lib": "3784d5b7fa439f36caecb9aac6c768b8dd604796",
+    "test/kvm": "29ec94ff4132fa7ee72dbdd262be9a4321aa793e",
+    "test/emulator": "ed5eedc46da8ff095dd746a967c7bbc716c6e07c",
+    "test/x86-debug": "67ff8f043cbe0d6153dfa58d98eecf5bae5ed8ae",
+    "test/ibmpc-product": "7ee7dbb2960f65f4724f226a645fc9a84f5a6808",
+    "src/exe-nxvm": "0d2774e443e8d2ffac7a9276758d9d25161583e4",
+    "test/exe-nxvm": "92389bad453007b203213c66c89764f056ab2fb1"
   },
-  "snapshot": "SoftPC T107 S58 P10. Twelve public trees unchanged since P9."
+  "snapshot": "SoftPC T107 S58 P25. Twelve package-owned public trees."
 }
