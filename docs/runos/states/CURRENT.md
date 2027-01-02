@@ -156,6 +156,10 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+No active packet. M2 T48 open. [S2 attribution](../history/M2-T48-performance.md#s2-idle-cpu-and-wake-attribution) complete. Next S3 storage and comparison costs.
+
+## Completed M2 packets
+
 ### M2 T48 S2 Idle CPU and wake attribution
 
 | Field | Required record |
@@ -177,7 +181,7 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Account measured causes and unresolved share. Retain only justified fixes. Carry misses into joint acceptance without parity claims. |
 | Similar-Issue Sweep | Check GPU and routed-link waits, early returns, device deadlines, HLT and PM source across all four profiles. Preserve T47 wake delivery, direct writes and reset. |
 
-## Completed M2 packets
+Closed with [S2 attribution](../history/M2-T48-performance.md#s2-idle-cpu-and-wake-attribution) at 7e4c8575f2. All four idle goals remain open.
 
 ### M2 T48 S1 Single-VP cost attribution
 

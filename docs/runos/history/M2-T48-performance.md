@@ -221,3 +221,8 @@ then S8 joint delivery.
 
 Verified archive t48-s2/records.json.gz, 33 entries, 1436373 bytes,
 SHA-256 6e43e79fba4eb8329112fc2ad136e503dc9cf19249424182fa4f163668529734.
+
+S2 attribution accepted at 7e4c8575f2. Four documentation gates,
+RunOS check, data and diff reviewed. All four idle misses remain
+open for S3 device work and S7 wake review before S8. No production
+change or release. Scratch removed after archive verification.
