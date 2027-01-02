@@ -1763,3 +1763,54 @@ Across moves 480 to 4079, frame and refresh counts advanced
 3603 each on Vista and 3605 each on Win7. Counters do not prove
 visible updates. Both exited after X. No scheduling changes or
 performance pass. S8 remains open.
+
+## S8 P11 Deadlines at the installed desktop size
+
+Diagnostic build from P10 with board, GPU and scan timestamps.
+One cold Overlay per installed revision 18 pair, isolated network,
+single VP, ambient host scaling, 664 by 521. Both reported DWM on,
+4560 moves, 60 key samples and no timing query errors. Use moves
+480 through 4079. The Win7 export first differed at byte 291751,
+beyond this range. Vista exported cleanly. Both exited through X.
+No priority, driver, clock or scheduling change.
+
+| Central motion, about 60 seconds | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Guest frame / refresh increments by move index | 3607 / 3607 | 3628 / 3628 |
+| Host retrace samples / next scanout writes | 3599 / 3483 | 3596 / 3381 |
+| Produced scans / observed region changes | 3475 / 3475 | 3377 / 3351 |
+| Region changes/s | 57.92 | 55.85 |
+| Visible interval p95 / p99 / max ms | 18.764 / 33.754 / 66.641 | 31.092 / 47.010 / 204.604 |
+| Above 33.3 / above 50 ms | 57 / 5 | 88 / 18 |
+| Process CPU seconds | 35.36 | 49.00 |
+| First submission to Flip median / p95 ms | 7.721 / 10.169 | 7.690 / 10.491 |
+| Flip to next first submission median / p95 ms | 8.995 / 11.199 | 9.084 / 13.634 |
+| Flush calls / summed wall seconds | 18203 / 7.601 | 16926 / 7.310 |
+| Texture comparison path / draw state setup wall seconds | 1.645 / 0.629 | 1.630 / 0.659 |
+
+Use the host sampler QPC start to last capture for board and GPU
+counts. Guest move indices span a different interval. Vista sample
+spacing reached 40.114 ms, Win7 13.347 ms. Capture can merge updates.
+Neither a frame counter nor equal aggregate counts prove presentation.
+Call wall times include driver and thread waits and cannot be treated
+as recoverable CPU or GPU time.
+
+Between adjacent retrace samples count next scanout writes. For
+Win7, 3481 intervals had one write. Of the 117 empty intervals,
+113 had no new head or posted submit since the last Flip and four
+had a submit without a Flip. Vista had 3379 with one write and
+191 plus 25 empty respectively. Longest consecutive empty runs
+were two and twelve. An open submit does not prove a GPU stall.
+Of 4530 Win7 and six Vista overlapping readbacks, none had the
+second posted write before the first Flush. Waiting for another
+packet to share that Flush would introduce a new dependency.
+
+The longest complete Flip interval split into 42.612 plus 7.839 ms
+on Win7 and 210.402 plus 7.941 ms on Vista. The latter crossed
+13 retrace samples. Vista move 2560 at estimated uptime 106.534 s
+spanned 210.890 ms inside SetWindowPos using S4 TSC calibration.
+Its QPC was recorded after the call, so the following 2.829 ms
+QPC delta misses that stall. The two traces do not identify a
+specific waiting thread or prove the same boot event as P10.
+Investigate work before submission. Keep the long samples and
+the outstanding visible cadence and recovery targets open.
