@@ -156,6 +156,29 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T47 S2 Matched platform measurements
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S1 fixtures](../history/M2-T47-comparison.md#s1-fixtures) b54fcfdd8f. |
+| Admission And Approval | Owner approved T47 after T46 and delegated parallel preparation and staged execution. |
+| Original Owner Request | Measure RunOS, QEMU and VirtualBox on installed Windows 2000, XP, Vista SP2 and Windows 7 SP1. Explain gaps and improvement opportunities. |
+| Objective | Measure the three platforms on the same four installed systems and isolate incomparable workloads. |
+| Non-goals | No installed disk changes, host driver changes, multi-VP, full disk copies or benchmark-specific product behavior. |
+| Reference Baseline | T46 0e7735caf8 and installed drivers, ambient DPI. |
+| Candidate Proposal | [VM comparison](../proposals/m2-vm-comparison.md). |
+| Files And ABI Surface | RunOS records, temporary comparison fixtures only. No product ABI changes. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), execution, document, architecture, coding, media policy, UI and performance. |
+| Verification | Check identities and launch paths, private desktops, serial workloads, protected parents and disposal. |
+| Expected Markers | Actual accelerator, guest identity, usable desktop, timing source, independent shutdown and digest. |
+| Asset Needs | Seven protected disks, disposable writes, existing Windows installation and authorized reference tools. |
+| Reporting Requirements | [Ledger](../history/M2-T47-comparison.md), workload, confidence, unsupported modes, cost and recovery. |
+| Stop Conditions | Unsafe media access, persistent host change, competing benchmark or invalid reference. Isolate the blocked case. |
+| Exit Criteria | Account for every combination and classify deficits, compatibility blocks and controls for S3. |
+| Similar-Issue Sweep | HAL, storage, firmware, chipset, PnP, drivers, NIC, clock, cache, visibility and shutdown semantics. |
+
+## Completed M2 packets
+
 ### M2 T47 S1 Single-VP comparison fixtures
 
 | Field | Required record |
@@ -177,7 +200,7 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Establish runnable fixtures or documented platform blocks before matched measurements. |
 | Similar-Issue Sweep | HAL, storage, firmware, chipset, PnP, drivers, NIC, clock, cache, visibility and shutdown semantics. |
 
-## Completed M2 packets
+Closed with the [platform checks](../history/M2-T47-comparison.md#s1-fixtures).
 
 ### M2 T46 S2 Bounded preparation and joint qualification
 
