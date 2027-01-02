@@ -4,11 +4,19 @@
 #include "pci_interface.h"
 #include "../network/link_interface.h"
 
+/* Bounded link backlog while the guest replenishes its receive list. */
+#define APP_RUNOS_BOARD_RX_SLOTS 8u
+
 typedef struct app_runos_board_net {
     app_runos_board_pci_function pci;
     app_runos_board_pci_bus *bus;
     lib_u8 regs[256];
     lib_u8 pending;
+    struct {
+        lib_u8 frames[APP_RUNOS_BOARD_RX_SLOTS][1518];
+        lib_u16 bytes[APP_RUNOS_BOARD_RX_SLOTS];
+        unsigned head, count;
+    } backlog;
     app_runos_network_link link;
     struct {
         lib_u16 rom[64], phy[32], serial;

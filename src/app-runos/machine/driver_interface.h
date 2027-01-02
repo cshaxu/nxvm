@@ -120,10 +120,10 @@ typedef struct app_runos_machine_gpu {
 /* When device time extends the VP budget, let the already armed host
  * timer bound this interrupt opportunity. A render wake stays signalled
  * for GPU service at the next boundary. */
-static inline lib_win32_handle app_runos_machine_render_event(const app_runos_machine_gpu *gpu,
-    lib_u32 budget_us, lib_u32 delay_us)
+static inline lib_win32_handle app_runos_machine_slice_event(const app_runos_machine_gpu *gpu,
+    lib_u32 budget_us, lib_u32 delay_us, lib_win32_handle network)
 {
-    return gpu->submitted && budget_us <= delay_us ? gpu->ready : LIB_NULL;
+    return gpu->submitted && budget_us <= delay_us ? gpu->ready : network;
 }
 
 typedef struct app_runos_machine_span {
@@ -146,7 +146,7 @@ typedef struct app_runos_machine_engine {
     lib_win32_handle wake;
     lib_win32_handle timer;
     lib_bool timer_period;
-    PTP_WAIT listener, render_listener;
+    PTP_WAIT listener, device_listener;
     lib_base_sync_event *transition;
     lib_atomic_i32 stop;
     lib_atomic_i32 started;

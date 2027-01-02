@@ -2172,14 +2172,19 @@ int app_runos_test_machine_gpu(void)
     app_runos_machine_gpu_service(&engine);
     lib_test_assert(!engine.gpu.flush);
     lib_test_assert(!engine.gpu.submitted && !control->completed && !control->pending && !pixels[0]);
+    lib_win32_handle network = lib_win32_create_event_a(LIB_NULL, FALSE, FALSE, LIB_NULL);
+    lib_test_assert(network);
+    lib_test_assert(app_runos_machine_slice_event(&engine.gpu, 1u, 1u, network) == network);
     app_runos_test_machine_gpu_submit(&engine);
     /* A fresh device has no earlier signal to satisfy this wait. */
     if (engine.gpu.ready) {
         const app_runos_machine_heartbeat clock = {.wait_us = 100u, .device_budget_us = 977u};
         const lib_u32 budget = app_runos_machine_budget_us(&clock, clock.wait_us, LIB_TRUE, LIB_FALSE);
-        lib_test_assert(!app_runos_machine_render_event(&engine.gpu, budget, clock.wait_us));
-        lib_test_assert(app_runos_machine_render_event(&engine.gpu, budget, budget) == engine.gpu.ready);
-        lib_test_assert(app_runos_machine_render_event(&engine.gpu, budget, budget + 1u) == engine.gpu.ready);
+        lib_test_assert(!app_runos_machine_slice_event(&engine.gpu, budget, clock.wait_us, LIB_NULL));
+        lib_test_assert(app_runos_machine_slice_event(&engine.gpu, budget, budget, LIB_NULL) == engine.gpu.ready);
+        lib_test_assert(app_runos_machine_slice_event(&engine.gpu, budget, budget + 1u, LIB_NULL) == engine.gpu.ready);
+        lib_test_assert(app_runos_machine_slice_event(&engine.gpu, budget, budget, network) == engine.gpu.ready);
+        lib_test_assert(app_runos_machine_slice_event(&engine.gpu, budget, clock.wait_us, network) == network);
         lib_test_assert(lib_win32_wait_for_single_object(engine.gpu.ready, 3000) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(control->queued && !control->pending && engine.gpu.submitted);
         /* Delay return of the context lease even after the GPU signal.
@@ -2201,6 +2206,7 @@ int app_runos_test_machine_gpu(void)
         app_runos_machine_gpu_resume(&engine);
         lib_test_assert(!engine.halted);
     }
+    lib_win32_close_handle(network);
     app_runos_test_machine_gpu_finish(&engine, 1);
     lib_test_assert(!engine.gpu.flush);
     control->render.operand = 80;

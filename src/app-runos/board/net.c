@@ -32,6 +32,7 @@ static void app_runos_board_phy_reset(app_runos_board_net *net)
 void app_runos_board_net_reset(app_runos_board_net *net)
 {
     net->pending = 0;
+    net->backlog.count = 0;
     lib_memory_set(net->regs, 0, sizeof(net->regs));
     const lib_u8 index = net->intel.index;
     lib_memory_set(&net->intel, 0, sizeof(net->intel));
@@ -163,18 +164,42 @@ static lib_bool app_runos_board_accept_frame(const app_runos_board_net *net, con
     return LIB_FALSE;
 }
 
-void app_runos_board_receive_frame(void *owner, const lib_u8 *packet, lib_u32 size)
+static void app_runos_board_receive(app_runos_board_net *net, lib_u8 *frame, lib_u32 size)
 {
-    app_runos_board_net *net = owner;
-    lib_u8 frame[1518];
-    if (size < 14 || size > sizeof(frame)) return;
-    if ((net->regs[0] & 0x3cu) != 16 || !app_runos_board_accept_frame(net, packet)) return;
-    lib_memory_copy(frame, packet, size);
     if (!app_runos_board_deliver(net, frame, size)) {
         ++net->intel.counters[12];
         app_runos_board_ru_state(net, 8);
     }
-    app_runos_board_interrupt(net);
+}
+
+void app_runos_board_receive_frame(void *owner, const lib_u8 *packet, lib_u32 size)
+{
+    app_runos_board_net *net = owner;
+    lib_u8 frame[1518];
+    if (size < 14 || size > sizeof(frame) || !app_runos_board_accept_frame(net, packet)) return;
+    const lib_u8 state = net->regs[0] & 0x3cu;
+    if (state == 16) {
+        lib_memory_copy(frame, packet, size);
+        app_runos_board_receive(net, frame, size);
+        app_runos_board_interrupt(net);
+    } else if (state == 8 && net->backlog.count < APP_RUNOS_BOARD_RX_SLOTS) {
+        const unsigned slot = (net->backlog.head + net->backlog.count++) % APP_RUNOS_BOARD_RX_SLOTS;
+        lib_memory_copy(net->backlog.frames[slot], packet, size);
+        net->backlog.bytes[slot] = (lib_u16)size;
+    }
+}
+
+/* Keep RNR visible until the guest issues Start or Resume. Neither
+ * queued arrivals nor link overflow authorize descriptor access. */
+static void app_runos_board_resume_receive(app_runos_board_net *net)
+{
+    app_runos_board_ru_state(net, 16);
+    while (net->backlog.count && (net->regs[0] & 0x3cu) == 16) {
+        const unsigned slot = net->backlog.head;
+        app_runos_board_receive(net, net->backlog.frames[slot], net->backlog.bytes[slot]);
+        net->backlog.head = (slot + 1u) % APP_RUNOS_BOARD_RX_SLOTS;
+        --net->backlog.count;
+    }
 }
 
 static lib_bool app_runos_board_send(app_runos_board_net *net, lib_u32 address, lib_u32 command)
@@ -266,9 +291,9 @@ static void app_runos_board_scb(app_runos_board_net *net)
     const lib_u8 action = net->regs[2];
     net->regs[2] = 0;
     switch (action & 7u) {
-    case 1: net->intel.ru = pointer; app_runos_board_ru_state(net, 16); break;
-    case 2: app_runos_board_ru_state(net, 16); break;
-    case 4: app_runos_board_ru_state(net, 0); break;
+    case 1: net->intel.ru = pointer; app_runos_board_resume_receive(net); break;
+    case 2: app_runos_board_resume_receive(net); break;
+    case 4: net->backlog.count = 0; app_runos_board_ru_state(net, 0); break;
     case 6: net->intel.rx_base = pointer; break;
     default: break;
     }

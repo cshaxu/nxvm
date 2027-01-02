@@ -7,8 +7,8 @@
 #include "driver_interface.h"
 #include <mmsystem.h>
 
-/* The timer and GPU only wake the executor. The heartbeat and GPU
- * query still decide which guest interrupts are due. */
+/* Wait callbacks only yield the VP. Machine services devices and
+ * decides which guest interrupts are due on its own thread. */
 static void CALLBACK app_runos_machine_yield_slice(PTP_CALLBACK_INSTANCE instance, void *context,
     PTP_WAIT listener, TP_WAIT_RESULT result)
 {
@@ -23,7 +23,7 @@ void app_runos_machine_wake_destroy(app_runos_machine_engine *engine)
 {
     app_runos_machine_gpu_destroy(&engine->gpu);
     kvm_base_window_frame_release(&engine->history.previous);
-    if (engine->render_listener) CloseThreadpoolWait(engine->render_listener);
+    if (engine->device_listener) CloseThreadpoolWait(engine->device_listener);
     if (engine->listener) CloseThreadpoolWait(engine->listener);
     if (engine->timer) lib_win32_close_handle(engine->timer);
     if (engine->wake) lib_win32_close_handle(engine->wake);
@@ -41,8 +41,8 @@ lib_status app_runos_machine_wake_create(app_runos_machine_engine *engine)
         if (GetLastError() == ERROR_INVALID_PARAMETER) return LIB_STATUS_OK;
     } else {
         engine->listener = CreateThreadpoolWait(app_runos_machine_yield_slice, engine, LIB_NULL);
-        engine->render_listener = CreateThreadpoolWait(app_runos_machine_yield_slice, engine, LIB_NULL);
-        if (engine->listener && engine->render_listener) return LIB_STATUS_OK;
+        engine->device_listener = CreateThreadpoolWait(app_runos_machine_yield_slice, engine, LIB_NULL);
+        if (engine->listener && engine->device_listener) return LIB_STATUS_OK;
     }
     app_runos_machine_wake_destroy(engine);
     return LIB_STATUS_IO_ERROR;
@@ -232,11 +232,13 @@ static lib_bool app_runos_machine_run(void *context)
                 return app_runos_machine_failed(engine, "timer", (int)GetLastError(), LIB_NULL);
             SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
         }
-        const lib_win32_handle render = engine->render_listener
-            ? app_runos_machine_render_event(&engine->gpu, budget_us, delay) : LIB_NULL;
-        if (render) SetThreadpoolWait(engine->render_listener, render, LIB_NULL);
+        /* Routed links share the auto-reset wake event, including during HLT. */
+        const lib_win32_handle network = engine->net[0].link.service ? engine->wake : LIB_NULL;
+        const lib_win32_handle device = engine->device_listener
+            ? app_runos_machine_slice_event(&engine->gpu, budget_us, delay, network) : LIB_NULL;
+        if (device) SetThreadpoolWait(engine->device_listener, device, LIB_NULL);
         const lib_status status = x86_core_base_machine_run(engine->core, slice, &result);
-        if (render) app_runos_machine_drain_wait(engine->render_listener);
+        if (device) app_runos_machine_drain_wait(engine->device_listener);
         if (armed) app_runos_machine_drain_wait(engine->listener);
         if (status != LIB_STATUS_OK) return app_runos_machine_failed(engine, "execution", status, &result);
         if (engine->power && engine->power->shutdown)

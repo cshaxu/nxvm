@@ -186,8 +186,13 @@ The 82557C uses a 4 KiB memory BAR and 64-byte I/O BAR over one SCB.
 Machine services CU and RU work after yielding. Transfers use PCI RAM
 authorization. Reset clears controller state and recreates routed links.
 The optional Windows transport owns sockets. It borrows frames only during
-synchronous calls at Machine boundaries. Winsock can wake the existing halt
-wait. No worker mutates guest memory. The private peer answers DHCP, ARP and IPv4 echo on one isolated link.
+synchronous calls at Machine boundaries. Winsock wakes the halt wait or
+yields the running VP when the device listener is free. GPU completion
+retains priority. No worker mutates guest memory. During receive-list
+exhaustion each link can hold eight accepted frames in order. Further
+arrivals drop. Start or Resume rechecks DMA permissions and descriptors
+before completing transfers. Abort and reset discard the backlog.
+The private peer answers DHCP, ARP and IPv4 echo on one isolated link.
 Only this peer offers the MS-DHCPE 2.2.2.1 disable-NetBIOS suboption
 when the vendor class is MSFT 5.0 and the parameter list requests 43.
 Keep that choice out of the NIC, forwarding and future bridged networks.

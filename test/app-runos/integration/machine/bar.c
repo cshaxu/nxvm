@@ -252,6 +252,41 @@ static void app_runos_test_integration_machine_lease(app_runos_board_pci_bus *bu
     }
 }
 
+static void app_runos_test_integration_machine_backlog(app_runos_board_pci_bus *bus, app_runos_board_net *net)
+{
+    app_runos_board_pci_bar *bar = &net->pci.bars[1];
+    lib_u8 frame[60] = {0};
+    lib_memory_copy(frame, net->intel.mac, 6);
+    /* The previous end-of-list descriptor left the RU without resources. */
+    lib_test_assert((net->regs[0] & 0x3cu) == 8u);
+    const lib_u32 received = net->intel.counters[9];
+    for (unsigned i = 0; i <= APP_RUNOS_BOARD_RX_SLOTS; ++i) {
+        frame[14] = (lib_u8)i;
+        app_runos_board_receive_frame(net, frame, sizeof(frame));
+    }
+    lib_test_assert(net->backlog.count == APP_RUNOS_BOARD_RX_SLOTS);
+    lib_test_assert(net->intel.counters[9] == received);
+    for (unsigned i = 0; i < APP_RUNOS_BOARD_RX_SLOTS; ++i) {
+        const lib_u32 rx[] = {0x80000000u, 0x40000u, LIB_UINT32_MAX, 1536u << 16};
+        lib_u8 tag;
+        lib_test_assert(x86_core_base_machine_memory_write(bus->core, 0x40000, rx, sizeof(rx)) == LIB_STATUS_OK);
+        lib_test_assert(bar->ports.write(net, 4, 4, 0x40000) == LIB_STATUS_OK);
+        lib_test_assert(bar->ports.write(net, 2, 1, i ? 2u : 1u) == LIB_STATUS_OK);
+        app_runos_board_net_service(net);
+        lib_test_assert(x86_core_base_machine_memory_read(bus->core, 0x40000 + 16 + 14, &tag, 1) == LIB_STATUS_OK);
+        lib_test_assert(tag == i && net->intel.counters[9] == received + i + 1u);
+        lib_test_assert(ibmpc_hardware_board_base_pic_irq_source_is_asserted(net->pci.interrupt));
+        lib_test_assert(bar->ports.write(net, 1, 1, 0xff) == LIB_STATUS_OK);
+    }
+    lib_test_assert(!net->backlog.count);
+    app_runos_board_receive_frame(net, frame, sizeof(frame));
+    lib_test_assert(net->backlog.count == 1);
+    lib_test_assert(bar->ports.write(net, 2, 1, 4) == LIB_STATUS_OK);
+    app_runos_board_net_service(net);
+    app_runos_board_receive_frame(net, frame, sizeof(frame));
+    lib_test_assert(!net->backlog.count);
+}
+
 static void app_runos_test_integration_machine_mdi(app_runos_board_net *net)
 {
     app_runos_board_pci_bar *bar = &net->pci.bars[1];
@@ -284,9 +319,13 @@ static void app_runos_test_integration_machine_net(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_exchange(bus, net, sizeof(arp), rx, sizeof(rx));
     lib_test_assert(!lib_memory_compare(rx, arp + 6, 6));
     lib_test_assert(rx[21] == 2 && !lib_memory_compare(rx + 28, arp + 38, 4));
+    app_runos_test_integration_machine_backlog(bus, net);
     app_runos_test_integration_machine_lease(bus, net);
     app_runos_test_integration_machine_mdi(net);
+    app_runos_board_receive_frame(net, rx, sizeof(rx));
+    lib_test_assert(net->backlog.count == 1);
     app_runos_board_net_reset(net);
+    lib_test_assert(!net->backlog.count);
 }
 
 static void app_runos_test_integration_machine_gpu_write(x86_core_base_machine_context *core,

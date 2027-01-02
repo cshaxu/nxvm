@@ -160,3 +160,53 @@ and 11.647 MiB/s. A temporary active-slice wake probe reduced UDP
 to 0.511 ms. S3 must qualify the actual build. Keep TCP receive
 exhaustion, storage, PIO, display and compatibility separate.
 No repository product edits in S1 or S2.
+
+## S3 attribution
+
+Admission 1406961f2a. Owner explicitly supports immediate fixes
+where verified. Retain the 1 VP, 2 GiB, Overlay and NAT contract.
+No old release reruns. Separate experimental code and published
+measurements. Require a clean transfer, normal exit, stable parent
+digest and a repeatable reduction of the measured network delay.
+Use the same 100 echoes and 4 MiB stream. Keep slow chunks even
+if the median improves. Reject changes that trade away correctness.
+
+### Legacy device pairs
+
+Two independent 16-bit runs per backend. Guest TSC calibrated over
+eight BIOS ticks. Nanoseconds per operation. All scalar readback and
+repeat-fill checks passed. Timing includes guest loop and intercepts.
+
+| Backend | IN 3DA | A000 write | A000 read | REP STOSW |
+| --- | ---: | ---: | ---: | ---: |
+| RunOS | 13459 / 14374 | 1049 / 996 | 14232 / 14698 | 79.86 / 80.72 |
+| VBox | 944 / 900 | 1118 / 1026 | 1326 / 1212 | 650.56 / 540.71 |
+| QEMU | 33630 / 30957 | 1.05 / 1.02 | 1.28 / 1.02 | 0.93 / 0.55 |
+
+131072 status reads and 256000 words per memory operation in mode
+13h. Blank samples were 558 / 553 on RunOS and 65536 in both runs
+on both references. Compare cost, not identical retrace semantics.
+RunOS routes the aperture to the planar VGA device. QEMU exposes
+a [chain-four alias](https://github.com/qemu/qemu/blob/master/hw/display/vga.c)
+under restricted masks. Rates are consistent with direct access,
+not proof of the exact mapping in this binary. Do not bypass latches,
+plane masks or bank changes. These timings do not describe WDDM.
+
+### Network timeline
+
+Under XP the routed adapter polls Winsock after each slice. HLT
+already waits for socket readiness. The busy VP previously listened
+only for the timer and GPU. In 100 traced exchanges every host
+response occurred during VP execution. Median transmit to server
+was 253 us and server to send callback 183 us. Send callback to
+board receive was 7648 us median, 9742 us p95. First frame interrupt
+acknowledgement followed in 315 us median. Send completion is not an
+arrival timestamp and may trail the receive callback.
+
+Reusing the available device wait reduced the callback-to-receive
+interval to 41 / 199 us median / p95. Both traces retained every
+event. The first MiB still took 1431 / 1331 ms. Four inbound frames
+arrived with the receive unit out of resources in each trace. Gaps
+between large frames reached 1215 / 1191 ms despite 233 / 249 polls.
+This rules out a single long VP wait for that gap. No TCP sequence
+evidence was collected to label individual retransmissions.
