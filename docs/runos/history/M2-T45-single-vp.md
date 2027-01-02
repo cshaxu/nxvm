@@ -2490,3 +2490,44 @@ submission even with quick movement returns. It does not locate
 the compositor's consumption point. Do not assume a call in
 progress means its pixels are missing, advance VSync, or count
 these gaps as GPU execution. S8 remains open.
+
+### S8 P25 Composition phase on quick returns
+
+Reuse P17 at b2fbba65b9. Start with every interval from an
+ACK in the host minute to the next ACK without B or P. Select
+the first move entered after the first ACK if it returns within
+3 ms of that ACK. Do not require a position match here. From its
+post-call QPC and paired return time project qpcVBlank onto host
+time and keep readings within 3 ms of the ACK. Use signed
+low-word differences over these short intervals. The documented
+[DWM timing fields](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ns-dwmapi-dwm_timing_info)
+identify a composition time and frame number. They do not
+specify when the compositor consumed a window move.
+
+| P17 diagnostic, medians in ms | Win7 | Vista |
+| --- | ---: | ---: |
+| No B or P / quick returns / matched blank | 146 / 121 / 111 | 175 / 88 / 87 |
+| qpcCompose minus qpcVBlank | 0.102 | 0.133 |
+| Post-call QPC minus qpcCompose | 0.778 | 0.832 |
+| ACK to next B or P | 16.753 | 16.771 |
+
+Split matched samples by cFrame increment since the prior move.
+Crossing means the prior call spanned the preceding ACK by P17
+interpolation. Report entry spacings and previous call durations
+as separate medians.
+
+| Guest / increment | Cases | Crossing | Entry spacing ms | Previous call ms |
+| --- | ---: | ---: | ---: | ---: |
+| Win7 / one | 36 | 25 | 17.809 | 7.302 |
+| Win7 / two | 75 | 4 | 18.459 | 0.496 |
+| Vista / one | 48 | 34 | 18.091 | 4.587 |
+| Vista / two | 39 | 4 | 18.494 | 0.542 |
+
+Subtract the call TSC duration scaled by the post-call QPC to
+return TSC ratio over moves 480 to 4079. Estimated entry follows
+composition by median 0.073 and 0.080 ms. Only 36 and 20 estimates
+exceed 0.2 ms. Do not resolve sub-sample ordering from the medians.
+Both populations exceed one nominal period between move entries.
+The two-increment group does so even with short previous calls.
+A cFrame increment alone cannot stand in for a changed surface.
+No clock, application cadence or presentation change adopted.
