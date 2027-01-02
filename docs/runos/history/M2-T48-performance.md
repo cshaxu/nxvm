@@ -1051,3 +1051,140 @@ archive/t48-s8/records.json.gz under the temporary root, 3092044 bytes,
 SHA-256 1f8aadab563814c8abee5a9c1a6c9790e51d998c273254589f7e6cf27c993537.
 Removed only the owned S8 scratch tree after process exit and
 verification (322 files, 179063862 bytes). All seven VHDs retained.
+
+## S8 page boundary attribution
+
+P5 0a3eddc0d7. The earlier S3 traces each have 128 native exits
+and no continuation at 7cdd. No change of count explains the gap.
+A guest page of REP stores retires before the next grant. The
+grant can spend time preparing unrelated RAM via WHvAdviseGpaRange.
+The same feature existed in T47. Which grants hit it depends on
+population progress and timing. Historical rows have no per-grant
+clock, so the exact historical difference cannot be reconstructed.
+
+Four distinct engineering probes, current code only, same private
+desktop and device workload. QPC outside the word loop. Each run
+verified all eight ranges in host logs, 15 pages of 2048 words and
+1280 words on the last page per range, values 8 down to 1, all
+read and final fill checks clean. One overlay per probe, temporary
+synthetic image only. Each adds a split or checks the fix. No
+historical executable. Milliseconds for the eight passes together.
+
+| Probe | Guest | Word loop | Commit | Between pages | Last VP calls | Population |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Loop boundaries | 28.770 | 15.317 | 0.021 | 13.397 | - | - |
+| VP boundaries | 32.604 | 17.919 | 0.025 | 14.357 | 1.505 | - |
+| Advice boundaries | 31.551 | 17.304 | 0.030 | 14.185 | 1.538 | 11.931 |
+| One-grant deferral | 21.488 | 18.189 | 0.025 | 3.160 | 1.554 | 0.872 |
+
+Last VP and population are subsets of the 127 gaps. Population
+times cover the last prepare call per gap, including selection,
+not device service or a cumulative nested fault counter. Earlier
+entries in a gap can go unobserved. Guest and host clocks and edge
+coverage differ. 106 observed preparations fell to eight, 105 to
+one within a single instruction. A cancelled entry can consume
+the deferral. Never suppress the hint until a specific IP returns.
+No changes to demand faults, page checks, IRQ, restart, register
+commit, timer budgets, mapping coverage or background worker count.
+The existing population reset also clears the flag. The separate
+diagnostic result 83.94 ns/word still exceeds the T47 best.
+
+## S8 correction qualification
+
+Verified base f92f3b1f45, production scope Class C x86-core-whp
+and four x64 WHP receivers. NXVM, MyPC110, MyOB300 and RunOS.
+No Soft or other App binary replacement. Same single-VP and host DPI.
+Delivery run-43c09e6b-76bb-4da2-90b9-ce60bf57416e, 31.260 s build,
+0.117 s publication run-730baf7a-fabd-49e5-8cb7-5671e52612a6.
+First attempt 284.196 s. DOS qualification reset took 1636.067 ms
+against 1000 while other VMs ran. File readback and reboot completed.
+The timing overlaps other work but the cause is unproven. PC110
+missed its first prompt at 7c4464e6. Unchanged installed images
+and gates for continuation run-40635570-3e47-4d60-95b9-e0055756a061
+(246.879 s). DOS passed. PC110 alone still failed. 640 by 480
+capture with FF555555 across the first row. In-memory arithmetic
+on columns 328 through 639 gives 76f61bdb for black instead, matching
+[prior decoration evidence](../../nxvm/etc/evidence/t594-s70-capture.md).
+No input, expected CRC, pixels, limits or tests modified. Keep
+the [NXVM issue](../../nxvm/states/TODO.md) open.
+
+The installed RunOS module
+13d20ceabdb903a184c4be2cb0dd1ebcc9c4286dc378c164a3d178a11ab39b02
+gave 561.96/611.68/585.45/68.25 ns for status/write/read/fill.
+One launch, same T47 workload and quantities. 809 blank samples,
+no errors, exit 0. Last host sample 2310 ms, 0.781 CPU seconds.
+Fill fell from 26.597 to 17.472 ms, 34.3 percent lower, also below
+the T47 pair. Scalar compare rose 3.0 percent from 568.18 but
+retained its lead over VBox. No sustained rate inferred. Forty
+verified records under archive/t48-s8-rep/records.json.gz,
+139477 bytes, SHA-256
+b78f1733c96c708dd8480be10b32f8b25a2bceeab08ba382d61983c02746148e.
+Removed 110 owned scratch files, 28854093 bytes. No parent changes.
+
+S8 quality addendum to the eight checks above. The changed Class C
+helper consumes one bit of existing population state, with unchanged
+layer direction, memory contract, fault handling and timer ownership.
+It neither recognizes a guest nor repeats a decoded operation. Tests
+cover deferral on a due hint and the independent future deadline. Reset
+zero-initializes the complete population structure. prepare stays 13,
+transfer_string 19, population_due 0 to 2, population_smoke main 6.
+Cumulative tracked src 18 files +218/-71, test 8 +197/-16 with
+manifests. Cumulative decision sums on the expanded affected set
+367 to 423 and 280 to 335. No RunOS source growth from this repair.
+
+T47 result-runos-1798878209586 and 1798878460597 used byte-identical
+guest benchmark source to S8 P4. Elapsed guest QPC for the whole
+payload versus P4 was 3974.2 to 3683.7 ms on XP and 1421.8 to
+1223.3 ms on Vista. Within that interval XP file read took 172.7
+then 190.4 ms and Vista TCP 111.8 then 151.8 ms. Neither combined
+gain excuses those subtest differences. No independent rerun of
+the old releases. Retain the affected attribution work.
+
+Two further private continuations, identical inputs:
+run-2a802a89-a722-479b-a7e2-53a5b1d08c81 in 293.595 s and
+run-8f12f4e3-5bec-4d1d-aa12-46e8f2c11453 in 293.473 s.
+Fresh reached the requested CRC. Cycle reached a1363b2c at
+26901 and 26412 ms respectively, same as the historical pen
+capture replay. Both failed the 235 s observation limit. On
+the last continuation L1 10/10, L2 8/8, L3 40/41, gate 1/1.
+No CRC substitution or waiver. These attempts did not qualify.
+
+On the four failed runs all four stalled phases went from a
+664 by 521 sample to 640 by 400 without a recorded 320 by 350
+frame. Both successful fresh phases sampled 320 by 350 first.
+This agrees with T594 but does not prove which resize or drawing
+event selected the strip. One final isolated continuation with no
+other diagnostic work during the entire test:
+run-60a675a1-0a4d-4645-9823-b9dc58463791, 140.526 s. The unchanged
+PC110 case passed in 130.365 s. The success log does not provide
+the intermediate dimensions. No assertion that the race was fixed.
+L1 10/10, L2 8/8, L3 41/41 and one gate across the chain. The
+last run executed only PC110. The five attempts consumed 1258.669 s
+in total, one build and one publication. Retain all failed attempts.
+P6 Shared db8a7f374f, P7 NXVM 92e603be1a, P8 RunOS 4790b74f10,
+normal pushes and verified master. Accepted receipt
+run-6c8c1216-2226-4abf-a622-2b465ca512ed.
+
+## S8 read gap attribution
+
+Reused S8 XP pulse5 and the S3 NT6 pulse runs. Same 32 MiB
+payload. Partition the interval from the previous matched DMA
+completion to the next start by the next payload offset modulo
+one MiB. Verified sequential coverage before assigning boundaries.
+
+| System | Matched reads | Between MiB calls, ms | Within a MiB call, ms | Machine run in all gaps, ms | VP call bounds, ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| XP | 256 | 18.742 | 116.470 | unmeasured | unmeasured |
+| Vista SP2 | 265 | 13.841 | 63.091 | 71.428 | 36.692 to 36.880 |
+| Win7 SP1 | 261 | 9.694 | 60.317 | 65.316 | 35.431 to 35.666 |
+
+XP had exactly eight 128 KiB reads per call. The 224 inner
+intervals averaged 520 us and the other 31 averaged 605 us.
+Moving directly between application calls cannot remove the
+dominant interval. For each intersecting NT6 Machine slice,
+bound VP wall time by its measured aggregate less the excluded
+part of the slice (floor zero) and by the lesser of that aggregate
+and the intersection. These are elapsed spans, not CPU usage.
+Wait drain in the gaps accounts for 0.133 and 0.056 ms. The
+next useful boundary is device completion through guest IRQ
+service and the next command. Do not extrapolate NT6 to XP.

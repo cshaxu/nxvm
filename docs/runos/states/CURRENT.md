@@ -179,7 +179,7 @@ Closed with this planning delivery. T44 remains active.
 
 [S8 disposition](../history/M2-T48-performance.md#s8-disposition).
 Functional delivery published through f92f3b1f45. Performance acceptance
-held for REP, XP reads and Vista TCP attribution. Preserve the remaining
+held for XP reads and Vista TCP attribution after REP repair. Preserve the remaining
 peer and display gaps. No historical control or successor admitted.
 
 ### S8 focused repair
@@ -196,6 +196,13 @@ beat 103.90 ns per word and compare to 79.86 and 80.72 without claiming
 sustained parity from one timing. Keep per-page diagnostic attribution
 separate. Requalify the affected union once after corrections. Other
 unexplained samples stay open. No historical binaries.
+
+[REP correction](../history/M2-T48-performance.md#s8-correction-qualification)
+qualified through 4790b74f10. Continue current-version diagnostic
+attribution of [read gaps](../history/M2-T48-performance.md#s8-read-gap-attribution)
+and Vista TCP under the original S8 scope. No additional release or
+historical control for diagnosis. Preserve the failed PC110 and DOS
+attempts. No change to the PC observer or other product behavior.
 
 ## Completed M2 packets
 
