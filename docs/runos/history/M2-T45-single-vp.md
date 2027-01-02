@@ -1561,3 +1561,79 @@ timestamps are not synchronized. Do not subtract one clock from
 the other or assign the remaining duration to GPU work. The
 query itself took up to 9.931 ms on Vista. Retain P6 as separate
 evidence. No latency pass or cause attributed to resizing.
+
+## S8 P8 Installed graphics pair
+
+Owner authorized Direct updates of the two installed NT6 disks
+without backups after the temporary driver trials. The previous
+near-60 observations in Overlay did not establish the daily driver
+version. On Win7 both installed files still reported 7.14.1.9.
+Vista reported primary driver revision 9 with 38400-byte UMD and
+26624-byte miniport. During investigation, the central 60 seconds
+after 60 sparse keys showed the following on those installed drivers.
+
+| Guest | Region changes/s | Gaps median / p95 / p99 / max ms | CPU s |
+| --- | ---: | ---: | ---: |
+| Win7 SP1 | 22.82 | 34.552 / 67.237 / 68.189 / 69.134 | 43.906 |
+| Vista SP2 | 27.83 | 33.373 / 66.299 / 82.949 / 199.380 | 48.922 |
+
+Both attempted 4560 moves with composition enabled and no query
+errors. Only use the first 3000 Win7 records (short bitmap export)
+and 4399 Vista records (tooltip overlap). Of these, 2929 and 4310
+reported composition at 60/2. From move 480 to 2999 Win7 advanced
+1268 frames in 2536 refreshes with 971 more late frames. From 480
+to 4079 Vista advanced 1802 in 3604 with only five more late frames.
+The cadence alone does not identify the cause.
+
+Built and verified separate 1.18 pairs with the RunOS WDK build.
+Used the existing display installer for PCI 5255:0004 in Direct.
+No guest policy or RunGuest changes. Package SHA-256 in order
+RunWDM then RunUMD.
+
+- Win7 `9b170e401f3b58f1d06b6c48cf03affeef81ef154259f41588a2853fe115181c`
+  and `1bbe8e9ab8549678fffac8f120d03854a6e52e49476ba7c772f5a4a1e72e6b22`.
+- Vista `7ea504882e58482909fb379a4d38b293b4c5ca6e1a9e618f83d83d0ae9a2f120`
+  and `4b2bcbd6086430621e04abde349d779714b5cf2c16a53135db1ec03486a5b48c`.
+
+After normal shutdown, cold booted each disk in a fresh Overlay
+without a driver installer. Both reported 7.14.1.18 for the two
+system files, primary revision 18 and active desktop composition.
+The taskbar detector fired at 13.284 s on Win7 and 18.713 s on
+Vista. These are diagnostic milestones, not interactive Start.
+User waived native 1080p. Single VP, 664 by 521 at host scaling,
+P3 published binaries. No old release rerun.
+
+Move a 260 by 160 window across a 440 by 300 window in 14-pixel
+steps at a requested 60 Hz for 76 seconds. Host samples a 540 by
+160 client area for 60 seconds at nominal 120 Hz. In addition to
+any changed pixel, track the start of the longest flat run on row
+90. Check width 244 and the 21 expected positions. Exclude the
+initial sample. The old Win7 series had 1352 position changes vs
+1369 pixel changes. Vista had 1670 on both measures. Sampling can
+merge changes. Guest moves 480 through 4079 and the host sample
+have separate clocks. Do not subtract one series from the other.
+
+| Guest | DWM frames / refreshes | Late delta | Changes/s | Gaps median / p95 / p99 / max ms | Above 33.3 / 50 ms | Process CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win7 | 3606 / 3606 | 1 | 57.40 | 16.715 / 19.165 / 33.886 / 65.633 | 61 / 2 | 38.359 |
+| Vista | 3613 / 3613 | 36 | 56.47 | 16.718 / 31.693 / 34.341 / 216.673 | 92 / 10 | 48.203 |
+
+All 7200 and 7197 host samples matched the position geometry.
+Both methods counted 3444 and 3388 changes respectively.
+141 and 166 position jumps exceeded one step. Maximum sampler
+gaps were 14.969 and 29.127 ms. Guest queries succeeded and all
+first 4080 entries reported 60/1. Win7 export mismatch from byte
+291751 onward excluded, past the measured interval. Vista export
+intact. The installed pair restored 1:1 cadence in these samples.
+The visible target and interval tails remain open.
+
+| Guest | Sparse 60 keys median / p95 ms | Separate 20 keys p95 ms | 20 redraws median / p95 / max ms | Host rect p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Win7 | 29.272 / 36.035 | 30.429 | 221.478 / 275.667 / 698.773 | 27.837 |
+| Vista | 28.865 / 36.757 | 30.569 | 757.056 / 939.922 / 988.312 | 11.532 |
+
+P6 marker method, ten maximize and restore pairs each, all reached
+four marks at 1280 by 649 and 664 by 521. From host rectangle
+to four marks p95 was 266.593 and 931.271 ms. This bounds the
+remaining path without assigning it to one component. Both test
+instances exited after X. No input, resize or S8 completion claim.

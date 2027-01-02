@@ -164,7 +164,7 @@ Closed with this planning delivery. T44 remains active.
 | Admission And Approval | Owner approved single VP work with ambient DPI on every path and removed native 1080p qualification at S8 P2. |
 | Original Owner Request | Stable 60 Hz overlapping hardware Glass on Win7 SP1 and Vista SP2 at the actual client resolution. |
 | Objective | Verify four installed lifecycles, clocks, idle and input. Resolve outstanding startup and reset errors. Verify motion and redraw on both NT6 systems. |
-| Non-goals | No change to guest policy, installed disks, priorities, DPI, clock speed, frozen components or number of processors. No historical runs. |
+| Non-goals | Owner approved only RunWDM and RunUMD 7.14.1.18 on Vista SP2 and Win7 SP1 in Direct without backups after Overlay verification. Require cold checks. No other disk, policy, priority, DPI, clock, frozen component or VP count changes. No historical runs. |
 | Reference Baseline | T44 and the [T45 ledger](../history/M2-T45-single-vp.md#s1-measurement-ledger). |
 | Candidate Proposal | [Single VP](../proposals/m2-single-vp-performance.md). |
 | Files And ABI Surface | RunOS Machine, board, acceptance fixtures, tests and records. No ABI change. Review ownership before wider fixes. |
