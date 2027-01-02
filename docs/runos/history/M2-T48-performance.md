@@ -226,3 +226,44 @@ S2 attribution accepted at 7e4c8575f2. Four documentation gates,
 RunOS check, data and diff reviewed. All four idle misses remain
 open for S3 device work and S7 wake review before S8. No production
 change or release. Scratch removed after archive verification.
+
+## S3 P1 ATA cost localization
+
+Promoted by [S2](#decision). Same T47 temporary file contract, one
+unbuffered 1 MiB request at a time, 32 MiB per direction, full
+payload recurrence and verification, delete on close. Private desktop,
+one VP, 2 GiB, 664 by 521, ambient DPI, one NAT link, no DVD.
+Standalone workload without the earlier compute, optical or network
+sequence. Diagnostic DLL, no deployment. Probe reports via pixels
+with XOR, no clock wrap, status zero. Parent digests matched pre and
+post. Win7 SP1 and Vista SP2 exited normally after X.
+
+At each successful PRD transfer check the initial pair against the
+test recurrence. Match the first value to its sector position offline.
+All four streams cover exactly 33554432 bytes with no offset gap or
+command error. QPC host frequency 10 MHz. No profile inference
+from controller address. Host intervals in ms.
+
+| Guest and direction | Requests / 128 KiB | Guest ms / MiB per s | First kick to last done | To write slice | To service | Controller | PRD | Between | Largest gap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 7 write | 261 / 251 | 393.377 / 81.35 | 373.456 | 5.806 | 173.463 | 98.158 | 6.747 | 89.281 | 1.018 |
+| 7 read | 261 / 251 | 92.233 / 346.95 | 92.010 | 0 | 2.422 | 17.017 | 4.325 | 68.245 | 1.982 |
+| Vista write | 265 / 247 | 382.630 / 83.63 | 378.626 | 4.982 | 147.223 | 81.150 | 5.937 | 139.334 | 7.846 |
+| Vista read | 265 / 247 | 95.993 / 333.36 | 95.427 | 0 | 2.309 | 16.788 | 4.199 | 72.132 | 4.185 |
+
+Kick is the primary bus master start edge. First write service marks
+the required VP opportunity. To service runs from there or read kick
+to ATA DMA dispatch. Controller excludes the timed PRD check and
+RAM transfer. Between includes status publication, guest and host
+work and any intervening commands before the next matched kick.
+No attribution to pure IRQ latency. Guest wall includes file work
+outside those bounds. Preserve the 100 us request and the intervening
+slice. Its observed mean including scheduling was 665 / 556 us.
+No conclusion about time spent executing instructions from wall alone.
+
+Test a contiguous path for fixed plain LBA records. Keep the existing
+record path on other devices and all noneligible commands. Require
+exact data, progress, errors and final task registers. Check actual
+parent reads removed and controller time independently of throughput.
+Even removing all controller time alone would leave both writes
+behind the T47 VBox sample. Keep the grant and gap investigations open.

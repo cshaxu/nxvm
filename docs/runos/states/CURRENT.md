@@ -156,7 +156,26 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
-No active packet. M2 T48 open. [S2 attribution](../history/M2-T48-performance.md#s2-idle-cpu-and-wake-attribution) complete. Next S3 storage and comparison costs.
+### M2 T48 S3 Storage and residual comparison costs
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S2](../history/M2-T48-performance.md#decision). |
+| Admission And Approval | Owner approved T48 and evidence-backed production fixes. Promote storage within T48. No Class A or B changes. |
+| Original Owner Request | Close known gaps while preserving advantages. |
+| Objective | Attribute NT6 temporary disk deficits to request count, guest waits, service and controller work. Eliminate proved unnecessary transfers. Account remaining T47 CPU, optical and network gaps separately. |
+| Non-goals | No disk policy change, timing shortcuts, dropped IRQ, weakened error handling, historical reruns or unrelated product change. |
+| Reference Baseline | [T47 comparison](../history/M2-T47-comparison.md#b-through-d-guest-screening) 32 MiB per direction, [S2](../history/M2-T48-performance.md#nt6-attribution-pass) port traffic. |
+| Candidate Proposal | [Performance gaps](../proposals/m2-performance-gaps.md#t47-measurement-handoff). |
+| Files And ABI Surface | Shared Class D ibmpc-hardware HDC and Board media transfer, unit tests and manifests. RunOS private Board and Storage, tests and records. Keep other HDC consumers NXVM, 5160, 5170, MyPC110 and MyOB300 on their existing record semantics. No change to KVM or other Apps. Separate Shared and runos commits. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [performance](../design/PERFORMANCE.md), [media](../etc/operations/policy/source-policy.md#local-test-disks). |
+| Verification | Shared HDC and media checks, RunOS VHD direct and Overlay, targeted private desktop NT6 measurements. Keep Setup write slice, PRD bounds and IRQ14. Joint verification by affected consumer union after code completion, other products isolated. |
+| Expected Markers | Exact data and task file state, reads and writes per MiB, cumulative service and wall, NT6 goal 119.49 / 479.53 and 164.83 / 394.66 MiB/s respectively, preserve NT5 gains. No equivalence claim across unlike controllers. |
+| Asset Needs | Verified installed Overlay, 2 GiB, one VP, NAT, ambient DPI. Disposable fixtures only for media tests. No personal machines. |
+| Reporting Requirements | Distinguish guest, host, controller and backing. Record retained changes, rejections, remaining uncertainty, measured cost and limitations. |
+| Stop Conditions | Stop affected path on data mismatch, ambiguous partial completion, lost isolation or altered parent. |
+| Exit Criteria | Retain measured and tested improvements only. Reconcile residuals by workload. No parity credit for missing paths. |
+| Similar-Issue Sweep | Check LBA28/48, CHS, PIO, optical, record metadata, partial failures, reset, cancel, read-only and footer bounds. |
 
 ## Completed M2 packets
 
