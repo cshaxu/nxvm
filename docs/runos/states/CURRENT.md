@@ -156,6 +156,10 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+No active task. M2 T47 closed at [S3](../history/M2-T47-comparison.md#t47-closure).
+
+## Completed M2 packets
+
 ### M2 T47 S3 Attribution and active network wake
 
 | Field | Required record |
@@ -166,8 +170,8 @@ Closed with this planning delivery. T44 remains active.
 | Objective | Resolve verified network wake cost and classify remaining gaps, device repeatability and accelerated display support. |
 | Non-goals | No installed disk changes, host driver changes, multi-VP, full disk copies or benchmark-specific product behavior. |
 | Reference Baseline | T46 0e7735caf8 and installed drivers, ambient DPI. |
-| Candidate Proposal | [VM comparison](../proposals/m2-vm-comparison.md). |
-| Files And ABI Surface | RunOS private Machine wake selection, tests, release and records. No product ABI changes. |
+| Candidate Proposal | [VM comparison](../history/M2-T47-comparison-proposal.md). |
+| Files And ABI Surface | RunOS private Machine wake selection and Board receive backlog, tests, release and records. No product ABI changes. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, document, architecture, coding, media policy, UI and performance. |
 | Verification | One full affected delivery, release network and lifecycle checks, private desktops, serial workloads, protected parents and disposal. |
 | Expected Markers | Actual accelerator, guest identity, usable desktop, timing source, independent shutdown and digest. |
@@ -177,7 +181,7 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Validate the retained change, classify unavailable comparisons, audit eight gates and hand off residuals. |
 | Similar-Issue Sweep | HAL, storage, firmware, chipset, PnP, drivers, NIC, clock, cache, visibility and shutdown semantics. |
 
-## Completed M2 packets
+Closed with the [T47 handoff](../history/M2-T47-comparison.md#t47-closure).
 
 ### M2 T47 S2 Matched platform measurements
 
@@ -189,7 +193,7 @@ Closed with this planning delivery. T44 remains active.
 | Objective | Measure the three platforms on the same four installed systems and isolate incomparable workloads. |
 | Non-goals | No installed disk changes, host driver changes, multi-VP, full disk copies or benchmark-specific product behavior. |
 | Reference Baseline | T46 0e7735caf8 and installed drivers, ambient DPI. |
-| Candidate Proposal | [VM comparison](../proposals/m2-vm-comparison.md). |
+| Candidate Proposal | [VM comparison](../history/M2-T47-comparison-proposal.md). |
 | Files And ABI Surface | RunOS records, temporary comparison fixtures only. No product ABI changes. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, document, architecture, coding, media policy, UI and performance. |
 | Verification | Check identities and launch paths, private desktops, serial workloads, protected parents and disposal. |
@@ -212,7 +216,7 @@ Closed with [S2 screening](../history/M2-T47-comparison.md#s2-screening).
 | Objective | Establish protected serial execution, actual backends and consistent workload boundaries. |
 | Non-goals | No installed disk changes, host driver changes, multi-VP, full disk copies or benchmark-specific product behavior. |
 | Reference Baseline | T46 0e7735caf8 and installed drivers, ambient DPI. |
-| Candidate Proposal | [VM comparison](../proposals/m2-vm-comparison.md). |
+| Candidate Proposal | [VM comparison](../history/M2-T47-comparison-proposal.md). |
 | Files And ABI Surface | RunOS records, temporary comparison fixtures only. No product ABI changes. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), execution, document, architecture, coding, media policy, UI and performance. |
 | Verification | Check identities and launch paths, private desktops, serial smoke, protected parents and disposal. |

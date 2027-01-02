@@ -2666,7 +2666,7 @@ P13 and P18 diagnostic runs cover the retained changes separately.
 | Ledger | Accepted evidence and disposition |
 | --- | --- |
 | S1 time | Keep phase boundaries, independent guest and host clocks and sampling uncertainty. P8 visible 57.40 / 56.47 changes/s on Win7 SP1 / Vista SP2. |
-| S2 exits | Preserve the exit and yield breakdown. The [comparison](../proposals/m2-vm-comparison.md) receives missing matched reference work. |
+| S2 exits | Preserve the exit and yield breakdown. The [comparison](M2-T47-comparison-proposal.md) receives missing matched reference work. |
 | S3 continuation | Keep e80f1a7075 and the S3 consumer releases. Compare completed work and re-entry cost, including unsuccessful searches. |
 | S4 clocks | Keep ambient DPI and existing active time. Transfer the QPF outlier and independent absolute clock proof. |
 | S5 interrupts | Retain PIC masking, reset and APIC observations. P26 paired 62317 / 62358 periodic requests with reads. Keep startup failures open. |

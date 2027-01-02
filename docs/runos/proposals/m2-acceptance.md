@@ -1,7 +1,7 @@
 # Combined NT6 acceptance
 
 Follow [single-VP gap resolution](m2-performance-gaps.md).
-Reconcile its results and the [comparison](m2-vm-comparison.md)
+Reconcile its results and the [comparison](../history/M2-T47-comparison-proposal.md)
 with [Glass qualification](m2-glass.md) and
 [single-vCPU performance](m2-single-vp-performance.md) before optional
 [SMP](m2-dual-vcpu.md). Earlier records refer to this gate as T45 or T46.

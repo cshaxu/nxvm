@@ -1,9 +1,31 @@
 # Single-VP performance gaps by return on effort
 
-In the [M2 queue](../states/QUEUE.md), after the [VM comparison](m2-vm-comparison.md)
+In the [M2 queue](../states/QUEUE.md), after the [VM comparison](../history/M2-T47-comparison-proposal.md)
 and before [combined acceptance](m2-acceptance.md). Assign the T number at
 admission. Keep one VP. Improve useful guest work per host CPU second
 and the time from runnable guest work to a visible result.
+
+## T47 measurement handoff
+
+Use the [comparison ledger](../history/M2-T47-comparison.md)
+and released adapter change. Preserve the 100-echo and 4 MiB
+tests and inspect receive readiness before changing polling.
+Priority within S6:
+
+1. NT6 temporary disk writes and reads. Separate command size,
+   kick to grant, PRD authorization, backend copies, IRQ and next
+   submission. Keep the intervening VP slice required by Setup.
+   Match controller and backing before claiming an implementation gap.
+2. XP PCscsi optical work. Compare service and interrupt counts per
+   MiB with the host device wait. Avoid assuming the NT6 LSI transfer
+   model applies. Keep PCscsi boot and hotplug intact.
+3. Legacy mode 13h scalar aperture reads and 3DA. Profile WHP callbacks
+   and VGA latch/blank behavior. Prove mask, bank, alias, latch and
+   transition semantics before considering any direct aperture.
+4. Recheck warm-up and long-tail effects separately from bare integer
+   throughput. Preserve incomplete reference rows as missing. Neither
+   first-boot Plug and Play nor standard VGA performance establishes
+   the relative speed of accelerated NT6 desktops.
 
 ## Admission and ranking
 

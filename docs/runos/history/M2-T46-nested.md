@@ -279,5 +279,5 @@ criterion after reviewing the cost trade-off. This replaces the
 net-gain requirement for this delivery only. No net startup, CPU or
 throughput win established. Keep the slow samples. Hand cumulative
 preparation, NT6 lifecycle differences, interaction tails and residual
-nested time to the [single-VP comparison](../proposals/m2-vm-comparison.md).
+nested time to the [single-VP comparison](M2-T47-comparison-proposal.md).
 P4 closes S2 and T46 after technical acceptance at 0e7735caf8.

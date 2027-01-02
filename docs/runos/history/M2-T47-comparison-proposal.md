@@ -1,7 +1,7 @@
 # Single-VP comparison with QEMU and VirtualBox
 
-Queue after [WHP nested page fault reduction](m2-whp-nested-faults.md) and before
-[single-VP gap resolution](m2-performance-gaps.md). Allocate the number at
+Queue after [WHP nested page fault reduction](../proposals/m2-whp-nested-faults.md) and before
+[single-VP gap resolution](../proposals/m2-performance-gaps.md). Allocate the number at
 admission. Establish which measured limits are specific to RunOS,
 correct demonstrated overhead and retain the independent
 [performance targets](../design/PERFORMANCE.md).
@@ -51,4 +51,4 @@ limits. Target QEMU WHPX execution throughput and VirtualBox desktop
 responsiveness or better. Report missing references and unsupported
 features explicitly. Shared slowdowns alone do not prove a guest limit.
 Retain the 60 Hz target independently of the comparison. Hand off
-unresolved items with evidence and owners to [the next candidate](m2-performance-gaps.md).
+unresolved items with evidence and owners to [the next candidate](../proposals/m2-performance-gaps.md).

@@ -39,7 +39,7 @@ Keep one VP through combined acceptance. Allocate identifiers at admission.
 
 T46 [WHP nested page fault reduction](m2-whp-nested-faults.md) closed at [S2](../history/M2-T46-nested.md#t46-closure).
 
-T47 active. [Single-VP comparison with QEMU and VirtualBox](m2-vm-comparison.md).
+T47 closed at [S3](../history/M2-T47-comparison.md#t47-closure). [Single-VP comparison with QEMU and VirtualBox](../history/M2-T47-comparison-proposal.md).
 
 1. [Single-VP performance gaps by return on effort](m2-performance-gaps.md).
 2. [NT6 combined acceptance and M1 regression](m2-acceptance.md).

@@ -2,17 +2,17 @@
 
 ## S1 measurement contract
 
-Owner approval after e9b277ed61. [Proposal](../proposals/m2-vm-comparison.md).
+Owner approval after e9b277ed61. [Proposal](M2-T47-comparison-proposal.md).
 Parallel fixture preparation, serial Windows measurements only.
 S1 verifies platforms and disk protection. S2 measures comparable
 workloads. S3 traces demonstrated gaps and verifies retained fixes.
 
 | Installed x86 | RunOS WHP | QEMU WHPX | VirtualBox | Workloads |
 | --- | --- | --- | --- | --- |
-| 2000 SP2 | T46 reference | Pending | Pending | A through D |
-| XP SP3 | T46 reference | Pending | Pending | A through D |
-| Vista SP2 | T46 reference | Pending | Pending | A through E |
-| 7 SP1 | T46 reference | Pending | Pending | A through E |
+| 2000 SP2 | T46 + S2 | logo stall | welcome then desktop | A through D |
+| XP SP3 | T46 + S2 | desktop | desktop | A through D |
+| Vista SP2 | T46 + S2 | 0x7B | Basic | A through E |
+| 7 SP1 | T46 + S2 | repair / 0x7B | Basic | A through E |
 
 One VP, 2048 MiB, NAT, same parent by SHA-256, ambient DPI.
 Keep device discovery separate from settled runs. Check real engine
@@ -161,6 +161,55 @@ to 0.511 ms. S3 must qualify the actual build. Keep TCP receive
 exhaustion, storage, PIO, display and compatibility separate.
 No repository product edits in S1 or S2.
 
+### Interpreting the screening
+
+RunOS / VBox integer throughput ratios were 1.39, 1.18, 1.79 and
+1.42 using PCnet on XP. RunOS / QEMU XP was 0.96. Single samples
+are sensitive to scheduling and RAM first touch. QEMU's 32 MiB XP
+optical read took 17.155 s by guest QPC. QMP optical read accounting
+grew by only 0.138 s over the surrounding 768 requests. This is
+incompatible with charging the full interval to backend service.
+The timer discrepancy and intervening emulation prevent a precise
+allocation of the remainder.
+
+RunOS NT6 write/read ratios to VBox were 0.43/0.56 and 0.47/0.64.
+The first primary write service in board/ide.c deliberately yields
+one VP slice before DMA and IRQ. This protects Setup. board/transfer.c
+checks the complete PRD table and merges permitted runs. No equivalent
+hardware trace on VBox LsiLogic. Do not remove a correctness boundary
+on elapsed time alone. XP optical at 0.42 of VBox uses a different
+controller. PCscsi signals bus service after each serviced segment.
+Count segments before attributing the ratio to interrupts.
+
+VBox sampled host busy percentages during no-input windows were
+19.4, 25.0, 21.2 and 16.9. XP QEMU spent 52.14 process CPU seconds
+during 59.68 s with no input. Peak worker memory and CPU include
+guest activity, differing first boots, display drivers and host
+scheduling. Do not treat them as isolated virtualization overhead.
+
+### E. Composition boundary
+
+The [published lifecycle](M2-T46-nested.md#published-lifecycle)
+identifies the parent hashes and host conditions. On those installations
+T46 WDDM 1.18 at 664 by 521 produced 55.67 Vista / 57.63 Win7 visible
+changes/s. Gap p95 / p99 / maximum were 32.521 / 49.308 / 215.416
+and 18.832 / 34.080 / 67.347 ms. Input p95 was 47.839 / 36.159 ms.
+Reuse for screening only. No new resizing or GPU utilization claim.
+
+VBox 7.0.20 NEM, fresh SP2 and SP1 children, 800 by 600 by 32,
+both returned S_OK with composition off and Direct3DCreate9Ex
+8876086A. No valid hardware VP, present or timing result followed.
+The first Win7 probe required an unavailable CRT import. Relinked
+without it before accepting results. Win7 saw the signed Oracle
+installer, publisher absent from trusted publishers. Vista could
+not find it in the drive scan. No trust changes or driver installation.
+[Oracle's WDDM requirement](https://docs.oracle.com/en/virtualization/virtualbox/7.0/user/guestadditions.html)
+prevents treating the 3D switch or a Basic desktop as Glass proof.
+This is a missing matched reference, not a claim about Oracle's
+driver capability. QEMU did not reach NT6 desktop. No comparative
+FPS, GPU load, resize, recovery or input ranking. Preserve the
+independent 60 Hz target.
+
 ## S3 attribution
 
 Admission 1406961f2a. Owner explicitly supports immediate fixes
@@ -210,3 +259,130 @@ arrived with the receive unit out of resources in each trace. Gaps
 between large frames reached 1215 / 1191 ms despite 233 / 249 polls.
 This rules out a single long VP wait for that gap. No TCP sequence
 evidence was collected to label individual retransmissions.
+
+### Windows verification
+
+One full affected delivery on three lanes against accepted
+0e7735caf8. Only RunOS selected. Evidence
+run-9ca6830b-65cf-4fd8-9ad2-76b9c2de097f and publication
+run-f9936cc7-dc2b-4d84-8c89-6d36f8355e6a. Total 97.725 s including
+build 44.172, publication 0.036 and tests 35.515. Gate 1/1,
+L2 8/8, L3 21/21. No retries. GCC noted the existing incremental
+LTO cache locking limitation. One writer. Published SHA-256:
+
+- nxvm64.exe unchanged
+  0c03a3918de7abc6b0d3de7ed15b9bb30f52bd5dfa90f392120f208129d89785
+- runoswhp.dll
+  9adb8da926583365bdff4c0632128170f067688e9ea5c9f662592af1d1994460
+- runos-nat.dll unchanged
+  6fb2b39bca934e713a1f05a76a8c2f629460d27446793bd33c73d0d8e523d2c0
+
+### Release network check
+
+The temporary FIFO experiment held six Ethernet frames over the
+transfer. XP reached 44.133 MiB/s with a 29.630 ms worst MiB.
+Choose eight slots per link to cover the observed burst with a
+bounded allocation, not a claim about physical NIC buffer depth.
+Each slot holds up to 1518 bytes with a separate length. No extra
+copy on the ordinary ready path. Further frames drop at capacity.
+The application owns this backlog, not the external transport ABI.
+
+Published Overlay. Elapsed from the probe's own timers. Same test
+address and data, one adapter. Result file returned over the test
+link after timing. Same media SHA-256 in all four checks.
+100 of 100 UDP replies and 4194304 TCP bytes per row.
+
+| Guest | UDP p50 / p95 / p99 / worst ms | TCP MiB/s | Worst MiB ms | Whole probe ms | X to exit s |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 2000 | 0.493 / 0.854 / 1.411 / 7.746 | 32.43 | 39.74 | 2312 | 0.516 |
+| XP | 0.494 / 0.925 / 2.463 / 4.227 | 39.15 | 31.48 | 3974 | 3.310 |
+| Vista | 0.696 / 1.919 / 4.280 / 5.306 | 35.78 | 35.01 | 1422 | 6.115 |
+| 7 | 0.594 / 1.203 / 4.036 / 7.032 | 43.08 | 34.86 | 1199 | 6.353 |
+
+UDP median fell by 94.9%, 94.8%, 58.6% and 87.8% in table order.
+XP TCP rose 17 times. Total probe time there fell 47%. The
+integer phase rose from 198 to 233 ms, with median block time
+11.36 to 11.55 ms but maximum 17.82 to 25.45. Keep the outlier.
+No CPU improvement claim. 2000 TCP fell 7.6% (114 to 123 ms).
+Vista TCP initially fell 16.5% (93 to 112 ms).
+First Win7 run returned no data following working-set contraction
+from 2.4 GiB to about 600 MiB. ACPI exit 5.130 s, disk unchanged.
+Retry with slower command entry completed. Cause unconfirmed.
+All final images matched the original SHA-256 after shutdown.
+No-media cold times and these post-workload exits must stay separate.
+
+Process CPU seconds at the last sample before close were 17.73,
+18.56, 43.88, 24.17. The window includes startup and a fixed
+pre-probe delay. From approximately 30 to 90 s without input,
+process cost was 6.16%, 7.41%, 29.72%, 4.94% of one logical core.
+Do not compare these directly with bar-relative idle or treat them
+as CPU costs of the individual transfers.
+
+A second Vista release sample returned all 100 echoes at median
+0.666 ms, p95 1.043 ms. TCP was 32.85 MiB/s over 121.77 ms.
+Write/DVD also fell to 36.38/449.37 MiB/s. Instrumented rerun on
+the new sources measured 42.79 MiB/s in 93.48 ms. From the server
+request over the following 93.48 ms the trace recorded 2915 arrivals
+and 2915 successful deliveries, no queued frames, 876 polls and
+63 shared wake callbacks. No trace loss. Different clocks at the
+endpoints mean the interval is approximate. This excludes the XP
+exhaustion pattern in that trace only. Lower published Vista TCP
+samples remain open. Do not replace them with the diagnostic rate.
+
+QEMU XP PCnet follow-up reached a taskbar at 108.650 s with media.
+Plug and Play covered Run, zero floppy bytes read, test not started.
+Guest shutdown event and exit after ACPI. No usable network sample.
+Reference x86 disk digests rechecked. Local evidence archive
+t47-s3-comparison/records.json.gz holds 213 entries, 2032616 bytes,
+SHA-256 f0eaaa29858a2c758184e932e8dd3e7ce7f7e1325f347e8a62c4c1add5dd85b6.
+No VM image or personal machine capture in this archive.
+
+### Eight review gates
+
+Review against e9b277ed61 including temporary experiments and release.
+Counts use one plus if, loop, non-default case, ternary and each
+short-circuit operator in C, excluding comments and string literals.
+
+1. Network benefit verified above. Do not infer CPU or storage gains
+   from the network measurements. Keep failed compatibility samples.
+2. Board reset 2 to 2, SCB 15 to 15, receive_frame 6 to 7, new receive
+   2 and resume_receive 3. Four additional decisions across these
+   functions cover the bounded queue and draining while RU stays
+   ready. Wake create/destroy unchanged at 6/5, render_event replaced
+   by slice_event at 3, machine_run 46 to 47 (highest). The one extra
+   decision distinguishes active routed transport. GPU and network
+   tests unchanged at 29 and 3, new backlog test 5 including assertions.
+3. Board owns accepted packets per adapter. Machine owns both wait
+   registrations and drains them before device service. Transport
+   retains no borrowed packet. No new process, thread or module.
+4. Production +58/-23, tests +48/-3 lines. DLL +1103 bytes. No
+   allocator on packet arrival. Existing filter, descriptor delivery,
+   DMA authorization and interrupt reconciliation remain single paths.
+   The immediate path and deferred path share failure accounting.
+5. No new include, library, public ABI, frozen component or backend
+   dependency. Both routed links already share the same wake object.
+   No timing callbacks enter the device or network stack.
+6. Existing GPU test exercises no pending work, GPU priority, deferred
+   deadline and network fallback. BAR integration exercises ordered
+   receipt, full queue, missing descriptors, return to service, IRQ,
+   abort and reset. Existing checks retained. One full execution.
+7. Reused T46 identities and historical measurements. Retained failed
+   setup and guest runs separately. Three build lanes, serial VM runs.
+   No old product rebuilt.
+8. Both adapters use the same RU transitions. Stop, HLT, timer-only
+   hosts and GPU completion preserve their prior paths. Dropped frames
+   remain possible under sustained exhaustion. No fabricated completions.
+
+## T47 closure
+
+S1 b54fcfdd8f and 63186d839c, S2 1406961f2a, S3 965cf28506.
+Review rejected new post-test text in the input tree. Restored the
+tested inputs for review 9b03d6f9. The first handoff rejected the
+command arguments before commit. With the message quoted as one
+argument, run-2f5c670a-7096-4cb7-a4db-b5f85c883cf1 accepted the
+reviewed tree and pushed it. This record adds evidence only.
+
+Closed as a comparison with explicit unsupported cells and a verified
+RunOS receive fix. No general engine ranking. Keep the Vista TCP
+variation, storage, scalar VGA and non-equivalent graphics and boot
+paths in the [performance backlog](../proposals/m2-performance-gaps.md#t47-measurement-handoff).

@@ -4,7 +4,7 @@ Required for [T41](../proposals/m2-wddm.md). See [evidence and limits](../histor
 T41 used Vista RTM and Windows 7 SP1 x86. T42 uses the serviced Vista SP2 and Windows 7 SP1 x86 installations. Use the shared 1.0 DDI
 floor. Both guests must demonstrate hardware D3D9Ex, composition and
 visible transparency under the [Glass gate](../proposals/m2-glass.md).
-T41 establishes the display, paging, synchronization, resize and rollback contract. T42 owns hardware device creation and the first runtime render. T43 extends the same interface for DWM. T44 qualifies both Glass desktops, performance and recovery on the tested adapter. T45 covers single-vCPU execution and scheduling. The [QEMU and VirtualBox comparison](../proposals/m2-vm-comparison.md) informs [remaining performance work](../proposals/m2-performance-gaps.md) before combined regression and optional dual vCPU. A direct driver test cannot substitute for a runtime draw.
+T41 establishes the display, paging, synchronization, resize and rollback contract. T42 owns hardware device creation and the first runtime render. T43 extends the same interface for DWM. T44 qualifies both Glass desktops, performance and recovery on the tested adapter. T45 covers single-vCPU execution and scheduling. The [QEMU and VirtualBox comparison](../history/M2-T47-comparison-proposal.md) informs [remaining performance work](../proposals/m2-performance-gaps.md) before combined regression and optional dual vCPU. A direct driver test cannot substitute for a runtime draw.
 
 Protocol 1 uses the Board [transfer contract](../../../src/app-runos/board/transfer_interface.h).
 The KMD builds 36-byte records. Retain the 3276-byte draw extension
