@@ -1,8 +1,7 @@
 cmake_minimum_required(VERSION 3.23)
 get_filename_component(tests "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
-include("${tests}/../cmake/PublicPackages.cmake")
-include("${tests}/lib/support/policies.cmake")
-lib_test_policy_inputs(${repository_packages})
+include("${tests}/register.cmake")
+lib_test_policy_inputs(${repository_packages} exe-nxvm)
 string(REPLACE "-DLIB_SYMBOL_POLICIES=" "" LIB_SYMBOL_POLICIES "${LIB_CHECK_OPTIONS}")
 function(check_layer TEST_LAYER)
     # In joint runs each portable suite owns its source pass. Always check NXVM build edges.
@@ -14,3 +13,8 @@ endfunction()
 foreach(layer IN LISTS repository_ab)
     check_layer("${layer}")
 endforeach()
+
+# The executable owns exact configured links, not a component DAG.
+include("${tests}/../src/exe-nxvm/name_policy.cmake")
+file(READ "${tests}/exe-nxvm/CMakeLists.txt" host_build)
+lib_test_build_links(exe-nxvm "${host_build}")
