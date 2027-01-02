@@ -194,10 +194,11 @@ Preserve the [open measurements](../proposals/m2-performance-gaps.md#starting-ev
 
 T46 closed at [S2](../history/M2-T46-nested.md#t46-closure).
 
-1. [Single-VP comparison with QEMU and VirtualBox](../proposals/m2-vm-comparison.md).
-2. [Single-VP performance gaps by return on effort](../proposals/m2-performance-gaps.md). Resolve remaining execution, idle, desktop and lifecycle costs using the comparison results.
-3. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-4. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
+T47 active. [Single-VP comparison with QEMU and VirtualBox](../proposals/m2-vm-comparison.md).
+
+1. [Single-VP performance gaps by return on effort](../proposals/m2-performance-gaps.md). Resolve remaining execution, idle, desktop and lifecycle costs using the comparison results.
+2. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+3. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 
