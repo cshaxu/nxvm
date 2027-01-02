@@ -637,3 +637,30 @@ pointer and key across refresh phases, and complete repaint.
 Keep the 200 and 30 ms limits open. Verified 49 records in
 t48-s5/records.json.gz (543864 bytes). Removed staging after
 normal guest exits and parent checks. No release yet.
+
+## S6 candidate lifecycle
+
+Admission ee4e6f23dc. Current S3 Ninja x64 RunOS module and
+published launcher in scratch. One cold Overlay each, one VP,
+2 GiB, NAT, no floppy or optical drive, 664 by 521, ambient
+DPI and private desktop. PCscsi on NT5 and LSI on NT6. T46
+parent hashes matched before and after. Observed first menu
+change after Ctrl+Esc, checked each confirmation image. Seconds
+from process creation, except final two columns from X. X at
+taskbar plus 20 seconds. Process CPU includes every thread.
+
+| Guest | Taskbar | Start | X | Exit elapsed | Exit CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vista SP2 | 17.783 | 18.409 | 37.784 | 6.124 | 2.500 |
+| Win7 SP1 | 14.919 | 15.542 | 34.933 | 3.608 | 1.969 |
+| XP SP3 | 6.109 | 6.594 | 26.119 | 4.393 | 1.719 |
+| 2000 SP2 | 17.272 | 17.772 | 37.286 | 0.547 | 0.484 |
+
+Exit zero on all. Keep the known 2000 early exit excluded.
+Versus T47's T46 records, menu delta in table order -1.989,
+-0.830, -0.773, +0.077 s. Exit elapsed +0.248, -0.067,
++0.028 s excluding 2000. Single samples do not demonstrate
+a sustainable change. T45 Vista 25.709 s not reproduced. Neither
+CPU seconds nor an unmatched old run identifies the waiting
+service. T45 status 5 execution and 7 limit are distinct. Keep
+both failures and the existing integration deadlines.
