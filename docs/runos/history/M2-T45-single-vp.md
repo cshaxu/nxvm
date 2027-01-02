@@ -2279,3 +2279,40 @@ Approximate uptime at entry 106 s. P14 instead stalled between
 calls. There is no thread trace for this P18 incident. Distinguish
 late entry from long calls before attributing losses to the
 scheduler or guest workload. No workload or timing changes.
+
+### S8 P20 Sparse input and short movement gaps
+
+Offline after 5ca02402ec. In P18 match the host key post to the
+first observation of the requested colour. All 60 intervals on each
+guest contain a first B or P after a VSync ACK, exactly one F
+(NEXT_SCANOUT), one retrace between F and the changed scan, and
+exactly one changed scan before observation. These are temporal
+matches, not guest present IDs. The WDDM address callback writes
+NEXT_SCANOUT only for FlipOnNextVSync. Preserve that boundary.
+
+| P18 sparse input, median / p95 ms | Win7 SP1 | Vista SP2 |
+| --- | ---: | ---: |
+| Post to first board submission | 11.242 / 18.258 | 11.813 / 18.386 |
+| First submission to F | 1.177 / 1.788 | 1.220 / 1.754 |
+| F to changed scan completion | 14.868 / 15.461 | 14.648 / 15.203 |
+| Post to changed scan completion | 27.278 / 34.023 | 27.550 / 34.444 |
+| Scan completion to observed colour | 1.792 / 2.782 | 1.653 / 2.630 |
+| Post to observed colour | 29.355 / 35.553 | 29.242 / 35.848 |
+
+In each guest six keys span two ACKs before submission. All six
+exceed 30 ms before observation, as do 16/54 and 18/54 with one
+ACK. Even at scan completion alone 14 and 12 keys exceed 30 ms.
+Do not sum percentiles. Earlier window delivery alone cannot meet
+the target on these samples. Input remains open.
+
+Separately group P10 move entries 480 through 4079 by adjacent
+post-call refresh count. For increases above one with entry gap
+under 25 ms, Win7 has 139 pairs, median gap 18.07 ms and observed
+Ready 4.60 ms. For 3319 single increments these are 16.69 and
+4.62 ms. Median Sleep call counts are seven and six. Vista has
+203 short multi-increment pairs, median gap 17.33 ms, with 80
+second calls above 5 ms versus 122 of 3132 single increments.
+Vista lacks Ready events. Entry intervals exclude the second
+call but its duration can shift the sampled refresh counter.
+These counts cannot establish a dropped frame or justify a
+priority change. Keep the P10 long runnable delays separate.
