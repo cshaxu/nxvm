@@ -156,6 +156,29 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+### M2 T48 S7 Clock accuracy and recovery
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S6](../history/M2-T48-performance.md#s6-disposition). |
+| Admission And Approval | T48 owner approval. No guest policy, direct media, dual VP or DPI changes. |
+| Original Owner Request | Close gaps and protect faster paths. |
+| Objective | Bound guest QPC against host elapsed time and verify active, halt, pause and resume semantics. Assess wake deadlines against the storage and idle evidence. |
+| Non-goals | No clock scaling, spin, timer policy change without proof, frozen code or rerun of historical binaries. |
+| Reference Baseline | [T45 clocks](../history/M2-T45-single-vp.md#s4-p10-partition-and-board-clocks), [S2](../history/M2-T48-performance.md#nt6-attribution-pass), [S3](../history/M2-T48-performance.md#s3-p4-deadlines-and-pcscsi). |
+| Candidate Proposal | [Clock checks](../proposals/m2-performance-gaps.md#admission-and-ranking). |
+| Files And ABI Surface | RunOS Machine, local diagnostics, corresponding checks and records. Retain public ABI and device rates. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [performance](../design/PERFORMANCE.md), [media](../etc/operations/policy/source-policy.md#local-test-disks). |
+| Verification | Reuse S6 clock pairs, T45 device traces and pic tests, focused Machine control audit on the current graph. Refine only inconclusive time bounds with the compact stamp reader. Joint verification in S8. |
+| Expected Markers | QPC absolute rate error at most 0.1 percent over 80 seconds. Report uncertainty. Pause and resume p95 at most 20 ms each on busy and halted workloads. No paused progress or lost delivery. |
+| Asset Needs | Same single VP, private desktop, Overlay and parent checks as S6 if needed. |
+| Reporting Requirements | Keep guest QPC, actual time and interrupt delivery distinct. State idle and clock gaps. |
+| Stop Conditions | Stop on clock reversal outside reset, guest corruption, stuck control or parent change. |
+| Exit Criteria | Correct proven regressions and transfer remaining evidence requirements explicitly to S8. |
+| Similar-Issue Sweep | PIT, PM, RTC, APIC, PIC, HLT, write slice, idle cancellation and control reset. |
+
+## Completed M2 packets
+
 ### M2 T48 S6 Startup reset and shutdown
 
 | Field | Required record |
@@ -177,7 +200,7 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Reconcile measured gaps, retain demonstrated fixes only and flag unresolved or unmatched observations for joint qualification. |
 | Similar-Issue Sweep | Check shutdown versus reboot, control and power transitions, timeout, reset and previous startup failures. |
 
-## Completed M2 packets
+Closed with [S6 disposition](../history/M2-T48-performance.md#s6-disposition) after 3ae5b5c6e0. Retain both WHP failure classes.
 
 ### M2 T48 S5 Input and complete redraw
 
