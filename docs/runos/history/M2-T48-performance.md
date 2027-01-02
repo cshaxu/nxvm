@@ -550,3 +550,41 @@ the composition deadline cannot be made current by earlier
 submission of the previous frame. Keep the real wake and IRQ
 order. S5 will check independent interaction, S7 clock accuracy
 and S8 the release path. No production or media changes.
+
+## S5 visible response and mode boundaries
+
+Admission 0d785f3542. Single VP, ambient 150 percent, private
+desktop, installed 1.18, Overlay, NAT and marker floppy. Both
+parents matched T46 before and after. Host window DC samples,
+not physical photons. Time X down to alternating center color.
+Time ShowWindowAsync to exact client and all four corner marks,
+alternating 1280 by 649 and 664 by 521 including first maximize.
+Each row has 20 keys and 20 complete changes. Diagnostic builds
+only. Nearest rank ms. Later trace adds input, flip and marker
+events. Do not pool the two or take differences as savings.
+
+| System and trace | Key p50/p95 | Resize p50/p95/max | ACK p50 | Hint p50 | Target scan p50 |
+| --- | --- | --- | ---: | ---: | ---: |
+| Win7 first | 29.43/30.75 | 319.65/682.33/791.56 | 4.23 | 4.27 | 53.71 |
+| Vista first | 29.18/30.51 | 607.98/1454.03/1590.78 | 3.54 | 316.39 | 355.04 |
+| Win7 marks | 27.43/28.41 | 293.21/724.08/786.08 | 5.45 | 5.49 | 55.02 |
+| Vista marks | 27.41/29.91 | 622.03/854.78/1224.31 | 3.56 | 314.58 | 355.23 |
+
+On marks the first target scan to all four internal marks took
+232.73/314.86 and 264.81/481.22 ms p50/p95. From those marks to
+window samples only 3.38/5.69 and 3.62/5.79 ms. Win7 viewport
+receipt itself p95 407.21 ms. Vista explicitly cycles the monitor
+even for an unchanged mode pair. Neither issue explains the entire
+redraw. The initial pointer fixture assumed click parity despite
+capture. Discard it. With a capture pulse both systems received
+a second button down at Machine without a visible toggle within
+two seconds. No pointer pass. Check click location independently.
+
+In a dedicated marker run put the guest pointer inside its own
+40 by 40 client, away from the sampled pixel, without SetCapture.
+One capture pulse outside timing, then 20 down to visible color
+transitions each. Win7 p50/p95/max 31.93/35.23/48.08 ms and
+Vista 31.69/33.96/36.42 ms. No misses, p95 above 30 on both.
+The original timeout is not evidence of lost hardware input.
+Both exited normally and retained the T46 hashes. No production
+credit for changing the target of the test.
