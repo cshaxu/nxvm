@@ -108,6 +108,16 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+### M5 Td S230 Production and unit contracts
+
+Identifier Mode: Governance after Td S229, against e4da6353eb. Owner
+requested a fresh SoftPC review and repository-wide coding rules.
+Review the shared coding and architecture rules against the accepted
+packages and SoftPC bc1f0c3e. P1 admission, Shared P2 rules, P3 review.
+Check the four guides, document gates, links, LF, actual diff and remote.
+Stop on ownership conflict. No import, executable change or new test run.
+T623 stays open.
+
 ### M5 T623 S83 Shared boundary cleanup
 
 Closed. [Shared boundary cleanup](../history/M5-T623-S83-boundaries.md). T623 remains open.
