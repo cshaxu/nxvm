@@ -108,6 +108,27 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
+### M5 T623 S81 Package-owned checks
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S80](../history/M5-T623-S80-softpc.md) on e89b2de8c2. |
+| Admission And Approval | Owner approved the proposed S81 import, adaptation and full delivery in this session. |
+| Original Owner Request | Adopt the twelve SoftPC AB trees unchanged and remove redundant NXVM x64 and probe adapters. |
+| Objective | Let each package enforce its contracts. Keep NXVM composition and CD registration checks. |
+| Non-goals | No sibling writes, Linux build, guest changes or interference with T48. |
+| Reference Baseline | SoftPC main da4f837b3e76772c54a4ee2214f6acc57675754c. |
+| Candidate Proposal | Import the six pairs. Separate configured selections from script policy inputs. |
+| Files And ABI Surface | Shared owns packages and repository gates. NXVM owns pin and preflight. Preserve the backend ABI and publish by owner. |
+| Applicable Rules | [Guide](../README.md), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md), [source policy](../etc/operations/policy/source-policy.md). |
+| Verification | Tree and manifest equality, independent and embedded Windows graphs, scripts and full all. |
+| Expected Markers | One private MinGW64 binding, no local probe injection, selection and ownership enforced. |
+| Asset Needs | Existing Windows toolchains and authorized full-suite inputs. |
+| Reporting Requirements | Inventory changes, timings, quality review, failures and delivery identities. |
+| Stop Conditions | Conflicting edits, lost coverage, unequal trees or failed qualification. |
+| Exit Criteria | Verify published hashes, reviewed commits and actual remote. Keep T623 open. |
+| Similar Issue Sweep | Check host, B probes, CD callers, script mode and width-specific selections. |
+
 ### M5 T623 S80 SoftPC public package refresh
 
 Closed. [Package refresh and full Windows delivery](../history/M5-T623-S80-softpc.md). T623 remains open.
