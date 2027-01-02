@@ -1267,3 +1267,118 @@ Verified 50 retained records in archive/t48-s8-io/records.json.gz,
 6226700 bytes, SHA-256
 995295c3646c5276041446eadbbda8d50a3f003123257b8422ad461d90796def.
 Removed 116 owned scratch files, 81833974 bytes, after normal exit.
+
+## S8 bounded publication trial
+
+P10 220304a7eb. Private diagnostic, no production change. Tested
+whether one deadline selection inside bounded time publication can
+serve the initial scheduler step too. Kept separate refresh arbitration,
+each device advance and every new selection after a state change.
+Temporary harness failures were a duplicate script binding, a missing
+fixture include path and a missing UUID link library for the read-only
+mount utility. Corrected before launch. The current x64 Soft scheduler
+fixture with an extra single-query assertion on a five-tick advance
+to the clock limit passed SCHEDULER:OK.
+
+One XP Overlay, B, same DVD and network workload. No old binary.
+Parent hash unchanged, clean exit at 117.582 s, 100 replies,
+4194304 TCP bytes, integer and memory checks passed. 773970 records.
+All 256 ordered 128 KiB reads matched. The 32 MiB read took 234.540 ms
+(136.44 MiB/s) including gaps with 64947 avoided multi-tick lookups.
+Write 88.67, DVD 13.96, TCP 53.67 MiB/s. Additional per-step recording
+and changing floppy traffic preclude a release comparison.
+
+| XP diagnostic | P10 isolation | Trial |
+| --- | ---: | ---: |
+| IRQ vector 54 acknowledgements during reads | 5 | 7 |
+| FIFO reads plus writes | 29 | 86 |
+| Gaps without short grants, count / ms | 109 / 49.539 | 84 / 40.961 |
+| Gaps with short grants, count / ms | 146 / 139.713 | 171 / 180.185 |
+| Of these, 20 or more short grants, count / ms | 68 / 78.139 | 95 / 119.126 |
+| Consecutive settle starts in slow gaps, p50 / p95 us | 0.5 / 0.9 | 0.5 / 0.9 |
+
+The high-count group grew by 40.987 ms, exceeding the 32.571 ms
+increase across the complete DMA span. Counts vary and the probes
+differ. Do not infer that a query costs zero, or that skipping it
+caused the change. Reject the candidate. No demonstrated improvement
+to offset a shared scheduler change (manual score 14 to 19 for
+advance, 13 to 10 for publication and 9 to 10 for bounded advance).
+
+## S8 XP optical dispatch
+
+The P10 bench and isolation traces contain the optical phase after
+the IDE test. Between the first and last native port exits in the
+controller range C000h through C05Fh, 2363.092 and 2373.373 ms.
+Following a C000h write, 480.4 and 494.7 ms in aggregate until the
+next VP call. C054h reads 323.1 and 319.5 ms, 21h writes 305.3 and
+303.4 ms. These broad intervals can include a Machine return.
+Do not assign them to the device handlers.
+
+One fresh XP Overlay with the current scheduler and original B.
+An indentation warning stopped the instrumented build. Separated
+the timestamp from the conditional, kept strict flags. Normal exit
+117.595 s, parent unchanged. 1326058 records, payload passed,
+100 replies, 4194304 TCP bytes. XP read 167.16 MiB/s, DVD 12.47.
+Controller span 2567.745 ms. 80815 native port exits, 10041
+interrupt windows, 13 other returns. VP calls ending at a port
+755.2 ms, others 97.9 ms. Adjacent timestamps around the native
+completion handler 37.7 ms. A successful continuation may perform
+a different operation on a different port than the original exit.
+
+| Continuation result | Increase in priced walk count | Calls | Elapsed ms |
+| --- | --- | ---: | ---: |
+| Completed | 0 | 83124 | 138.426 |
+| Completed | 1 | 28481 | 248.319 |
+| Completed | At least 2 | 22719 | 660.188 |
+| Stopped | 0 | 2537 | 0.902 |
+| Stopped | At least 2 | 2567 | 104.431 |
+
+Pair each store-next entry and result including the one with a
+nested device event. Use differences within a grant and reset at
+full allowance. The count is the policy input, not all WHP calls.
+All 134324 completed transfers contributed real work. Eliminating
+stopped probes alone could not close the 26.13 MiB/s comparison.
+Preserve T45's whole-grant guard and do not extrapolate from
+software time to the cost of returning to hardware.
+
+### S8 optical translation cost
+
+One further XP Overlay on current code isolates the priced
+WHvTranslateGva call inside the proof, recording the requested
+linear frame, access flags, visible leaf size and return status.
+No guest page contents. Strict build, normal exit at 118.562 s,
+unchanged parent. 1771575 events, no overflow, guest data checks
+passed, 100 replies and 4194304 TCP bytes. Same synthetic DVD.
+Guest 12.68 MiB/s. Within 2525.817 ms between the first and last
+controller port exits, 121858 calls took 895.628 ms (35.46%).
+Median 6.8 us, p95 9.1, p99 15.6, max 395. Includes dispatch,
+sampling and host scheduling. Separate diagnostic, not additive
+with the preceding one.
+
+| Visible PAE leaf | Request | Successful calls | Elapsed ms |
+| --- | --- | ---: | ---: |
+| 4 KiB | Execute | 36971 | 272.584 |
+| 4 KiB | Read and write | 26014 | 190.599 |
+| 4 KiB | Read | 344 | 2.523 |
+| 2 MiB | Execute | 35817 | 265.232 |
+| 2 MiB | Read and write | 22712 | 164.690 |
+
+Reset the comparison at each full grant. No repeat at the same
+4 KiB frame with prior matching rights. 4894 read/write then execute,
+343 execute then read and 96 execute then read/write revisits need
+different permissions. Never infer execute permission from data access.
+7070 data and 102 execute requests cost 51.860 ms at different frames
+inside apparently common large mappings with matching rights. A WHP
+translation of one address proves neither the leaf size nor the hidden
+PAE root used for its neighbor. Do not extend the cache to 2 MiB.
+Retain the current permission checks. Evaluate explicit combined rights
+only where the cost of narrower fallback and a genuine mixed-use page
+can be measured. Even zero translation time alone would leave 1630 ms
+in this sample against the peer's roughly 1225 ms for 32 MiB.
+This arithmetic is not a speed forecast.
+
+Verified 65 retained records in archive/t48-s8-cost/records.json.gz,
+19622150 bytes, SHA-256
+c8a028769de8ed8c4545621712a35348a9f7b51001369b222b0cd73176f5baa3.
+Removed 148 owned scratch files, 127453539 bytes, after normal exits.
+No production edits, new release, historical control or acceptance.
