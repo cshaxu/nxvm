@@ -2351,3 +2351,55 @@ Neither guest shows higher aggregate I/O intercept share on
 the near-edge late entries. Skipping clock reads or increasing
 disk read-ahead would not address that common case. Preserve
 the deadline and storage contracts. No production change.
+
+### S8 P22 Sampler identity and observed motion
+
+At e11792411e, temporary builds only. Single VP, 664 by 521,
+ambient scaling, isolated Ethernet, installed 1.18 in Overlay.
+Win7 trial retained the last verified slot-zero area within a
+stopped-VP group, excluding disjoint atlas footprints. Neither
+containment nor same-binding misses fired in the measured minute.
+3451 Flips, 3447 changed scans, 3025 observed changes. After
+52.344 s the client reading stayed at position 134 width 244
+through the end despite 292 changed scans in the last five seconds.
+The subsequent result page was readable. No simultaneous internal
+position or occlusion proof. Keep this failure unassigned. Discard
+the prototype, no production branch or Vista rollout.
+
+Instead record ordinary slot-zero checks between group start and
+staging, keyed by address, size, pitch and sample flags. Require
+a single earlier non-tiled rectangle containing the request.
+This is an upper bound on reuse, not a proof of resource lifetime.
+Win7 had zero such matches. Vista had 3224 hits totalling 2.09 ms
+of check time. Largest unchanged-view cost was 804 ms across 6979
+Win7 hits at 1357 by 780 and 786 ms across 6780 Vista hits at
+1199 by 774. Retain comparisons across submissions for direct
+writes, DMA and aliases. The same address cannot prove clean pixels.
+
+Record the longest constant colour run on the motion line at
+scanout and client sampling. Search the next three client reads
+for the same position and length. Consecutive changed scans all
+had distinct codes. Turns can revisit positions. This match is
+not a presentation timestamp. Every clip box covered the logical
+client, never minimized, but WindowFromPoint at the region centre
+returned a different HWND throughout. Treat as client DC evidence
+only, not unobscured physical visibility or an explanation of the
+earlier freeze.
+
+| Central 60 s, diagnostic | Win7 | Vista |
+| --- | ---: | ---: |
+| Flips / changed scans / matched codes | 3489 / 3483 / 3483 | 3385 / 3380 / 3375 |
+| Maximum changed scan gap ms | 66.732 | 233.570 |
+| Client samples / changes per second | 7193 / 58.05 | 7184 / 56.22 |
+| Client p95 / p99 / maximum ms | 18.448 / 33.519 / 72.799 | 31.918 / 35.528 / 234.156 |
+| Maximum sampling interval ms | 45.939 | 76.234 |
+| Above 33.3 / 50 ms | 45 / 4 | 104 / 17 |
+| Motion process CPU s | 34.828 | 44.125 |
+| Sparse key p95 ms | 68.321 | 35.972 |
+
+All three runs completed 4560 moves with composition on, zero
+query errors and normal X exit. Win7 invalid export pixels begin
+at byte 291751 beyond the analysed range. Vista export intact.
+Both footprint traces report 60/1 for moves 480 through 4079.
+Win7 reported 293 earlier readings at 60/2. Do not extrapolate
+central cadence to the separate key period. S8 remains open.
