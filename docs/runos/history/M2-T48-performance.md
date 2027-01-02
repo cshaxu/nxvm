@@ -706,3 +706,55 @@ the one-second gate. S7 reuses the guest QPC stamps and checks
 the Machine control boundary. S8 owns formal qualification.
 Verified 19 entries including failed runs in t48-s6/records.json.gz
 (36675 bytes), then removed scratch.
+
+## S7 clock bounds
+
+Admission 2e9a837cdc. S6 before reboot, then one missing XP
+bound only. Two bursts of six X requests 80 host seconds apart.
+Each handler returns sequence, QPF, QPC, GetTickCount and XOR
+in a visual stamp. Require sequence and checksum. Host QPC
+brackets each guest counter read from request to observed stamp.
+For each of 36 cross-burst pairs divide guest seconds by the
+longest and shortest possible elapsed host times. Intersect
+bounds under a constant-rate model. Midpoint column is median
+of the 36 midpoint-based estimates, not independent replicates.
+These bounds apply to the sampled intervals, not every instant.
+
+| x86 | QPF Hz | Lower % | Midpoint % | Upper % | Tick ms first to last |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 3579545 | -0.01943 | -0.00085 | +0.01237 | 80686 |
+| XP pixel reader | 3579545 | -0.11485 | -0.00659 | +0.11657 | 81267 |
+| XP rectangle reader | 3579545 | -0.01808 | +0.00031 | +0.01371 | 80626 |
+| Vista | 3579545 | -0.05692 | -0.01620 | +0.03895 | 81172 |
+| 7 | 1950263 | -0.09967 | -0.05347 | -0.01122 | 81282 |
+
+The first XP observer was inconclusive. Repeat only the clock
+question using S6's one-copy reader. Normal shutdown, same
+parent. Every guest has a bounded sample inside 0.1 percent.
+Win7 near the limit. No extrapolation to other calibrations,
+pause or sustained load. Do not infer the selected HAL source
+from QPF alone or dismiss the T44 outlier.
+
+## S7 disposition
+
+Relinked current control-check objects and libraries in scratch,
+private desktop, --qualify. Exit zero, 21 trials per mode including
+first samples. Nearest rank ms, request to state observation.
+Observer sleeps between checks, so this includes scheduling.
+
+| Mode | Pause p50/p95/max | Resume p50/p95/max | Reset p95 | Stop p95 |
+| --- | --- | --- | ---: | ---: |
+| Busy | 14.182/18.043/18.482 | 15.115/16.001/19.105 | 548.385 | 9.249 |
+| Masked HLT | 13.203/17.948/18.120 | 15.467/15.922/15.955 | 531.704 | 10.943 |
+
+No paused advance. Preserve T45
+[clock ratios](M2-T45-single-vp.md#s4-p10-partition-and-board-clocks)
+and [interrupt delivery](M2-T45-single-vp.md#s5-p5-display-completion-pic-masking-and-reset)
+as historical evidence. Core checks the active deadline under lock.
+Machine also requests return to the device loop. Counts do not
+establish redundant wakes. The [write slice](M1-T25-native.md#dma-deadline-repair)
+requires a guest execution opportunity and the earlier
+[direct observer](M2-T45-single-vp.md#s7-p7-timer-dispatch-and-disposition)
+was also late. Keep deadlines and HLT. Neither the idle nor write
+deficit is solved. Seven records in t48-s7/records.json.gz (11829
+bytes) verified before cleanup. No product change or release.
