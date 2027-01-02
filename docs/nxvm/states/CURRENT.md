@@ -110,24 +110,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ### M5 T623 S83 Shared boundary cleanup
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after [S82](../history/M5-T623-S82-softpc.md) at 9cc2abee2f. |
-| Admission And Approval | Owner requested cleanup and authorized commits and fast-forward pushes to master. |
-| Original Owner Request | Remove residual duplicate duties and clean owned outputs. |
-| Objective | Use Lib for package dependency calculations. Retain all four configured link properties, inactive branches, host aliases and backend grants. |
-| Non-goals | No public tree edits, product behavior changes, Linux build or other session cleanup. |
-| Reference Baseline | S82 on SoftPC d354397c. |
-| Candidate Proposal | Derive outward edges from package grants, verify both boundary entry modes and inspect disposable output ownership. |
-| Files And ABI Surface | Shared test registration and boundary verification, NXVM records. No ABI change. |
-| Applicable Rules | [Guide](../README.md), [execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [coding](../../rules/CODING.md). |
-| Verification | Positive and negative dependency probes, full Windows all, manifests and remote comparison. |
-| Expected Markers | No missing checks or cases, unchanged AB identities. |
-| Asset Needs | Existing Windows qualification inputs. |
-| Reporting Requirements | Timing, eight checks, retained files and delivery identities. |
-| Stop Conditions | Missing coverage, overlapping changes or unknown cleanup ownership. |
-| Exit Criteria | Verified handoff and clean Git state. Keep T623 open. |
-| Similar Issue Sweep | Six AB and five CD owners, scripts and configured consumers. |
+Closed. [Shared boundary cleanup](../history/M5-T623-S83-boundaries.md). T623 remains open.
 
 ### M5 T623 S82 Package contracts and disk-free units
 
