@@ -2316,3 +2316,38 @@ Vista lacks Ready events. Entry intervals exclude the second
 call but its duration can shift the sampled refresh counter.
 These counts cannot establish a dropped frame or justify a
 priority change. Keep the P10 long runnable delays separate.
+
+### S8 P21 Single VP work preceding missing submissions
+
+At 8b0f1e04ce reuse P17. For each VSync ACK in the host minute
+take only complete WHP counter intervals between the previous
+ACK and this one. Group by whether B or P follows before the
+next ACK. With no such submission, separate calls still inside
+SetWindowPos at this ACK, then a next entry over 20 ms away,
+then no entry since the previous ACK and next entry within 1 ms.
+Split pending calls by primary DMA read transfer in the preceding
+ACK interval. All intervals classified including those with no
+whole sample. Counter error deltas zero.
+
+| Guest / condition | ACKs | Covered ms | VP runtime % | Hypervisor % | I/O intercept % | IDE service % | PM exits/s | HLT/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win7 submission | 3445 | 42590.627 | 18.40 | 6.83 | 1.97 | 0.07 | 0 | 547 |
+| Win7 late entry within 1 ms | 84 | 1016.450 | 14.65 | 6.67 | 1.87 | 0.04 | 2 | 555 |
+| Vista submission | 3424 | 42514.641 | 26.15 | 10.26 | 5.79 | 1.41 | 6135 | 412 |
+| Vista late entry within 1 ms | 73 | 960.307 | 24.34 | 8.80 | 4.27 | 0.24 | 4664 | 469 |
+| Vista pending with read | 45 | 575.870 | 37.96 | 18.26 | 15.09 | 10.05 | 10422 | 5 |
+| Vista pending without read | 18 | 230.581 | 30.01 | 8.84 | 3.90 | 0.06 | 4215 | 425 |
+| Vista next entry over 20 ms away | 12 | 153.731 | 41.97 | 24.11 | 22.24 | 3.15 | 54960 | 0 |
+
+Rates use covered time, rounded to nearest whole event/s.
+Other cases (62 Win7, 27 Vista) excluded from this table.
+Hypervisor time is within runtime. Intercepts cover all ports.
+Do not add these percentages or count the remainder as CPU idle.
+IDE is the Machine service call, not guest filesystem time.
+The twelve Vista ACKs span 32.949 to 33.132 s of host motion
+inside a single 235.696 ms move gap. No HLT intercept was
+counted there. The high PM rate is specific to this incident.
+Neither guest shows higher aggregate I/O intercept share on
+the near-edge late entries. Skipping clock reads or increasing
+disk read-ahead would not address that common case. Preserve
+the deadline and storage contracts. No production change.
