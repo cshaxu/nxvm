@@ -30,7 +30,6 @@ const scripts = new Set(['repository.windows-receipts', 'repository.shared-bound
 const sources = new Set([
     ...[...packages, 'exe-nxvm'].flatMap(p => [p + '.manifest', p + '.test-manifest']),
     'x86-core-base.src-manifest', 'x86-core-soft.source-manifest',
-    'lib.linux-build-contract',
     'kvm.test-boundaries', 'kvm.corpus', 'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
     'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'ibmpc-machine.corpus', 'ibmpc-hardware.corpus', 'x86-core-soft.corpus',
     'x86-core-base.corpus',

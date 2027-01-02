@@ -1,12 +1,3 @@
-function(host_diagnostic_binding)
-    # The x64 MinGW headers route fprintf to __mingw_fprintf. Bind the
-    # same upstream diagnostic probe without changing the shipping object.
-    if(MINGW AND CMAKE_SIZEOF_VOID_P EQUAL 8)
-        target_link_options(exe-nxvm-config INTERFACE
-            "$<$<STREQUAL:$<TARGET_PROPERTY:NAME>,exe-nxvm-test-config>:-Wl,--wrap=__mingw_fprintf,--defsym=__wrap___mingw_fprintf=__wrap_fprintf>")
-    endif()
-endfunction()
-
 # Outer PC composition has several receivers in a single Ninja graph.
 # Record each command with its receiver before CMake creates any test.
 function(owner_test receiver name)

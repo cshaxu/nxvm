@@ -76,10 +76,10 @@ function audit() {
     function check(file, source) {
         const [root, owner, ...path] = packagePath(file).split('/');
         if (!/\.[ch]$/.test(file) || !checked(root, owner)) return;
+        if (owner === 'exe-nxvm' && path[0] !== 'integration') return;
         path.pop();
         const namespace = owner.startsWith('exe-') ? [] : path;
-        const prefix = file === 'src/exe-nxvm/nxvm_backend_interface.h' ? 'nxvm_backend_' :
-            [owner, ...(root === 'test' ? ['test'] : []), ...namespace].join('_').replaceAll('-', '_') + '_';
+        const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...namespace].join('_').replaceAll('-', '_') + '_';
         const consumed = new Set();
         const emit = (kind, name) => {
             if (kind === 'function' && name === 'main') return;

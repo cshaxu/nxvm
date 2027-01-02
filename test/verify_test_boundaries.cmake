@@ -8,10 +8,19 @@ include("${CMAKE_CURRENT_LIST_DIR}/register.cmake")
 list(JOIN repository_packages "|" package_pattern)
 if(TEST_LAYER IN_LIST repository_ab)
     # The portable verifier owns source symmetry, fixture authorization,
-    # private access, platform rules and all edges inside the five packages.
+    # private access, platform rules and all edges inside each public package.
     include("${CMAKE_CURRENT_LIST_DIR}/../src/lib/component_dependencies.cmake")
     include("${CMAKE_CURRENT_LIST_DIR}/../src/${TEST_LAYER}/name_policy.cmake")
-    if(NOT build_edges_only)
+    if(build_edges_only)
+        # Only script grants are needed here. Header grants are enforced by the unit suite.
+        function(lib_test_fixture path provider consumers)
+        endfunction()
+        include("${root}/test_policy.cmake" OPTIONAL)
+        string(REPLACE "-" "_" test_owner "${TEST_LAYER}")
+        if(COMMAND ${test_owner}_test_fixtures)
+            cmake_language(CALL ${test_owner}_test_fixtures)
+        endif()
+    else()
         include("${CMAKE_CURRENT_LIST_DIR}/lib/support/verify_test_boundaries.cmake")
     endif()
     # The portable fixture whitelist also rejects every C/D header path.
@@ -135,9 +144,9 @@ while(pending)
     string(REGEX REPLACE "#[^\n]*" "" source "${source}")
     # Only the exact portable helper commands may cross a suite boundary.
     if(path STREQUAL "${root}/CMakeLists.txt" AND TEST_LAYER IN_LIST repository_ab)
-        if(TEST_LAYER STREQUAL "x86-debug" OR TEST_LAYER STREQUAL "ibmpc-product")
-            string(REPLACE [[include("${CMAKE_CURRENT_LIST_DIR}/../emulator/machine/input_probe.cmake")]] "" source "${source}")
-        endif()
+        foreach(script IN LISTS test_fixture_scripts)
+            string(REPLACE "include(\"\${CMAKE_CURRENT_LIST_DIR}/${script}\")" "" source "${source}")
+        endforeach()
         string(REGEX REPLACE
             [[include\("\${CMAKE_CURRENT_LIST_DIR}/([.][.]/lib/)?(support/register|support/verify_links|verify_links)[.]cmake"\)]]
             "" source "${source}")

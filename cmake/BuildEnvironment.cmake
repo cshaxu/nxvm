@@ -74,10 +74,6 @@ function(repository_portable_tests owner)
 endfunction()
 if(CMAKE_SOURCE_DIR MATCHES "/test/([^/]+)$" AND CMAKE_MATCH_1 IN_LIST repository_ab)
     repository_portable_tests("${CMAKE_MATCH_1}")
-    # Keep the provider object outside the standalone consumer target list.
-    if(CMAKE_SOURCE_DIR MATCHES "/test/(x86-debug|ibmpc-product)$")
-        set(CMAKE_PROJECT_INCLUDE "${repository_root}/cmake/input-probe/register.cmake")
-    endif()
 endif()
 
 # Make registered native unit images comparable without touching products,
