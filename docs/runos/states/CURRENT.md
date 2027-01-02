@@ -156,6 +156,10 @@ Closed with this planning delivery. T44 remains active.
 
 ## Active packet
 
+No active packet. M2 T48 open. [S1 measured](../history/M2-T48-performance.md#s1-disposition) at 28e5c7ab61. Next S2 idle and wake attribution.
+
+## Completed M2 packets
+
 ### M2 T48 S1 Single-VP cost attribution
 
 | Field | Required record |
@@ -177,7 +181,7 @@ Closed with this planning delivery. T44 remains active.
 | Exit Criteria | Reconciled ledger with uncertainty, confirmed or explicitly blocked ratios, ranked owners and measurable next steps. S8 retains joint qualification. |
 | Similar-Issue Sweep | Check all four systems for shared mechanisms, avoid double counting waits, retain [T45 risks](TODO.md#t45-residual-risks) and the accepted Windows 2000 exit exclusion. |
 
-## Completed M2 packets
+Closed with [S1 evidence](../history/M2-T48-performance.md#s1-minimal-whp-and-release).
 
 ### M2 T47 S3 Attribution and active network wake
 

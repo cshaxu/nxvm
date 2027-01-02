@@ -78,3 +78,7 @@ S5 isolates lifecycle waits. S6 prioritizes the repeated storage
 deficits and distinguishes network variation and VGA semantics.
 S7 owns clock accuracy, S8 joint qualification. No credit for
 unmeasured parity, host dispatch or a different guest driver.
+
+S1 accepted at 28e5c7ab61 after c64a0b022d. Four documentation gates,
+RunOS check, table, checked outputs and diff reviewed. No production
+change or new release. Keep clock and reference limitations above.
